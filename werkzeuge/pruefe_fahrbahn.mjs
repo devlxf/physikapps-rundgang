@@ -1,0 +1,20 @@
+// Prüft den Rechenkern des Fahrbahnversuchs gegen die Theorie: node werkzeuge/pruefe_fahrbahn.mjs
+import { Fahrt, Timer, BAHN, G, vorne, ausgleich } from '../js/fahrphysik.js';
+let fehler = 0; const soll = (name, ist, erwartet, tol) => { const ok = Math.abs(ist - erwartet) <= tol; if (!ok) fehler++; console.log(ok ? 'ok    ' : 'FEHLER', name.padEnd(62), ist.toFixed(4), 'erwartet', erwartet.toFixed(4)); };
+function messe(o, art, wege, dt = 1 / 60) { // je zwei Schranken ein Lauf
+  const aus = []; for (let k = 0; k < wege.length; k += 2) { const f = new Fahrt(), t = new Timer(f), w = [wege[k], wege[k + 1] ?? 1.1]; Object.assign(f, o, { schranken: w.map(s => vorne + s) }); t.art = art; f.beiSchranke = (i, d, z) => t.schranke(i, d, z); t.beiWert = (i, v) => aus.push([w[i], v]); f.loese(); t.start(); for (let i = 0; i < 20 / dt && (i < 2 || f.laeuft); i++) f.schritt(dt); } return aus.filter(a => wege.includes(a[0])).sort((a, b) => a[0] - b[0]);
+}
+const mu = .0022, S = [.1, .2, .3, .4, .5, .6], theorie = (mA, M, w = 0) => (mA * G + M * G * Math.sin(w) - mu * M * G * Math.cos(w)) / (M + .004 + (mA ? mA + .001 : 0));
+for (const n of [0, 1, 3, 5]) { const mA = .01 + n * .01, a = 2 * ausgleich(messe({ stueck: n }, 'lauf', S).map(([s, t]) => [t * t, s]), true).b; soll(`a aus s(t²), ${Math.round(mA * 1000)} g am Faden`, a, theorie(mA, .46 - mA), .02 * a); }
+{ const a = 2 * ausgleich(messe({ stueck: 3, klotz: 2 }, 'lauf', S).map(([s, t]) => [t * t, s]), true).b; soll('a aus s(t²), 40 g, 800 g Zusatzmasse', a, theorie(.04, 1.22), .03 * a); }
+for (const g of [5, 10, 20]) { const w = g * Math.PI / 180, a = 2 * ausgleich(messe({ faden: false, winkel: w }, 'lauf', S).map(([s, t]) => [t * t, s]), true).b; soll(`schiefe Ebene ${g}°`, a, theorie(0, .45, w), .02 * a); }
+{ const v = messe({ stueck: 2 }, 'dunkel', S), b = ausgleich(v.map(([s, d]) => [s, (.1 / d) ** 2]), false).b / 2; soll('a aus v²(s), 30 g am Faden', b, theorie(.03, .43), .05 * b); }
+{ const F = [], A = []; for (let n = 0; n <= 5; n++) { const mA = .01 + n * .01; F.push(mA * G); A.push(2 * ausgleich(messe({ stueck: n }, 'lauf', S).map(([s, t]) => [t * t, s]), true).b); } const g = ausgleich(F.map((x, i) => [x, A[i]]), false); soll('beschleunigte Masse aus a(F) in kg', 1 / g.b, .465, .015); soll('Reibungskraft aus dem Achsenabschnitt in N', -g.a / g.b, mu * .43 * G, .004); }
+{ const w = Math.asin(.0027 / 1.22), R = Array.from({ length: 40 }, () => messe({ faden: false, stoss: 2, winkel: w }, 'dunkel', [.1, 1]).map(a => .1 / a[1])), v = [0, 1].map(i => R.reduce((s, r) => s + r[i], 0) / R.length); soll('Reibung ausgeglichen: v hinten / v vorn', v[1] / v[0], 1, .02); soll('Startstoß Stufe 2: v', v[0], Math.sqrt(2 * .041 / .45), .02); }
+{ const v = messe({ stueck: 5 }, 'dunkel', [.8, 1.05]).map(a => .1 / a[1]); soll('Teller aufgesetzt: v bleibt (fast) gleich', v[1] / v[0], .995, .012); }
+{ const a = messe({ stueck: 1 }, 'lauf', [.3, .6], 1 / 60), b = messe({ stueck: 1 }, 'lauf', [.3, .6], .11); soll('Bildrate ändert die Zeit nicht', b[1][1], a[1][1], .03); }
+{ const n = messe({ stueck: 1 }, 'dunkel', [.4, .46]), w = messe({ stueck: 1 }, 'dunkel', [.4, .6]); soll('dicht stehende Lichtschranken: beide Dunkelzeiten', n.length, 2, 0); soll('… und dieselbe Zeit wie bei weitem Abstand', n[0][1], w[0][1], .003); }
+{ const f = new Fahrt(); f.faden = false; f.loese(); for (let i = 0; i < 600; i++) f.schritt(1 / 60); soll('waagerecht ohne Antrieb: bleibt stehen', f.x, BAHN.start, .001); }
+{ const f = new Fahrt(); f.winkel = -.05; f.faden = false; f.setze(0); for (let i = 0; i < 600; i++) f.schritt(1 / 60); soll('nach links geneigt: rollt zur Startvorrichtung und rastet ein', f.fest ? f.x : 9, BAHN.start, 1e-6); }
+{ const f = new Fahrt(); f.stueck = 5; f.loese(); for (let i = 0; i < 900; i++) f.schritt(1 / 60); soll('bleibt am Endhalter stehen', f.x, BAHN.ende, 1e-6); soll('steht danach still', +f.laeuft, 0, 0); }
+console.log(fehler ? `${fehler} Fehler` : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

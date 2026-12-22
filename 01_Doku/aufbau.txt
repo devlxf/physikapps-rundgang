@@ -1,0 +1,182 @@
+Aufbau des Rundgangs
+====================
+
+Ordner
+------
+  index.html, css/, js/   das Programm
+  js/plan.js              DER RAUMPLAN: alle Maße, Türen, Möbel, Schränke, Lampen
+  js/bau.js               Wände, Türen, Fenster, Aufzug, Treppe, Umgebung
+  js/moebel.js            Bauanleitungen der Möbel
+  js/schrank.js           Schränke und ihr Inhalt
+  js/lehrmittel.js        Lehrmittel nehmen, ansehen, abstellen, zurücklegen, umbauen
+  js/modelle.js           sechs große Geräte mit ihren Aufbaustufen (Taste T)
+  js/nachbau.js           rund 110 weitere nachgebaute Geräte
+  js/beweglich.js         Tische, Stühle, Rolltische schieben, Stühle hochstellen
+  js/pult.js              höhenverstellbare Pulte in A314 und A316
+  js/tafel.js             Tafeln: verschieben, Kreide, Schwamm
+  js/licht.js             Schalter neben den Türen, Lampen, Lamellen, Rollos
+  js/terminals.js         Deckenterminals, Bedienfeld, Notaus, Netzgerät am Pult
+  js/versuch.js           Fahrbahnversuch: Zubehör, Aufbau, Griffe, Bewegung
+  js/fahrphysik.js        Physik dazu (nur Rechnung, ohne Bild)
+  js/messplatz.js         Versuchsplatz: Tafel, Messreihen, Diagramme
+  js/planeten.js          Planeten in A314 und ihre Infotafeln
+  js/material.js          Oberflächen
+  js/sonden.js            nimmt beim Start das Licht jedes Raums auf
+  js/spiegel.js           Spiegelung im Fußboden
+  js/steuerung.js         Gehen, Umsehen, Anstoßen
+  js/ui.js                Hinweise, Karte, Fotoansicht, Unterlagen
+  js/main.js              Start und Bildschleife
+  daten/schraenke.json    Regalböden und Kamerastandorte je Schrank
+  daten/lehrmittel.json   Name, Lage und Körperform jedes Lehrmittels
+  daten/geraete.json      erkannte Gerätenamen, Schranktitel, Unterlagen, Modelle
+  unterlagen/             Seiten der Geräteunterlagen als Bilder (nur lokal)
+  assets/teile/           ausgeschnittene Lehrmittel (<nr>.webp: oben Farbe, unten
+                          Umriss) und dasselbe Foto mit leeren Regalen (<nr>_leer.webp)
+  assets/bilder/          Oberflächen, Plakate, Aussicht (aus den Fotos erzeugt)
+  assets/licht/           berechnetes Licht, getrennt nach Lampengruppen und Fenstern:
+                          licht.png für Wände, Böden und Decken,
+                          raum.bin (Raumgitter, alle 20 cm ein Wert) für die Möbel
+  werkzeuge/              Programme, die daten/ und assets/ erzeugen
+  vendor/                 three.js 0.188
+
+Maße
+----
+Der Grundriss ist eine Skizze. Wo die Fotos andere Verhältnisse zeigen, gelten
+die Fotos (Türen 1 m, Schränke 1,20 m breit). Der Südflur ist deshalb 3 m breit.
+Nachgemessene Werte einfach in js/plan.js eintragen.
+
+Schrankinhalt
+-------------
+Aus von Hand abgelesenen Punkten (Ecken, Regalböden) wird berechnet, wo die
+Kamera beim Fotografieren stand. Das Foto wird dann von dort aus auf die
+nachgebauten Regale zurückgeworfen. Darum stimmt die Perspektive, auch wenn man
+sich vor dem Schrank bewegt.
+
+Lehrmittel
+----------
+Im Schrank gehört jedes Teil zum Foto. Erst beim Herausnehmen wird daraus ein
+eigener Körper: k = Kasten, r = runder Körper, f = flaches Relief. Im Foto
+erscheint an der Stelle das leere Regal. Dieses leere Regal, die Rückseiten und
+die Tiefe sind geschätzt, denn auf den Fotos sieht man sie nicht.
+Namen und Rechtecke stehen in werkzeuge/lehrmittel_liste.py, eine Zeile je Teil
+(links oben rechts unten in Prozent des Fotos, Form, Name). Die Namen wurden aus
+den Fotos abgelesen. Falsche Namen dort ändern und neu rechnen (siehe unten).
+Nicht herausnehmen kann man den Inhalt von Strahlenschutzschrank, Spülenschrank
+und Verteilerkasten. Nach dem Neuladen der Seite liegt alles wieder im Schrank.
+
+Geräte und Unterlagen
+---------------------
+werkzeuge/geraete.py ordnet den Teilen aus lehrmittel.json den genauen
+Gerätenamen, die Unterlagen und, wenn vorhanden, ein Modell zu. Eine Zeile je
+Gerät: „Nummern | Name | Unterlagen | Modell“. Dort stehen auch die Schranktitel.
+Die Kürzel der Unterlagen stehen in werkzeuge/unterlagen.py. Unsichere Geräte
+haben absichtlich einen allgemeinen Namen.
+Aus Fotos lassen sich Glas, Drähte und Gestänge nicht sauber ausschneiden. Rund 150
+Teile sind darum nachgebaut: Form nach den Abbildungen der Hersteller in den
+Unterlagen (nur als Vorlage, kein Bild davon steckt im Programm), Farbe und Ausführung
+nach den eigenen Fotos. Welches Teil welches Modell bekommt, steht unter NACHBAU und
+AUSFUEHRUNG in werkzeuge/geraete.py. Im Schrank liegt weiter das Foto; das Modell
+erscheint beim Herausnehmen. Verdeckte Seiten und Maße ohne Angabe sind geschätzt.
+Als Ausschnitt geblieben sind Kabel, Tücher, Papier, Kleinteile und Unerkanntes.
+Modelle mit Aufbaustufen (js/modelle.js): Rollenfahrbahn, Drehwaage, Elektronikkoffer,
+Fadenstrahlrohr, Helmholtz-Spulen, Millikan-Gerät. Maße nach Anleitung oder Foto,
+nicht nachgemessen. Der leuchtende Kreis im Fadenstrahlrohr ist nur ein Bild und
+hängt noch nicht von Spannung und Strom ab.
+Die Unterlagen sind urheberrechtlich geschützt, darum liegt unterlagen/ nur auf
+dem eigenen Rechner (.gitignore). Fehlt der Ordner, fehlt nur der Knopf.
+
+Licht, Verdunkelung, Terminals
+------------------------------
+KANAELE in js/plan.js nennt je Raum die Lichtquellen, die sich einzeln schalten
+lassen: Lampengruppen und Fensterabschnitte. werkzeuge/licht.mjs rechnet jede für
+sich, js/material.js mischt sie beim Anzeigen. Lamellen lassen einen kleinen Rest
+Tageslicht durch, das Rollo keinen. Die Augen gewöhnen sich langsam ans Dunkle.
+  A314, A316   Licht Tafel, Fenster, Mitte, Tür; Lamellen vorne, hinten; Rollo
+  A315         Licht vorne, hinten; Lamellen; Rollo
+  A313         Licht vorne, hinten; Lamellen
+TERMINALS in js/plan.js nennt die Deckenterminals. Sie haben Notaus, Steckdosen und
+Bananenbuchsen auf einer Seite: am Pult zur Lehrkraft, sonst zur Klasse. Die
+Bananenbuchsen sind mit dem Lehrerterminal verbunden; Spannung liefert das
+Netzgerät auf dem Pult (0 bis 24 V). Ein Notaus nimmt allen Steckdosen des Raums
+den Strom. Er wird entriegelt und danach am Bedienfeld wieder eingeschaltet.
+Die Terminals fahren links und rechts getrennt. Gemeint ist die Sicht vom Pult zur
+Klasse: In A314 ist links die Fensterseite, in A316 die Türseite. Das Terminal am
+Pult gehört zur Seite, auf der es hängt.
+Ist alles dunkel, leuchten noch die grünen Fluchtwegschilder über den Türen
+(NOTLICHT in js/plan.js, Stärke NOTLICHT_STAERKE in js/material.js) und die
+Kontrolllämpchen der Schalter.
+Angenommen (auf den Fotos nicht zu erkennen): Belegung einiger Tasten am
+Bedienfeld, Drehrichtung beim Hochklappen, „vorne“ in A313 und A315 = Türseite.
+
+Möbel, Pulte, Tafeln
+--------------------
+BEWEGLICH in js/plan.js nennt die Möbelarten, die sich verschieben lassen. Sie
+stoßen an Wände und Tische an und schieben Stühle vor sich her. Ein Tisch, auf dem
+etwas liegt, nimmt es mit; liegt es quer über zwei Tischen, muss man erst abräumen.
+Stühle sind Instanzen (ein Zeichenaufruf je Bauart und Raum). Weil sich ihr Platz
+ändern kann, stecken ihre Schatten nicht im berechneten Licht, sondern in einem
+eigenen weichen Schatten.
+Die Pulte fahren zwischen 67 und 110 cm Tischhöhe (TIEF und HOCH in js/pult.js,
+geschätzt). Verschieben lassen sie sich nicht, denn die Kabel hängen an der Decke.
+Jede Tafelfläche hat ein eigenes Zeichenbild (js/tafel.js), das erst beim ersten
+Strich entsteht. Größe und Höhe der Tafeln: Eintrag „tafel“ in js/plan.js.
+
+Fahrbahnversuch
+---------------
+js/fahrphysik.js rechnet die Bewegung aus Gewicht am Faden, Neigung, Rollreibung,
+Zusatzmasse und Startstoß in kleinen festen Zeitschritten, unabhängig von der
+Bildrate. Setzt der Gewichtsteller auf dem Boden auf, fährt der Wagen ohne Antrieb
+weiter; solche Werte sind in der Messreihe mit * markiert und bleiben beim
+Ausgleich außen vor.
+Beim Umhängen der Schlitzgewichte bleibt die Gesamtmasse gleich: Was am Faden
+fehlt, liegt auf dem Wagen. Die Wege zählen ab der Startstellung.
+Der Timer 2-1 misst die Laufzeit vom Start bis zur Lichtschranke oder die
+Dunkelzeit der 10 cm langen Blende.
+Angenommen, nicht gemessen: Reibung, Energie der drei Startstöße, Streuung der
+Zeiten und die Bedeutung der Schalterstellungen am Timer. Die Werte stehen oben in
+js/fahrphysik.js. Nach Änderungen dort: node werkzeuge/pruefe_fahrbahn.mjs
+(vergleicht mit den Formeln für die gleichmäßig beschleunigte Bewegung).
+
+Wenn sich etwas ändert
+----------------------
+  Gerätename, Schranktitel oder Zuordnung der Unterlagen:
+      python3 werkzeuge/geraete.py
+  Unterlagen neu erzeugen oder ergänzen (alle etwa 25 Sekunden):
+      python3 werkzeuge/unterlagen.py <Fotoordner> [Kürzel …]
+  Leitlinien oder Steckbriefe ausgetauscht:
+      python3 werkzeuge/aushaenge.py <Fotoordner>
+  Möbel, Wände oder Lampen in plan.js geändert (Licht neu, etwa 25 Sekunden):
+      node werkzeuge/licht.mjs
+  Schrank neu fotografiert: Punkte in werkzeuge/schrank_messpunkte.py anpassen
+      python3 werkzeuge/schrank_kamera.py <Fotoordner>
+      danach auch die Lehrmittel neu ausschneiden (nächster Punkt)
+  Lehrmittel umbenannt, ergänzt oder neu fotografiert (alle etwa 20 Sekunden):
+      python3 werkzeuge/lehrmittel.py <Fotoordner> [Fotonummern …]
+      mit --pruefbild <Ordner> entstehen Bilder zum Nachsehen der Umrisse
+  Plakate, Aussicht, Holz, Beton, Kabelwand (ohne Namen: alle):
+      python3 werkzeuge/texturen.py <Fotoordner> [beton kabelwand …]
+  Weitere Fotos für die Fotoansicht:
+      python3 werkzeuge/zusatzfotos.py <Fotoordner>
+  Nach geänderten Bildern in sw.js die Nummer von LAGER erhöhen, sonst zeigen
+  Browser die alten Bilder.
+  Die Python-Programme brauchen numpy, opencv, Pillow und ImageMagick.
+
+Ausblick
+--------
+  1. Weitere Versuche. Die Rollenfahrbahn hat schon Funktion, fünf weitere Geräte
+     haben ein Modell, aber noch keine Funktion. Die Deckenterminals liefern Strom.
+  2. Escape-Room: Ergebnis -> Zahlenschloss -> Schlüssel. Ein Messwert der Fahrbahn
+     (etwa die Beschleunigung) eignet sich, das Schloss muss wegen der Streuung
+     einen kleinen Bereich annehmen. Türen haben dafür in
+     js/bau.js schon einen Zustand (offen, soll); "abgeschlossen" käme hinzu.
+
+Veröffentlichung
+----------------
+Repository: devlxf/physikapps-rundgang, Zweig main, GitHub Pages aus dem
+Hauptordner. Adresse: https://www.alexander-ferling.de/physikapps-rundgang/
+Die Kachel dazu steht auf /editor (Repository devlxf.github.io).
+Suchmaschinen sollen den Rundgang nicht aufnehmen (noindex in index.html).
+Nach geänderten Bildern in sw.js die Nummer hinter "rundgang-" erhöhen, sonst
+zeigen Browser die alten.
+Die Geräteunterlagen (Ordner unterlagen/) dürfen nie mit hochgeladen werden
+(Urheberrecht); sie stehen in .gitignore.

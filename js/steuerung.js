@@ -1,0 +1,72 @@
+// Gehen, Umsehen, Anstoßen. Tastatur und Maus, Finger, Spielregler.
+import { RAEUME, OEFFNUNGEN, TREPPENLOCH, koerper, raumBei } from './plan.js';
+import { tueren, aufzug } from './bau.js';
+import { moebel, schiebt, drehe } from './beweglich.js';
+import { sperren } from './terminals.js';
+
+export const AUGE = 1.65, KOERPER = .24;
+const TASTEN = { KeyW: 'v', ArrowUp: 'v', KeyS: 'r', ArrowDown: 'r', KeyA: 'l', KeyD: 'e', ArrowLeft: 'dl', ArrowRight: 'dr', ShiftLeft: 'lauf', ShiftRight: 'lauf' };
+const klemm = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// ---------------------------------------------------------------- Wo darf man stehen?
+const hindernisse = koerper().filter(k => !k.frei && k.y0 < 1.55 && k.y1 > .25);
+hindernisse.push({ raum: 'TREPPE', x0: TREPPENLOCH.x0 - .05, x1: TREPPENLOCH.x1 + .1, z0: TREPPENLOCH.z0 - .05, z1: TREPPENLOCH.z1 }, { raum: 'TREPPE', x0: 15.7, x1: 17.1, z0: 10.89, z1: 10.95 }, { raum: 'TREPPE', x0: 15.5, x1: 15.8, z0: 12.63, z1: 12.93 }, { raum: 'FLUR', x0: 15.5, x1: 15.8, z0: 12.63, z1: 12.93 });
+const drin = (r, x, z, d) => x >= r.x0 + d && x <= r.x1 - d && z >= r.z0 + d && z <= r.z1 - d;
+export function durchgang(o, x, z) {
+  const rand = o.typ === 'tuer' ? .05 + KOERPER * .75 : KOERPER, [q, l] = o.wand === 'x' ? [x, z] : [z, x];
+  return q >= o.von - .35 && q <= o.bis + .35 && l >= o.a + rand && l <= o.b - rand;
+}
+export function begehbar(x, z) {
+  let ok = false; for (const n in RAEUME) if (drin(RAEUME[n], x, z, KOERPER)) { ok = true; break; }
+  if (!ok) for (const o of OEFFNUNGEN) { if (o.typ === 'offen' && durchgang(o, x, z)) ok = true; else if (o.id === 'GW' && durchgang({ ...o, a: 10.95 }, x, z)) ok = true; else if (o.typ === 'aufzug' && x > o.a + .2 && x < o.b - .2 && z < 18.3 && z > (aufzug.offen > .7 ? 16 : 16.9)) ok = true; }
+  if (!ok) ok = tueren.some(t => t.offen > .45 && durchgang(t, x, z));
+  if (!ok) return false;
+  const r = KOERPER * .85; for (const h of hindernisse) { const dx = x - klemm(x, h.x0, h.x1), dz = z - klemm(z, h.z0, h.z1); if (dx * dx + dz * dz < r * r) return false; }
+  for (const t of moebel) if (t !== schiebt && !t.geist && Math.abs(t.x - x) < 2 && Math.abs(t.z - z) < 2) { const [u, v] = drehe(x - t.x, z - t.z, -t.w), dx = u - klemm(u, -t.b / 2, t.b / 2), dz = v - klemm(v, -t.t / 2, t.t / 2); if (dx * dx + dz * dz < (t.nah || r) ** 2) return false; }
+  return true;
+}
+
+export class Steuerung {
+  constructor(flaeche, kamera) {
+    Object.assign(this, { flaeche, kamera, x: 0, z: 0, gier: 0, neig: 0, vx: 0, vz: 0, taste: {}, knueppel: null, empf: 1, aktiv: false, halt: false, tippen: null, last: null, weg: 0, geht: 0, auge: AUGE, stufe: 0, gefangen: false, pause: false, ohneFang: !matchMedia('(pointer: fine)').matches || !flaeche.requestPointerLock });
+    kamera.rotation.order = 'YXZ';
+    addEventListener('keydown', e => { if (!this.aktiv || e.ctrlKey || e.metaKey || e.altKey) return; const t = TASTEN[e.code]; if (!t) return; e.preventDefault(); if (this.pause) { if (!e.repeat) this.fange(); return; } this.taste[t] = 1; });
+    addEventListener('keyup', e => { const t = TASTEN[e.code]; if (t) this.taste[t] = 0; }); addEventListener('blur', () => { this.taste = {}; });
+    // Maus: gefangen, sonst Ziehen mit gedrückter Taste. Finger: links gehen, rechts umsehen.
+    const zeiger = new Map(); this.zeiger = zeiger;
+    flaeche.addEventListener('pointerdown', e => {
+      if (!this.aktiv) return; flaeche.setPointerCapture?.(e.pointerId); const p = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), weg: 0, art: e.pointerType, geh: e.pointerType === 'touch' && e.clientX < innerWidth * .42 && e.clientY > innerHeight * .3 && ![...zeiger.values()].some(q => q.geh) };
+      zeiger.set(e.pointerId, p); if (p.geh) this.beiKnueppel?.(p, 0, 0);
+    });
+    flaeche.addEventListener('pointermove', e => {
+      if (!this.aktiv || this.pause) return; if (this.gefangen && e.pointerType !== 'touch') { if (performance.now() - this.seitFang > 80 && Math.abs(e.movementX) + Math.abs(e.movementY) < 500) this.schau(e.movementX, e.movementY, .0021); return; } // manche Browser melden beim Einfangen einen Riesensprung
+      const p = zeiger.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.weg += Math.abs(dx) + Math.abs(dy);
+      if (p.geh) { let a = (p.x - p.x0) / 55, b = (p.y - p.y0) / 55; const l = Math.hypot(a, b); if (l > 1) { a /= l; b /= l; } this.knueppel = l > .12 ? [a, b] : null; this.beiKnueppel?.(p, a, b); } else this.schau(-dx, -dy, p.art === 'touch' ? .0052 : .0034);
+    });
+    const ende = e => { const p = zeiger.get(e.pointerId); if (!p) return; zeiger.delete(e.pointerId); if (p.geh) { this.knueppel = null; this.beiKnueppel?.(null); } if (e.type === 'pointerup' && p.weg < 9 && performance.now() - p.t < 450) this.beiTipp?.(e.clientX, e.clientY, p.art); };
+    flaeche.addEventListener('pointerup', ende); flaeche.addEventListener('pointercancel', ende);
+    document.addEventListener('pointerlockchange', () => { this.gefangen = document.pointerLockElement === flaeche; this.zeiger.clear(); this.taste = {}; if (this.gefangen) { this.seitFang = performance.now(); this.jeGefangen = true; this.versuch = 0; if (!this.aktiv) { document.exitPointerLock(); return; } this.setzePause(false); } else if (this.aktiv) this.setzePause(true); });
+    document.addEventListener('pointerlockerror', () => this.nochmal());
+  }
+  // Maus einfangen. Direkt nach Esc weist der Browser das gut eine Sekunde lang ab: dann in kurzen
+  // Abständen noch einmal versuchen. Bis es klappt, ist Pause, damit sich nichts halb bedienen lässt.
+  fange() { if (this.ohneFang || this.gefangen || !this.aktiv) return; this.setzePause(true); clearTimeout(this.uhr); this.versuch = 1; this.greifeMaus(); }
+  greifeMaus() { try { this.flaeche.requestPointerLock()?.catch?.(() => this.nochmal()); } catch { this.nochmal(); } }
+  nochmal() { // Fehler kommen je nach Browser als Ereignis, als Versprechen oder beides
+    if (!this.versuch || this.gefangen) return; clearTimeout(this.uhr);
+    this.uhr = setTimeout(() => { if (this.gefangen || !this.aktiv) return; if (this.versuch++ < (this.jeGefangen ? 6 : 2)) this.greifeMaus(); else { this.versuch = 0; if (!this.jeGefangen) { this.ohneFang = true; this.setzePause(false); } } }, 300); // ging noch nie: dann eben mit Ziehen
+  }
+  setzePause(an) { if (this.ohneFang) an = false; if (this.pause === an) return; this.pause = an; this.taste = {}; this.knueppel = null; this.beiPause?.(an); }
+  schau(dx, dy, k) { if (this.halt) return; // halt: es wird gerade ein Lehrmittel angesehen
+    this.gier -= dx * k * this.empf; this.neig = klemm(this.neig - dy * k * this.empf, -1.45, 1.45); }
+  setze(x, z, gier = this.gier, neig = 0) { this.last?.lass(); Object.assign(this, { x, z, gier, neig, vx: 0, vz: 0 }); this.schritt(0); }
+  get raum() { return raumBei(this.x, this.z); }
+  schritt(dt) {
+    const t = this.aktiv && !this.halt && !this.pause ? this.taste : {}; let v = (t.v || 0) - (t.r || 0), q = (t.e || 0) - (t.l || 0); this.gier += ((t.dl || 0) - (t.dr || 0)) * dt * 1.9; if (this.knueppel && !this.halt) { q += this.knueppel[0]; v -= this.knueppel[1]; }
+    const l = Math.hypot(v, q); if (l > 1) { v /= l; q /= l; } const tempo = this.last ? this.last.tempo : t.lauf ? 4.2 : 2.1, s = Math.sin(this.gier), c = Math.cos(this.gier), zx = (-s * v + c * q) * tempo, zz = (-c * v - s * q) * tempo, k = 1 - Math.exp(-dt * 11);
+    this.vx += (zx - this.vx) * k; this.vz += (zz - this.vz) * k; const dx = this.vx * dt, dz = this.vz * dt, n = Math.ceil(Math.hypot(dx, dz) / .05); const x0 = this.x, z0 = this.z, last = this.last, frei = (x, z) => !sperren.some(f => f(x, z)), drunter = !frei(x0, z0), geht = (x, z) => begehbar(x, z) && (drunter || frei(x, z)) && (!last || last.passt(x, z)); // last: ein Möbel wird geschoben
+    for (let i = 0; i < n; i++) { const a = this.x + dx / n, b = this.z + dz / n; if (geht(a, b)) { this.x = a; this.z = b; } else if (Math.abs(dx) > Math.abs(dz) ? geht(a, this.z) : !geht(this.x, b) && geht(a, this.z)) this.x = a; else if (geht(this.x, b)) this.z = b; else { this.vx *= .5; this.vz *= .5; break; } } last?.folge(dt);
+    const g = Math.hypot(this.x - x0, this.z - z0); this.weg += g; this.geht = dt ? this.geht * .9 + .1 * Math.min(1, g / dt / 2) || 0 : 0;
+    this.auge += (AUGE + this.stufe - this.auge) * (dt ? 1 - Math.exp(-dt * 4) : 0); this.kamera.position.set(this.x, this.auge + Math.sin(this.weg * 8.4) * .011 * this.geht, this.z); this.kamera.rotation.set(this.neig, this.gier, 0);
+  }
+}

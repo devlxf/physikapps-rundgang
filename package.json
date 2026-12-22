@@ -1,0 +1,1 @@
+{ "name": "physikapps-rundgang", "private": true, "type": "module", "license": "GPL-3.0-only", "scripts": { "start": "python3 -m http.server 8317", "licht": "node werkzeuge/licht.mjs" } }
