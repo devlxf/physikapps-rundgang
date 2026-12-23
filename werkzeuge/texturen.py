@@ -21,7 +21,6 @@ A['entdecke'] = ('Flur/123008', [(56.1,37.0),(67.7,36.4),(68.2,59.4),(56.6,60.2)
 A['spass'] = ('Flur/123003', [(32.5,33.8),(38.9,33.8),(38.9,45.4),(32.6,45.4)], (362, 512), P)
 A['sport'] = ('Flur/123003', [(46,34.1),(52.1,34.2),(52.1,45.6),(46,45.5)], (362, 512), P)
 A['fluchtplan'] = ('Flur/123003', [(60,34.7),(65.9,34.7),(65.9,40.3),(60,40.2)], (420, 300), P)
-A['nische'] = ('Flur/123003', [(60.2,44.4),(65.0,44.4),(64.8,61.7),(60.2,61.7)], (256, 700), P)
 A['feuer'] = ('Flur/123003', [(62.0,23.1),(64.05,23.1),(64.05,26.0),(62.0,26.0)], (128, 128), P)
 A['messsysteme'] = ('A313/122009', [(1201,1543),(1819,1510),(1799,1940),(1206,1944)], (900, 620), 'px')
 A['bild314'] = ('A314/121438', [(2398,1398),(2640,1396),(2640,1567),(2397,1564)], (700, 480), 'px')
@@ -47,7 +46,7 @@ def aus(e):
         a *= 225 / np.percentile(a.reshape(-1, 3), 80, axis=0)
     if name == 'holz':                      # Helligkeitsverlauf der Aufnahme herausrechnen
         a = a / cv2.GaussianBlur(a, (0, 0), a.shape[1] / 4) * np.float32([226, 188, 134])
-    if name in ('spass', 'sport', 'fluchtplan', 'nische', 'feuer'): a = np.clip(a * 1.5, 0, 255)
+    if name in ('spass', 'sport', 'fluchtplan', 'feuer'): a = np.clip(a * 1.5, 0, 255)
     sichere(a, name); return name
 
 def entzerre(im, q, W, H):

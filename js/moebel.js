@@ -4,7 +4,10 @@ import * as THREE from 'three';
 import { MOEBEL, BEWEGLICH, RAEUME, SPIEGEL, TERMINALS } from './plan.js';
 import { Sammler, haengen } from './bau.js';
 import { bildmat, zufall, leinwand, texturMat } from './material.js';
-import { experimentiermotor, satschuessel, lochstativ, drehtisch } from './nachbau.js';
+import { feuerloescher } from './feuerloescher.js';
+import { vakuumtisch } from './vakuum.js';
+import { roehrentisch } from './roehre.js';
+import { satschuessel, lochstativ, drehtisch, dokumentenkamera, ELMO } from './nachbau.js';
 
 const PI = Math.PI, r = zufall(42), zw = (a, b) => a + r() * (b - a), aus = l => l[Math.floor(r() * l.length)];
 // gewölbte Platte: Kasten, dessen Ecken von fn(x, y) in z verschoben werden
@@ -66,10 +69,10 @@ const ART = {
     const S = dreh ? -1 : 1, K = (m, b, h, t, x, y, z, rx = 0, ry = 0, rz = 0) => s.kasten(m, b, h, t, S * x, y, -z, -rx, -S * ry, S * rz), Z = (m, r, h, x, y, z, o) => s.zyl(m, r, h, S * x, y, -z, o), R = (m, p, r, n) => s.rohr(m, p.map(([x, y, z]) => [S * x, y, -z]), r, n);
     const y = .77; K('schwarz', .56, .34, .022, -.3, y + .3, -.05, -.08);K('bildschirm', .545, .32, .004, -.3, y + .302, -.063, -.08);K('schwarz', .05, .2, .03, -.3, y + .1, -.02);K('schwarz', .24, .012, .18, -.3, y + .006, -.03);
     K('schwarz', .44, .016, .14, -.3, y + .009, -.27); for (let i = 0; i < 4; i++) K('anthrazit', .42, .006, .02, -.3, y + .019, -.315 + i * .028); s.dazu('schwarz', new THREE.SphereGeometry(.035, 14, 8).scale(.8, .5, 1.3), .32 - S * .3, y + .005, .26);
-    // Dokumentenkamera: Fuß, Säule, waagrechter Arm mit Kopf (Foto 121530)
-    K('hellgrau', .23, .035, .17, .42, y + .018, .12);K('weiss', .035, .4, .045, .46, y + .22, .15);K('weiss', .34, .04, .05, .31, y + .42, .15, 0, 0, .05);Z('weiss', .035, .06, .15, y + .405, .15, { n: 16 });Z('schwarz', .026, .012, .15, y + .37, .15, { n: 16 });
-    K('schwarz', .05, .018, .19, .62, y + .009, -.2, 0, .5, 0);K('schwarz', .045, .016, .15, .72, y + .008, -.17, 0, .3, 0);K('hellgrau', .045, .016, .15, .52, y + .008, -.16, 0, .25, 0);K('schwarz', .1, .04, .13, -.02, y + .02, .1, 0, .3);Z('schwarz', .045, .17, .06, y + .085, .24, { n: 20 });K('papier', .21, .004, .297, .62, y + .002, .14, 0, .2, 0);
-    R('schwarz', [[-.3, y + .05, -.01], [-.42, y + .006, .12], [-.2, y + .006, .22], [.05, y + .006, .16], [.3, y + .01, .13]], .004, 5);
+    // Dokumentenkamera, unter dem Objektiv ein Blatt; das Kabel führt zum Terminal
+    dokumentenkamera(s, S * .44, y, -.17); s.kasten('papier', .21, .001, .297, S * .44 + ELMO.linse, y + .001, -.055, 0, .04);
+    K('schwarz', .05, .018, .19, .62, y + .009, -.27, 0, .5, 0);K('schwarz', .045, .016, .15, .72, y + .008, -.24, 0, .3, 0);K('hellgrau', .045, .016, .15, .52, y + .008, -.22, 0, .25, 0);K('schwarz', .1, .04, .13, -.02, y + .02, .1, 0, .3);Z('schwarz', .045, .17, .06, y + .085, .24, { n: 20 });
+    R('schwarz', [[-.3, y + .05, -.01], [-.42, y + .006, .12], [-.2, y + .006, .22], [.05, y + .006, .16], [.24, y + .006, .29], [.39, y + .01, .3], [.43, y + .024, .262]], .004, 5);
     if (S < 0) { // graue und weiße Steckdosenleiste, Kabelschlaufen, kleiner Rechner. x zählt nun von der Lehrkraft aus nach rechts
       s.kasten('hellgrau', .4, .006, .075, .62, y + .003, -.33).kasten('geraet', .36, .056, .05, .61, y + .033, -.335).kasten('schwarz', .012, .06, .054, .796, y + .034, -.335).kasten('papier', .05, .03, .001, .74, y + .034, -.3095); for (const [x, l] of [[.47, .5], [.53, -.2], [.66, .3], [.72, -.4]]) s.zyl('schwarz', .019, .022, x, y + .072, -.335, { n: 16 }).rohr('schwarz', [[x, y + .082, -.335], [x + l * .06, y + .1, -.34], [x + l * .16, y + .07, -.3 + Math.abs(l) * .05], [x + l * .2, y + .006, -.24], [x - .12, y + .005, -.2]], .0035, 5);
       s.kasten('weiss', .052, .04, .4, .855, y + .021, -.1).kasten('weiss', .036, .036, .036, .855, y + .06, -.24); for (let i = 0; i < 6; i++) s.zyl('hellgrau', .019, .002, .855, y + .0412, -.18 + i * .053, { n: 18 }); s.kasten('schwarz', .13, .034, .13, .52, y + .018, -.13, 0, .2);
@@ -149,14 +152,8 @@ const ART = {
     const y = .752;
     if (belegt === 'kisten') { for (let j = 0; j < 3; j++) for (let i = 0; i < 6 + j % 2; i++) s.kasten('schwarz', .21, .02, .3, -.55 + j * .24, y + .011 + i * .023, -.1, 0, zw(-.03, .03)); s.kasten('karton', .34, .008, .24, .42, y + .004, .1); for (const [bx, bz, x, z] of [[.34, .01, .42, -.02], [.34, .01, .42, .22], [.01, .24, .25, .1], [.01, .24, .59, .1]]) s.kasten('karton', bx, .07, bz, x, y + .035, z); for (let i = 0; i < 7; i++) s.kasten('schwarz', .012, .1, .17, .29 + i * .042, y + .055, .1, 0, 0, -.35); s.kasten('karton', .36, .24, .3, -.4, .45, 0).kasten('schwarz', .3, .06, .32, .3, .36, 0); }
     if (belegt === 'drehteller') drehtisch(s, y); // alles, was sich dort bewegt, steht in drehscheibe.js
-    if (belegt === 'kartons') { s.kasten('karton', .42, .34, .34, -.5, .5, 0).kasten('hellgrau', .4, .02, .3, .1, .336, 0).kasten('schwarz', .38, .05, .28, .1, .37, 0).kasten('papier', .3, .1, .22, .5, .38, 0).kasten('karton', .3, .16, .2, -.5, y + .08, .12, 0, .1).kasten('schwarz', .3, .014, .22, -.05, y + .007, .05, 0, .2).kasten('hellgrau', .26, .05, .2, .35, y + .025, -.1).kasten('papier', .21, .004, .3, .6, y + .002, .1, 0, .3); }
-    if (belegt === 'vakuum') { // Vakuumpumpe mit Rezipient (Foto 121959)
-      s.kasten('alu', b, .035, .03, 0, .735, t / 2 + .012); s.zyl('hellgrau', .072, .18, -.52, y + .1, 0, { rz: PI / 2, n: 24 }).zyl('schwarz', .068, .02, -.615, y + .1, 0, { rz: PI / 2, n: 24 }).kasten('pumpe', .2, .17, .16, -.34, y + .1, 0).kasten('metall', .16, .13, .13, -.18, y + .07, 0).kasten('pumpe', .42, .02, .15, -.36, y + .012, 0); for (let i = 0; i < 8; i++) s.kasten('hellgrau', .006, .14, .14, -.25 + i * .02, y + .075, 0); s.zyl('schwarz', .045, .09, -.18, y + .18, 0).zyl('schwarz', .04, .025, -.33, y + .24, .03, { rx: PI / 2 }).zyl('papier', .034, .027, -.33, y + .24, .032, { rx: PI / 2 }).kasten('schwarz', .1, .02, .03, -.42, y + .22, 0);
-      s.zyl('schwarz', .13, .015, .3, y + .05, -.05, { n: 32 }).zyl('schwarz', .06, .045, .3, y + .022, -.05); s.zyl('glocke', .1, .16, .3, y + .14, -.05, { n: 28, offen: true }).dazu('glocke', new THREE.SphereGeometry(.1, 24, 10, 0, 7, 0, PI / 2), .3, y + .22, -.05).zyl('glocke', .018, .04, .3, y + .335, -.05);
-      s.rohr('orange', [[-.3, y + .2, .05], [-.1, y + .12, .22], [.1, y + .014, .28], [.05, y + .014, .1], [.2, y + .02, .04], [.28, y + .03, -.04]], .013, 8).rohr('orange', [[-.4, y + .014, .28], [-.2, y + .014, .2], [-.05, y + .014, .3], [.2, y + .014, .3]], .013, 8).rohr('schwarz', [[-.6, y + .08, 0], [-.7, y + .01, -.15], [-.3, y + .006, -.28], [.1, y + .006, -.22], [.5, y + .006, -.28]], .006, 5);
-      s.kasten('schwarz', .26, .07, .17, .6, y + .035, -.15, 0, .2).kasten('papier', .2, .004, .15, .6, y + .073, -.15, 0, .2).kasten('schwarz', .3, .06, .13, .6, y + .03, .18).kasten('petrol', .28, .03, .1, .6, y + .055, .18).kasten('hellgrau', .22, .02, .14, -.6, y + .01, .27); s.rohr('hellgrau', Array.from({ length: 26 }, (_, i) => [.3 + Math.cos(i * .5) * .14, .34 + i * .0012, Math.sin(i * .5) * .14]), .008, 6);
-    }
-    if (belegt === 'netzteil') { s.kasten('schwarz', .24, .09, .28, -.4, y + .05, 0).kasten('rot', .242, .085, .03, -.4, y + .05, .14).kasten('bildschirm', .08, .03, .004, -.44, y + .065, .157); for (let i = 0; i < 4; i++) s.zyl(['rot', 'blau', 'gelb', 'schwarz'][i], .009, .02, -.36 + i * .028, y + .035, .165, { rx: PI / 2 }); s.kasten('hellgrau', .12, .11, .05, .05, y + .06, -.05).zyl('metall', .06, .02, .18, y + .13, -.05, { rx: PI / 2, n: 24 }).kasten('hellgrau', .16, .03, .1, .1, y + .015, .18).kasten('schwarz', .15, .03, .1, .45, y + .015, .1, 0, .3); for (const m of ['rot', 'blau', 'schwarz']) s.rohr(m, [[-.33, y + .035, .17], [zw(-.25, -.1), y + .008, zw(.2, .28)], [zw(-.05, .1), y + .008, zw(.05, .2)], [.05, y + .06, -.02]], .004, 5); }
+    if (belegt === 'vakuum') vakuumtisch(s); // was sich bewegt, steht in vakuum.js
+    if (belegt === 'netzteil') roehrentisch(s); // Elektronenstrahlröhre, siehe roehre.js
   },
   regal(s, { b, t }) {
     for (const v of [-1, 1]) s.kasten('weiss', .022, 2.08, t, v * (b / 2 - .011), 1.04, -t / 2 + .21); const h = [.06, .42, .78, 1.13, 1.48]; for (const y of h) s.kasten('weiss', b - .04, .022, t - .02, 0, y, 0); s.kasten('weiss', b, 2.05, .01, 0, 1.03, t / 2 - .005); s.kasten('weiss', b, .3, .02, 0, .2, -t / 2 + .02);
@@ -181,7 +178,7 @@ const ART = {
     for (const z of [-.2, .2]) { s.kasten('alu', .062, 2.62, .024, 0, 1.32, z).kasten('schwarz', .066, .04, .03, 0, .02, z).rohr('schwarz', [[-.01, 2.62, z], [-.02, 2.7, z], [-.07, 2.72, z], [-.1, 2.66, z]], .012, 7); for (let i = 0; i < 9; i++) s.kasten('schwarz', .03, .022, .026, 0, .3 + i * .27, z); }
     for (let i = 0; i < 9; i++) s.kasten('alu', .034, .026, .38, 0, .3 + i * .27, 0); s.kasten('blau', .064, .34, .002, 0, 1.95, .213).kasten('blau', .002, .34, .02, .032, 1.95, .2).kasten('papier', .002, .22, .01, .0335, 1.95, .2);
   },
-  loescher(s) { s.zyl('rot', .075, .42, 0, .56, 0, { n: 20 }).dazu('rot', new THREE.SphereGeometry(.075, 18, 8, 0, 7, 0, PI / 2), 0, .77, 0).zyl('schwarz', .025, .06, 0, .87, 0).kasten('schwarz', .03, .02, .14, 0, .91, .03).rohr('schwarz', [[0, .87, 0], [.08, .84, .02], [.1, .6, .02], [.09, .42, .02]], .011, 7).kasten('papier', .1, .16, .002, 0, .58, .0755); },
+  loescher(s) { feuerloescher(s, 0, .33, 0); },
   medienzelle(s, { b, t, belegt }) {
     s.kasten('kante', b, .92, t, 0, .46, 0).kasten('platte', b + .02, .03, t + .06, 0, .935, 0).kasten('kante', b + .024, .02, t + .064, 0, .912, 0);
     for (const v of [-1, 1]) for (const q of [-1, 1]) { s.kasten('weiss', b / 2 - .06, .16, .01, q * b / 4, .81, v * (t / 2 + .003)).kasten('weiss', b / 2 - .06, .5, .01, q * b / 4, .42, v * (t / 2 + .003)); for (let i = 0; i < 4; i++) s.kasten('papier', .075, .075, .012, q * b / 4 - .16 + i * .085, .81, v * (t / 2 + .01)).zyl('hellgrau', .024, .004, q * b / 4 - .16 + i * .085, .81, v * (t / 2 + .017), { rx: PI / 2 }); s.kasten('schwarz', .05, .05, .012, q * b / 4 + .22, .81, v * (t / 2 + .01)); }
@@ -255,8 +252,8 @@ const ART = {
     const y = 2.06, B = s.basis.clone(), bei = (x, Y, z, f, w = 0, kipp = 0) => { s.basis = B.clone().multiply(new THREE.Matrix4().makeRotationY(w).setPosition(x, y + Y, z)).multiply(new THREE.Matrix4().makeRotationX(kipp)); f(); s.basis = B; };
     bei(-4.98, .15, .1, () => lochstativ(s), .12); s.kasten('schwarz', .13, .035, .16, -4.12, y + .018, .1).kasten('schwarz', 1.1, .012, .1, -2.95, y + .006, .12, 0, .03).kasten('dunkelblech', 1.0, .01, .05, -2.9, y + .017, .1, 0, -.02).kasten('schwarz', .05, .03, .05, -3.2, y + .03, .1);
     s.kasten('klarweiss', .86, .006, .4, -1.75, y + .003, 0); for (const v of [-1, 1]) s.kasten('klarweiss', .86, .19, .006, -1.75, y + .098, v * .2).kasten('klarweiss', .006, .19, .4, -1.75 + v * .43, y + .098, 0); s.kasten('klarweiss', .89, .012, .43, -1.75, y + .196, 0);
-    // Experimentiermotor treibt über einen Riemen den kleinen Generator, daneben zwei schwarze Zylinder
-    s.kasten('dunkelholz', 1.02, .016, .24, -.38, y + .008, .09); bei(-.7, .016, .08, () => experimentiermotor(s)); for (const x of [0, .085]) s.zyl('schwarz', .023, .085, x, y + .06, .13, { n: 28 }).zyl('schwarz', .03, .004, x, y + .018, .13, { n: 28 });
+    // zwei schwarze Zylinder auf ihrer Leiste; links davon steht der Experimentiermotor (motor.js)
+    s.kasten('schwarz', .22, .016, .09, .045, y + .008, .13); for (const x of [0, .085]) s.zyl('schwarz', .023, .085, x, y + .06, .13, { n: 28 }).zyl('schwarz', .03, .004, x, y + .018, .13, { n: 28 });
     { const x = .74, h = .38; s.kasten('eisen', .44, .014, .1, x, y + .007, .1).zyl('eisen', .005, h, x, y + h / 2, .1).kasten('eisen', .3, .007, .007, x, y + h - .012, .1, 0, 0, -.1).kasten('eisen', .012, .05, .006, x, y + h + .01, .1); // Balkenwaage: Schalen hängen an Drahtbügeln
       for (const v of [-1, 1]) { const X = x + v * .145, Y = y + h - .012 - v * .0145, u = Y - .28; s.rohr('eisen', [[X - .055, u, .1], [X - .055, u + .19, .1], [X - .035, u + .235, .1], [X, u + .25, .1], [X + .035, u + .235, .1], [X + .055, u + .19, .1], [X + .055, u, .1]], .0016, 5).zyl('eisen', .0012, .034, X, u + .265, .1, { n: 5 }).zyl('eisen', .062, .006, X, u, .1, { n: 28 }); } }
     s.kasten('schwarz', .035, .13, .13, 1.27, y + .066, .1).kasten('papier', .05, .12, .12, 1.225, y + .06, .1).kasten('schwarz', .16, .008, .16, 1.28, y + .138, .1, 0, 0, .1);

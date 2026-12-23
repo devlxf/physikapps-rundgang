@@ -18,6 +18,8 @@ const liegt = { rx: -PI / 2 }, quer = { rz: PI / 2 }, tief = { rx: PI / 2 };
 const schrift = (g, t, x, y, px, f = '#16181b', dick = 600, wo = 'center') => { g.fillStyle = f; g.font = `${dick} ${px}px system-ui, Arial, sans-serif`; g.textAlign = wo; g.textBaseline = 'middle'; g.fillText(t, x, y); };
 const strich = (g, x, y, X, Y) => { g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); };
 
+let fleck = null; const lichtfleck = () => fleck ||= (() => { const t = leinwand(128, 128, g => { const v = g.createRadialGradient(64, 64, 2, 64, 64, 64); for (const [o, a] of [[0, 1], [.35, .5], [.7, .13], [1, 0]]) v.addColorStop(o, `rgba(255,255,255,${a})`); g.fillStyle = v; g.fillRect(0, 0, 128, 128); }); return t; })(); // weicher runder Schein
+
 // ---------------------------------------------------------------- Bausteine
 const rundfuss = (s, x = 0, z = 0, r = .045) => { s.zyl('hammer', r, .016, x, .008, z, { r2: r * .96, n: 32 }).zyl('hammer', r * .7, .008, x, .02, z, { r2: r * .3, n: 32 }).zyl('hammer', .011, .05, x, .045, z, { n: 20 }).zyl('schwarz', .004, .02, x + .018, .055, z, { ...quer, n: 10 }).zyl('schwarz', .009, .008, x + .03, .055, z, { ...quer, n: 16 }); };
 const klemme = (s, f, x, y, z, o = {}) => s.zyl(f, .0045, .016, x, y, z, { n: 12, ...o }).zyl('metall', .0022, .02, x, y, z, { n: 8, ...o });
@@ -253,16 +255,6 @@ neueMaterialien({
   hammerschlag: { color: '#8f978f', roughness: .5, metalness: .35 }, tuerkis: { color: '#8fc4b8', roughness: .45 }, satweiss: { color: '#cdd0cf', roughness: .38, metalness: .1, side: THREE.DoubleSide },
   satlogo: flaeche(512, 512, null, (g, b) => { g.fillStyle = '#b0302c'; g.translate(b / 2, b / 2); for (const [t, w0] of [['KATHREIN', -1.25], ['KATHREIN', 1.89]]) [...t].forEach((z, i) => { g.save(); g.rotate(w0 + i * .36); schrift(g, z, 0, -205, 74, '#b0302c', 900); g.restore(); }); g.save(); g.transform(1, 0, -.2, 1, 0, 0); schrift(g, 'SatAn', 30, 6, 142, '#b0302c', 900); g.restore(); }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: .5 }),
 });
-export function experimentiermotor(s) { // PHYWE-Experimentiermotor: Winkelplatte, Lagerring, blaue Polschuhe, gewickelter Anker, Bürsten; Riemen zum kleinen Generator
-  const y = .165, polschuh = () => { const f = new THREE.Shape(); f.moveTo(-.056, .016); f.lineTo(-.014, .098); f.absarc(0, .094, .0145, PI - .28, .28, true); f.lineTo(.056, .016); f.lineTo(.0455, .013); f.absarc(0, 0, .0473, .28, PI - .28, false); return new THREE.ExtrudeGeometry(f, { depth: .026, bevelEnabled: true, bevelSize: .001, bevelThickness: .001, bevelSegments: 1, curveSegments: 20 }); };
-  s.kasten('hammerschlag', .25, .014, .19, 0, .007, 0).kasten('hammerschlag', .25, .29, .014, 0, .159, -.088); for (const v of seiten) { for (const Y of [.27, .055]) { s.kasten('metall', .014, .038, .003, v * .108, Y, -.0795); for (const d of seiten) s.zyl('schwarz', .0036, .004, v * .108, Y + d * .01, -.078, { ...tief, n: 12 }); } s.zyl('schwarz', .017, .001, v * .045, .04, -.0805, { ...tief, n: 24 }); }
-  s.zyl('chrom', .1, .012, 0, y, -.075, { ...tief, n: 64 }); for (const i of reihe(12)) { const a = i * PI / 6 + .26; s.zyl(i % 3 ? 'schwarz' : 'metall', i % 3 ? .0028 : .007, .002, cos(a) * .083, y + sin(a) * .083, -.068, { ...tief, n: 14 }); } s.zyl('blaulack', .062, .01, 0, y, -.064, { ...tief, n: 48 });
-  for (const v of seiten) { s.dazu('blaulack', polschuh(), 0, y, -.058, 0, 0, v > 0 ? 0 : PI).zyl('metall', .0085, .007, 0, y + v * .088, -.028, { ...tief, n: 6 }); s.kasten('tuerkis', .07, .008, .034, 0, y + v * .037, -.042).kasten('wicklung', .052, .026, .038, 0, y + v * .02, -.042).kasten('tuerkis', .0045, .016, .038, v * .034, y, -.042); }
-  s.kasten('tuerkis', .062, .012, .03, 0, y, -.042).zyl('alublank', .019, .008, 0, y, -.02, { ...tief, n: 32 }); for (const i of reihe(5)) s.zyl(i % 2 ? 'schwarz' : 'kupfer', .0128, i % 2 ? .003 : .0062, 0, y, -.012 + i * .0048, { ...tief, n: 30 }); s.zyl('papier', .0125, .004, 0, y, .013, { ...tief, n: 30 }).zyl('metall', .004, .07, 0, y, .03, { ...tief, n: 16 }).zyl('schwarz', .0145, .009, 0, y, .05, { ...tief, n: 26 });
-  ring(s, 'alu', .0185, .0032, 0, y, .004, 0, 0, 0, PI * 1.2); for (const v of seiten) s.kasten('alu', .015, .013, .015, v * .0255, y - .006, .004); s.kasten('schwarz', .009, .026, .012, .005, y + .026, .002, 0, 0, -.12).rohr('papier', [[.006, y + .038, .002], [.012, y + .06, .0], [.05, y + .075, -.02], [.09, y + .1, -.06], [.1, y + .12, -.078]], .0022, 6);
-  const X = .39, Y = .068; s.kasten('hammerschlag', .1, .012, .1, X, .006, 0).kasten('klarweiss', .012, .07, .05, X - .036, .046, -.02).kasten('klarweiss', .012, .07, .05, X + .036, .046, -.02).zyl('wicklung', .024, .04, X, Y, -.02, { ...tief, n: 28 }).zyl('metall', .003, .11, X, Y, .008, { ...tief, n: 12 }).zyl('acryl', .034, .006, X, Y, .05, { ...tief, n: 36 }).zyl('schwarz', .008, .01, X, Y, .05, { ...tief, n: 18 }).kasten('kernblau', .014, .012, .012, X, .018, .03);
-  for (const [r1, r2] of [[.0145, .034], [-.0145, -.034]]) s.rohr('schwarz', [[0, y + r1, .05], [X, Y + r2, .05]], .0016, 6, false);
-}
 export function satschuessel(s) { // Offsetspiegel, 90 cm; die hohle Seite zeigt in den Raum
   const R = .45, tiefe = r => r * r * .42; s.dazu('satweiss', new THREE.LatheGeometry(reihe(25).map(i => V2(Math.max(1e-4, i / 24 * R), tiefe(i / 24 * R))), 72).rotateX(PI / 2).scale(.97, 1.04, 1), 0, R * 1.04, 0); s.dazu('satweiss', new THREE.TorusGeometry(R, .008, 8, 90).scale(.97, 1.04, 1), 0, R * 1.04, tiefe(R)); s.dazu('satlogo', new THREE.PlaneGeometry(.3, .3), 0, R * 1.08, .012);
   for (const v of seiten) s.zyl('metall', .006, .006, v * .05, .16, .055, { ...tief, n: 12 });
@@ -277,7 +269,8 @@ export function lochstativ(s) { // schwarzer Dreibeinfuß aus gelochtem Guss, ho
 export const DREHTISCH = { x: .42, hoehe: .272, dick: .02, feld: [-.13, .092, .2125], quader: [[-.13, .09, .31, .26, .17], [-.04, -.2, .4, .17, .165], [.42, 0, .09, .08, .2], [.2, -.03, .08, .09, .1]] }; // Achse, Scheibenoberkante, Mitte der Frontplatte, Hindernisse [x, z, b, t, Höhe]
 neueMaterialien({ gummirot: { color: '#b8362b', roughness: .82 } });
 export function drehstopfen(s) { s.zyl('gummirot', .0158, .036, 0, .018, 0, { r2: .0195, n: 28 }).zyl('gummirot', .0195, .003, 0, .0375, 0, { r2: .0188, n: 28 }); for (const v of seiten) s.zyl('schwarz', .0032, .0006, v * .0075, .0393, 0, { n: 10 }); } // zwei Bohrungen
-export function drehplatte(s) { const { dick } = DREHTISCH; s.zyl('leiste', .2, dick - .002, 0, -dick / 2, 0, { n: 72 }).zyl('dunkelholz', .2004, .003, 0, -dick * .36, 0, { n: 72, offen: true }).zyl('dunkelholz', .2004, .003, 0, -dick * .7, 0, { n: 72, offen: true }).zyl('metall', .009, .002, 0, .001, 0, { n: 20 }).zyl('metall', .0035, .02, 0, .009, 0, { n: 12 }).zyl('metall', .0065, .009, 0, .0065, 0, { n: 14 }); for (const v of seiten) s.kasten('metall', .016, .013, .003, v * .0125, .012, 0, 0, 0, v * .45); } // Flügelmutter
+export function drehplatte(s) { const { dick } = DREHTISCH; s.zyl('leiste', .2, dick - .002, 0, -dick / 2, 0, { n: 72 }).zyl('dunkelholz', .2004, .003, 0, -dick * .36, 0, { n: 72, offen: true }).zyl('dunkelholz', .2004, .003, 0, -dick * .7, 0, { n: 72, offen: true }).zyl('metall', .009, .002, 0, .001, 0, { n: 20 }).zyl('metall', .0035, .02, 0, .009, 0, { n: 12 }).zyl('metall', .0065, .009, 0, .0065, 0, { n: 14 }); for (const v of seiten) s.kasten('metall', .016, .013, .003, v * .0125, .012, 0, 0, 0, v * .45); // Flügelmutter
+  s.zyl('blau', .013, .0008, -.172, .0002, 0, { n: 32 }).kasten('blau', .0012, dick - .002, .022, -.2, -dick / 2, 0); } // Markierung zum Mitzählen: Klebepunkt und Strich am Rand
 export function drehtisch(s, y) {
   const { x: X, hoehe, dick } = DREHTISCH, K = .672;
   // Tischklemme an der Stirnseite, Stativstange, Kreuzmuffe, Querstange zum Motor
@@ -299,6 +292,8 @@ export function drehtisch(s, y) {
   const u = y - .424; s.kasten('metall', .42, .008, .022, -.2, u + .012, .06, 0, .12).kasten('schwarz', .03, .02, .12, -.38, u + .012, .02, 0, .12).kasten('schwarz', .034, .024, .12, -.12, u + .014, -.01, 0, .12).zyl('metall', .006, .2, -.2, u + .016, -.045, { rz: PI / 2, ry: .12, n: 12 }).zyl('schwarzrot', .015, .1, -.32, u + .018, -.03, { rz: PI / 2, ry: .12, n: 14 }).rohr('weiss', reihe(16).map(i => [.12 + cos(i * .8) * .11, u + .006 + i * .0006, .1 + sin(i * .8) * .1]), .0036, 5);
 }
 
+export { kugel, ring, drehteil, faden, rund, bild, liegt, quer, tief, schrift, strich, flaeche, lichtfleck, seiten, reihe }; // für Nachbauten in eigenen Dateien
+
 // ---------------------------------------------------------------- Verzeichnis
 const mit = (fn, o) => (s, stufe) => fn(s, stufe, o);
 export const NACHBAUTEN = {
@@ -312,3 +307,27 @@ export const NACHBAUTEN = {
 };
 Object.assign(NACHBAUTEN, { bogenlampe: { baue: bogenlampe }, membranpumpe: { baue: membranpumpe }, stoppuhr: { baue: stoppuhr }, bahnhofsuhr: { baue: bahnhofsuhr }, drehspiegel: { baue: drehspiegel }, drehwaageAlt: { baue: drehwaageAlt }, spektralroehren: { baue: spektralroehren }, morsetasten: { baue: morsetasten }, foehn: { baue: foehn }, dampfmaschine: { baue: dampfmaschine }, wagenGrau: { baue: mit(schwungwagen, { m: 'grau' }) }, wagenRot: { baue: mit(schwungwagen, { m: 'rot' }) }, stativklein: { baue: stativklein }, manometer: { baue: manometer }, haengewaage: { baue: haengewaage }, magnetrollen: { baue: magnetrollen }, lautsprecher: { baue: lautsprecher }, riesenrad: { baue: riesenrad } });
 for (const k in NACHBAUTEN) { const m = NACHBAUTEN[k]; m.schatten = (m.stufen || [0]).map(() => .32); }
+
+// Dokumentenkamera Elmo L-12G auf den Lehrerpulten (Fotos 121525, 120009, 120015). X, Z: Mitte des Sockels, +z zeigt zur
+// Lehrkraft. Der Arm schwingt sich zu ihr hin und hält das Kopfrohr quer, das Objektiv blickt rechts davon auf den Tisch
+neueMaterialien({ elmo: { color: '#efeee9', roughness: .32 }, elmoarm: { color: '#b4b8bb', roughness: .34, metalness: .35 }, linse: { color: '#10131a', roughness: .06, metalness: .4 }, kupfer: { color: '#8a5136', roughness: .25, metalness: .5 } });
+export const ELMO = { linse: .262, vor: .19 }; // Objektiv neben und vor der Sockelmitte: dort liegt, was gezeigt wird
+export function dokumentenkamera(s, X, y, Z) {
+  const block = (m, b, t, h, r, x, u, z, f = .004) => { const F = new THREE.Shape(), B = b / 2 - f, T = t / 2 - f; F.moveTo(-B + r, -T); F.lineTo(B - r, -T); F.absarc(B - r, -T + r, r, -PI / 2, 0); F.lineTo(B, T - r); F.absarc(B - r, T - r, r, 0, PI / 2); F.lineTo(-B + r, T); F.absarc(-B + r, T - r, r, PI / 2, PI); F.lineTo(-B, -T + r); F.absarc(-B + r, -T + r, r, PI, 1.5 * PI); s.dazu(m, new THREE.ExtrudeGeometry(F, { depth: h - 2 * f, bevelThickness: f, bevelSize: f, bevelSegments: 3, curveSegments: 6 }).rotateX(-PI / 2), X + x, y + u + f, Z + z); };
+  const quer2 = { rz: -PI / 2 }, H = .398, V = Z + ELMO.vor;
+  // Sockel: Bedienfeld links, Abdeckung rechts, dazwischen der Fuß des Arms
+  for (const a of seiten) for (const b of seiten) s.zyl('schwarz', .009, .004, X + a * .08, y + .002, Z + b * .065, { n: 14 }); block('elmo', .2, .172, .046, .016, 0, .004, 0); block('hellgrau', .062, .15, .003, .008, -.064, .049, 0, .001); block('hellgrau', .058, .07, .003, .006, .066, .049, .036, .001);
+  s.zyl('elmoarm', .019, .002, X - .064, y + .053, Z - .028, { n: 28 }).zyl('hellgrau', .0075, .003, X - .064, y + .0535, Z - .028, { n: 20 }); for (const [u, v] of [[-.016, .016], [.0, .016], [.016, .016], [-.016, .036], [.0, .036], [.016, .036]]) s.kasten('elmoarm', .011, .002, .009, X - .064 + u, y + .053, Z + v); s.zyl('gruen', .002, .002, X - .064, y + .053, Z + .058, { n: 10 }).kasten('papier', .034, .0006, .02, X + .066, y + .0524, Z + .048).kasten('schwarz', .024, .0002, .003, X + .066, y + .0528, Z + .045);
+  s.kasten('schwarz', .13, .022, .001, X + .01, y + .026, Z - .0862); for (const [u, m] of [[-.035, 'blau'], [-.005, 'alu'], [.025, 'alu'], [.055, 'schwarz']]) s.kasten(m, .017, .009, .002, X + u, y + .026, Z - .0868); // Anschlüsse hinten
+  s.zyl('elmo', .034, .026, X, y + .061, Z + .03, { r2: .023, n: 30 }).kasten('elmo', .044, .05, .03, X, y + .028, Z + .076);
+  // Arm: flaches Profil, unten in einer Muffe, oben waagrecht in das Gelenk am Kopfrohr
+  const bogen = p => new THREE.CatmullRomCurve3(p.map(q => new THREE.Vector3(0, ...q))), flach = (m, p, r, k, n) => s.dazu(m, new THREE.TubeGeometry(bogen(p), n, r, 16).scale(k, 1, 1), X, y, Z);
+  flach('elmoarm', [[.06, .03], [.13, .029], [.21, .036], [.285, .058], [.342, .092], [.378, .13], [H - .003, .166]], .0098, 1.7, 44); flach('hellgrau', [[.066, .03], [.09, .029], [.118, .029]], .0118, 1.72, 6);
+  s.zyl('elmoarm', .0165, .022, X, y + H, V - .031, { ...tief, n: 26 });
+  // Kopfrohr: schwarze Endkappe mit Drehrad, fester Teil, Fuge, drehbarer Teil mit Licht und Objektiv
+  s.zyl('schwarz', .0232, .026, X - .037, y + H, V, { ...quer2, n: 36 }).zyl('schwarz', .0195, .006, X - .053, y + H, V, { rz: PI / 2, r2: .015, n: 30 }).zyl('kupfer', .0125, .002, X - .0565, y + H, V, { ...quer2, n: 26 });
+  s.zyl('elmo', .0238, .15, X + .051, y + H, V, { ...quer2, n: 40 }).zyl('grau', .0232, .0024, X + .1272, y + H, V, { ...quer2, n: 40 }).zyl('elmo', .0238, .142, X + .1994, y + H, V, { ...quer2, r2: .0252, n: 40 }).dazu('elmo', new THREE.SphereGeometry(.0252, 32, 12, 0, 2 * PI, 0, PI / 2).scale(1, .62, 1).rotateZ(-PI / 2), X + .2704, y + H, V);
+  s.kasten('elmoarm', .092, .003, .0006, X + .045, y + H + .006, V + .0231).kasten('schwarz', .014, .0045, .0006, X - .008, y + H - .006, V + .0231).kasten('hellgrau', .012, .004, .008, X + .19, y + H + .0242, V); // Zierstreifen, Schriftzug, Taste
+  const L = X + ELMO.linse; s.kasten('elmo', .056, .014, .026, L - .062, y + H - .0195, V).kasten('papier', .046, .001, .018, L - .062, y + H - .027, V); // Leuchte
+  s.zyl('elmo', .0262, .038, L, y + H - .031, V, { r2: .0215, n: 34 }).zyl('schwarz', .0218, .017, L, y + H - .0585, V, { r2: .0242, n: 34 }).zyl('grau', .0222, .0015, L, y + H - .0505, V, { n: 34 }).zyl('schwarz', .017, .002, L, y + H - .0675, V, { n: 30 }).zyl('linse', .0115, .003, L, y + H - .0684, V, { n: 26 });
+}

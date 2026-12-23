@@ -192,7 +192,7 @@ G['120353'] = """
 1-7 | Reiter der optischen Bank | optischebank
 10 | Zubehör zum Laser | laser
 16 | Experimentierleuchte III PHYWE 08143.00 (Hg-Lampe) | hglampe licht2
-17 | Vorschaltgerät für die Hg-Lampe | hglampe
+17 | Vorschaltgerät zur Experimentierleuchte III | hglampe
 19 | Schülerkasten MEKRUPHY WE 5
 20 | Schülerkasten MEKRUPHY WE 3
 21 | Schülerkasten MEKRUPHY WE 2
@@ -204,6 +204,8 @@ G['120353'] = """
 34 | Glasprisma
 36 | Schale mit Magneten
 38 | Kupferspulen
+40 | Spannungsquelle zur Quecksilberdampflampe (Hallwachs-Versuch) | | quecksilbernetz
+42 | Quecksilberdampflampe (Hallwachs-Versuch) |  | quecksilberlampe
 """
 G['120414'] = """
 0 | Ultraschall-Betriebsgerät PHYWE | schall4
@@ -230,6 +232,7 @@ G['120439'] = """
 0 | Betriebsgerät zum Franck-Hertz-Versuch LEYBOLD | franckhertz
 1 | Franck-Hertz-Röhre LEYBOLD | franckhertz
 4 | Röhrenfassung mit Kabeln
+5 | Zinkplatte im Karton (Hallwachs-Versuch)
 7 | Große Elektronenröhre auf Holzsockel
 8 | Alufolie
 10 | Gasentladungsröhre im Halter | entladung
@@ -291,6 +294,7 @@ G['120703'] = """
 """
 G['120720'] = """
 0,1 | Laborboy LEYBOLD 300 75 | laborboy
+5 | Kiste mit Holzklötzen (Hallwachs-Versuch)
 10 | Kasten mit Stativstäben
 18 | Muffen
 19 | Drehmuffen
@@ -349,11 +353,12 @@ G['122113'] = """
 8 | Leidener Flasche | efeld2
 9 | Faradaykäfig | efeld1
 11 | Plattenkondensator | efeld2 kondensator
-13 | Experimentier-Isolatoren im Holzblock LEYBOLD 512 85 | isolator
+13 | Isolatoren im Holzblock LEYBOLD 512 85 (Hallwachs-Versuch) | isolator
 14 | Kiste mit Reibstäben | efeld1
 18 | Kasten „Reibzeug“ | efeld1
 21 | Kunstharzplatten mit Stromleitern LEYBOLD 442 64 | kunstharz
 22 | Drehgerät mit Scheibe
+27 | Plexiglasscheiben (Hallwachs-Versuch) |  | plexiglas
 """
 G['122134'] = """
 0 | Helmholtz-Spulenpaar PHYWE 06960.00 | fadenstrahl fadenstrahl2 bfeld2 | helmholtz

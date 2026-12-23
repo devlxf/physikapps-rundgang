@@ -5,12 +5,14 @@ Ordner
 ------
   index.html, css/, js/   das Programm
   js/plan.js              DER RAUMPLAN: alle Maße, Türen, Möbel, Schränke, Lampen
-  js/bau.js               Wände, Türen, Fenster, Aufzug, Treppe, Umgebung
+  js/bau.js               Wände, Türen, Fenster, Aufzug, Treppe
+  js/draussen.js          Aussicht aus den Fenstern, Lichthof mit Wendeltreppe, Glasbrücke
+  js/schulansicht.js      die Schule von außen, nur für das Startbild (Bild mit Tiefe)
   js/moebel.js            Bauanleitungen der Möbel
   js/schrank.js           Schränke und ihr Inhalt
   js/lehrmittel.js        Lehrmittel nehmen, ansehen, abstellen, zurücklegen, umbauen
   js/modelle.js           sechs große Geräte mit ihren Aufbaustufen (Taste T)
-  js/nachbau.js           rund 110 weitere nachgebaute Geräte
+  js/nachbau.js           rund 110 weitere nachgebaute Geräte und die Bausteine dafür
   js/beweglich.js         Tische, Stühle, Rolltische schieben, Stühle hochstellen
   js/pult.js              höhenverstellbare Pulte in A314 und A316
   js/tafel.js             Tafeln: verschieben, Kreide, Schwamm
@@ -23,8 +25,17 @@ Ordner
   js/wellenphysik.js      Physik dazu (aus PhysikApps Simulationen übertragen)
   js/wellenplatz.js       Versuchsplatz am Wellenkanal
   js/drehscheibe.js       Drehscheibe mit Stellmotor in A315: Bedienung, fliegende Stopfen
-  js/drehplatz.js         Versuchsplatz an der Drehscheibe: Frequenzregler, Anzeigen
+  js/drehplatz.js         Versuchsplatz an der Drehscheibe: Spannungsregler, Stoppuhr, Tabelle
   js/drehphysik.js        Physik dazu (nur Rechnung, ohne Bild)
+  js/geraeteplatz.js      gemeinsamer Versuchsplatz für einzelne Geräte (die folgenden)
+  js/vakuum.js            Vakuumpumpe mit Glocke in A313
+  js/roehre.js            Elektronenstrahlröhre in A313
+  js/motor.js             Motor mit Handkurbel vom Schrank in A314
+  js/kondensator.js       Laden und Entladen eines Kondensators neben dem Elektronikkoffer
+  js/versuchsaufbau.js    Grundklasse für große Aufbauten aus mehreren Schränken, Kabel zum Terminal
+  js/fadenstrahl.js       Fadenstrahlrohr in Helmholtzspulen: e/m bestimmen
+  js/hallwachs.js         Hallwachs-Versuch mit Quecksilberdampflampe und Elektroskop
+  js/feuerloescher.js     Feuerlöscher und die beiden Nischen im Flur
   js/influenz.js          laufende Influenzmaschine (Taste T: kurbeln)
   js/beamer.js            Beamer und Willkommensbild
   js/strahler.js          Licht von Beamer und Laborleuchten
@@ -168,14 +179,47 @@ Nach Änderungen: node werkzeuge/pruefe_wellenkanal.mjs
 Drehscheibe
 -----------
 Steht auf einem Rolltisch in A315: Holzscheibe auf einem Stellmotor, Netzgerät mit
-Drehknopf und Schalter, drei rote Gummistopfen. Die Frequenz geht von 0 bis 2,5 Hz
-(uMax mal proVolt durch 60). Ein Stopfen rutscht los, wenn die
+Drehknopf und Schalter, drei rote Gummistopfen, ein blauer Punkt als Marke. Eingestellt
+wird nur die Spannung (0 bis 12 V), daraus folgt die Drehzahl (proVolt). Sie wird mit
+Absicht nirgends angezeigt: Man soll sie mit Punkt und Stoppuhr bestimmen. Ein Stopfen rutscht los, wenn die
 Haftreibung die Zentripetalkraft nicht mehr aufbringt: n = Wurzel(µ·g/r) / 2 Pi. Der
 äußere geht bei rund 59, der mittlere bei 75, der innere bei 106 Umdrehungen je Minute.
 Die Masse spielt keine Rolle. Danach gleitet er nach außen, fällt vom Rand, rollt aus.
 Angenommen, nicht gemessen: Reibungszahlen 0,6 (haften) und 0,45 (gleiten), Abstände
 der Stopfen, 12,5 Umdrehungen je Minute und Volt. Die Werte stehen oben in
 js/drehphysik.js. Nach Änderungen: node werkzeuge/pruefe_drehscheibe.mjs
+
+Vakuumpumpe, Elektronenstrahlröhre, Motor mit Handkurbel
+--------------------------------------------------------
+js/geraeteplatz.js liefert Ansicht, Bedienfeld und Tasten; jedes Gerät beschreibt nur
+seine Regler, Knöpfe und Anzeigen (Erklärung oben in der Datei). Die Bedienfelder zeigen
+mit Absicht nur, was auch am echten Gerät abzulesen ist: das Manometer, den Anodenstrom,
+den Schirm mit Zentimeterraster. Den Rest sollen die Schülerinnen und Schüler ausrechnen.
+Die Rolltische mit Pumpe und Röhre lassen sich weiter verschieben, auch in andere Räume.
+
+Vakuumpumpe (Fotos 121931, 121955, 121959): Der Druck sinkt exponentiell mit 2,7 s auf
+etwa 0,5 hPa, belüftet ist die Glocke in gut 2 s. Angenommen sind beide Zeiten, der
+Innendurchmesser der Glocke (17 cm) und die drei Dinge für darunter: Auftriebswaage,
+Klingel, Schaumkuss. Auf den Fotos ist die Glocke leer.
+
+Elektronenstrahlröhre: nach den Betriebsfotos und der Anleitung zum Versuch 066/01.
+Ablenkung zwischen den Platten y = U_P·l·s/(2·d·U_A), dazu Spule und Sägezahn. Nach
+Anleitung: Grenzwerte, Plattenmaße, Sägezahn 3,5 bis 650 Hz. Angenommen: Feld der Spule
+(1,28 mT je Ampere), Vorheizzeit, Kennlinie des Wehneltzylinders, Helligkeiten.
+
+Motor (Fotos 121438, 121452): ein Lehrmittel ohne Schrankfoto (bogen.stand in
+js/lehrmittel.js). E nimmt ihn in die Hand, V stellt ihn gleich auf einen freien Tisch.
+Auf den Fotos sieht man Motor, Riemen und Handantrieb nur klein von unten. Angenommen sind
+darum die Rückseite, das Getriebe 1:4, 0,33 V je Umdrehung und Sekunde und 3 Ohm im Anker;
+die Lampenplatte (zweimal 6 V, 2,4 W) ist dazuerfunden, damit es etwas zu sehen gibt. Zu
+schnelles Kurbeln brennt die Lampe durch. Die Werte stehen oben in js/motor.js (GEN).
+
+Feuerlöscher: Die Nischen im Flur (NISCHEN in js/plan.js) sind 20 cm tief in die Wand
+geschnitten, geschätzt nach dem Foto.
+
+Sonne in A314: Zu den Planeten im gleichen Maßstab wäre sie 3,3 m groß. Zu sehen ist darum
+nur ihr Rand an der Wandkante (RAND in js/planeten.js), etwas schöner als der gelbe
+Streifen im Original.
 
 Escape-Room
 -----------
@@ -196,6 +240,65 @@ wenn man den Raum verlässt.
 Türen: sperre in js/bau.js (Text und Aktion der verschlossenen Tür), eile = Sekunden
 für das Zuschlagen.
 
+Draußen
+-------
+js/draussen.js zeigt je Raum nur, was von dort zu sehen ist (zeigeDraussen):
+  nord    Vorplatz und die Häuser gegenüber. Die Häuser sind das Bild nordblick.webp:
+          werkzeuge/nordblick.py entzerrt das Flurfoto 123109, rechnet Pfosten, Riegel
+          und Wendeltreppe heraus und legt es in den Nordausschnitt des Panoramas. Was
+          im Foto hinter der Treppe lag, ist aus Nachbarstellen ergänzt.
+  hof     Lichthof: Putzwand, Gitter mit Glaslamellen, Wendeltreppe, Nachbarflügel. Durch
+          die Fenster von A313 sieht man in den Raum hinein (Sichtbarkeit in js/main.js).
+  sued    Glasbrücke hinter der Tür im Südflur (Fotos 123034, 123037), Sheddächer und
+          weiße Halle dahinter, nach dem Luftbild geschätzt
+  schule  die Außenansicht aus js/schulansicht.js, nur im Startbild sichtbar
+Das Luftbild war nur Vorlage, es steckt in keinem Bild des Projekts. Die Maße in
+draussen.js sind geschätzt.
+Ohne Lampen gerechnet: Die Schattierung steckt in den Eckfarben (toene).
+
+js/schulansicht.js zeigt ein Bild aus dem Drohnenvideo, gezogen über seine Tiefe. Beides
+macht werkzeuge/schulbild.py aus dem Video (schule.webp, schule-tiefe.png):
+  - 22 Einzelbilder übereinandergelegt, das mindert Rauschen und Kompressionsfehler
+  - herausgenommen: fünf Personen und die Laterne im Vordergrund
+  - begradigt: Betonstelen und die weiße Linie am Radweg. Die Wellen darin sind Fehler im
+    Video, in Wirklichkeit sind die Stelen gerade (Auskunft der Lehrkraft)
+  - Tiefe aus einfachen Körpern in den gemessenen Maßen, Baumkronen aus dem Bild geschnitten.
+    Das Gelände liegt dort bei -12,85 m (in draussen.js geschätzt -10,7 m; die Fensterblicke
+    blieben mit Absicht unverändert)
+blickVonAussen beginnt am Standort der Drohne und gleitet in 16 s knapp 5 m (WEITE) auf den
+Eingang zu. Viel weiter geht es nicht: Was im Video verdeckt war, fehlt und würde verwischen.
+Links am Rand ist das Bild gespiegelt fortgesetzt, dort liegt die dunkle Textfläche. Bei
+"Bewegung reduzieren" steht das Bild sofort. Nach dem Start gibt verlasseAussen den
+Speicher wieder frei.
+
+Kondensatorversuch
+------------------
+Aufbau nach den Fotos im Versuchsordner 064/05, Bausteine wie im Elektronikkoffer. PLAN[0]
+misst die Spannung, PLAN[1] die Stromstärke. 47 kOhm und 470 µF stehen auf den Bausteinen,
+die 5 V des Netzgeräts sind angenommen (dazu passen die 99 µA auf dem Foto). Rot ist in
+beiden Schaltungen Plus. In der Tour läuft das Laden achtfach schneller (RAFFER), beim
+freien Experimentieren in Echtzeit. Das Diagramm zeigt nur selbst notierte Werte.
+
+Große Aufbauten: Fadenstrahlrohr und Hallwachs-Versuch
+-----------------------------------------------------
+Beide erben von Aufbau in js/versuchsaufbau.js. richteEin legt fest, an welchem Tisch
+(stamm) und an welchen Schrankteilen (teile) V den Versuch anbietet und welche Teile
+solange aus dem Schrank verschwinden (einzeln). Steht ein Deckenterminal näher als 1,35 m,
+klappt es herunter und das Kabel wird eingesteckt (verbinde, zieheKabel); sonst hängt die
+Leitung hinter dem Tisch herunter. Alle Aufbauten stehen in app.aufbauten; Tour und
+Escape-Room bauen sie vorher ab.
+js/fadenstrahl.js  Feld im Spulenpaar 0,692 mT je Ampere (Datenblatt), Bahn als Kreis oder
+    Schraube. Die Sprossen der Leiter geben Durchmesser von 4, 6, 8 und 10 cm vor. Aus den
+    notierten Werten folgt e/m = 1,76·10^11 C/kg. Der Wert selbst wird nirgends angezeigt.
+js/hallwachs.js    Vorlage: Versuchsordner 111/01. q ist die Ladung der Platte, eta der
+    Zustand der Oberfläche (blank 1, angelaufen 0,15). Zeiten sind so gewählt, dass der
+    Zeiger bei blanker Platte in etwa acht Sekunden fällt; in der Tour doppelt so schnell.
+    Die Lampe braucht hier drei Sekunden statt einiger Minuten. Abweichend vom Foto steht
+    die Lampe auf einem Stativfuß statt an der Tischkante, und das Fenster des Elektroskops
+    zeigt nach vorn, damit man den Zeiger sieht.
+In der Tour zeigt zeigeVor einen kurzen Ablauf. Übernimmt jemand mittendrin, geht das
+Licht wieder an, und der Aufbau bleibt zum Weiterprobieren stehen.
+
 Geführte Tour
 -------------
 WEG in js/tour.js ist die Liste der Wegpunkte: Ort, Blickpunkt, Haltezeit, Text und
@@ -203,6 +306,9 @@ was dort passiert. Möbel, die im Weg stehen, kommen für die Dauer der Tour an 
 Platz. Der Weg muss frei bleiben: Nach Änderungen an js/plan.js einmal mitgehen.
 Aufgebautes verschwindet, sobald niemand mehr in dem Raum steht. Der Wellenkanal wird
 nur für die Tour in A316 gezeigt, danach liegt er wieder auf dem Hängeschrank in A315.
+Auf der Tafel in A316 stehen während der Tour die Wellen (TOUR in js/tafelbild.js); wer
+übernimmt, findet dort wieder die Schrödingergleichung oder seinen eigenen Anschrieb.
+Ein Durchgang dauert etwa 130 Sekunden.
 
 Wenn sich etwas ändert
 ----------------------
@@ -230,8 +336,10 @@ Wenn sich etwas ändert
 
 Ausblick
 --------
-  1. Weitere Versuche. Rollenfahrbahn, Wellenkanal und Drehscheibe haben
-     Funktion, die Influenzmaschine läuft. Die Deckenterminals liefern Strom.
+  1. Weitere Versuche. Rollenfahrbahn, Wellenkanal, Drehscheibe, Vakuumpumpe,
+     Elektronenstrahlröhre, Motor, Kondensator, Fadenstrahlrohr und Hallwachs-Versuch
+     haben Funktion, die Influenzmaschine läuft.
+     Die Deckenterminals liefern Strom.
   2. Weitere Rätsel im Escape-Room, etwa ein Weg durch mehrere Räume.
 
 Veröffentlichung

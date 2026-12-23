@@ -2,7 +2,7 @@
 // Bilder: erst aus dem Speicher. Alles andere: erst aus dem Netz, damit
 // Änderungen sofort ankommen. Nach geänderten Bildern die Nummer erhöhen.
 // Die Geräteunterlagen (rund 190 MB) kommen nie in den Speicher.
-const LAGER = 'rundgang-7';
+const LAGER = 'rundgang-8';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(n => Promise.all(n.filter(k => k.startsWith('rundgang-') && k !== LAGER).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

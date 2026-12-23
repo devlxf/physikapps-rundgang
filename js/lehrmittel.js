@@ -23,7 +23,7 @@ const klemm = (x, a, b) => Math.min(b, Math.max(a, x));
 const FLACH = /Anleitung|Aushang|Glasplatte|heft|platte|Prospekt|Tuch|Winkelskala|Papier|Etiketten|Drahtnetz|scheibe|Folie/i, KUGEL = /[Bb]all$|[Gg]lobus$|Metallkugel/, GLAS = /[Gg]las(?!platte)|[Kk]olben|zylinder|Plexiglas/;
 
 // ---------------------------------------------------------------- Bögen: alle ausgeschnittenen Teile eines Fotos
-const boegen = new Map(); // Fotonummer -> Bogen
+const boegen = new Map(), weg = t => t.draussen || t.fort; // Fotonummer -> Bogen; fort: steckt gerade in einem aufgebauten Versuch
 class Bogen {
   constructor(s, nr, d) {
     Object.assign(this, { s, bild: s.daten.fotos[nr].bild, breit: d.m[0], hoch: d.m[1], P: projektor(s.daten.fotos[nr]), stauch: s.daten.fotos[nr].s || 1 });
@@ -41,7 +41,10 @@ class Bogen {
     const x = (u - t.r[0]) / t.r[2], y = (v - t.r[1]) / t.r[3]; if (x < 0 || x >= 1 || y < 0 || y >= 1) return 0;
     return this.maske[Math.min(this.mh - 1, (t.a[1] + y * t.a[3]) >> 1) * this.mb + Math.min(this.mb - 1, (t.a[0] + x * t.a[2]) >> 1)];
   }
-  bei(u, v) { if (this.maske) for (let i = this.teile.length - 1; i >= 0; i--) { const t = this.teile[i]; if (!t.draussen && this.deckt(t, u, v) > 110) return t; } return null; }
+  bei(u, v) { // Teile von Versuchen sind manchmal fast verdeckt; bei ihnen genügt das umschließende Rechteck, wenn dort sonst nichts liegt
+    if (!this.maske) return null; for (let i = this.teile.length - 1; i >= 0; i--) { const t = this.teile[i]; if (!weg(t) && this.deckt(t, u, v) > 110) return t; }
+    return this.teile.find(t => t.geraet && !weg(t) && u > t.r[0] && u < t.r[0] + t.r[2] && v > t.r[1] && v < t.r[1] + t.r[3]) || null;
+  }
 }
 const zettel = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c.getContext('2d', { willReadFrequently: true }); };
 const ueberlappt = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
@@ -56,9 +59,9 @@ function weich(m, w, h, r) { // Umriss verbreitern und auslaufen lassen (zweimal
   for (let i = 0; i < m.length; i++) m[i] = Math.min(1, a[i] * 3.2); return m;
 }
 let schlange = Promise.resolve(); // nacheinander, damit sich zwei Änderungen nicht überholen
-export const erneuere = (bg, welche) => schlange = schlange.then(() => setzeZusammen(bg, welche)).catch(f => console.warn(f));
+export const erneuere = (bg, welche) => bg.stand ? (bg.zeige(), Promise.resolve()) : schlange = schlange.then(() => setzeZusammen(bg, welche)).catch(f => console.warn(f));
 async function setzeZusammen(bg, welche) {
-  const e = fotomaterial(bg.bild); if (!e.orig) return; const W = e.orig.width, H = e.orig.height, weg = bg.teile.filter(t => t.draussen);
+  const e = fotomaterial(bg.bild); if (!e.orig) return; const W = e.orig.width, H = e.orig.height, fehlt = bg.teile.filter(weg);
   await bg.laden(); if (!bg.maske) return; bg.leer ||= await (await fetch(`assets/teile/${bg.bild}_leer.webp`)).blob(); const [leer, alle] = await Promise.all([createImageBitmap(bg.leer), createImageBitmap(bg.datei)]);
   if (!e.orig) return; if (!e.blatt) { e.blatt = zettel(W, H); e.blatt.drawImage(e.orig, 0, 0); }
   const R = Math.max(3, Math.round(W * .006));
@@ -67,23 +70,23 @@ async function setzeZusammen(bg, welche) {
     e.blatt.drawImage(e.orig, x0, y0, w, h, x0, y0, w, h); const loch = new Float32Array(w * h); let offen = false;
     // Umriss eines Teils auf die Bildpunkte dieses Ausschnitts bringen
     const umriss = q => { const c = zettel(w, h), m = new Float32Array(w * h); c.drawImage(alle, q.a[0], bg.hoch + q.a[1], q.a[2], q.a[3], q.r[0] * W - x0, q.r[1] * H - y0, q.r[2] * W, q.r[3] * H); const d = c.getImageData(0, 0, w, h).data; for (let i = 0; i < m.length; i++) m[i] = d[i * 4] / 255; return m; };
-    for (const q of weg) if (ueberlappt([q.r[0] - .02, q.r[1] - .02, q.r[2] + .04, q.r[3] + .04], feld)) { const m = weich(umriss(q), w, h, R); for (let i = 0; i < m.length; i++) if (m[i] > loch[i]) loch[i] = m[i]; offen = true; }
+    for (const q of fehlt) if (ueberlappt([q.r[0] - .02, q.r[1] - .02, q.r[2] + .04, q.r[3] + .04], feld)) { const m = weich(umriss(q), w, h, R); for (let i = 0; i < m.length; i++) if (m[i] > loch[i]) loch[i] = m[i]; offen = true; }
     if (!offen) continue;
     const bild = e.blatt.getImageData(x0, y0, w, h), d = bild.data, c = zettel(w, h); c.imageSmoothingQuality = 'high'; c.drawImage(leer, feld[0] * leer.width, feld[1] * leer.height, feld[2] * leer.width, feld[3] * leer.height, 0, 0, w, h); const l = c.getImageData(0, 0, w, h).data;
     for (let i = 0; i < loch.length; i++) if (loch[i] > 0) for (let k = 0; k < 3; k++) d[i * 4 + k] += (l[i * 4 + k] - d[i * 4 + k]) * loch[i];
     // was noch im Schrank liegt, von hinten nach vorn wieder darüber
-    for (const q of bg.teile) if (!q.draussen && ueberlappt(q.r, feld)) { const m = umriss(q); c.clearRect(0, 0, w, h); c.drawImage(alle, q.a[0], q.a[1], q.a[2], q.a[3], q.r[0] * W - x0, q.r[1] * H - y0, q.r[2] * W, q.r[3] * H); const f = c.getImageData(0, 0, w, h).data; for (let i = 0; i < m.length; i++) { const a = m[i]; if (loch[i] > .004 && a > .01) for (let k = 0; k < 3; k++) d[i * 4 + k] += (f[i * 4 + k] - d[i * 4 + k]) * a; } }
+    for (const q of bg.teile) if (!weg(q) && ueberlappt(q.r, feld)) { const m = umriss(q); c.clearRect(0, 0, w, h); c.drawImage(alle, q.a[0], q.a[1], q.a[2], q.a[3], q.r[0] * W - x0, q.r[1] * H - y0, q.r[2] * W, q.r[3] * H); const f = c.getImageData(0, 0, w, h).data; for (let i = 0; i < m.length; i++) { const a = m[i]; if (loch[i] > .004 && a > .01) for (let k = 0; k < 3; k++) d[i * 4 + k] += (f[i * 4 + k] - d[i * 4 + k]) * a; } }
     e.blatt.putImageData(bild, x0, y0);
   }
   leer.close(); alle.close(); let k = e.m.map; if (!e.eigen) { k?.dispose(); k = e.eigen = new THREE.CanvasTexture(e.blatt.canvas); k.flipY = false; k.colorSpace = THREE.SRGBColorSpace; k.anisotropy = 8; e.m.map = k; } k.needsUpdate = true; app.unruhe(300);
 }
-beiFoto.geladen = nr => { const b = boegen.get(nr); if (b?.teile.some(t => t.draussen)) erneuere(b, b.teile.filter(t => t.draussen)); };
+beiFoto.geladen = nr => { const b = boegen.get(nr); if (b?.teile.some(weg)) erneuere(b, b.teile.filter(weg)); };
 
 // ---------------------------------------------------------------- Hervorheben, worauf man zeigt
 let hell = null;
 function hebeHervor(t) {
   if (t === hell) return; if (hell) fotomaterial(hell.bogen.bild).ziel.an.value = 0; hell = t; app.unruhe(); if (!t) return;
-  const bg = t.bogen, z = fotomaterial(bg.bild).ziel, w = Math.max(2, t.a[2] >> 1), h = Math.max(2, t.a[3] >> 1), d = new Uint8Array(w * h), davor = bg.teile.slice(t.platz + 1).filter(q => !q.draussen && ueberlappt(q.r, t.r));
+  const bg = t.bogen, z = fotomaterial(bg.bild).ziel, w = Math.max(2, t.a[2] >> 1), h = Math.max(2, t.a[3] >> 1), d = new Uint8Array(w * h), davor = bg.teile.slice(t.platz + 1).filter(q => !weg(q) && ueberlappt(q.r, t.r));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let a = bg.maske[Math.min(bg.mh - 1, (t.a[1] >> 1) + y) * bg.mb + Math.min(bg.mb - 1, (t.a[0] >> 1) + x)]; if (a) for (const q of davor) if (bg.deckt(q, t.r[0] + (x + .5) / w * t.r[2], t.r[1] + (y + .5) / h * t.r[3]) > 110) { a = 0; break; } d[y * w + x] = a; }
   z.maske.value?.dispose(); const k = z.maske.value = new THREE.DataTexture(d, w, h, THREE.RedFormat); k.unpackAlignment = 1; k.magFilter = k.minFilter = THREE.LinearFilter; k.needsUpdate = true; z.feld.value.set(...t.r); z.an.value = 1;
 }
@@ -151,6 +154,7 @@ function relief(t) {
   const drin = orte.filter((_, a) => D[a] > 0), L = drin.length ? drin : orte, gr = k => [Math.min(...L.map(o => o[k])), Math.max(...L.map(o => o[k]))], [x0, x1] = gr(0), [y0] = gr(1), [z0, z1] = gr(2); return { N, m: [(x0 + x1) / 2, liegt ? wert : y0, liegt ? (z0 + z1) / 2 : wert], g: 0, offen: true };
 }
 export async function baue(t) {
+  if (t.bogen.stand) return baueModell(t, null, 0); // steht frei auf einem Schrank, ohne Foto (motor.js)
   const map = await haut(t), { N, m, g, offen, durch } = (t.f === 'k' ? kasten : t.f === 'r' ? dreher : relief)(t); t.punkte = null; if (t.modell) { map.dispose(); return baueModell(t, m, g); }
   const geo = new THREE.BufferGeometry(), a = new THREE.Float32BufferAttribute(N.p, 3); geo.setAttribute('position', a); geo.setAttribute('uv', new THREE.Float32BufferAttribute(N.uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(N.c, 3)); geo.setIndex(N.ix);
   geo.translate(-m[0], -m[1], -m[2]); geo.rotateY(-g); if (!(t.f === 'f' && t.g[0])) geo.scale(1, 1 / t.bogen.stauch, 1); geo.computeBoundingBox(); const b = geo.boundingBox; b.min.y < 0 && geo.translate(0, -b.min.y, 0); geo.computeBoundingBox(); geo.computeBoundingSphere();
@@ -161,15 +165,15 @@ let geleert = -1; // Was in der Hand ist, liegt vor allem anderen: Tiefe einmal 
 function ausstatten(k, t, kasten) { // Größe, Schatten auf der Unterlage und Griff
   t.mass = kasten.getSize(new THREE.Vector3()); for (const n of k.userData.netze) n.onBeforeRender = r => { if (hand === t && geleert !== r.info.render.frame) { geleert = r.info.render.frame; r.clearDepth(); } }; t.schatten?.removeFromParent(); t.griff?.removeFromParent();
   const s = t.schatten = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: schattenbild(), transparent: true, depthWrite: false, toneMapped: false, opacity: MODELLE[t.modell]?.schatten?.[t.stufe] ?? .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); s.rotation.x = -Math.PI / 2; s.scale.set(t.mass.x * 1.1 + .05, t.mass.z * 1.1 + .05, 1); s.position.y = .0015; s.visible = false; k.add(s);
-  const griff = new THREE.Mesh(new THREE.BoxGeometry(Math.max(.05, t.mass.x), Math.max(.05, t.mass.y), Math.max(.05, t.mass.z))); griff.visible = false; griff.position.y = Math.max(.05, t.mass.y) / 2; griff.userData.aktion = { raeume: [], reichweite: 2.7, teil: t, text: () => 'nehmen · ' + t.n, tun: () => nimm(t) }; k.add(griff); t.griff = griff;
+  const griff = new THREE.Mesh(new THREE.BoxGeometry(Math.max(.05, t.mass.x), Math.max(.05, t.mass.y), Math.max(.05, t.mass.z))); griff.visible = false; griff.position.y = Math.max(.05, t.mass.y) / 2; griff.userData.aktion = { raeume: [], reichweite: 2.7, teil: t, geraet: t.geraet, text: () => t.fest ? t.n : 'nehmen · ' + t.n, tun: () => t.fest ? t.geraet.hole() : nimm(t) }; k.add(griff); t.griff = griff; // fest: großer Aufbau, den niemand am Stück trägt
 }
 function heimweg(t, m, g, { hoch = 0, z = 0 } = {}) { // Lage im Schrank, von dort fliegt es in die Hand
   const G = t.bogen.s.drin; G.updateWorldMatrix(true, false); t.heim = { p: G.localToWorld(new THREE.Vector3(m[0], m[1] + hoch, m[2])), q: G.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, g, z))) };
 }
 // ---------------------------------------------------------------- Eigene Modelle
-function baueModell(t, m, g) { const k = new THREE.Group(); k.userData.netze = []; t.koerper = k; t.stufe = 0; setzeModell(t, app.steuerung.raum || 'FLUR'); heimweg(t, m, g, MODELLE[t.modell].heim); return k; }
+function baueModell(t, m, g) { const k = new THREE.Group(); k.userData.netze = []; t.koerper = k; t.stufe = 0; setzeModell(t, app.steuerung.raum || 'FLUR'); heimweg(t, m || [t.mitte[0], 0, t.mitte[1]], g, MODELLE[t.modell].heim); return k; }
 function setzeModell(t, raum) {
-  const k = t.koerper; for (const n of k.userData.netze) { n.removeFromParent(); n.geometry.dispose(); } const neu = modell(t.modell, t.stufe, raum, t.extra), kasten = new THREE.Box3().setFromObject(neu), [x, z] = t.mitte = [(kasten.min.x + kasten.max.x) / 2, (kasten.min.z + kasten.max.z) / 2]; for (const n of neu.children) n.geometry.translate(-x, 0, -z); k.userData.netze = [...neu.children]; k.add(...neu.children); t.licht = raum; ausstatten(k, t, kasten);
+  const k = t.koerper; for (const n of k.userData.netze) { n.removeFromParent(); n.geometry.dispose(); } const neu = modell(t.modell, t.stufe, raum, t.extra), kasten = new THREE.Box3().setFromObject(neu), [x, z] = t.mitte = [(kasten.min.x + kasten.max.x) / 2, (kasten.min.z + kasten.max.z) / 2]; for (const n of neu.children) n.geometry.translate(-x, 0, -z); k.userData.netze = [...neu.children]; k.add(...neu.children); t.licht = raum; t.dazu?.(k, raum); ausstatten(k, t, kasten);
 }
 const raumlicht = (t, raum) => { if (!t.modell || !raum || t.licht === raum) return; t.licht = raum; for (const n of t.koerper.userData.netze) n.material = mat(n.name + '~', raum); t.versuch?.setzeRaum(raum); }; // anderes Zimmer, anderes Licht
 const zeige = (t, inHand) => { for (const n of t.koerper.userData.netze) { n.renderOrder = (inHand ? 999 : 0) + (n.userData.klar ? 2 : 0); n.layers.set(inHand ? 1 : 0); } };
@@ -214,6 +218,8 @@ export function legeZurueck(t = hand) {
   if (flug?.t === t) flug = null; // war noch auf dem Weg in die Hand
   const weit = k.position.distanceTo(t.heim.p) > 4, ende = () => { t.draussen = false; erneuere(t.bogen, [t]).then(() => { k.removeFromParent(); for (const n of k.userData.netze) { n.geometry.dispose(); if (!t.modell) { n.material.map.dispose(); n.material.dispose(); } } if (t.koerper === k) t.koerper = null; app.unruhe(); }); }; weit ? ende() : fliege(t, .35, ende);
 }
+// Teile, die in einem aufgebauten Versuch stecken, fehlen so lange im Schrank
+export function verwende(l, an) { for (const t of l) if (!!t.fort !== an) { if (an && t.draussen) legeZurueck(t); t.fort = an; if (!t.draussen) erneuere(t.bogen, [t]); } }
 export const draussen = () => teile.filter(t => t.draussen);
 export function alleZurueck() { beende(); flug = null; hand = null; ring.visible = false; const l = draussen(); for (const t of l) if (t.versuch) { t.versuch.timerteil = null; t.versuch.wegDamit(); } const jeBogen = new Map(); for (const t of l) { ohne(t); t.draussen = false; t.koerper.removeFromParent(); t.koerper = null; jeBogen.set(t.bogen, [...(jeBogen.get(t.bogen) || []), t]); } for (const [b, l2] of jeBogen) erneuere(b, l2); app.beiHand?.(); app.unruhe(800); }
 export function drehe(w = Math.PI / 4) { if (hand) { dreh += w; if (sicht) sicht.b += w; app.unruhe(); } }
@@ -246,6 +252,20 @@ function stelle(strahl) {
   const frei = !voll && !hier.some(stoesst) && !klein.some(k => k.raum === raum && stoesst(k)) && !teile.some(q => q !== hand && q.raum && q.ort?.x !== undefined && hoch({ y0: q.ort.y, y1: q.ort.y + q.mass.y }) && treffen(ich, rechteck(q.ort.x, q.ort.z, q.mass.x, q.mass.z, q.ort.g), .01));
   return { raum, x, y, z, g, t, frei, rt: T, auf: was ? 'hier' : 'auf den Boden' };
 }
+// Freier Tisch in der Nähe, auf den das Gerät längs passt, Vorderseite zu einer Stelle, an der man stehen kann.
+// bei: Ort eines Geräts, neben dem es am liebsten stehen soll
+export function freierPlatz(t, bei = null) {
+  const s = app.steuerung, raum = s.raum, hier = koerperIn(raum), M = t.mass; let best = null;
+  for (const k of hier) {
+    if (!k.flaeche || !k.rt || k.y1 < .6 || k.rt.plan.belegt || k.rt.plan.art === 'pult' || k.rt.oben?.length) continue; const quer = k.t > k.b, L = quer ? k.t : k.b, Q = quer ? k.b : k.t; if (L < M.x || Q < M.z) continue;
+    for (const e of [0, -1, 1]) for (const r of [0, Math.PI]) {
+      const g = k.m.w + (quer ? Math.PI / 2 : 0) + r, a = e * (L - M.x - .04) / 2, [dx, dz] = drehePunkt(quer ? 0 : a, quer ? a : 0, k.m.w), x = k.m.x + dx, z = k.m.z + dz, y = k.y1, ich = rechteck(x, z, M.x, M.z, g), vorn = Q / 2 + .4, px = x + Math.sin(g) * vorn, pz = z + Math.cos(g) * vorn, hoch = q => q.y0 < y + M.y - .01 && q.y1 > y + .02;
+      if (hier.some(q => q !== k && hoch(q) && treffen(ich, umrissVon(q), .01)) || klein.some(q => q.raum === raum && hoch(q) && treffen(ich, umrissVon(q), .01)) || teile.some(q => q !== t && q.raum && q.ort?.x !== undefined && hoch({ y0: q.ort.y, y1: q.ort.y + q.mass.y }) && treffen(ich, rechteck(q.ort.x, q.ort.z, q.mass.x, q.mass.z, q.ort.g), .01))) continue;
+      const wert = Math.hypot(px - s.x, pz - s.z) + Math.abs(e) * .15 + (app.begehbar(px, pz, raum) ? 0 : .8) + (bei ? 3 * Math.hypot(x - bei.x, z - bei.z) + (bei.rt === k.rt ? 0 : 1) : 0); if (!best || wert < best.wert) best = { wert, raum, x, y, z, g, rt: k.rt };
+    }
+  }
+  return best;
+}
 // ---------------------------------------------------------------- Für Versuche
 export const gibGriffFrei = t => { lande(); ohne(t); }, gibGriffZurueck = t => { if (!app.griffe.includes(t.griff)) app.griffe.push(t.griff); };
 export function gibAb(t) { if (hand !== t) return; beende(); if (flug?.t === t) flug = null; hand = null; zeige(t, false); t.koerper.removeFromParent(); t.raum = null; t.ort = null; ring.visible = false; app.beiHand?.(); } // steht jetzt als Teil eines Versuchs da
@@ -276,7 +296,7 @@ export function deute(strahl, treffer) {
   const s = treffer?.object.userData.drinnen, a = treffer?.object.userData.aktion;
   if (!hand) {
     if (!s || !s.soll || s.offen < .5) return a || null; if (treffer.distance > 2.8) return a; const h = strahl.intersectObject(s.drin, true)[0], t = h?.uv && s.boegen?.[h.object.userData.bild]?.bei(h.uv.x, h.uv.y); if (!t) return a;
-    return t.aktion ||= { teil: t, u: t.u, schrank: s, imSchrank: true, text: () => 'nehmen · ' + t.n, tun: () => nimm(t) };
+    return t.aktion ||= { teil: t, u: t.u, geraet: t.geraet, schrank: s, imSchrank: true, text: () => 'nehmen · ' + t.n, tun: () => nimm(t) };
   }
   const an = a && haken.aufsetzen?.(hand, a); if (an) return an; if (s && s === hand.bogen.s && s.soll) return zurueck; const o = stelle(strahl.ray); if (a && !a.teil && !a.rollt && (!o || treffer.distance < o.t)) return a; if (!o) return null; return { ...o, ablage: true, text: () => o.frei ? (o.auf === 'hier' ? 'hier abstellen' : 'auf den Boden stellen') : 'hier ist kein Platz', tun: () => o.frei && stelleAb(o) };
 }

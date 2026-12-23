@@ -164,9 +164,10 @@ function raumspiegel(m, raum, wand, boden = false) {
         vec3 kA = texture2D( anteilA, vLightMapUv ).rgb, kB = texture2D( anteilB, vLightMapUv ).rgb; kA *= kA; kB *= kB; // Anteile der Lichtkanäle
         lightMapIrradiance = lightMapIrradiance * ( dot( kA, mischA ) + dot( kB, mischB ) ) / max( dot( kA + kB, vec3( 1. ) ), .01 ) + PI * gGlimm; { vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); lightMapIrradiance += PI * ( gNotlicht( vOrt, N )${dazu} ); }`));
     }
+    if (m.userData.glasrand) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `diffuseColor.a = mix( diffuseColor.a, ${m.userData.glasrand.toFixed(2)}, pow( 1. - abs( dot( normalize( vViewPosition ), normal ) ), 3. ) ); // Glas ist am streifend gesehenen Rand dichter\n#include <opaque_fragment>`);
     if (!wand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{ vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); irradiance += PI * ( gHell * gLicht( vOrt, N ) + gNotlicht( vOrt, N )${dazu} ); }`);
   };
-  m.customProgramCacheKey = () => 'raumspiegel' + wand + boden + !!extra;
+  m.customProgramCacheKey = () => 'raumspiegel' + wand + boden + !!extra + (m.userData.glasrand || '');
   return m;
 }
 // Raumgitter lesen: r = Wurzel der mittleren Helligkeit, gba = Richtung (R1 / R0).
@@ -242,9 +243,9 @@ export const neueMaterialien = m => Object.assign(MATERIAL, m);
 export function mat(name, raum) {
   return cache[name + '|' + raum] ||= (() => {
     // Name mit :Nummer: eigenes Exemplar, z. B. je Lampengruppe. Name mit ~: für Dinge in der Hand. Sie werden nach allem anderen gezeichnet, also bei den durchsichtigen
-    const { spiegelstaerke, map, ...p } = MATERIAL[name.replace(/[~:].*$/, '')] || (console.warn('Material?', name), {}); if (name.endsWith('~')) p.transparent = true;
+    const { spiegelstaerke, glasrand, map, ...p } = MATERIAL[name.replace(/[~:].*$/, '')] || (console.warn('Material?', name), {}); if (name.endsWith('~')) p.transparent = true;
     if (map) p.map = map === 'holz' ? holzT() : map();
-    const m = new THREE.MeshStandardMaterial(p); if (spiegelstaerke) m.envMapIntensity = spiegelstaerke;
+    const m = new THREE.MeshStandardMaterial(p); if (spiegelstaerke) m.envMapIntensity = spiegelstaerke; if (glasrand) m.userData.glasrand = glasrand;
     return raumspiegel(merke(raum, m), raum, false);
   })();
 }

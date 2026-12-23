@@ -14,7 +14,8 @@ Licht, Lamellen und Rollos werden an den Schaltern neben den Türen bedient, die
 Deckenterminals am Bedienfeld neben dem Waschbecken. Auf der Rollenfahrbahn kann
 man einen Versuch zur beschleunigten Bewegung aufbauen, messen und auswerten, im
 Wasserwellenkanal die Geschwindigkeit von Wellen bestimmen, und von der Drehscheibe
-fliegen bei steigender Drehzahl nacheinander die Stopfen. Dazu gibt es eine
+fliegen nacheinander die Stopfen, wenn man die Spannung erhöht. Vakuumpumpe,
+Elektronenstrahlröhre und ein Motor mit Handkurbel laufen ebenfalls. Dazu gibt es eine
 geführte Tour durch alle Räume und in A314 und A316 je einen Escape-Room.
 
 ## Starten
@@ -40,7 +41,11 @@ nicht, weil Browser Module nur über http laden.
 | Licht, Lamellen, Rollo, Terminals, Notaus | E oder Klick auf den Schalter | antippen |
 | Fahrbahnversuch aufbauen, Versuchsplatz öffnen | V | Knopf „Versuch aufbauen“ |
 | Wellenkanal herunterholen, Versuchsplatz öffnen | V | Knopf „Aufbauen“ |
-| Drehscheibe in A315: Versuchsplatz öffnen, Frequenz einstellen | V oder E auf die Scheibe | antippen |
+| Drehscheibe in A315: Versuchsplatz öffnen, Spannung einstellen | V oder E auf die Scheibe | antippen |
+| Vakuumpumpe, Elektronenstrahlröhre in A313: experimentieren | V oder E auf das Gerät | antippen |
+| Motor auf dem Schrank in A314: herunterholen und kurbeln | V; mit E in die Hand nehmen | Knopf „Herunterholen und aufbauen“ |
+| Hallwachs-Versuch aufbauen (Tisch neben dem Drehteller in A315 oder eines der Teile) | V | Knopf „Hallwachs-Versuch aufbauen“ |
+| Fadenstrahlrohr aufbauen (Tisch hinten neben der Tür in A316 oder Gerät in A313) | V | Knopf „e/m-Versuch aufbauen“ |
 | Beamer ein, aus | E auf die Fernbedienung am Pult | antippen |
 | Escape-Room starten | Knopf oben, Startseite oder Notaus | Knopf mit dem Schloss |
 | im Escape-Room: Tipp, Notausgang | I, N | Knöpfe |
@@ -88,12 +93,52 @@ Wellengeschwindigkeit aus c = s/t oder c = λ·f.
 ## Drehscheibe
 
 Auf einem Rolltisch in A315 steht eine Drehscheibe mit Stellmotor. V öffnet den
-Versuchsplatz: Ein Regler stellt die Frequenz stufenlos von 0 bis 2,5 Hz ein, auch bei
-laufendem Motor; die Pfeiltasten ändern sie um 0,01 Hz, die Leertaste schaltet den
-Motor. Drei rote Stopfen stehen verschieden weit außen: Der äußere fliegt zuerst, bei
-höheren Frequenzen folgen der mittlere und der innere. Eine Tabelle hält fest, bei
-welcher Frequenz jeder abgeflogen ist. R setzt die Stopfen wieder auf. In gröberen
-Stufen lässt sich die Frequenz auch direkt am Netzgerät ändern.
+Versuchsplatz: Ein Regler stellt die Spannung am Netzgerät von 0 bis 12 V ein, auch bei
+laufendem Motor; die Pfeiltasten ändern sie um 0,1 V, M schaltet den Motor. Wie
+schnell sich die Scheibe dreht, zeigt kein Gerät an: Man zählt am blauen Punkt die
+Umläufe mit und stoppt die Zeit (Leertaste: Stoppuhr), f = n/t. Drei rote Stopfen
+stehen verschieden weit außen: Der äußere fliegt zuerst, bei höherer Spannung folgen
+der mittlere und der innere. Eine Tabelle hält die Spannung fest, bei der jeder
+abgeflogen ist. R setzt die Stopfen wieder auf. In gröberen Stufen lässt sich die
+Spannung auch direkt am Netzgerät ändern.
+
+## Vakuumpumpe, Elektronenstrahlröhre, Kondensator, Motor
+
+- **Vakuumpumpe** (A313, Rolltisch am Eingang): Auftriebswaage, Klingel oder Schaumkuss
+  unter die Glocke stellen, Pumpe einschalten (P), Hahn öffnen und schließen (H). Unter
+  Vakuum lässt sich die Glocke nicht abheben.
+- **Elektronenstrahlröhre** (A313, Rolltisch hinten): Netzgeräte einschalten (P) und
+  warten, bis die Kathode heiß ist, den Raum abdunkeln (L), dann den Strahl mit Platten
+  oder Spule ablenken. Mit Sägezahn und Wechselspannung wird daraus ein Oszilloskop.
+- **Laden eines Kondensators** (A314): V am geöffneten Elektronikkoffer baut den Versuch
+  daneben auf. Umschalter für Laden und Entladen, Messung von Spannung oder Stromstärke,
+  Stoppuhr und Diagramm der selbst notierten Werte. Zurück im Koffer, verschwindet er.
+- **Motor mit Handkurbel** (A314, auf dem Schrank): Der Motor kommt auf einen freien
+  Tisch. Die Kurbel mit der Maus oder dem Finger im Kreis ziehen, K drücken oder die
+  Leertaste halten: Die Lampe leuchtet, und an der Kurbel wird es schwerer. Der Abgriff
+  lässt sich zwischen Kommutator und Schleifringen umstellen. Q oder „Zurückstellen“
+  bringt ihn wieder auf den Schrank.
+
+## Fadenstrahlrohr (e/m)
+
+V am Fadenstrahlrohr oder an den Helmholtzspulen (A313) oder am hintersten Tisch neben
+der Tür in A316 baut den Versuch auf. In A316 klappt das nächste Deckenterminal herunter
+und liefert den Strom. Netzgeräte einschalten (P), Raum abdunkeln (L), dann Spannung und
+Spulenstrom so einstellen, dass der Strahl eine der Leitersprossen trifft. Dort leuchtet
+er auf, und M notiert das Wertepaar; das Diagramm trägt U über I² auf. Die Röhre lässt
+sich drehen (Schraubenbahn), die Spulen lassen sich umpolen.
+
+## Hallwachs-Versuch
+
+V am Tisch neben dem Drehteller in A315 oder an einem der Teile (Quecksilberdampflampe,
+Spannungsquelle, Zinkplatte in A316, Holzklötze in A315, Isolatoren und Plexiglasscheiben
+in A313) baut den Versuch auf. Platte schmirgeln (R), aufladen (Leertaste), Lampe
+einschalten (L), Plexiglas einsetzen oder wegnehmen (P), Ausschlag des Elektroskops
+notieren (M). Vorzeichen und Hochspannung sind wählbar, das Diagramm unterscheidet die
+Bedingungen nach Farben.
+
+Beide Versuche lassen sich auch in anderen Räumen aufbauen, sofern dort ein Tisch frei
+ist. „Abbauen“ räumt alles zurück in die Schränke.
 
 ## Escape-Room
 
@@ -113,7 +158,7 @@ Kreide in Weiß, Rot, Blau, Gelb und Grün und einem Schwamm. Mausrad oder zwei
 Finger holen die Tafel näher heran. Die Tafel in A313 ist einfach und fest. Alles
 Geschriebene bleibt, bis die Seite neu geladen wird. Am Anfang stehen in A314 die
 Newtonschen Axiome, in A316 die Schrödingergleichung; im Escape-Room die passenden
-Hinweise. Der Beamer wirft sein Bild über die Tafeln: Sie müssen ganz unten sein.
+Hinweise, während der geführten Tour in A316 ein Bild zu Wellen. Der Beamer wirft sein Bild über die Tafeln: Sie müssen ganz unten sein.
 
 ## Aufbau
 

@@ -1,10 +1,10 @@
-// Das Gebäude: Raumflächen mit Öffnungen, Türen, Fenster, Glaswände, Aufzug,
-// Treppe und die Umgebung draußen.
+// Das Gebäude: Raumflächen mit Öffnungen, Türen, Fenster, Glaswände, Aufzug
+// und Treppe. Was draußen liegt, steht in draussen.js.
 import * as THREE from 'three';
 import { mergeGeometries } from './../vendor/BufferGeometryUtils.js';
-import { RAEUME, OEFFNUNGEN, BLINDTUEREN, TREPPENLOCH, OBERLICHT, LEUCHTEN, loecher } from './plan.js';
+import { RAEUME, OEFFNUNGEN, BLINDTUEREN, TREPPENLOCH, OBERLICHT, LEUCHTEN, NISCHEN, loecher } from './plan.js';
 import { baueSonnensystem } from './planeten.js';
-import { flaeche, kachel, mat, bild, bildmat, leinwand, texturMat, lichtlage } from './material.js';
+import { flaeche, kachel, mat, bildmat, leinwand, texturMat, lichtlage } from './material.js';
 
 // ---------------------------------------------------------------- Sammler
 // Fasst viele Kleinteile je Raum und Material zu einem Netz zusammen, damit
@@ -26,7 +26,7 @@ export class Sammler {
   zyl(m, r, h, x, y, z, { r2 = r, n = 14, rx, ry, rz, offen = false } = {}) { return this.dazu(m, new THREE.CylinderGeometry(r2, r, h, n, 1, offen), x, y, z, rx, ry, rz); }
   rohr(m, punkte, r = .012, n = 6, glatt = true) {
     const p = punkte.map(q => new THREE.Vector3(...q));
-    if (glatt) return this.dazu(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, false, 'catmullrom', .3), p.length * 4, r, n));
+    const g = glatt === true; if (glatt) return this.dazu(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, false, g ? 'catmullrom' : 'centripetal', .3), p.length * (g ? 4 : glatt), r, n)); // Zahl: so viele Stücke je Punkt, weicher Bogen
     for (let i = 1; i < p.length; i++) { const d = p[i].clone().sub(p[i - 1]), l = d.length(), g = new THREE.CylinderGeometry(r, r, l, n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); const c = p[i].clone().add(p[i - 1]).multiplyScalar(.5); this.dazu(m, g, c.x, c.y, c.z); }
     return this;
   }
@@ -42,7 +42,7 @@ function raumflaeche(name, seite) {
   const r = RAEUME[name], liegt = seite === 'boden' || seite === 'decke', quer = seite === 'W' || seite === 'O';
   const [u0, u1] = quer ? [r.z0, r.z1] : [r.x0, r.x1], [v0, v1] = liegt ? [r.z0, r.z1] : [0, r.h];
   let art = seite === 'boden' ? r.boden : seite === 'decke' ? r.decke : r.wand[seite]; if (!liegt && art === 'rot') art = 'rotw';
-  const loch = liegt ? (seite === 'boden' && name === 'TREPPE' ? [{ a: TREPPENLOCH.x0, b: TREPPENLOCH.x1, y0: TREPPENLOCH.z0, y1: TREPPENLOCH.z1 }] : seite === 'decke' && name === OBERLICHT.raum ? [{ a: OBERLICHT.x0, b: OBERLICHT.x1, y0: OBERLICHT.z0, y1: OBERLICHT.z1 }] : []) : loecher(name, seite);
+  const loch = liegt ? (seite === 'boden' && name === 'TREPPE' ? [{ a: TREPPENLOCH.x0, b: TREPPENLOCH.x1, y0: TREPPENLOCH.z0, y1: TREPPENLOCH.z1 }] : seite === 'decke' && name === OBERLICHT.raum ? [{ a: OBERLICHT.x0, b: OBERLICHT.x1, y0: OBERLICHT.z0, y1: OBERLICHT.z1 }] : []) : [...loecher(name, seite), ...NISCHEN.filter(n => n.raum === name && n.seite === seite)];
   const schnitte = (a, b, w) => [...new Set([a, b, ...w.filter(x => x > a && x < b)])].sort((p, q) => p - q);
   const us = schnitte(u0, u1, loch.flatMap(l => [l.a, l.b])), vs = schnitte(v0, v1, loch.flatMap(l => [l.y0, l.y1]));
   const [px, py, nu, nv] = lichtlage.lage[name + '.' + seite], B = lichtlage.breite, H = lichtlage.hoehe;
@@ -124,9 +124,9 @@ function fenster(o, welt) {
   const s = new Sammler(raum), L = o.b - o.a, H = o.y1 - o.y0;
   // u entlang der Wand, y hoch, n von außen nach innen
   const k = (m, b, h, t, u, y, n) => o.wand === 'x' ? s.kasten(m, t, h, b, aussen + ri * n, y, u) : s.kasten(m, b, h, t, u, y, aussen + ri * n);
-  const mitte = (o.a + o.b) / 2, ym = (o.y0 + o.y1) / 2;
+  const mitte = (o.a + o.b) / 2, ym = (o.y0 + o.y1) / 2, n0Glas = .08;
   if (!o.fassade) { k('weiss', .015, H, tief, o.a + .007, ym, tief / 2); k('weiss', .015, H, tief, o.b - .007, ym, tief / 2); k('weiss', L, .015, tief, mitte, o.y1 - .007, tief / 2); }
-  if (o.y0 < .02) k('schwelle', L, .02, tief + .3, mitte, -.009, tief / 2 - .15); // Bodenanschluss der Glastür
+  if (o.y0 < .02) k('schwelle', L, .02, tief - n0Glas, mitte, -.009, (tief + n0Glas) / 2); // Bodenanschluss der Glastür, draußen beginnt der Estrich der Brücke
   if (o.y0 > .5) k('marmor', L + .04, .035, tief + .06, mitte, o.y0 + .005, tief / 2 + .03);
   const f = .055, d = .08, n0 = .08; let u = o.a;
   k('anthrazit', L, f + .02, d, mitte, o.y1 - f / 2, n0); k('anthrazit', L, f, d, mitte, o.y0 + f / 2 + .02, n0);
@@ -186,32 +186,6 @@ function treppe(welt) {
   gel(t.x0, t.z0, t.x1, t.z0); gel(t.x0, t.z0, t.x0, t.z1 - .06); s.fertig(welt);
 }
 
-// ---------------------------------------------------------------- draußen
-function aussen(welt) {
-  const pano = bild('assets/bilder/panorama.webp'); pano.wrapS = THREE.MirroredRepeatWrapping; pano.colorSpace = THREE.SRGBColorSpace;
-  // Das Panorama deckt 125,4 Grad um die Westrichtung, danach spiegelt es sich.
-  const R = 220, grad = 125.4, o = 34, u = -30, N = 96, M = 16, p = [], uv = [], ix = [];
-  for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const az = i / N * 360 - 180, el = o + (u - o) * j / M, a = az * Math.PI / 180, w = el * Math.PI / 180; p.push(-R * Math.cos(a), R * Math.tan(w), -R * Math.sin(a)); uv.push(az / grad + .5, 1 - j / M); }
-  for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: pano, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.set(4, 1.6, 13); m.name = 'Panorama'; welt.add(m);
-  const matt = (c, o = {}) => new THREE.MeshBasicMaterial({ color: c, ...o });
-  const s = new Sammler('TREPPE');
-  // Lichthof (nördlich des Treppenhauses, östlich von A313): Dachfläche, Brüstung, Nachbarflügel, Wendeltreppe
-  s.kasten('a', 20, .1, 9, 25.8, -3.4, 3.4).kasten('b', 20, .12, .12, 25.8, .95, -1);
-  for (let i = 0; i < 7; i++) s.kasten('b', 20, .22, .05, 25.8, -2.9 + i * .55, -1); for (let i = 0; i < 7; i++) s.kasten('c', .08, 4.2, .08, 16.6 + i * 3.1, -1.2, -.9);
-  s.kasten('b', .3, 9, 9.2, 35.4, 1, 3.3); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { s.kasten('c', .06, 1.7, 2.1, 35.23, 1.75 - j * 3.4, 1 + i * 2.7).kasten('d', .06, 1.55, .9, 35.2, 1.75 - j * 3.4, .5 + i * 2.7).kasten('d', .06, 1.55, .9, 35.2, 1.75 - j * 3.4, 1.5 + i * 2.7); }
-  const cx = 20.6, cz = 3.2, n = 46, hs = .19, r = .95; s.zyl('c', .07, 11, cx, 1.9, cz);
-  for (let i = 0; i < n; i++) { const w = i * .42, y = -3.3 + i * hs; s.kasten('c', r, .03, .3, cx + Math.cos(w) * r / 2, y, cz - Math.sin(w) * r / 2, 0, w, 0); s.kasten('c', .02, 1.05, .02, cx + Math.cos(w) * r, y + .5, cz - Math.sin(w) * r); s.kasten('c', .02, 1.05, .02, cx + Math.cos(w + .21) * r, y + .6, cz - Math.sin(w + .21) * r); }
-  s.rohr('c', Array.from({ length: n * 2 }, (_, i) => [cx + Math.cos(i * .21) * r, -3.3 + i * hs / 2 + 1.05, cz - Math.sin(i * .21) * r]), .025, 5);
-  // Außenwand von A313, nur von draußen sichtbar
-  { const f = (c, b, h, z, y, dx) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(b, h), matt(c)); n.rotation.y = Math.PI / 2; n.position.set(15.97 + dx, y, z); welt.add(n); }; f('#d3d6d5', 8, 7, 3.8, 0, 0); f('#33424c', 2.85, 1.85, 2.17, 1.87, .01); f('#33424c', 2.05, 1.85, 4.87, 1.87, .01); }
-  // Durchgang nach Süden (Glasbrücke hinter der Flurtür)
-  s.ort(0, 0, RAEUME.GANGS.z1 - 26.1).kasten('a', 3, .1, 9, 10.25, -.06, 30.9).kasten('b', 3, .1, 9, 10.25, 2.9, 30.9); for (const x of [8.8, 11.7]) { s.kasten('c', .06, .06, 9, x, 1, 30.9).kasten('b', .08, .35, 9, x, .15, 30.9); for (let i = 0; i < 7; i++) s.kasten('c', .07, 2.9, .07, x, 1.4, 26.8 + i * 1.4); }
-  s.kasten('b', 3.2, 3, .1, 10.25, 1.45, 35.4).kasten('c', 1.9, 2.2, .06, 10.25, 1.1, 35.33).kasten('d', .82, 2, .06, 9.8, 1.1, 35.3).kasten('d', .82, 2, .06, 10.7, 1.1, 35.3);
-  const F = { a: matt('#a9aaa6'), b: matt('#dfe2e2'), c: matt('#4c5054'), d: matt('#8496a2') }; const g2 = new THREE.Group(); g2.name = 'draussen'; s.fertig(g2, n => F[n]); welt.add(g2);
-}
-
 // ---------------------------------------------------------------- Leuchten
 function leuchten(welt) {
   for (const l of LEUCHTEN) {
@@ -237,9 +211,9 @@ export function haengen(welt, raum, m, u, y, wand, lage, b, h, tief = .006) {
 function wandschmuck(welt) {
   const B = 'assets/bilder/', p = (raum, name, u, y, wand, lage, b, h, t) => haengen(welt, raum, bildmat(B + name + '.webp', raum), u, y, wand, lage, b, h, t);
   p('FLUR', 'spass', 11.24, 1.95, 'N', 8, .5, .71); p('FLUR', 'sport', 12.33, 1.95, 'N', 8, .5, .71);
-  p('FLUR', 'fluchtplan', 13.5, 2.05, 'N', 8, .46, .33, .012); p('FLUR', 'nische', 13.48, 1.15, 'N', 8, .4, 1.09, .004); p('FLUR', 'feuer', 13.52, 2.85, 'N', 8, .16, .16);
+  p('FLUR', 'fluchtplan', 13.5, 2.05, 'N', 8, .46, .33, .012); p('FLUR', 'feuer', 13.52, 2.85, 'N', 8, .16, .16);
   p('FLUR', 'entdecke', 9.9, 1.6, 'W', 8.75, .59, .84); p('GANGS', 'entdecke', 20.85, 1.6, 'W', 8.75, .59, .84);
-  p('GANGS', 'nische', 23.6, 1.15, 'W', 8.75, .4, 1.09, .004); p('GANGS', 'fluchtplan', 23.6, 1.95, 'W', 8.75, .46, .33, .012);
+  p('GANGS', 'fluchtplan', 23.6, 1.95, 'W', 8.75, .46, .33, .012);
   p('A314', 'bild314', 7.35, 1.65, 'O', 8.5, 1.0, .69, .02); p('A314', 'feuer', 8.05, 1.95, 'O', 8.5, .15, .15); p('A316', 'feuer', 22.8, 1.95, 'O', 8.5, .15, .15); p('A315', 'feuer', 11.495, 2.08, 'O', 8.5, .16, .16);
   // Türschilder aus Glas
   const schild = (raum, text, z2, u, wand, lage) => haengen(welt, raum, texturMat(schildbild(text, z2), raum, { roughness: .2 }), u, 1.55, wand, lage, .15, .15, .012);
@@ -300,7 +274,7 @@ export function baueGebaeude(welt) {
   for (const n in RAEUME) for (const s of ['boden', 'decke', 'N', 'S', 'W', 'O']) for (const m of raumflaeche(n, s)) gruppe(welt, n).add(m);
   for (const o of OEFFNUNGEN) ({ tuer, fenster, glaswand, aufzug: baueAufzug, offen: o.laibung ? laibung : () => {} })[o.typ](o, welt);
   BLINDTUEREN.forEach(t => blindtuer(t, welt));
-  treppe(welt); aussen(welt); baueSonnensystem(welt); leuchten(welt); wandschmuck(welt); sockelleisten(welt);
+  treppe(welt); baueSonnensystem(welt); leuchten(welt); wandschmuck(welt); sockelleisten(welt);
 }
 function laibung(o, welt) {
   const s = new Sammler('GANGS'), m = (o.von + o.bis) / 2, d = o.bis - o.von;

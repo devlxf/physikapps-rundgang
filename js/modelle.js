@@ -76,22 +76,29 @@ function skalaDrehwaage(g, b) {
 }
 
 // ---------------------------------------------------------------- Fadenstrahlrohr und Helmholtz-Spulen (PHYWE 06959.00 / 06960.00)
-function helmholtz(s, Y) {
-  const R = .2, d = .1;
-  for (const z of [-d, d]) { s.dazu('schwarz', new THREE.TorusGeometry(R, .0125, 14, 72), 0, Y, z); s.dazu('anthrazit', new THREE.TorusGeometry(R, .0085, 10, 72), 0, Y, z + Math.sign(z) * .0065); }
-  for (const a of [35, 90, 145, 205, 335]) { const x = Math.cos(a * GRAD) * (R + .003), y = Y + Math.sin(a * GRAD) * (R + .003); s.kasten('schwarz', .034, .03, .05, x, y, -d, 0, 0, a * GRAD).kasten('schwarz', .034, .03, .05, x, y, d, 0, 0, a * GRAD).zyl('metall', .005, 2 * d, x, y, 0, { rx: PI / 2, n: 14 }); }
-  for (const v of [-1, 1]) { s.kasten('schwarz', .3, .022, .04, 0, .013, v * d).kasten('schwarz', .036, Y - R + .01, .03, v * .1, (Y - R + .03) / 2, d, 0, 0, v * .12).kasten('schwarz', .036, Y - R + .01, .03, v * .1, (Y - R + .03) / 2, -d, 0, 0, v * .12).zyl('metall', .005, 2 * d, v * .12, .016, 0, { rx: PI / 2, n: 14 }); s.zyl('rot', .0045, .016, v * .012 + .1, .026, d + .012, { n: 12 }); }
+// Nach den Fotos: flache Kupferwicklung in schwarzen Haltern, graue Querstangen, auf denen die Sockel der Röhre liegen
+export const HELMHOLTZ = { R: .2, d: .1, y: .245 }, ROHR = { r: .085, x: -.053, marken: [.04, .06, .08, .1] }; // R: Radius und Abstand der Spulen; x: Austritt des Strahls, marken: Durchmesser der Kreisbahn, m
+export function helmholtz(s, Y) {
+  const { R, d } = HELMHOLTZ, b = .014, h = .009, fuss = new THREE.ExtrudeGeometry(new THREE.Shape([[-.07, 0], [.07, 0], [.046, .05], [-.046, .05]].map(p => new THREE.Vector2(...p))), { depth: .072, bevelEnabled: true, bevelSize: .002, bevelThickness: .002, bevelSegments: 2 }).translate(0, .001, -.036);
+  for (const v of [-1, 1]) {
+    const z = v * d; for (const [r, a, q, c] of [[R + h, -b, R + h, b], [R - h, b, R - h, -b], [R - h, -b, R + h, -b], [R + h, b, R - h, b]]) s.dazu('spulendraht', new THREE.LatheGeometry([new THREE.Vector2(r, a), new THREE.Vector2(q, c)], 96), 0, Y, z, PI / 2);
+    for (const [a, l] of [[90, .078], [194, .05], [-14, .05]]) s.kasten('klemmschwarz', l, .032, .043, Math.cos(a * GRAD) * (R + .002), Y + Math.sin(a * GRAD) * (R + .002), z, 0, 0, a * GRAD + PI / 2);
+    s.dazu('klemmschwarz', fuss, 0, 0, z); for (const u of [-1, 1]) s.zyl('schwarz', .0052, .008, u * .012, .016, z + v * .04, { rx: PI / 2, n: 18 }).zyl('schwarz', .008, .012, u * .212, Y - .064, z - v * .034, { rz: PI / 2, n: 10 });
+  }
+  for (const v of [-1, 1]) s.kasten('hammer', .02, .022, 2 * d - .04, v * .19, Y - .05, 0).kasten('klemmschwarz', .022, .014, .034, v * .19, Y - .033, 0); s.kasten('hammer', .024, .02, 2 * d - .05, 0, .03, 0);
+}
+// Glaskolben zwischen zwei Sockeln; links die Elektronenkanone, im Kolben die Leiter mit den Messmarken
+export function fadenrohr(s, Y) {
+  const { r, x, marken } = ROHR; s.dazu('roehre', new THREE.SphereGeometry(r, 56, 36), 0, Y, 0);
+  for (const v of [-1, 1]) s.zyl('roehre', .021, .03, v * (r + .004), Y, 0, { rz: PI / 2, n: 28, offen: true }).zyl('halter', .0265, .105, v * (r + .06), Y, 0, { rz: PI / 2, n: 36 }).zyl('halter', .033, .036, v * (r + .128), Y, 0, { rz: PI / 2, n: 36 }).zyl('schwarz', .026, .002, v * (r + .1465), Y, 0, { rz: PI / 2, n: 28 }).zyl('klemmschwarz', .023, .006, v * (r + .005), Y, 0, { rz: PI / 2, n: 28 });
+  for (let i = 0; i < 5; i++) s.zyl('messing', .002, .006, -(r + .148), Y + Math.sin(i * 1.257) * .014, Math.cos(i * 1.257) * .014, { rz: PI / 2, n: 8 });
+  for (const [z, l] of [[.006, .03], [-.006, .03], [.002, .024]]) s.zyl('metall', .0008, l, x - .004 - l / 2, Y - .015, z, { rz: PI / 2, n: 6 }); s.zyl('dunkelblech', .0075, .015, x, Y - .013, 0, { n: 24 }).zyl('chrom', .0082, .0016, x, Y - .0048, 0, { r2: .0045, n: 24 }).zyl('chrom', .0045, .004, x, Y - .002, 0, { r2: .002, n: 18 });
+  const von = x + .012; for (const z of [-.004, .004]) s.zyl('metall', .0007, r - .004 - von, (r - .004 + von) / 2, Y, z, { rz: PI / 2, n: 6 }); for (const m of marken) s.zyl('metall', .0009, .009, x + m, Y, 0, { rx: PI / 2, n: 6 });
 }
 function fadenstrahl(s, stufe) {
-  const auf = stufe > 0, Y = auf ? .245 : .135, r = .078;
-  if (auf) { helmholtz(s, Y); for (const v of [-1, 1]) for (const z of [-.05, .05]) s.zyl('schwarz', .005, .1, v * .15, Y - .024, z, { rx: PI / 2, n: 12 }); for (const v of [-1, 1]) s.kasten('schwarz', .02, .012, .2, v * .15, Y - .034, 0); }
+  const auf = stufe > 0, Y = auf ? HELMHOLTZ.y : .135; if (auf) helmholtz(s, Y);
   else s.kasten('styropor', .28, .04, .13, 0, .05, 0).kasten('styropor', .025, .032, .13, -.115, .016, 0).kasten('styropor', .025, .032, .13, .115, .016, 0).kasten('styropor', .1, .03, .13, -.09, .083, 0).kasten('styropor', .1, .03, .13, .09, .083, 0);
-  s.dazu('roehre', new THREE.SphereGeometry(r, 48, 32), 0, Y, 0);
-  for (const v of [-1, 1]) { s.zyl('roehre', .021, .03, v * (r + .006), Y, 0, { rz: PI / 2, n: 28, offen: true }).zyl('halter', .0265, .105, v * (r + .062), Y, 0, { rz: PI / 2, n: 32 }).zyl('halter', .033, .036, v * (r + .13), Y, 0, { rz: PI / 2, n: 32 }).zyl('schwarz', .026, .002, v * (r + .1485), Y, 0, { rz: PI / 2, n: 28 }); for (let i = 0; i < 5; i++) s.zyl('messing', .002, .006, v * (r + .15), Y + Math.sin(i * 1.257) * .014, Math.cos(i * 1.257) * .014, { rz: PI / 2, n: 8 }); }
-  // Strahlerzeugung: Kathode, Wehneltzylinder, Anode; gegenüber die Leiter mit Messmarken
-  s.zyl('metall', .0022, .05, r - .02, Y, .006, { rz: PI / 2, n: 8 }).zyl('metall', .0022, .05, r - .02, Y, -.006, { rz: PI / 2, n: 8 }).zyl('metall', .008, .012, .042, Y - .002, 0, { n: 20 }).zyl('chrom', .009, .002, .042, Y + .009, 0, { n: 20 }).zyl('metall', .0015, .012, .042, Y - .012, 0, { n: 8 });
-  for (const z of [-.004, .004]) s.zyl('metall', .0009, .11, -.018, Y - .0, z, { rz: PI / 2, n: 6 }); for (const x of [-.058, -.038, -.018, .002]) s.zyl('metall', .0009, .009, x, Y, 0, { rx: PI / 2, n: 6 });
-  if (stufe === 2) { const R = .042; for (const [m, k] of [['strahl', .0011], ['strahlhof', .0042]]) s.dazu(m, new THREE.TorusGeometry(R, k, 8, 96, 1.96 * PI), .042 - R, Y + .012, 0); }
+  fadenrohr(s, Y); if (stufe === 2) { const R = .04; for (const [m, k] of [['strahl', .0011], ['strahlhof', .0042]]) s.dazu(m, new THREE.TorusGeometry(R, k, 8, 96, 1.96 * PI), ROHR.x + R, Y, 0, 0, 0, PI + .1); }
 }
 
 // ---------------------------------------------------------------- Millikan-Gerät PHYWE 09071.00
@@ -174,9 +181,9 @@ function koffer(s, stufe) {
 // ---------------------------------------------------------------- Materialien und Verzeichnis
 const phywe = (g, x, y, px, f) => { g.save(); g.translate(x, y); g.transform(1, 0, -.12, 1, 0, 0); schrift(g, 'PHYWE', 0, 0, px, f, 900); g.restore(); };
 neueMaterialien({
-  eloxiert: { color: '#c9cccf', roughness: .36, metalness: .72 }, kappe: { color: '#1f2c5f', roughness: .42 }, halter: { color: '#171b30', roughness: .4 }, blei: { color: '#5c5f63', roughness: .6, metalness: .35 }, styropor: { color: '#f0f0ec', roughness: .95 }, schaum: { color: '#2377b8', roughness: 1 }, birke: { map: 'holz', color: '#fbf0de', roughness: .55 },
+  eloxiert: { color: '#c9cccf', roughness: .36, metalness: .72 }, kappe: { color: '#1f2c5f', roughness: .42 }, halter: { color: '#1e2046', roughness: .38 }, klemmschwarz: { color: '#1a1b1d', roughness: .62 }, spulendraht: { map: () => leinwand(8, 128, (g, b, h) => { g.fillStyle = '#b96a2c'; g.fillRect(0, 0, b, h); for (let i = 0; i < 8; i++) { g.fillStyle = '#6b3512'; g.fillRect(0, i * 16, b, 3); g.fillStyle = '#e09a55'; g.fillRect(0, i * 16 + 7, b, 4); } }), color: '#ffffff', roughness: .34, metalness: .28, side: THREE.DoubleSide }, blei: { color: '#5c5f63', roughness: .6, metalness: .35 }, styropor: { color: '#f0f0ec', roughness: .95 }, schaum: { color: '#2377b8', roughness: 1 }, birke: { map: 'holz', color: '#fbf0de', roughness: .55 },
   roehre: { color: '#dbe7ea', roughness: .03, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 2.6 },
-  strahl: { color: '#000000', emissive: '#a9c4ff', emissiveIntensity: 3 }, strahlhof: { color: '#000000', emissive: '#4f7bff', emissiveIntensity: 1.6, transparent: true, opacity: .28, depthWrite: false },
+  strahl: { color: '#000000', emissive: '#9c9dff', emissiveIntensity: 3 }, strahlhof: { color: '#000000', emissive: '#5a4dff', emissiveIntensity: 1.6, transparent: true, opacity: .28, depthWrite: false },
   bandmass: { map: () => leinwand(4096, 34, bandmass), roughness: .5 }, fahrbahnschild: { map: () => leinwand(720, 96, (g, b, h) => { g.fillStyle = '#eef0f0'; g.fillRect(0, 0, b, h); phywe(g, 160, 50, 64, '#15181c'); schrift(g, 'excellence in science', 510, 54, 32, '#33383d', 500); }), roughness: .5 },
   drehwaage: { map: () => leinwand(1024, 1024, skalaDrehwaage), roughness: .22 },
   kofferunten: { map: () => leinwand(Math.round(KB * PX), Math.round(KT * PX), planUnten), roughness: .5 }, kofferoben: { map: () => leinwand(Math.round(KB * PX), Math.round(KT * PX), planOben), roughness: .55 },
@@ -186,7 +193,7 @@ export const MODELLE = { ...NACHBAUTEN,
   fahrbahn: { baue: fahrbahn, laengs: true, stufen: ['waagerecht stellen', 'schräg stellen (5°)', 'steiler (10°)', 'steiler (20°)'], heim: { hoch: LANG / 2, z: PI / 2 }, schatten: [.36, .2, .18, .15] },
   drehwaage: { baue: drehwaage, stufen: ['Bleikugeln abnehmen', 'Bleikugeln auflegen', 'Bleikugeln umschwenken'], schatten: [.35, .35, .35] },
   fadenstrahl: { baue: fadenstrahl, stufen: ['auf das Polster legen', 'in die Helmholtz-Spulen setzen', 'Strahl einschalten'], schatten: [.45, .3, .3] },
-  helmholtz: { baue: s => helmholtz(s, .245), schatten: [.3] },
+  helmholtz: { baue: s => helmholtz(s, HELMHOLTZ.y), schatten: [.3] },
   millikan: { baue: millikan, schatten: [.35] },
   koffer: { baue: koffer, stufen: ['schließen', 'öffnen', 'Einsatz herausnehmen'] },
 };

@@ -1,5 +1,6 @@
 // Drehscheibe mit Stellmotor auf dem Rolltisch in A315 (Fotos 120528, 120535, 120543).
-// Am Netzgerät lässt sich die Spannung und damit die Drehzahl stellen. Drei rote
+// Am Netzgerät lässt sich nur die Spannung stellen. Wie schnell sich die Scheibe
+// dreht, zeigt nichts an: Dafür klebt ein blauer Punkt auf ihr. Drei rote
 // Gummistopfen stehen auf der Scheibe: Reicht die Haftreibung nicht mehr, rutschen
 // sie und fliegen davon, der äußere zuerst. Gerechnet wird in drehphysik.js, was
 // stillsteht, ist drehtisch() in nachbau.js.
@@ -9,7 +10,7 @@ import { mat, texturMat } from './material.js';
 import { RAEUME, koerper } from './plan.js';
 import { moebel, beiFahrt, drehe } from './beweglich.js';
 import { DREHTISCH, drehplatte, drehstopfen } from './nachbau.js';
-import { DS, umin, omegaBei, grenze, gleite } from './drehphysik.js';
+import { DS, omegaBei, grenze, gleite } from './drehphysik.js';
 import { GERAEUSCH as Ton, summen } from './ton.js';
 
 const PI = Math.PI, OBEN = .752 + DREHTISCH.hoehe, LIEGT = .018, HOCH = new THREE.Vector3(0, 1, 0), NAMEN = ['innere', 'mittlere', 'äußere'];
@@ -26,21 +27,20 @@ class Drehscheibe {
     this.platte = new THREE.Mesh(new THREE.PlaneGeometry(.288, .144), texturMat(t, r, { roughness: .45 })); this.platte.position.set(fx, y + fy, fz); T.g.add(this.platte); this.leuchtet = new THREE.Mesh(new THREE.PlaneGeometry(.288, .144), new THREE.MeshBasicMaterial({ map: this.ziffern(), transparent: true, toneMapped: false, depthWrite: false })); this.leuchtet.position.set(fx, y + fy, fz + .0006); T.g.add(this.leuchtet);
     // Griffe
     const a = this.aktionen = [], kiste = (ziel, b, h, t2, x, Y, z, text, tun, weit = 2.4) => { const k = new THREE.Mesh(new THREE.BoxGeometry(b, h, t2)); k.visible = false; k.position.set(x, Y, z); k.userData.aktion = { raeume: [r], reichweite: weit, text, tun, dreh: this }; a.push(k.userData.aktion); ziel.add(k); return k; };
-    kiste(T.g, .074, .07, .03, fx - .088, y + fy - .034, fz + .012, () => (this.U > 0 ? 'Frequenz verringern' : 'Frequenz steht auf null') + ' · ' + this.stand(), () => this.stelle(-1)); kiste(T.g, .074, .07, .03, fx - .012, y + fy - .034, fz + .012, () => (this.U < DS.uMax ? 'Frequenz erhöhen' : 'höchste Frequenz') + ' · ' + this.stand(), () => this.stelle(1)); kiste(T.g, .09, .15, .03, fx + .095, y + fy, fz + .012, () => 'Motor ' + (this.an ? 'ausschalten' : 'einschalten') + ' · ' + this.stand(), () => this.schalte());
+    kiste(T.g, .074, .07, .03, fx - .088, y + fy - .034, fz + .012, () => (this.U > 0 ? 'Spannung verringern' : 'Spannung steht auf null') + ' · ' + this.stand(), () => this.stelle(-1)); kiste(T.g, .074, .07, .03, fx - .012, y + fy - .034, fz + .012, () => (this.U < DS.uMax ? 'Spannung erhöhen' : 'höchste Spannung') + ' · ' + this.stand(), () => this.stelle(1)); kiste(T.g, .09, .15, .03, fx + .095, y + fy, fz + .012, () => 'Motor ' + (this.an ? 'ausschalten' : 'einschalten') + ' · ' + this.stand(), () => this.schalte());
     // Scheibe und Zeigerinstrumente führen zum Versuchsplatz (drehplatz.js); dort schaltet ein Klick auf die Scheibe den Motor
-    const P = app, frei = 'Frequenz einstellen und experimentieren'; kiste(T.g, .3, .075, .03, fx, y + fy + .04, fz + .008, () => P.drehplatz.offen ? 'Motor ' + (this.an ? 'ausschalten' : 'einschalten') : frei, () => P.drehplatz.offen ? this.schalte() : P.drehplatz.oeffne());
+    const P = app, frei = 'Spannung einstellen und experimentieren'; kiste(T.g, .3, .075, .03, fx, y + fy + .04, fz + .008, () => P.drehplatz.offen ? 'Motor ' + (this.an ? 'ausschalten' : 'einschalten') : frei, () => P.drehplatz.offen ? this.schalte() : P.drehplatz.oeffne());
     kiste(T.g, .4, .075, .4, DREHTISCH.x, OBEN + .012, 0, () => !P.drehplatz.offen ? frei : this.fehlt() ? 'Motor anhalten und Stopfen wieder aufsetzen' : 'Motor ' + (this.an ? 'ausschalten' : 'einschalten'), () => !P.drehplatz.offen ? P.drehplatz.oeffne() : this.fehlt() ? this.setzeAuf() : this.schalte());
     for (const s of this.stopfen) { s.griff = kiste(s.g, .09, .08, .09, 0, .018, 0, () => 'Stopfen wieder aufsetzen', () => this.setzeAuf(), 2.8); Object.assign(s.griff.userData.aktion, { raeume: s.raeume = [], dreh: null, stopfen: s }); a.pop(); this.sitzt(s); }
     beiFahrt.push(t => { if (t === T) for (const k of this.aktionen) k.raeume.splice(0, 9, ...T.aktion.raeume); else for (const s of this.stopfen) if (s.auf === t && s.art === 'liegt') { s.art = 'fliegt'; s.auf = null; s.vx = s.vy = s.vz = s.dreh = 0; } }); this.male();
   }
   teil(baue, ziel) { const s = new Sammler(this.T.raum), g = new THREE.Group(); baue(s); s.fertig(g); ziel.add(g); return g; }
-  stand = () => `${zahl(this.f, 2)} Hz, ${zahl(umin(omegaBei(this.U)), 0)} U/min`;
-  get f() { return this.U * DS.proVolt / 60; } // eingestellte Frequenz in Hz
+  stand = () => `${zahl(this.U, 1)} V`;
   fehlt = () => this.stopfen.some(s => s.art !== 'haftet' || s.r !== s.r0);
 
   // ------------------------------------------------------------ Bedienung
   stelle(d) { this.rampe = 0; const n = this.U / DS.stufe, u = klemm((d > 0 ? Math.floor(n + 1e-6) + 1 : Math.ceil(n - 1e-6) - 1) * DS.stufe, 0, DS.uMax); if (u !== this.U) Ton.rad(); this.U = u; this.male(); this.app.unruhe(); }
-  stelleF(f) { this.rampe = 0; const u = klemm(f * 60 / DS.proVolt, 0, DS.uMax), n = x => Math.round(x / DS.stufe); if (n(u) !== n(this.U)) Ton.rad(); this.U = u; this.male(); this.app.unruhe(); } // stufenlos, am Versuchsplatz
+  stelleU(U) { this.rampe = 0; const u = klemm(U, 0, DS.uMax), n = x => Math.round(x / DS.stufe); if (n(u) !== n(this.U)) Ton.rad(); this.U = u; this.male(); this.app.unruhe(); } // in feinen Schritten, am Versuchsplatz
   schalte(an = !this.an) { this.rampe = 0; if (an !== this.an) Ton.lampe(); this.an = an; if (an && this.holt) { this.holt = false; for (const s of this.stopfen) if (s.art === 'kommt') this.sitzt(s); } this.male(); this.app.unruhe(); }
   setzeAuf(sofort = false) { this.rampe = 0; if (!this.fehlt()) return; this.an = false; this.holt = true; if (sofort) { this.w = 0; for (const s of this.stopfen) this.sitzt(s); this.holt = false; } this.male(); this.app.unruhe(); }
   // Für die geführte Tour: Die Spannung steigt Stufe um Stufe. Gibt zurück, wie es vorher war
@@ -54,9 +54,9 @@ class Drehscheibe {
         const x = 134 + i * 252, y = 206; q.fillStyle = '#efeee6'; q.beginPath(); q.roundRect(x - 108, 48, 216, 176, 8); q.fill(); q.strokeStyle = '#1b1c1f'; q.fillStyle = '#1b1c1f'; for (let j = 0; j <= 15; j++) { const w = PI * (1.22 + .56 * j / 15), l = j % 5 ? 12 : 24; q.lineWidth = j % 5 ? 3 : 5; q.beginPath(); q.moveTo(x + Math.cos(w) * 126, y + Math.sin(w) * 126); q.lineTo(x + Math.cos(w) * (126 - l), y + Math.sin(w) * (126 - l)); q.stroke(); } schrift(e, x, 168, 34, '#1b1c1f', 700);
         const w = PI * (1.22 + .56 * klemm(k, 0, 1)); q.strokeStyle = '#b3261e'; q.lineWidth = 5; q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(w) * 118, y + Math.sin(w) * 118); q.stroke(); q.fillStyle = '#17181b'; q.fillRect(x - 108, 200, 216, 26); });
       for (const [x, s] of [[200, '−'], [470, '+']]) { q.fillStyle = '#d5d7d8'; q.beginPath(); q.roundRect(x - 62, 306, 124, 104, 12); q.fill(); schrift(s, x, 356, 88, '#22262a', 700); } const w = PI * (.75 + 1.5 * this.U / DS.uMax); q.fillStyle = '#3a3d42'; q.beginPath(); q.arc(335, 358, 58, 0, 7); q.fill(); q.strokeStyle = '#f2f2ee'; q.lineWidth = 8; q.beginPath(); q.moveTo(335 + Math.cos(w) * 24, 358 + Math.sin(w) * 24); q.lineTo(335 + Math.cos(w) * 54, 358 + Math.sin(w) * 54); q.stroke(); schrift('Spannung', 335, 268, 28, '#aeb3b6');
-      q.fillStyle = this.an ? '#c0572f' : '#5d4238'; q.beginPath(); q.roundRect(790, 306, 170, 104, 12); q.fill(); schrift(this.an ? 'EIN' : 'AUS', 875, 358, 44, '#f6f4ee', 700); schrift('Motor', 875, 268, 28, '#aeb3b6'); schrift('Drehzahl', 651, 268, 28, '#aeb3b6'); q.fillStyle = '#170706'; q.fillRect(556, 306, 190, 104); this.bild.needsUpdate = true;
+      q.fillStyle = this.an ? '#c0572f' : '#5d4238'; q.beginPath(); q.roundRect(790, 306, 170, 104, 12); q.fill(); schrift(this.an ? 'EIN' : 'AUS', 875, 358, 44, '#f6f4ee', 700); schrift('Motor', 875, 268, 28, '#aeb3b6'); schrift('Anzeige', 651, 268, 28, '#aeb3b6'); q.fillStyle = '#170706'; q.fillRect(556, 306, 190, 104); this.bild.needsUpdate = true;
     }
-    const n = zahl(umin(this.w), 0); if (n !== this.n || t !== this.t2) { this.n = n; this.t2 = t; const q = this.zc; q.clearRect(0, 0, 1024, 512); q.fillStyle = '#ff5a3c'; q.textBaseline = 'middle'; q.textAlign = 'right'; q.font = '700 62px ui-monospace, Consolas, monospace'; q.fillText(n, 676, 352); q.textAlign = 'left'; q.font = '600 24px system-ui, sans-serif'; q.fillText('U/min', 680, 366); if (this.an) { q.fillStyle = '#4dff7a'; q.beginPath(); q.arc(984, 358, 9, 0, 7); q.fill(); } this.zt.needsUpdate = true; } // selbstleuchtende Ziffern
+    if (t !== this.t2) { this.t2 = t; const q = this.zc; q.clearRect(0, 0, 1024, 512); q.fillStyle = '#ff5a3c'; q.textBaseline = 'middle'; q.textAlign = 'right'; q.font = '700 54px ui-monospace, Consolas, monospace'; q.fillText(zahl(this.U, 1), 700, 358); q.textAlign = 'left'; q.font = '600 34px system-ui, sans-serif'; q.fillText('V', 706, 366); if (this.an) { q.fillStyle = '#4dff7a'; q.beginPath(); q.arc(984, 358, 9, 0, 7); q.fill(); } this.zt.needsUpdate = true; } // selbstleuchtende Ziffern
   }
   ziffern() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; this.zc = c.getContext('2d'); const t = this.zt = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
@@ -64,9 +64,9 @@ class Drehscheibe {
   raumlicht(s, raum) { s.g.traverse(n => { if (n.isMesh && n.name) n.material = mat(n.name, raum); }); }
   sitzt(s) { s.art = 'haftet'; s.r = s.r0; if (s.bei && s.bei.r !== s.r0) s.bei = null; s.auf = s.von = null; s.m.position.y = 0; this.scheibe.add(s.g); s.g.position.set(s.r0, 0, 0); s.g.quaternion.identity(); this.raumlicht(s, this.T.raum); s.raeume.length = 0; }
   mitte() { const [a, c] = drehe(DREHTISCH.x, 0, this.T.w); return [this.T.x + a, this.T.z + c]; }
-  loest(s) { // ab hier von außen betrachtet; bei: Winkelgeschwindigkeit und Abstand beim Wegrutschen
-    const w = grenze(s.r); s.bei = { w, r: s.r }; const raum = this.T.raum, [mx, mz] = this.mitte(); this.raum = raum; gruppe(this.app.welt, raum).attach(s.g); s.x = s.g.position.x - mx; s.z = s.g.position.z - mz; s.vx = this.w * s.z; s.vz = -this.w * s.x; s.art = 'gleitet'; s.raeume.splice(0, 9, raum); if (this.nah(5)) Ton.rutscht();
-    const a = this.app; if (a.steuerung.raum === raum && !a.drehplatz?.offen && !a.tour?.laeuft && !a.escape?.laeuft) a.melde(`Der ${NAMEN[s.i]} Stopfen rutscht weg: bei ${zahl(w / 2 / PI, 2)} Hz, das sind ${zahl(umin(w), 0)} Umdrehungen je Minute.`, 3400);
+  loest(s) { // ab hier von außen betrachtet; bei: eingestellte Spannung und Abstand beim Wegrutschen
+    s.bei = { U: this.U, r: s.r }; const raum = this.T.raum, [mx, mz] = this.mitte(); this.raum = raum; gruppe(this.app.welt, raum).attach(s.g); s.x = s.g.position.x - mx; s.z = s.g.position.z - mz; s.vx = this.w * s.z; s.vz = -this.w * s.x; s.art = 'gleitet'; s.raeume.splice(0, 9, raum); if (this.nah(5)) Ton.rutscht();
+    const a = this.app; if (a.steuerung.raum === raum && !a.drehplatz?.offen && !a.tour?.laeuft && !a.escape?.laeuft) a.melde(`Der ${NAMEN[s.i]} Stopfen rutscht weg: bei ${this.stand()}.`, 3400);
   }
   nah(d) { const s = this.app.steuerung; return s.raum === this.T.raum && Math.hypot(s.x - this.T.x, s.z - this.T.z) < d; }
   faellt(s) { const [mx, mz] = this.mitte(), v = Math.hypot(s.vx, s.vz); s.x += mx; s.z += mz; s.y = OBEN + this.T.y + LIEGT; s.vy = 0; s.art = 'fliegt'; s.dreh = 5 + 6 * Math.random(); s.achse = new THREE.Vector3(s.vz, 0, -s.vx).divideScalar(v || 1); s.m.position.y = -LIEGT; s.g.position.set(s.x, s.y, s.z); }

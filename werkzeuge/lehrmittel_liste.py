@@ -447,6 +447,7 @@ L['120353'] = """
 63.5 81.3 79.7 85.2 k Holzkasten
 23 88.6 35.6 95 f Kabel mit Stecker
 60.8 88 78.8 97.8 f Schwarzer Schlauch
+36.2 50.8 44.6 59.7 f Lampe mit Kabel
 """
 L['120414'] = """
 12.4 22 35 34.2 k Netzgerät mit Netzteil
@@ -778,6 +779,7 @@ L['122113'] = """
 32.8 86.6 42.4 98 f Stativfuß
 49 87.6 63.2 98.8 f Stativfüße, dreibeinig
 62.8 88.2 71 97.6 f Stativstangen
+69 72.9 78.2 87 f Plexiglasscheiben
 """
 L['122134'] = """
 6.2 25.8 26.6 48 f Helmholtz-Spulen

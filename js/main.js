@@ -4,6 +4,7 @@ import { RAEUME } from './plan.js';
 import { ladeLicht, warten, setzeAnisotropie } from './material.js';
 import { baueGebaeude, tueren, tuerenLicht, aufzug, gruppen } from './bau.js';
 import { baueMoebel } from './moebel.js';
+import { baueNischen } from './feuerloescher.js';
 import { baueSchraenke, ladeSchrankdaten, schraenkeSchritt, schraenke, schalte, einstellung, belichteSchraenke } from './schrank.js';
 import { ladeLehrmittel, richteEin, deute, lehrmittelSchritt, belichteTeile } from './lehrmittel.js';
 import { baueMoebelstuecke, moebel, moebelSchritt, schiebt, loslassen } from './beweglich.js';
@@ -17,12 +18,21 @@ import { baueBeamer, beamer, beamerSchritt } from './beamer.js';
 import { baueTafelbilder, kreideSchritt } from './tafelbild.js';
 import { baueWellenkanal, kanalSchritt } from './wellenkanal.js';
 import { baueDrehscheibe, drehscheibeSchritt } from './drehscheibe.js';
+import { baueVakuum, vakuumSchritt } from './vakuum.js';
+import { baueRoehre, roehreSchritt } from './roehre.js';
+import { baueMotor, motorSchritt } from './motor.js';
+import { baueKondensator, kondensatorSchritt } from './kondensator.js';
+import { baueFadenstrahl, fadenstrahlSchritt } from './fadenstrahl.js';
+import { baueHallwachs, hallwachsSchritt } from './hallwachs.js';
 import { wellenplatz, richteWellenplatzEin } from './wellenplatz.js';
 import { drehplatz, richteDrehplatzEin } from './drehplatz.js';
+import { geraeteplatz, richteGeraeteplatzEin } from './geraeteplatz.js';
 import { richteEscapeEin, escapeSchritt } from './escape.js';
 import { tour, tourSchritt, richteTourEin } from './tour.js';
 import { influenzSchritt, richteInfluenzEin } from './influenz.js';
 import { nimmSondenAuf } from './sonden.js';
+import { baueDraussen, zeigeDraussen, teile } from './draussen.js';
+import { baueSchulansicht, blickVonAussen, verlasseAussen } from './schulansicht.js';
 import { bodenspiegel, spiegelGroesse, zeichneSpiegel } from './spiegel.js';
 import { Steuerung, durchgang, begehbar, AUGE } from './steuerung.js';
 import { baueOberflaeche, losKnopf } from './ui.js';
@@ -66,9 +76,11 @@ function zielAt(px, py) {
 // ---------------------------------------------------------------- Nur sichtbare Räume zeichnen
 const OFFEN = [['FLUR', 'GANGS'], ['FLUR', 'GANGO'], ['FLUR', 'TREPPE'], ['GANGO', 'TREPPE'], ['GANGS', 'WC']];
 function sichtbarkeit(raum) {
-  if (!raum) raum = 'FLUR'; const sicht = new Set([raum]), offen = [raum], kanten = [...OFFEN, ...tueren.filter(t => t.offen > 0 || t.soll).map(t => t.raeume)];
+  if (!laeuft) { for (const n in gruppen) gruppen[n].visible = false; zeigeDraussen(null); welt.background = TAG; return false; } // Startbild
+  if (!raum) raum = 'FLUR'; const sicht = new Set([raum]), offen = [raum]; if (raum === 'TREPPE' || raum === 'GANGO') { sicht.add('A313'); offen.push('A313'); } // über den Lichthof hinweg durch die Fenster der Sammlung
+  const kanten = [...OFFEN, ...tueren.filter(t => t.offen > 0 || t.soll).map(t => t.raeume)];
   while (offen.length) { const r = offen.pop(); for (const [a, b] of kanten) for (const [p, q] of [[a, b], [b, a]]) if (p === r && !sicht.has(q)) { sicht.add(q); offen.push(q); } }
-  if (raum === 'A313') sicht.add('TREPPE'); for (const n in gruppen) gruppen[n].visible = sicht.has(n);
+  if (raum === 'A313') sicht.add('TREPPE'); for (const n in gruppen) gruppen[n].visible = sicht.has(n); zeigeDraussen(raum, sicht);
   // Alle Fenster verdeckt? Dann darf der helle Himmel nicht durch Türfugen und unter den Wänden durchscheinen
   const zu = [...sicht].every(n => n === 'TREPPE' && !sicht.has('FLUR') || app.lichtraeume[n]?.lamellen.every(l => l.ist > .9)); welt.background = zu ? NACHT : TAG; return zu;
 }
@@ -76,17 +88,17 @@ function sichtbarkeit(raum) {
 let zuletzt = 0, letztes = 0; const lage = new THREE.Matrix4();
 function schleife(t) {
   requestAnimationFrame(schleife); const dt = Math.max(0, Math.min(.25, (t - zuletzt) / 1000)), roh = t - zuletzt; zuletzt = t; let bewegt = false;
-  if (laeuft) { if (tourSchritt(dt)) bewegt = true; steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); wellenplatz.kamera(dt); drehplatz.kamera(dt); tafelplatz.kamera(dt); } if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
+  if (laeuft) { if (tourSchritt(dt)) bewegt = true; steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); wellenplatz.kamera(dt); drehplatz.kamera(dt); geraeteplatz.kamera(dt); tafelplatz.kamera(dt); } else if (blickVonAussen(kamera, t)) bewegt = true; if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
   for (const u of tueren) if (!u.soll && !u.sperre && u.offen > .3 && durchgang(u, steuerung.x, steuerung.z)) u.soll = 1; // niemanden einklemmen
   for (const u of tueren) if (u.offen !== u.soll) { u.offen += Math.sign(u.soll - u.offen) * Math.min(dt / (u.eile || .9), Math.abs(u.soll - u.offen)); const e = u.offen * u.offen * (3 - 2 * u.offen); u.blatt.rotation.y = u.zu + (u.auf - u.zu) * e; bewegt = true; }
   if (aufzug.offen !== aufzug.soll) { aufzug.offen += Math.sign(aufzug.soll - aufzug.offen) * Math.min(dt / 1.6, Math.abs(aufzug.soll - aufzug.offen)); for (const [g, w] of aufzug.fluegel) g.position.x = w * aufzug.offen; bewegt = true; }
   // vor einem geöffneten Oberschrank: Trittleiter
   const oben = schraenke.some(s => s.soll && s.plan.y > 1.9 && s.plan.raum === steuerung.raum && Math.hypot(s.mitte.x - steuerung.x, s.mitte.z - steuerung.z) < 1.9); steuerung.stufe = oben ? .75 : 0; if (Math.abs(steuerung.auge - AUGE - steuerung.stufe) > .002) bewegt = true;
-  if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; wellenplatz.schritt(); drehplatz.schritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
+  if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; if (vakuumSchritt(dt)) bewegt = true; if (roehreSchritt(dt)) bewegt = true; if (motorSchritt(dt)) bewegt = true; if (kondensatorSchritt(dt)) bewegt = true; if (fadenstrahlSchritt(dt)) bewegt = true; if (hallwachsSchritt(dt)) bewegt = true; wellenplatz.schritt(); drehplatz.schritt(dt); geraeteplatz.schritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
   const raum = steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
   if (bewegt || !lage.equals(kamera.matrixWorld)) { lage.copy(kamera.matrixWorld); app.unruhe(150); }
   if (t < unruhigBis || t - letztes > 1000) {
-    letztes = t; const zu = sichtbarkeit(raum); tuerenLicht(raum); if (laeuft) ui.schritt(); if (bodenspiegel.an.value) zeichneSpiegel(renderer, welt, kamera, app.pano, zu); renderer.render(welt, kamera); app.bilder++;
+    letztes = t; const zu = sichtbarkeit(raum); tuerenLicht(raum); if (laeuft) ui.schritt(); if (laeuft && bodenspiegel.an.value) zeichneSpiegel(renderer, welt, kamera, app.pano, zu); renderer.render(welt, kamera); app.bilder++;
     // zu langsam? Dann die Auflösung etwas senken
     if (guete === 'auto' && laeuft && !steuerung.pause && t > schonzeit && roh < 150 && document.hasFocus()) { traege = traege * .985 + (roh > 27 ? .015 : 0); // sehr lange Pausen bedeuten: Fenster verdeckt, nicht Rechner zu langsam
       if (traege > .6 && ratio > .7) { if (ratio < 1) bodenspiegel.an.value = 0; ratio *= .85; traege = flott = 0; gesenkt++; groesse(); }
@@ -105,13 +117,13 @@ async function start() {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .86; setzeAnisotropie(Math.min(8, renderer.capabilities.getMaxAnisotropy())); groesse(); app.renderer = renderer;
   flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
   ui.laden(.05); [, , app.mehrFotos] = await Promise.all([ladeLicht(), ladeSchrankdaten(), fetch('daten/fotos.json').then(r => r.json()), ladeLehrmittel()]);
-  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); baueDrehscheibe(app); richteEin(app); richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteDrehplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
+  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueDraussen(welt); baueSchulansicht(teile.schule); baueNischen(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); baueDrehscheibe(app); baueVakuum(app); baueRoehre(app); richteEin(app); baueMotor(app); baueKondensator(app); baueFadenstrahl(app); baueHallwachs(app); richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteDrehplatzEin(app); richteGeraeteplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
   welt.traverse(o => { if (o.userData.aktion) griffe.push(o); });
   let fertig = 0; for (const p of warten) p.then(() => ui.laden(.2 + .5 * ++fertig / warten.length, 'Oberflächen werden geladen …')); await Promise.all(warten);
   await nimmSondenAuf(renderer, welt, t => ui.laden(.7 + .3 * t, 'Licht und Spiegelungen …'));
   app.pano = welt.getObjectByName('Panorama').material; app.gebaut = true; app.setzeGuete(guete);
 if (!ausAdresse()) app.springe('FLUR'); addEventListener('hashchange', ausAdresse); ui.bereit(); requestAnimationFrame(schleife);
-  const los = () => { ui.los(); laeuft = true; app.traege(); app.weiter(); app.unruhe(1000); }; losKnopf().onclick = los; const fuehre = () => { los(); tour.starte(); }; document.querySelector('#tourstart').onclick = fuehre; if (/^#\/?tour$/i.test(location.hash)) fuehre();
+  const los = () => { if (laeuft) return; ui.los(); laeuft = true; verlasseAussen(kamera, .06, 400); groesse(); app.traege(); app.weiter(); app.unruhe(1000); }; losKnopf().onclick = los; const fuehre = () => { los(); tour.starte(); }; document.querySelector('#tourstart').onclick = fuehre; if (/^#\/?tour$/i.test(location.hash)) fuehre();
   for (const b of document.querySelectorAll('#escwahl button')) b.onclick = () => { app.springe(b.value); los(); setTimeout(() => app.escape.starte(b.value), 1800); };
 }
 ui = baueOberflaeche(app); start().catch(f => { console.error(f); ui.fehler('Beim Aufbau ist etwas schiefgegangen: ' + f.message); });

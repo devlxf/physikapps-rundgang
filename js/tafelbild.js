@@ -1,6 +1,7 @@
 // Was auf den Tafeln steht. Im normalen Rundgang: Newtonsche Axiome und
 // s = v · t in A314, die Schrödinger-Gleichung in A316. Im Escape-Room stehen
-// dort die Hinweise zum Versuch: Flächensatz und c = λ · f.
+// dort die Hinweise zum Versuch: Flächensatz und c = λ · f. Die geführte Tour
+// schreibt in A316 etwas zum Wellenkanal daneben an: c = λ · f und Überlagerung.
 import { Anschrieb } from './kreideschrift.js';
 import { tafeln, kreide, STRICH } from './tafel.js';
 
@@ -54,6 +55,15 @@ const BILDER = {
     K.pfeil(1.36, .4, 1.66, .4, 'gruen'); K.text(1.48, .37, 'c', .06, 'gruen'); K.rahme(1.92, K.text(1.92, .42, 'c = λ · f', .092), .42, .092, 'rot', 1.6, .7);
     K.text(.08, .78, 'λ: Abstand von Wellenberg zu Wellenberg', .05, 'rot'); K.text(.08, .905, 'f: Schwingungen je Sekunde', .05, 'blau'); K.text(1.34, .905, 'c: Tempo eines Wellenbergs', .05, 'gruen');
   },
+  ueberlagerung(K) { // für die Tour
+    const X = K.text(.08, .13, 'Zwei Wellen treffen sich', .078); K.unterstreiche(.07, X + .02, .168);
+    const bild = (x, titel, phase, farbe) => {
+      K.text(x, .275, titel, .056, farbe); const w = (y, a, p, f, dick = 1) => { K.linie([[x, y], [x + .98, y + .002]], 'weiss', { dick: .6 }); K.linie(reihe(48, t => [x + .98 * t, y - a * Math.sin(4 * PI * t + p)]), f, { glatt: true, dick }); };
+      w(.37, .042, 0, 'gelb'); w(.49, .042, phase, 'blau'); K.linie([[x + .02, .565], [x + .98, .567]], 'weiss', { dick: 1.2 }); K.text(x - .055, .513, '+', .07, 'weiss', 'm'); phase ? K.linie([[x, .69], [x + .98, .692]], farbe, { dick: 1.5 }) : w(.69, .084, 0, farbe, 1.5); K.text(x - .055, .713, '=', .07, 'weiss', 'm');
+    };
+    bild(.17, 'Berg auf Berg: verstärkt', 0, 'gruen'); bild(1.42, 'Berg auf Tal: ausgelöscht', PI, 'rot');
+    K.text(.17, .89, 'Δs = n · λ', .058, 'gruen'); K.text(1.42, .89, 'Δs = (n + \\frac{1}{2}) · λ', .058, 'rot');
+  },
   auftrag316(K) {
     const X = K.text(.08, .13, 'Auftrag: Wie groß ist c ?', .078, 'gelb'); K.unterstreiche(.07, X, .17, 'rot'); tabelle(K, .1, .36, 1.4, .135, ['f in Hz', 'λ in m', 'c in m/s'], 4);
     K.text(1.7, .4, 'c = \\frac{s}{t} = \\frac{λ}{T}', .072); K.text(1.7, .66, 'f = \\frac{1}{T}', .072, 'blau'); K.text(1.7, .89, '1 cm = 0,01 m', .056, 'gruen');
@@ -72,8 +82,9 @@ export function kreideSchritt(dt) {
   if (!laufend.length) return false; for (const l of laufend) { l.rest += l.tempo * dt; while (l.rest >= 1 && l.i < l.s.length) { const s = l.s[l.i], n = Math.min(s.p.length - 1 - l.j, Math.floor(l.rest)); if (n > 0) maleStrich(l.B, s, l.j, l.j + n); l.j += Math.max(0, n); l.rest -= Math.max(1, n); if (l.j >= s.p.length - 1) { l.i++; l.j = 0; l.rest -= 2; } } l.B.tex.needsUpdate = true; } laufend = laufend.filter(l => l.i < l.s.length); return true;
 }
 const blaetter = raum => tafeln.find(t => t.raum === raum).blaetter; // [vorderes, hinteres]
-const NORMAL = { A314: ['newton', 'gleichfoermig'], A316: ['schroedinger', 'kasten'] }, ESCAPE = { A314: ['flaechensatz', 'auftrag314'], A316: ['welle', 'auftrag316'] };
-export const beschrifte = (raum, escape = false, dauer = 0) => blaetter(raum).forEach((B, i) => schreibe(B, (escape ? ESCAPE : NORMAL)[raum][i], dauer));
+const NORMAL = { A314: ['newton', 'gleichfoermig'], A316: ['schroedinger', 'kasten'] }, ESCAPE = { A314: ['flaechensatz', 'auftrag314'], A316: ['welle', 'auftrag316'] }, TOUR = { A316: ['welle', 'ueberlagerung'] };
+export const beschrifte = (raum, escape = false, dauer = 0) => schreibeSatz((escape ? ESCAPE : NORMAL)[raum], raum, dauer), beschrifteTour = (raum, dauer = 0) => schreibeSatz(TOUR[raum], raum, dauer);
+const schreibeSatz = (namen, raum, dauer) => blaetter(raum).forEach((B, i) => schreibe(B, namen[i], dauer));
 export function baueTafelbilder() { for (const n in NORMAL) beschrifte(n); }
 // Tafelanschrieb und Stellung der Blätter merken und später wiederherstellen
 export function merke(raum) { return blaetter(raum).map(B => { brichAb(B); B.stift; const c = document.createElement('canvas'); c.width = B.g2.canvas.width; c.height = B.g2.canvas.height; c.getContext('2d').drawImage(B.g2.canvas, 0, 0); return { B, c, beschrieben: B.beschrieben, y: B.ziel }; }); }

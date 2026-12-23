@@ -1,7 +1,8 @@
 // Das Sonnensystem an der Betonwand von A314 (Fotos 121420, 121438), dazu die
 // kleinen Blätter unter den äußeren Planeten. Abstände und Durchmesser der
 // Planeten sind maßstäblich, wie im Raum: 1 Astronomische Einheit = 28,2 cm,
-// Jupiter = 34 cm. Nur die Sonne ist viel zu klein – sie wäre 3,3 m groß.
+// Jupiter = 34 cm. Die Sonne wäre 3,3 m groß; an der Wand ist deshalb nur ihr Rand
+// als gebogener gelber Streifen über der Tür angedeutet, hier im richtigen Maßstab.
 import { leinwand, texturMat, zufall } from './material.js';
 import { haengen } from './bau.js';
 
@@ -25,10 +26,29 @@ function saturn(g, m, R, farben) {
   const ringe = (von, bis) => { for (const [a, f] of [[2.24, '#cdb98a'], [2.02, '#8d7f63'], [1.97, '#e6d7aa'], [1.6, '#c9b483'], [1.32, '#a3946f']]) { g.strokeStyle = f; g.lineWidth = R * (a === 2.02 ? .05 : .17); g.beginPath(); g.ellipse(m, m, R * (a - .08), R * (a - .08) * .3, -.32, von, bis); g.stroke(); } };
   ringe(Math.PI, 2 * Math.PI); scheibe(g, m, R, farben, 5); ringe(0, Math.PI);
 }
+// Der Sonnenrand: außen rötlich und dunkler, nach innen heller (Randverdunklung), dazu
+// Körnung, zwei Flecken, Protuberanzen und ein zarter Schein. Nach innen läuft er aus.
+const RAND = { z: .35, y: 3.17, b: .56, h: 1.03, R: 1392700 * JUPITER / 2 };
+function sonnenrand() {
+  const B = 420, H = Math.round(420 * RAND.h / RAND.b), S = B / RAND.b, r = zufall(21), kz = SONNE - RAND.R, ky = HOEHE, glatt = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const Z = .0105, NZ = Math.ceil(RAND.b / Z) + 3, NY = Math.ceil(RAND.h / Z) + 3, kern = Array.from({ length: NZ * NY }, () => [r(), r(), r()]);
+  const korn = (z, y) => { const u = (z - RAND.z) / Z + 1, v = (RAND.y - y) / Z + 1, a = u | 0, b = v | 0; let d1 = 9, d2 = 9, w = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = kern[Math.min(NY - 1, Math.max(0, b + j)) * NZ + Math.min(NZ - 1, Math.max(0, a + i))], d = Math.hypot(a + i + k[0] - u, b + j + k[1] - v); if (d < d1) { d2 = d1; d1 = d; w = k[2]; } else if (d < d2) d2 = d; } return glatt(d2 - d1, -.1, .6) * .7 + w * .3; };
+  const farben = [[0, 214, 70, 14], [.15, 246, 124, 20], [.32, 255, 186, 36], [.52, 255, 224, 84], [1, 255, 244, 160]], ton = m => { let i = 1; while (i < farben.length - 1 && farben[i][0] < m) i++; const [a, b] = [farben[i - 1], farben[i]], t = Math.min(1, Math.max(0, (m - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * t); }, flecken = [[.565, 2.77, .016], [.602, 2.735, .008]];
+  return leinwand(B, H, g => {
+    const bild = g.createImageData(B, H), D = bild.data;
+    for (let j = 0; j < H; j++) for (let i = 0; i < B; i++) {
+      const z = RAND.z + (i + .5) / S, y = RAND.y - (j + .5) / S, q = Math.hypot(z - kz, y - ky), d = RAND.R - q, w = Math.atan2(y - ky, z - kz), unten = glatt(y, 2.17, 2.42), n = (j * B + i) * 4; let f, a;
+      if (d > 0) { const m = Math.sqrt(1 - (q / RAND.R) ** 2), k = korn(z, y); f = ton(m * 1.15); let h = .97 + .1 * k; for (const [fz, fy, fr] of flecken) { const e = Math.hypot((z - fz) / .62, y - fy) / fr; h *= .35 + .65 * glatt(e, .45, 1.25); } f = f.map(c => c * h); a = 1 - glatt(d + .03 * (k - .5), .15, .33); }
+      else { const l = .018 + .012 * Math.sin(w * 61) * Math.sin(w * 23 + 1); f = [255, 176, 84]; a = .62 * Math.exp(d / l); }
+      D[n] = f[0]; D[n + 1] = f[1]; D[n + 2] = f[2]; D[n + 3] = 255 * a * unten;
+    }
+    g.putImageData(bild, 0, 0); g.lineCap = 'round'; // Protuberanzen: Bögen am Rand
+    for (const [y, R, dick, a] of [[2.93, .021, 5, .8], [2.915, .012, 4, .9], [2.62, .015, 4, .75], [2.5, .026, 3, .55]]) { const z = kz + Math.sqrt(RAND.R ** 2 - (y - ky) ** 2), w = -Math.atan2(y - ky, z - kz), X = (z - RAND.z) * S, V = (RAND.y - y) * S; for (const [b, f] of [[dick * 2.4, `rgba(255,120,60,${a * .35})`], [dick, `rgba(238,74,28,${a})`], [dick * .4, `rgba(255,170,110,${a})`]]) { g.strokeStyle = f; g.lineWidth = b; g.beginPath(); g.ellipse(X, V, R * S, R * S * .72, w, -1.5, 1.5); g.stroke(); } }
+  });
+}
 export function baueSonnensystem(welt) {
   const klebe = (bild, z, y, b) => haengen(welt, RAUM, texturMat(bild, RAUM, { transparent: true, alphaTest: .4, roughness: .7 }), z, y, 'O', WAND, b, b, .0025);
-  // Sonne: ausgefranste gelbe Scheibe oben über der Tür
-  klebe(leinwand(512, 512, g => { const r = zufall(9); for (let i = 0; i < 90; i++) { const w = i / 90 * 2 * Math.PI, l = 224 + r() * 30; g.strokeStyle = r() < .5 ? '#f4c21c' : '#f7a81a'; g.lineWidth = 15; g.beginPath(); g.moveTo(256, 256); g.lineTo(256 + Math.cos(w) * l, 256 + Math.sin(w) * l); g.stroke(); } const k = g.createRadialGradient(256, 256, 20, 256, 256, 232); k.addColorStop(0, '#ffe95e'); k.addColorStop(.7, '#fbc81f'); k.addColorStop(1, 'rgba(247,168,26,.0)'); g.fillStyle = k; g.fillRect(0, 0, 512, 512); }), SONNE, 2.77, .56);
+  haengen(welt, RAUM, texturMat(sonnenrand(), RAUM, { transparent: true, alphaTest: .02, depthWrite: false, roughness: .75 }), RAND.z + RAND.b / 2, RAND.y - RAND.h / 2, 'O', WAND, RAND.b, RAND.h, .0025);
   for (const [name, ae, km, farben, masse, jahr, satz] of PLANETEN) {
     const z = SONNE + AE * ae, d = km * JUPITER, ring = name === 'Saturn', px = d > .2 ? 512 : d > .1 ? 256 : 64, k = ring ? 2.4 : 1.04;
     klebe(leinwand(px * (ring ? 2 : 1), px * (ring ? 2 : 1), (g, b) => ring ? saturn(g, b / 2, b / 2 / k, farben) : scheibe(g, b / 2, b / 2 / k, farben, km % 97 + 3)), z, HOEHE, d * k);

@@ -67,12 +67,18 @@
 
 <aside id="scheibe" aria-label="Drehscheibe" hidden>
   <header><h2>Drehscheibe</h2><button id="saufsetzen" title="Motor anhalten und Stopfen wieder aufsetzen (R)">Stopfen aufsetzen</button><button class="zu" aria-label="Versuchsplatz verlassen" title="Versuchsplatz verlassen (V)">✕</button></header>
-  <div class="takt"><button id="smotor" title="Motor (M oder Leertaste)"></button><output id="sist" title="So schnell dreht sich die Scheibe gerade"></output></div>
-  <div id="sfrequenz"><label for="sregler">Frequenz einstellen</label><output id="ssoll" for="sregler"></output><button value="-1" aria-label="Frequenz um 0,01 Hz verringern">−</button><input id="sregler" type="range" min="0" value="0"><button value="1" aria-label="Frequenz um 0,01 Hz erhöhen">+</button></div>
-  <dl><div><dt>Drehzahl</dt><dd id="sdrehzahl"></dd></div><div><dt>Umlaufzeit</dt><dd id="sumlauf"></dd></div><div><dt>Spannung</dt><dd id="sspannung"></dd></div></dl>
+  <div class="takt"><button id="smotor" title="Motor (M)"></button></div>
+  <div id="sspannung"><label for="sregler">Spannung einstellen</label><output id="ssoll" for="sregler"></output><button value="-1" aria-label="Spannung um 0,1 V verringern">−</button><input id="sregler" type="range" min="0" value="0"><button value="1" aria-label="Spannung um 0,1 V erhöhen">+</button></div>
   <p id="stipp"></p>
-  <table><thead><tr><th>Stopfen</th><th>Abstand r in cm</th><th>weg bei f in Hz</th><th>in U/min</th></tr></thead><tbody></tbody></table>
-  <details><summary>Was sich untersuchen lässt</summary><ul><li><b>Reihenfolge:</b> die Frequenz langsam erhöhen. Der äußere Stopfen rutscht zuerst, der innere zuletzt.</li><li><b>Zentripetalbeschleunigung:</b> a = 4π²·f²·r für jeden Stopfen im Moment des Wegrutschens ausrechnen. Es kommt immer derselbe Wert heraus.</li><li><b>Reibungszahl:</b> Die Haftreibung hält den Stopfen auf der Bahn. An der Grenze gilt µ·g = 4π²·f²·r, die Masse fällt heraus.</li><li><b>Flugrichtung:</b> von oben zusehen. Der Stopfen fliegt nicht gerade nach außen, sondern schräg in Drehrichtung weiter.</li></ul></details>
+  <div class="takt"><button id="suhr" title="Stoppuhr (Leertaste)"></button><output id="suhrzeit"></output></div>
+  <table><thead><tr><th>Stopfen</th><th>Abstand r in cm</th><th>weg bei U in V</th></tr></thead><tbody></tbody></table>
+  <details><summary>Was sich untersuchen lässt</summary><ul><li><b>Frequenz:</b> Das Netzgerät zeigt nur die Spannung. Zähle am blauen Punkt 10 Umläufe mit und stoppe die Zeit: f = 10/t.</li><li><b>Reihenfolge:</b> die Spannung langsam erhöhen. Der äußere Stopfen rutscht zuerst, der innere zuletzt.</li><li><b>Zentripetalbeschleunigung:</b> a = 4π²·f²·r für jeden Stopfen ausrechnen, gleich nachdem er weggerutscht ist. Es kommt immer etwa derselbe Wert heraus.</li><li><b>Reibungszahl:</b> Die Haftreibung hält den Stopfen auf der Bahn. An der Grenze gilt µ·g = 4π²·f²·r, die Masse fällt heraus.</li><li><b>Flugrichtung:</b> von oben zusehen. Der Stopfen fliegt nicht gerade nach außen, sondern schräg in Drehrichtung weiter.</li></ul></details>
+</aside>
+
+<aside id="geraet" hidden>
+  <header><h2></h2><button class="extra" hidden></button><button class="zu" aria-label="Versuchsplatz verlassen" title="Versuchsplatz verlassen (V)">✕</button></header>
+  <div id="gfelder"></div>
+  <details><summary>Was sich untersuchen lässt</summary><ul></ul></details>
 </aside>
 
 <div id="tafelleiste" role="toolbar" aria-label="Tafel" hidden>

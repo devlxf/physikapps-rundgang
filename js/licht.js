@@ -17,7 +17,7 @@ export class Antrieb {
   constructor(name, dauer) { Object.assign(this, { name, dauer, ist: 0, soll: 0, letztes: 0 }); }
   get laeuft() { return this.ist !== this.soll; }
   druecke() { if (this.laeuft) this.soll = this.ist; else { this.letztes = this.ist <= 0 ? 1 : this.ist >= 1 ? 0 : 1 - this.letztes; this.soll = this.letztes; } }
-  schritt(dt) { if (!this.laeuft) return false; const d = this.soll - this.ist; this.ist = Math.abs(d) <= dt / this.dauer ? this.soll : this.ist + Math.sign(d) * dt / this.dauer; this.stelle?.(); return true; }
+  schritt(dt) { if (!this.laeuft) return false; const d = this.soll - this.ist, T = this.eile || this.dauer; this.ist = Math.abs(d) <= dt / T ? this.soll : this.ist + Math.sign(d) * dt / T; if (!this.laeuft) this.eile = 0; this.stelle?.(); return true; } // eile: Dauer für diese eine Fahrt (Zeitraffer in der Tour)
   text() { return this.name + (this.laeuft ? ' anhalten' : (this.ist <= 0 ? 1 : this.ist >= 1 ? 0 : 1 - this.letztes) ? ' herunterfahren' : ' hochfahren'); }
 }
 class Lampe {
@@ -95,6 +95,12 @@ export function baueLicht(welt) {
   for (const t of TAFELN) schalttafel(t, welt);
 }
 const fenster = (a, R) => (1 - treppe(a.ist, 0, .88) * (.45 + .45 * treppe(a.ist, .88, 1))) * (1 - (R.rollo?.ist || 0));
+// Abdunkeln: Lampen aus, Lamellen und Rollos zu. eile: Sekunden im Zeitraffer. Zurück kommt eine Funktion, die alles wieder so stellt wie vorher
+export function verdunkle(raum, eile = 0) {
+  const R = raeume[raum]; if (!R) return () => {}; const A = [...R.lamellen, R.rollo].filter(Boolean), lampen = R.lampen.map(l => l.soll), antriebe = A.map(a => a.soll); for (const l of R.lampen) l.soll = 0; for (const a of A) { a.soll = a.letztes = 1; a.eile = eile; }
+  return (eile = 0) => { R.lampen.forEach((l, i) => { l.soll = lampen[i]; }); A.forEach((a, i) => { a.soll = a.letztes = antriebe[i]; a.eile = eile; }); };
+}
+export const dunkelheit = raum => { const R = raeume[raum]; if (!R) return 0; return 1 - Math.min(1, lichtwerte(raum).reduce((a, b) => a + b, 0) / (R.lampen.length + R.lamellen.length || 1) * 1.15); }; // 0 hell, 1 dunkel
 export function lichtwerte(n) { const R = raeume[n], w = new Array(KANALZAHL).fill(0); for (const l of R.lampen) w[l.kanal] = l.ist; for (const a of R.lamellen) w[a.kanal] = fenster(a, R); return w; }
 export function lichtSchritt(dt, app, gebaut = true) {
   let bewegt = false; const jetzt = performance.now();

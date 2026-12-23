@@ -139,7 +139,7 @@ export const MOEBEL = [
   M('schreibtisch', 'A315', 2.45, 13.4, { b: 1.7, t: .8, dreh: 90 }),
   M('rolltisch', 'A315', 3.8, 12.6, { b: 1.3, t: .65, dreh: 88 }),
   M('rolltisch', 'A315', 4.95, 12.45, { b: 1.3, t: .75, dreh: 90, belegt: 'drehteller' }),
-  M('rolltisch', 'A315', 5.42, 13.74, { b: 1.5, t: .7, belegt: 'kartons' }), M('rolltisch', 'A315', 6.45, 12.42, { b: 1.3, t: .7, dreh: 90 }),
+  M('rolltisch', 'A315', 5.42, 13.74, { b: 1.5, t: .7 }),
   M('rolltisch', 'A315', 2.65, 12.17, { b: 1.25, t: .75, dreh: 180, belegt: 'kisten' }), M('papierkorb', 'A315', 1.72, 12.2), M('koffer', 'A315', 6.4, 14.27, { b: .5, t: .38 }),
   M('regal', 'A315', 4.0, 14.34, { b: 1.2, t: .4 }),
   M('waschbecken', 'A315', 1.1, 9.95, { dreh: 0 }),
@@ -156,7 +156,7 @@ export const MOEBEL = [
   ...[[10.95, 1.3, 0], [11.6, 1.27, 12], [11.0, 6.85, 180], [11.7, 6.88, 168], [14.3, 1.35, -50]].map(([x, z, d]) => M('drehstuhlHolz', 'A313', x, z, { dreh: d, stern: 'schwarz' })),
   M('tafel', 'A313', 11.7, 7.75, { b: 2.8, h: 1.1, t: .1, hoch: 1.65 }), M('kabelwand', 'A313', 11.7, 7.75, { b: 2.8, t: .12 }),
   M('waschbecken', 'A313', 8.75, 7.38, { dreh: 90 }),
-  M('holzplatte', 'A313', 9.55, .1), M('gaerballon', 'A313', 10.42, .34), M('loescher', 'A313', 15.5, 6.6),
+  M('holzplatte', 'A313', 9.55, .1), M('gaerballon', 'A313', 10.42, .34), M('loescher', 'A313', 15.55, 6.6, { dreh: -90 }),
   M('kabelstaender', 'A313', 9.55, 7.28, { farbe: 'blaugelb' }),
   M('aufschrank313', 'A313', 13.2, .28), M('aufschrank314', 'A314', 5.4, .28),
   // Flur und Treppenhaus
@@ -266,6 +266,11 @@ export function feinteile() {
   }
   return k;
 }
+// Feuerlöschernischen in den Flurwänden: nur in der Wandfläche des Flurs offen, nicht zum Raum dahinter
+export const NISCHEN = [
+  { raum: 'FLUR', seite: 'N', lage: 8, a: 13.28, b: 13.68, y0: .605, y1: 1.695, tief: .2, hausalarm: true },
+  { raum: 'GANGS', seite: 'W', lage: 8.75, a: 23.4, b: 23.8, y0: .605, y1: 1.695, tief: .2 },
+];
 // Öffnungen in der Fläche einer Raumseite: [{a, b, y0, y1, o}]
 export function loecher(name, seite) {
   const r = RAEUME[name], quer = seite === 'W' || seite === 'O';
