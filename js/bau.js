@@ -207,7 +207,7 @@ function aussen(welt) {
   // Außenwand von A313, nur von draußen sichtbar
   { const f = (c, b, h, z, y, dx) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(b, h), matt(c)); n.rotation.y = Math.PI / 2; n.position.set(15.97 + dx, y, z); welt.add(n); }; f('#d3d6d5', 8, 7, 3.8, 0, 0); f('#33424c', 2.85, 1.85, 2.17, 1.87, .01); f('#33424c', 2.05, 1.85, 4.87, 1.87, .01); }
   // Durchgang nach Süden (Glasbrücke hinter der Flurtür)
-  s.kasten('a', 3, .1, 9, 10.25, -.06, 30.9).kasten('b', 3, .1, 9, 10.25, 2.9, 30.9); for (const x of [8.8, 11.7]) { s.kasten('c', .06, .06, 9, x, 1, 30.9).kasten('b', .08, .35, 9, x, .15, 30.9); for (let i = 0; i < 7; i++) s.kasten('c', .07, 2.9, .07, x, 1.4, 26.8 + i * 1.4); }
+  s.ort(0, 0, RAEUME.GANGS.z1 - 26.1).kasten('a', 3, .1, 9, 10.25, -.06, 30.9).kasten('b', 3, .1, 9, 10.25, 2.9, 30.9); for (const x of [8.8, 11.7]) { s.kasten('c', .06, .06, 9, x, 1, 30.9).kasten('b', .08, .35, 9, x, .15, 30.9); for (let i = 0; i < 7; i++) s.kasten('c', .07, 2.9, .07, x, 1.4, 26.8 + i * 1.4); }
   s.kasten('b', 3.2, 3, .1, 10.25, 1.45, 35.4).kasten('c', 1.9, 2.2, .06, 10.25, 1.1, 35.33).kasten('d', .82, 2, .06, 9.8, 1.1, 35.3).kasten('d', .82, 2, .06, 10.7, 1.1, 35.3);
   const F = { a: matt('#a9aaa6'), b: matt('#dfe2e2'), c: matt('#4c5054'), d: matt('#8496a2') }; const g2 = new THREE.Group(); g2.name = 'draussen'; s.fertig(g2, n => F[n]); welt.add(g2);
 }
@@ -238,26 +238,26 @@ function wandschmuck(welt) {
   const B = 'assets/bilder/', p = (raum, name, u, y, wand, lage, b, h, t) => haengen(welt, raum, bildmat(B + name + '.webp', raum), u, y, wand, lage, b, h, t);
   p('FLUR', 'spass', 11.24, 1.95, 'N', 8, .5, .71); p('FLUR', 'sport', 12.33, 1.95, 'N', 8, .5, .71);
   p('FLUR', 'fluchtplan', 13.5, 2.05, 'N', 8, .46, .33, .012); p('FLUR', 'nische', 13.48, 1.15, 'N', 8, .4, 1.09, .004); p('FLUR', 'feuer', 13.52, 2.85, 'N', 8, .16, .16);
-  p('FLUR', 'entdecke', 9.9, 1.6, 'W', 8.75, .59, .84); p('GANGS', 'entdecke', 22.45, 1.6, 'W', 8.75, .59, .84);
-  p('GANGS', 'nische', 25.2, 1.15, 'W', 8.75, .4, 1.09, .004); p('GANGS', 'fluchtplan', 25.2, 1.95, 'W', 8.75, .46, .33, .012);
-  p('A314', 'bild314', 7.35, 1.65, 'O', 8.5, 1.0, .69, .02); p('A314', 'feuer', 8.05, 1.95, 'O', 8.5, .15, .15); p('A316', 'feuer', 24.4, 1.95, 'O', 8.5, .15, .15);
+  p('FLUR', 'entdecke', 9.9, 1.6, 'W', 8.75, .59, .84); p('GANGS', 'entdecke', 20.85, 1.6, 'W', 8.75, .59, .84);
+  p('GANGS', 'nische', 23.6, 1.15, 'W', 8.75, .4, 1.09, .004); p('GANGS', 'fluchtplan', 23.6, 1.95, 'W', 8.75, .46, .33, .012);
+  p('A314', 'bild314', 7.35, 1.65, 'O', 8.5, 1.0, .69, .02); p('A314', 'feuer', 8.05, 1.95, 'O', 8.5, .15, .15); p('A316', 'feuer', 22.8, 1.95, 'O', 8.5, .15, .15); p('A315', 'feuer', 11.495, 2.08, 'O', 8.5, .16, .16);
   // Türschilder aus Glas
   const schild = (raum, text, z2, u, wand, lage) => haengen(welt, raum, texturMat(schildbild(text, z2), raum, { roughness: .2 }), u, 1.55, wand, lage, .15, .15, .012);
-  schild('FLUR', 'A314', 'Physik', 9.48, 'W', 8.75); schild('FLUR', 'A315', 'Vorbereitung', 11.42, 'W', 8.75); schild('GANGS', 'A316', 'Physik', 22.92, 'W', 8.75); schild('FLUR', 'A313', 'Sammlung', 14.02, 'N', 8);
+  schild('FLUR', 'A314', 'Physik', 9.48, 'W', 8.75); schild('FLUR', 'A315', 'Vorbereitung', 11.57, 'W', 8.75); schild('GANGS', 'A316', 'Physik', 21.32, 'W', 8.75); schild('FLUR', 'A313', 'Sammlung', 14.02, 'N', 8);
   // Unterzüge an den Übergängen der Flure, Lautsprecher, stehender Heizkörper am Südende
-  { const q = new Sammler('FLUR'); q.kasten('weiss', 3, .1, .34, 10.25, 3.05, 16.4).kasten('weiss', .34, .1, 3.6, 15.65, 3.05, 14.6).kasten('weiss', .13, .27, .19, 8.82, 2.66, 11.36).kasten('hellgrau', .01, .23, .15, 8.89, 2.66, 11.36).kasten('schwarz', .02, .06, .06, 8.76, 2.42, 9.46).kasten('hellgrau', .03, .03, .9, 8.77, 3.06, 10.5).fertig(welt);
-    const h = new Sammler('GANGS'); h.kasten('weiss', 2.99, .53, .5, 10.25, 2.83, 25.84); for (const x of [9.65, 10.85]) h.kasten('alu', .34, .06, .06, x, 2.5, 26.06); for (let i = 0; i < 13; i++) for (const d of [.05, .11]) h.zyl('taupe', .016, 1.9, 11.75 - d, 1.15, 25.02 + i * .06, { n: 8 }); for (const y of [.22, 2.08]) h.kasten('taupe', .1, .05, .8, 11.67, y, 25.38); h.fertig(welt); }
+  { const q = new Sammler('FLUR'); q.kasten('weiss', 3, .1, .34, 10.25, 3.05, 16.4).kasten('weiss', .34, .1, 3.6, 15.65, 3.05, 14.6).kasten('weiss', .13, .27, .19, 8.82, 2.66, 11.51).kasten('hellgrau', .01, .23, .15, 8.89, 2.66, 11.51).kasten('schwarz', .02, .06, .06, 8.76, 2.42, 9.46).kasten('hellgrau', .03, .03, .9, 8.77, 3.06, 10.5).fertig(welt);
+    const h = new Sammler('GANGS'); h.kasten('weiss', 2.99, .53, .5, 10.25, 2.83, 24.24); for (const x of [9.65, 10.85]) h.kasten('alu', .34, .06, .06, x, 2.5, 24.46); for (let i = 0; i < 13; i++) for (const d of [.05, .11]) h.zyl('taupe', .016, 1.9, 11.75 - d, 1.15, 23.42 + i * .06, { n: 8 }); for (const y of [.22, 2.08]) h.kasten('taupe', .1, .05, .8, 11.67, y, 23.78); h.fertig(welt); }
   // Oberblenden über den Flurtüren
   const s = new Sammler('FLUR'), blende = (x, z, quer) => { s.ort(x, 0, z, quer ? 90 : 0); s.kasten('zarge', 1, .96, .02, 0, 2.61, .005).kasten('holz', .91, .86, .03, 0, 2.6, .008); };
-  blende(8.75, 8.8, true); blende(8.75, 12.1, true); blende(8.75, 23.6, true); blende(14.7, 8, false);
+  blende(8.75, 8.8, true); blende(8.75, 12.25, true); blende(8.75, 22, true); blende(14.7, 8, false);
   // Betonpfeiler an der Ecke der Glaswand, Fluchtwegschild
   s.ort(0, 0, 0).kasten('betonM', .3, 3.1, .3, 15.65, 1.55, 12.78); s.fertig(welt);
   const flucht = leinwand(256, 128, (g, b, h) => { g.fillStyle = '#0d8f4a'; g.fillRect(0, 0, b, h); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 13; g.lineCap = 'round'; g.beginPath(); g.moveTo(110, 64); g.lineTo(30, 64); g.moveTo(58, 36); g.lineTo(30, 64); g.lineTo(58, 92); g.stroke(); g.fillRect(200, 18, 40, 92); g.beginPath(); g.arc(165, 30, 11, 0, 7); g.fill(); g.lineWidth = 11; g.beginPath(); g.moveTo(163, 48); g.lineTo(156, 74); g.lineTo(172, 88); g.lineTo(162, 108); g.moveTo(156, 74); g.lineTo(138, 92); g.moveTo(140, 58); g.lineTo(163, 50); g.lineTo(182, 62); g.stroke(); });
   const fmL = {}, fm = r => fmL[r] ||= texturMat(flucht, r, { emissive: '#ffffff', emissiveMap: flucht, emissiveIntensity: .7 });
-  haengen(welt, 'A314', fm('A314'), 8.8, 2.3, 'O', 8.5, .3, .15, .04); haengen(welt, 'A316', fm('A316'), 23.6, 2.3, 'O', 8.5, .3, .15, .04); haengen(welt, 'A315', fm('A315'), 12.1, 2.3, 'O', 8.5, .3, .15, .04); haengen(welt, 'A313', fm('A313'), 14.7, 2.3, 'S', 7.75, .3, .15, .04); haengen(welt, 'TREPPE', fm('TREPPE'), 11.6, 2.75, 'W', 15.72, .36, .18, .04);
+  haengen(welt, 'A314', fm('A314'), 8.8, 2.3, 'O', 8.5, .3, .15, .04); haengen(welt, 'A316', fm('A316'), 22, 2.3, 'O', 8.5, .3, .15, .04); haengen(welt, 'A315', fm('A315'), 12.25, 2.3, 'O', 8.5, .3, .15, .04); haengen(welt, 'A313', fm('A313'), 14.7, 2.3, 'S', 7.75, .3, .15, .04); haengen(welt, 'TREPPE', fm('TREPPE'), 11.6, 2.75, 'W', 15.72, .36, .18, .04);
   for (const [raum, x, z, y, h] of [['GANGS', 10.25, 17.9, 2.78, 3.1], ['FLUR', 14.7, 10.9, 2.78, 3.1]]) { const n = new THREE.Mesh(new THREE.BoxGeometry(.32, .16, .03), fm(raum)); n.position.set(x, y, z); const q = new Sammler(raum); q.kasten('hellgrau', .34, .03, .05, x, y + .095, z); for (const d of [-.12, .12]) q.zyl('hellgrau', .005, h - y - .1, x + d, (h + y + .1) / 2, z, { n: 6 }); q.fertig(welt); gruppe(welt, raum).add(n); }
   // Leitlinien der Schule: an der Wand in A314 (zwei Plakate) und A316, an den Türen von A313 und A315 nach A314
-  p('A314', 'leitlinien_314', 5.53, 1.7, 'O', 8.5, .84, .594, .003); p('A316', 'leitlinien', 21.35, 1.56, 'O', 8.5, .594, .84, .003);
+  p('A314', 'leitlinien_314', 5.53, 1.7, 'O', 8.5, .84, .594, .003); p('A316', 'leitlinien', 19.75, 1.56, 'O', 8.5, .594, .84, .003);
   const anTuer = (id, raum, name, b, h, u, y) => { // u = Abstand von den Türbändern
     const t = tueren.find(t => t.id === id), r = RAEUME[raum], v = t.wand === 'x' ? ((r.x0 + r.x1) / 2 > t.bis ? 1 : -1) * Math.sin(t.zu) : ((r.z0 + r.z1) / 2 > t.bis ? 1 : -1) * Math.cos(t.zu), n = new THREE.Mesh(new THREE.PlaneGeometry(b, h), bildmat(B + name + '.webp', raum));
     n.position.set(u, y, Math.sign(v) * .0235); n.rotation.y = v < 0 ? Math.PI : 0; t.blatt.add(n);
@@ -272,11 +272,11 @@ function wandschmuck(welt) {
     const mal = () => { const g = c.getContext('2d'), d = new Date(); g.fillStyle = '#222'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#f7f6f1'; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.fill(); g.strokeStyle = '#111'; for (let i = 0; i < 60; i++) { const w = i * Math.PI / 30, k = i % 5 ? 106 : 92; g.lineWidth = i % 5 ? 2 : 7; g.beginPath(); g.moveTo(128 + Math.sin(w) * k, 128 - Math.cos(w) * k); g.lineTo(128 + Math.sin(w) * 112, 128 - Math.cos(w) * 112); g.stroke(); } const z = (w, l, b) => { g.lineWidth = b; g.beginPath(); g.moveTo(128 - Math.sin(w) * 18, 128 + Math.cos(w) * 18); g.lineTo(128 + Math.sin(w) * l, 128 - Math.cos(w) * l); g.stroke(); }; const m = d.getMinutes(); z((d.getHours() % 12 + m / 60) * Math.PI / 6, 62, 11); z(m * Math.PI / 30, 94, 7); t.needsUpdate = true; };
     mal(); setInterval(mal, 20000); const n = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .04, 36), [mat('schwarz', raum), texturMat(t, raum), mat('schwarz', raum)]); n.rotation.set(Math.PI / 2, 0, 0); n.rotation.order = 'YXZ'; n.rotation.y = { N: 0, S: Math.PI, O: -Math.PI / 2 }[wand]; n.position.set(wand === 'O' ? lage - .02 : u, y, wand === 'N' ? lage + .02 : wand === 'S' ? lage - .02 : u); n.geometry.rotateY(Math.PI / 2); gruppe(welt, raum).add(n);
   };
-  uhr('A314', 7.7, 2.45, 'S', 9.7); uhr('A316', 7.7, 2.45, 'N', 16.4); uhr('A313', 9.35, 2.5, 'S', 7.75);
+  uhr('A314', 7.7, 2.45, 'S', 9.7); uhr('A316', 7.7, 2.45, 'N', RAEUME.A316.z0); uhr('A313', 9.35, 2.5, 'S', 7.75);
   // Whiteboards, Lichtschalter im Flur
   const w = (raum, u, y, wand, lage, b = .6, h = .8) => { const q = new Sammler(raum); q.ort(wand === 'O' ? lage : u, y, wand === 'O' ? u : lage, { N: 0, S: 180, O: -90, W: 90 }[wand]); q.kasten('alu', b, h, .015, 0, 0, .008).kasten('papier', b - .04, h - .04, .006, 0, 0, .016).fertig(welt); };
-  w('A314', 6.75, 1.65, 'S', 9.7); w('A316', 22.4, 1.65, 'O', 8.5); w('A313', 6.75, 1.6, 'O', 15.65, .55, .7);
-  { const q = new Sammler('FLUR'); q.ort(8.75, 1.1, 11.45, 90).kasten('weiss', .08, .16, .012, 0, 0, .006).kasten('hellgrau', .055, .055, .006, 0, .035, .014).kasten('hellgrau', .055, .055, .006, 0, -.035, .014).fertig(welt); } // die übrigen Schalter: licht.js
+  w('A314', 6.75, 1.65, 'S', 9.7); w('A316', 20.8, 1.65, 'O', 8.5); w('A313', 6.75, 1.6, 'O', 15.65, .55, .7);
+  { const q = new Sammler('FLUR'); q.ort(8.75, 1.1, 11.6, 90).kasten('weiss', .08, .16, .012, 0, 0, .006).kasten('hellgrau', .055, .055, .006, 0, .035, .014).kasten('hellgrau', .055, .055, .006, 0, -.035, .014).fertig(welt); } // die übrigen Schalter: licht.js
 }
 function sockelleisten(welt) {
   for (const n in RAEUME) {

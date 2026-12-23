@@ -3,10 +3,11 @@
 // Tafel, Möbel, Geräte. Steht eine Tafel im Weg, liegt das Bild auf ihr und
 // dahinter ist Schatten. Die Werte setzen beamer.js und escape.js.
 import * as THREE from 'three';
+import { RAEUME, SPIEGEL } from './plan.js';
 
 const V3 = (...a) => new THREE.Vector3(...a), V4 = (...a) => new THREE.Vector4(...a);
 // Objektiv, Wand, auf die der Beamer zeigt, Bildmitte und Blickrichtung des Betrachters (s = 1: x wächst nach rechts)
-const ORT = { A314: { l: [3.66, 2.35, 8.085], wand: 9.7, s: -1 }, A316: { l: [3.66, 2.35, 18.015], wand: 16.4, s: 1 } };
+const ORT = { A314: { l: [3.66, 2.35, 8.085], wand: 9.7, s: -1 }, A316: { l: [3.66, 2.35, SPIEGEL - 8.085], wand: RAEUME.A316.z0, s: 1 } };
 export const BILD = { x: 3.72, y: 1.57, b: 2.2, h: 1.375 };
 const leer = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); leer.needsUpdate = true;
 export const strahler = Object.fromEntries(Object.entries(ORT).map(([n, o]) => [n, {

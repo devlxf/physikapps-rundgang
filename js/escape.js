@@ -7,7 +7,7 @@
 // Abbrechen darf man jederzeit, aber so wie in echten Escape-Rooms: durch den
 // Notausgang. Nach fünf Minuten ohne Eingabe geht er von selbst auf.
 import * as THREE from 'three';
-import { RAEUME } from './plan.js';
+import { RAEUME, SPIEGEL } from './plan.js';
 import { Sammler, gruppe, tueren } from './bau.js';
 import { starr, neueMaterialien } from './material.js';
 import { raeume as licht } from './licht.js';
@@ -27,14 +27,15 @@ const $ = s => document.querySelector(s), PI = Math.PI, klemm = (x, a, b) => Mat
 const UHR = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, RUHE = 300; // Sekunden ohne Eingabe
 neueMaterialien({ truhe: { color: '#5d3a1e', roughness: .55 }, truhedunkel: { color: '#3a2412', roughness: .7 }, beschlag: { color: '#c39a45', metalness: .75, roughness: .32 }, samt: { color: '#7a1420', roughness: 1 }, goldschluessel: { color: '#ffd35a', metalness: .6, roughness: .25, emissive: '#c98a10', emissiveIntensity: .35 } });
 let app = null; const griffe = [];
-const sp = raum => raum === 'A314' ? z => z : z => 26.1 - z, dreh = raum => raum === 'A314' ? 0 : PI; // A316 ist an A315 gespiegelt
+const sp = raum => raum === 'A314' ? z => z : z => SPIEGEL - z, dreh = raum => raum === 'A314' ? 0 : PI; // A316 ist an A315 gespiegelt
 
 // ---------------------------------------------------------------- Die beiden Rätsel
 const RAETSEL = {
   A314: {
     titel: 'Die schiefe Ebene', einheit: 'm/s²', formel: 'a', tol: .05, auftrag: 'Bestimme die <b>Beschleunigung a</b> des Laborwagens auf der schiefen Ebene.',
-    tipps: ['An der Tafel steht alles, was du brauchst: Der Weg ist s = ½·a·t².', 'Geh zum Versuch und öffne den Versuchsplatz. Starte den Wagen. Der Timer zeigt, wie lange er bis zur Lichtschranke braucht.', 'Lies den Weg s in Metern ab (30 cm = 0,30 m) und rechne a = 2·s/t².'],
-    nah: (x, w) => Math.abs(x / w - .5) < .04 ? 'Knapp daneben: Denk an das ½ in s = ½·a·t².' : Math.abs(x / w - 2) < .12 ? 'Das ist doppelt so viel. Wo gehört die 2 hin?' : '',
+    tipps: ['An der Tafel steht alles, was du brauchst: Der Weg ist s = ½·a·t².', 'Geh zum Versuch und öffne den Versuchsplatz. Starte den Wagen. Die Tabelle zeigt für jede Lichtschranke den Weg s und die Zeit t, beide ab dem Start.', 'Nimm eine einzige Zeile der Tabelle, rechne s in Meter um (30 cm = 0,30 m) und dann a = 2·s/t². Zieh die beiden Zeiten nicht voneinander ab: An der ersten Schranke fährt der Wagen ja schon.'],
+    // Der häufigste Irrtum: Weg und Zeit zwischen den Schranken in s = ½·a·t² einsetzen. Dann kommt (√s₂ + √s₁)/(√s₂ – √s₁)-mal zu viel heraus, bei 30 und 60 cm das 5,8-fache
+    nah: (x, w, E) => { const [a, b] = [0, 1].map(i => Math.sqrt(Math.max(0, E.v.weg(i)))).sort((p, q) => p - q), k = (b + a) / (b - a || 1e-9); return [k, k / 2].some(f => Math.abs(x / w / f - 1) < .05) ? 'Du hast mit Weg und Zeit zwischen den beiden Schranken gerechnet. Dort fährt der Wagen aber schon, und s = ½·a·t² gilt nur ab dem Start. Nimm s und t einer einzigen Schranke.' : Math.abs(x / w - .5) < .04 ? 'Knapp daneben: Denk an das ½ in s = ½·a·t².' : Math.abs(x / w - 2) < .12 ? 'Das ist doppelt so viel. Wo gehört die 2 hin?' : ''; },
   },
   A316: {
     titel: 'Der Wellenkanal', einheit: 'm/s', formel: 'c', tol: .08, auftrag: 'Bestimme die <b>Geschwindigkeit c</b> der Wasserwellen im Wellenkanal.',
@@ -73,7 +74,7 @@ export const escape = { get laeuft() { return !!E && !E.vorbei; }, get spiel() {
 export let eingabe = 0; for (const n of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(n, () => { eingabe = performance.now(); }, { passive: true, capture: true });
 
 function starte(raum, ausNotaus = null) {
-  if (!escape.kann(raum) || !app.gebaut) return false; if (E) raeumeAuf(); app.tour?.raeumeAuf(); lass(); lehr.beendeAnsicht(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.tafelplatz.schliesse?.(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck();
+  if (!escape.kann(raum) || !app.gebaut) return false; if (E) raeumeAuf(); app.tour?.raeumeAuf(); lass(); lehr.beendeAnsicht(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.tafelplatz.schliesse?.(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck();
   const st = app.steuerung, S = saele[raum], R = licht[raum]; if (st.raum !== raum) { const [x, z, g] = RAEUME[raum].start; st.setze(x, z, g); }
   E = { raum, R: RAETSEL[raum], S, t: 0, uhr: 0, stufe: 0, stellung: [0, 0, 0], versuche: 0, tipps: 0, offen: false, hat: false, vorbei: false, notaus: ausNotaus, gemerkt: { lampen: R.lampen.map(l => l.soll), rollo: R.rollo.soll, dauer: R.rollo.dauer, beamer: beamer[raum].an, tafel: null } }; eingabe = performance.now(); if (lehr.siehtAn()) lehr.beendeAnsicht();
   // steht man in einer Tür, erst einmal hinein
@@ -91,7 +92,7 @@ async function baueBuehne() {
   for (const T of [...moebel]) if (T.raum === r && !T.hub && im(T)) { E.gemerkt.weg = [...(E.gemerkt.weg || []), [T, T.x, T.z, T.w]]; setze(T, T.plan.x, T.plan.z, T.plan.dreh * PI / 180); if (T.raum === r && im(T)) setze(T, 7.6, z(6.6), 0); }
   for (const t of lehr.teile) if (t.raum === r && t.ort?.x !== undefined && treffen(rechteck(t.ort.x, t.ort.z, t.mass.x, t.mass.z, t.ort.g), flaeche, 0) && !t.versuch) lehr.legeZurueck(t);
   if (r === 'A314') {
-    const frei = T => T.plan.art === 'rolltisch' && !T.plan.belegt && !lehr.teile.some(t => t.ort?.rt === T), T = E.tisch = moebel.find(T => frei(T) && T.plan.x === 7.2) || moebel.find(frei); if (T) { E.gemerkt.tisch = [T.x, T.z, T.w]; T.egal = new Map(); setze(T, BUEHNE.x, Z, dreh(r) + PI); } await E.bereit;
+    const frei = T => T.plan.art === 'rolltisch' && !T.plan.belegt && !lehr.teile.some(t => t.ort?.rt === T), T = E.tisch = moebel.find(T => frei(T) && T.plan.x === 6.45) || moebel.find(frei); if (T) { E.gemerkt.tisch = [T.x, T.z, T.w]; T.egal = new Map(); setze(T, BUEHNE.x, Z, dreh(r) + PI); } await E.bereit;
     const t = E.vorrat, y = T ? .752 : 0; if (t) { await lehr.stelleHin(t, { raum: r, x: BUEHNE.x, y, z: Z, g: dreh(r) + PI, rt: T }); const v = E.v = new Versuch(t); v.alles(); v.stelle('faden', false); v.stelle('neigung', wahl([1, 1, 2])); v.stelle('art', 'lauf'); v.spiel = E; const f = v.fahrt; E.wert = G * (Math.sin(f.winkel) - f.mu * Math.cos(f.winkel)) * f.mWagen / (f.mWagen + .004); }
     strahler[r].spPlatte.value.set(BUEHNE.x - .75, BUEHNE.x + .75, Z - .35, Z + .35); strahler[r].spPlatteY.value = y;
   } else {
@@ -152,7 +153,7 @@ function gewonnen(t) {
   const a = E.raum === 'A314' ? 'A316' : 'A314'; $('#weiterraetseln').textContent = `Noch ein Rätsel: ${a}`; $('#weiterraetseln').onclick = () => { $('#geschafft').close(); app.springe(a); setTimeout(() => starte(a), 1300); }; app.zeige($('#geschafft'));
 }
 function frageAusgang() { if (escape.laeuft && E.stufe > 3) { app.zeige($('#ausgang')); $('#bleiben').focus(); } }
-function verlasse(grund = 'Notausgang geöffnet. Der Rundgang geht normal weiter.') { if (!escape.laeuft) return; const r = E.raum; app.messplatz.schliesse(); app.wellenplatz.schliesse(); for (const d of document.querySelectorAll('#schloss[open], #ausgang[open]')) d.close(); schliesseAb(); const R = licht[r], g = E.gemerkt; R.rollo.soll = g.rollo; R.lampen.forEach((l, i) => { l.soll = g.lampen.some(Boolean) ? g.lampen[i] : 1; }); E.S.ein = true; E.S.pruefe(); raeumeAuf(); const t = tueren.find(t => t.raeume.includes(r) && t.id.endsWith('Flur')); if (t) t.soll = 1; Ton.riegel(); app.melde(grund, 5000); }
+function verlasse(grund = 'Notausgang geöffnet. Der Rundgang geht normal weiter.') { if (!escape.laeuft) return; const r = E.raum; app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); for (const d of document.querySelectorAll('#schloss[open], #ausgang[open]')) d.close(); schliesseAb(); const R = licht[r], g = E.gemerkt; R.rollo.soll = g.rollo; R.lampen.forEach((l, i) => { l.soll = g.lampen.some(Boolean) ? g.lampen[i] : 1; }); E.S.ein = true; E.S.pruefe(); raeumeAuf(); const t = tueren.find(t => t.raeume.includes(r) && t.id.endsWith('Flur')); if (t) t.soll = 1; Ton.riegel(); app.melde(grund, 5000); }
 // Alles, was für das Spiel aufgebaut wurde, wieder weg
 function raeumeAuf() {
   if (!E) return; if (!E.vorbei) schliesseAb(); const e = E, g = e.gemerkt, r = e.raum; E = null; for (const l of e.leuchten || []) { l.setze(0); l.g.removeFromParent(); } for (const T of e.staender || []) moebel.splice(moebel.indexOf(T), 1); e.truhe?.removeFromParent(); for (const m of griffe) { const i = app.griffe.indexOf(m); if (i >= 0) app.griffe.splice(i, 1); } griffe.length = 0;

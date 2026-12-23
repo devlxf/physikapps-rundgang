@@ -13,7 +13,8 @@ sind höhenverstellbar, auf den Doppeltafeln kann man mit Kreide schreiben.
 Licht, Lamellen und Rollos werden an den Schaltern neben den Türen bedient, die
 Deckenterminals am Bedienfeld neben dem Waschbecken. Auf der Rollenfahrbahn kann
 man einen Versuch zur beschleunigten Bewegung aufbauen, messen und auswerten, im
-Wasserwellenkanal die Geschwindigkeit von Wellen bestimmen. Dazu gibt es eine
+Wasserwellenkanal die Geschwindigkeit von Wellen bestimmen, und von der Drehscheibe
+fliegen bei steigender Drehzahl nacheinander die Stopfen. Dazu gibt es eine
 geführte Tour durch alle Räume und in A314 und A316 je einen Escape-Room.
 
 ## Starten
@@ -39,6 +40,7 @@ nicht, weil Browser Module nur über http laden.
 | Licht, Lamellen, Rollo, Terminals, Notaus | E oder Klick auf den Schalter | antippen |
 | Fahrbahnversuch aufbauen, Versuchsplatz öffnen | V | Knopf „Versuch aufbauen“ |
 | Wellenkanal herunterholen, Versuchsplatz öffnen | V | Knopf „Aufbauen“ |
+| Drehscheibe in A315: Versuchsplatz öffnen, Frequenz einstellen | V oder E auf die Scheibe | antippen |
 | Beamer ein, aus | E auf die Fernbedienung am Pult | antippen |
 | Escape-Room starten | Knopf oben, Startseite oder Notaus | Knopf mit dem Schloss |
 | im Escape-Room: Tipp, Notausgang | I, N | Knöpfe |
@@ -82,6 +84,16 @@ Tisch verschieben, auch in andere Räume. Am Versuchsplatz füllt man Wasser ein
 färbt es neongelb und schaltet den Motor an. Es gibt Zeitlupe, Standbild,
 Stoppuhr und zwei verschiebbare Marken. Damit bestimmt man die
 Wellengeschwindigkeit aus c = s/t oder c = λ·f.
+
+## Drehscheibe
+
+Auf einem Rolltisch in A315 steht eine Drehscheibe mit Stellmotor. V öffnet den
+Versuchsplatz: Ein Regler stellt die Frequenz stufenlos von 0 bis 2,5 Hz ein, auch bei
+laufendem Motor; die Pfeiltasten ändern sie um 0,01 Hz, die Leertaste schaltet den
+Motor. Drei rote Stopfen stehen verschieden weit außen: Der äußere fliegt zuerst, bei
+höheren Frequenzen folgen der mittlere und der innere. Eine Tabelle hält fest, bei
+welcher Frequenz jeder abgeflogen ist. R setzt die Stopfen wieder auf. In gröberen
+Stufen lässt sich die Frequenz auch direkt am Netzgerät ändern.
 
 ## Escape-Room
 

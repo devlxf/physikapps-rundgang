@@ -53,9 +53,9 @@ const SAAL = [[{ l: ['Tafel', 'Fenster'] }, { l: ['Mitte', 'Tür'] }, { d: 1 }],
 const TAFELN = [
   { raum: 'A316', wand: 'N', u: 7.04, y: 1.08, felder: SAAL }, { raum: 'A314', wand: 'S', u: 7.04, y: 1.08, felder: SAAL },
   { raum: 'A315', wand: 'S', u: 7.1, y: 1.08, felder: [[{ l: ['vorne', 'hinten'] }, { j: '' }, { r: 1 }, { d: 1 }]] },
-  { raum: 'A315', wand: 'O', u: 12.78, y: 1.08, felder: [[{ l: ['vorne', 'hinten'] }, { j: '' }, { r: 1 }, { d: 1 }]] },
+  { raum: 'A315', wand: 'O', u: 11.565, y: 1.06, felder: [[{ l: ['vorne', 'hinten'] }, { j: '' }, { r: 1 }, { d: 1 }]] },
   { raum: 'A313', wand: 'S', u: 13.5, y: .92, felder: [[{ l: ['vorne', 'hinten'] }, { a: ['vorne', 'hinten'] }, { j: 'vorne' }, { j: 'hinten' }, { d: 1 }]] },
-  { raum: 'A314', wand: 'O', u: 9.44, y: 1.1, felder: [[{ a: ['Fenster', 'Mitte', 'Tür'] }, { l: ['Tafel'] }]] }, { raum: 'A316', wand: 'O', u: 22.95, y: 1.1, felder: [[{ a: ['Fenster', 'Mitte', 'Tür'] }, { l: ['Tafel'] }]] },
+  { raum: 'A314', wand: 'O', u: 9.44, y: 1.1, felder: [[{ a: ['Fenster', 'Mitte', 'Tür'] }, { l: ['Tafel'] }]] }, { raum: 'A316', wand: 'O', u: 21.35, y: 1.1, felder: [[{ a: ['Fenster', 'Mitte', 'Tür'] }, { l: ['Tafel'] }]] },
 ];
 const F = .071;
 function male(g, x, y, w, f) { // ein Feld, 160 × 160 Bildpunkte

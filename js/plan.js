@@ -7,19 +7,22 @@
 //
 // Grundlage ist grundriss.svg. Der Plan ist eine Skizze; wo die Fotos andere
 // Längenverhältnisse zeigen (Türen 1 m breit, Schränke 1,20 m breit), gelten
-// die Fotos: Der Südgang ist deshalb 3 m statt rechnerisch 10 m breit.
+// die Fotos: Der Südgang ist deshalb 3 m statt rechnerisch 10 m breit. A315 ist
+// aus den Fotos 120554 und 121406 ausgemessen (4,6 m breit, auf etwa 5 cm genau).
 
 export const RAEUME = {
   A314:   { titel: 'A314', name: 'A314 · Physiksaal', x0: 0, x1: 8.5, z0: 0, z1: 9.7, h: 3.2, boden: 'gelb', wand: { N: 'putzgrau', S: 'putzgrau', W: 'putzgrau', O: 'sichtbeton' }, decke: 'loch', start: [6.9, 8.6, 0.55] },
-  A315:   { titel: 'A315', name: 'A315 · Vorbereitung', x0: 0, x1: 8.5, z0: 9.95, z1: 16.15, h: 3.2, boden: 'gelb', wand: { N: 'putz', S: 'putz', W: 'putz', O: 'sichtbeton' }, decke: 'glatt', start: [7.6, 12.6, 1.45] },
-  A316:   { titel: 'A316', name: 'A316 · Physiksaal', x0: 0, x1: 8.5, z0: 16.4, z1: 26.1, h: 3.2, boden: 'gelb', wand: { N: 'putzgrau', S: 'putzgrau', W: 'putzgrau', O: 'sichtbeton' }, decke: 'loch', start: [6.9, 17.5, 2.55] },
+  A315:   { titel: 'A315', name: 'A315 · Vorbereitung', x0: 0, x1: 8.5, z0: 9.95, z1: 14.55, h: 3.2, boden: 'gelb', wand: { N: 'putz', S: 'putz', W: 'putz', O: 'sichtbeton' }, decke: 'glatt', start: [7.75, 12.25, 1.45] },
+  A316:   { titel: 'A316', name: 'A316 · Physiksaal', x0: 0, x1: 8.5, z0: 14.8, z1: 24.5, h: 3.2, boden: 'gelb', wand: { N: 'putzgrau', S: 'putzgrau', W: 'putzgrau', O: 'sichtbeton' }, decke: 'loch', start: [6.9, 15.9, 2.55] },
   A313:   { titel: 'A313', name: 'A313 · Sammlung', x0: 8.75, x1: 15.65, z0: 0, z1: 7.75, h: 3.2, boden: 'gelb', wand: { N: 'putz', S: 'putz', W: 'putz', O: 'putz' }, decke: 'loch', start: [14.4, 7.0, 0.5] },
   FLUR:   { titel: 'Flur', name: 'Flur', x0: 8.75, x1: 15.65, z0: 8, z1: 16.4, h: 3.1, boden: 'rot', wand: { N: 'beton', S: 'beton', W: 'beton', O: 'beton' }, decke: 'loch', start: [12.6, 14.6, 0.35] },
-  GANGS:  { titel: 'Flur Süd', name: 'Flur', x0: 8.75, x1: 11.75, z0: 16.4, z1: 26.1, h: 3.1, boden: 'rot', wand: { N: 'beton', S: 'putz', W: 'beton', O: 'beton' }, decke: 'loch' },
+  GANGS:  { titel: 'Flur Süd', name: 'Flur', x0: 8.75, x1: 11.75, z0: 16.4, z1: 24.5, h: 3.1, boden: 'rot', wand: { N: 'beton', S: 'putz', W: 'beton', O: 'beton' }, decke: 'loch' },
   GANGO:  { titel: 'Flur Ost', name: 'Flur Ost', x0: 15.65, x1: 35, z0: 12.8, z1: 16.4, h: 3.1, boden: 'rot', wand: { N: 'rot', S: 'beton', W: 'beton', O: 'beton' }, decke: 'loch' },
   TREPPE: { titel: 'Treppenhaus', name: 'Treppenhaus', x0: 15.65, x1: 35, z0: 8, z1: 12.8, h: 3.1, boden: 'rot', wand: { N: 'putz', S: 'rot', W: 'putz', O: 'beton' }, decke: 'platten' },
   WC:     { titel: 'Toiletten', name: 'Toiletten', x0: 12, x1: 18, z0: 19.9, z1: 21.7, h: 2.7, boden: 'rot', wand: { N: 'putz', S: 'putz', W: 'putz', O: 'putz' }, decke: 'glatt' },
 };
+
+export const SPIEGEL = RAEUME.A314.z0 + RAEUME.A316.z1; // A316 ist das Spiegelbild von A314: z wird zu SPIEGEL - z
 
 // Fensterteilung (Anteile), abgelesen aus Foto 120003 (A316)
 const FT = [.11, .13, .33, .17, .26];
@@ -32,21 +35,21 @@ export const OEFFNUNGEN = [
   tuer('A313-A314', 'x', 8.5, 8.75, .75, 'a', 1, ['A314', 'A313']),
   tuer('A314-Flur', 'x', 8.5, 8.75, 8.3, 'a', 1, ['Flur', 'A314']),
   tuer('A314-A315', 'z', 9.7, 9.95, 7.2, 'a', 1, ['A315', 'A314']),
-  tuer('A315-Flur', 'x', 8.5, 8.75, 11.6, 'b', 1, ['Flur', 'A315']),
-  tuer('A315-A316', 'z', 16.15, 16.4, 7.2, 'b', 1, ['A316', 'A315']),
-  tuer('A316-Flur', 'x', 8.5, 8.75, 23.1, 'a', 1, ['Flur', 'A316']),
+  tuer('A315-Flur', 'x', 8.5, 8.75, 11.75, 'b', 1, ['Flur', 'A315']),
+  tuer('A315-A316', 'z', 14.55, 14.8, 7.2, 'b', 1, ['A316', 'A315']),
+  tuer('A316-Flur', 'x', 8.5, 8.75, 21.5, 'a', 1, ['Flur', 'A316']),
   tuer('A313-Flur', 'z', 7.75, 8, 14.2, 'b', 1, ['Flur', 'A313']),
   // Fenster nach Westen
   { typ: 'fenster', id: 'F314a', wand: 'x', von: -.3, bis: 0, a: .85, b: 4.95, y0: .95, y1: 2.8, teile: FT },
   { typ: 'fenster', id: 'F314b', wand: 'x', von: -.3, bis: 0, a: 5.25, b: 9.35, y0: .95, y1: 2.8, teile: FT },
-  { typ: 'fenster', id: 'F315', wand: 'x', von: -.3, bis: 0, a: 10.9, b: 15.2, y0: .95, y1: 2.8, teile: FT },
-  { typ: 'fenster', id: 'F316a', wand: 'x', von: -.3, bis: 0, a: 16.75, b: 20.85, y0: .95, y1: 2.8, teile: FT },
-  { typ: 'fenster', id: 'F316b', wand: 'x', von: -.3, bis: 0, a: 21.15, b: 25.25, y0: .95, y1: 2.8, teile: FT },
+  { typ: 'fenster', id: 'F315', wand: 'x', von: -.3, bis: 0, a: 10.7, b: 14.4, y0: .95, y1: 2.8, teile: FT },
+  { typ: 'fenster', id: 'F316a', wand: 'x', von: -.3, bis: 0, a: 15.15, b: 19.25, y0: .95, y1: 2.8, teile: FT },
+  { typ: 'fenster', id: 'F316b', wand: 'x', von: -.3, bis: 0, a: 19.55, b: 23.65, y0: .95, y1: 2.8, teile: FT },
   // A313 zum Lichthof
   { typ: 'fenster', id: 'F313a', wand: 'x', von: 15.65, bis: 15.95, a: .75, b: 3.6, y0: .95, y1: 2.8, teile: [.2, .3, .2, .3] },
   { typ: 'fenster', id: 'F313b', wand: 'x', von: 15.65, bis: 15.95, a: 3.85, b: 5.9, y0: .95, y1: 2.8, teile: [.3, .4, .3] },
   // Südende des Flurs: Glastür zum Durchgang
-  { typ: 'fenster', id: 'FSued', wand: 'z', von: 26.1, bis: 26.35, a: 8.8, b: 11.7, y0: 0, y1: 2.55, teile: [.19, .31, .31, .19], glastuer: true },
+  { typ: 'fenster', id: 'FSued', wand: 'z', von: 24.5, bis: 24.75, a: 8.8, b: 11.7, y0: 0, y1: 2.55, teile: [.19, .31, .31, .19], glastuer: true },
   // Treppenhaus: Glasfassade nach Norden
   ...[0, 1, 2, 3].map(i => ({ typ: 'fenster', id: 'FN' + i, wand: 'z', von: 7.8, bis: 8, a: 16.05 + i * 4.75, b: 20.45 + i * 4.75, y0: .05, y1: 3.02, teile: [.25, .25, .25, .25], riegel: 1.05, fassade: true })),
   // Glaswand Flur / Treppenhaus mit offener Tür
@@ -85,13 +88,13 @@ const steck = (raum, i) => [0, 1].map(k => 'steck_' + String(STECKBRIEFE[raum][2
 const reihe = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 export const SCHRAENKE = [
   ...reihe(7, i => ({ id: `A314-${i + 1}`, raum: 'A314', blick: 'S', x: .05 + i * 1.2, z: .53, y: 0, b: 1.2, plakate: steck('A314', i) })),
-  ...reihe(7, i => ({ id: `A316-${i + 1}`, raum: 'A316', blick: 'N', x: 8.45 - i * 1.2, z: 25.57, y: 0, b: 1.2, plakate: steck('A316', i), orbital: { 7: 'orb_8', 8: 'orb_9', 9: 'orb_10' } })),
+  ...reihe(7, i => ({ id: `A316-${i + 1}`, raum: 'A316', blick: 'N', x: 8.45 - i * 1.2, z: SPIEGEL - .53, y: 0, b: 1.2, plakate: steck('A316', i), orbital: { 7: 'orb_8', 8: 'orb_9', 9: 'orb_10' } })),
   ...reihe(4, i => ({ id: `A315-${i + 1}`, raum: 'A315', blick: 'S', x: 2.1 + i * 1.2, z: 10.48, y: 0, b: 1.2, glas: true })),
   ...reihe(4, i => ({ id: `A315-O${i + 1}`, raum: 'A315', blick: 'S', x: 2.1 + i * 1.2, z: 10.48, y: 2.09, b: 1.2, ober: true })),
-  { id: 'A315-H1', raum: 'A315', blick: 'N', x: 7.0, z: 15.79, y: 1.42, b: 1.2, ober: true },
-  { id: 'A315-H2', raum: 'A315', blick: 'N', x: 5.8, z: 15.79, y: 1.42, b: 1.2, ober: true },
-  { id: 'A315-R', raum: 'A315', blick: 'N', x: 4.6, z: 15.73, y: 2.09, b: 1.2, ober: true },
-  { id: 'A315-S', raum: 'A315', blick: 'W', x: 3.08, z: 15.6, y: 1.55, b: .46, ober: true, strahlung: true },
+  { id: 'A315-H1', raum: 'A315', blick: 'N', x: 7.0, z: 14.19, y: 1.42, b: 1.2, ober: true },
+  { id: 'A315-H2', raum: 'A315', blick: 'N', x: 5.8, z: 14.19, y: 1.42, b: 1.2, ober: true },
+  { id: 'A315-R', raum: 'A315', blick: 'N', x: 4.6, z: 14.13, y: 2.09, b: 1.2, ober: true },
+  { id: 'A315-S', raum: 'A315', blick: 'W', x: 3.08, z: 14.0, y: 1.55, b: .46, ober: true, strahlung: true },
   ...reihe(4, i => ({ id: `A313-${i + 1}`, raum: 'A313', blick: 'O', x: 9.28, z: 7.0 - i * 1.11, y: 0, b: 1.11, glas: true })),
   { id: 'A313-5', raum: 'A313', blick: 'O', x: 9.28, z: 7.0 - 4 * 1.11, y: 0, b: .56, glas: true },
   ...reihe(4, i => ({ id: `A313-O${i + 1}`, raum: 'A313', blick: 'O', x: 9.28, z: 7.0 - i * 1.11, y: 2.09, b: 1.11, ober: true })),
@@ -100,8 +103,8 @@ export const SCHRAENKE = [
   // Medienschränke neben den Tafeln
   { id: 'MED-U', raum: 'A314', blick: 'N', x: 2.3, z: 9.12, y: .1, b: 1.16, ober: true, sockel: true, name: 'Spülenschrank' },
   { id: 'MED-O', raum: 'A314', blick: 'N', x: 2.3, z: 9.44, y: 1.38, b: 1.16, ober: true, tiefe: .2, name: 'Verteilerkasten' },
-  { id: 'MED-U', raum: 'A316', blick: 'S', x: 1.14, z: 16.98, y: .1, b: 1.16, ober: true, sockel: true, name: 'Spülenschrank' },
-  { id: 'MED-O', raum: 'A316', blick: 'S', x: 1.14, z: 16.66, y: 1.38, b: 1.16, ober: true, tiefe: .2, name: 'Verteilerkasten' },
+  { id: 'MED-U', raum: 'A316', blick: 'S', x: 1.14, z: SPIEGEL - 9.12, y: .1, b: 1.16, ober: true, sockel: true, name: 'Spülenschrank' },
+  { id: 'MED-O', raum: 'A316', blick: 'S', x: 1.14, z: SPIEGEL - 9.44, y: 1.38, b: 1.16, ober: true, tiefe: .2, name: 'Verteilerkasten' },
 ];
 export const SCHRANK_H = 2.05;                       // Außenhöhe der großen Schränke
 export const DREH = { S: 0, N: Math.PI, O: Math.PI / 2, W: -Math.PI / 2 };
@@ -129,18 +132,20 @@ function saal(raum, sp) {
   return m;
 }
 export const MOEBEL = [
-  ...saal('A314', z => z), ...saal('A316', z => 42.5 - z - 16.4),
+  ...saal('A314', z => z), ...saal('A316', z => SPIEGEL - z),
   // A315
-  M('arbeitsplatte', 'A315', .4, 13.25, { b: 4.9, t: .72, dreh: 90 }),
-  M('drehstuhl', 'A315', 1.3, 12.3, { dreh: 70 }), M('drehstuhl', 'A315', 1.45, 14.3, { dreh: 110 }),
-  M('schreibtisch', 'A315', 2.55, 14.75, { b: 1.7, t: .8, dreh: 90 }),
-  M('rolltisch', 'A315', 3.72, 13.6, { b: 1.5, t: .7, dreh: 90 }),
-  M('rolltisch', 'A315', 5.5, 13.6, { b: 1.3, t: .75, dreh: 90, belegt: 'drehteller' }),
-  M('rolltisch', 'A315', 5.3, 15.2, { b: 1.5, t: .7, dreh: 90, belegt: 'kartons' }), M('rolltisch', 'A315', 7.2, 13.95, { b: 1.5, t: .7, dreh: 90 }),
-  M('regal', 'A315', 4.0, 15.94, { b: 1.2, t: .4 }),
+  M('arbeitsplatte', 'A315', .4, 12.25, { b: 4.6, t: .72, dreh: 90 }), // reicht von Wand zu Wand
+  M('drehstuhl', 'A315', 1.3, 11.55, { dreh: 70 }), M('drehstuhl', 'A315', 1.4, 13.2, { dreh: 110 }),
+  M('schreibtisch', 'A315', 2.45, 13.4, { b: 1.7, t: .8, dreh: 90 }),
+  M('rolltisch', 'A315', 3.8, 12.6, { b: 1.3, t: .65, dreh: 88 }),
+  M('rolltisch', 'A315', 4.95, 12.45, { b: 1.3, t: .75, dreh: 90, belegt: 'drehteller' }),
+  M('rolltisch', 'A315', 5.42, 13.74, { b: 1.5, t: .7, belegt: 'kartons' }), M('rolltisch', 'A315', 6.45, 12.42, { b: 1.3, t: .7, dreh: 90 }),
+  M('rolltisch', 'A315', 2.65, 12.17, { b: 1.25, t: .75, dreh: 180, belegt: 'kisten' }), M('papierkorb', 'A315', 1.72, 12.2), M('koffer', 'A315', 6.4, 14.27, { b: .5, t: .38 }),
+  M('regal', 'A315', 4.0, 14.34, { b: 1.2, t: .4 }),
   M('waschbecken', 'A315', 1.1, 9.95, { dreh: 0 }),
-  M('kabelstaender', 'A315', 6.25, 14.8, { farbe: 'rotblau', dreh: 80 }), M('koffer', 'A315', 6.25, 15.85, { b: .5, t: .38 }),
-  M('stangen', 'A315', 8.35, 15.98), M('leiter', 'A315', 6.98, 10.2), M('loescher', 'A315', 8.38, 10.75),
+  M('kabelstaender', 'A315', 6.62, 13.5, { farbe: 'rotblau', dreh: 80 }),
+  M('stangen', 'A315', 8.5, 13.95, { b: 1.16, dreh: -90 }), M('leiter', 'A315', 6.98, 10.2), M('loescher', 'A315', 8.38, 11.23, { y: -.24, dreh: -90 }),
+  M('kabelleiste', 'A315', 8.5, 10.615, { b: 1.23, dreh: -90 }), M('verbandkasten', 'A315', 8.5, 13.07, { dreh: -90 }), M('kehrblech', 'A315', 8.36, 11.36, { dreh: -90 }),
   // A313
   ...[2.45, 5.6].flatMap(z => [
     M('medienzelle', 'A313', 12.32, z, { b: 1.8, t: .34, dreh: 90, belegt: z > 4 ? 'folie' : '' }),
@@ -156,7 +161,7 @@ export const MOEBEL = [
   M('aufschrank313', 'A313', 13.2, .28), M('aufschrank314', 'A314', 5.4, .28),
   // Flur und Treppenhaus
   M('runderTisch', 'TREPPE', 17.7, 9.75), ...[8, -11, 3, 13, -6, -2].map((d, i) => { const w = i * Math.PI / 3 + .3; return M('stuhlRund', 'TREPPE', 17.7 + Math.sin(w) * .82, 9.75 + Math.cos(w) * .82, { dreh: w * 180 / Math.PI + 180 + d, farbe: i % 2 ? 'schaleGruen' : 'schale' }); }),
-  M('abfall', 'TREPPE', 16.05, 8.45), M('abfall', 'GANGS', 9.05, 25.75),
+  M('abfall', 'TREPPE', 16.05, 8.45), M('abfall', 'GANGS', 9.05, 24.15),
   M('vitrine', 'FLUR', 8.75, 15.2, { b: 1.9, dreh: 90 }),
 ];
 
@@ -165,7 +170,7 @@ export const MOEBEL = [
 // Arm in dieser Richtung unter der Schiene. Gefahren wird je Schiene, also links
 // und rechts getrennt; die Seiten zählen wie vom Pult aus mit Blick zur Klasse.
 export const TERMINALS = ['A314', 'A316'].flatMap(raum => {
-  const k = raum === 'A314' ? 1 : -1, sp = z => k > 0 ? z : 26.1 - z, t = (x, z, gruppe, lehrer = false) => ({ raum, x, z: sp(z), vorn: lehrer ? k : -k, gruppe, lehrer });
+  const k = raum === 'A314' ? 1 : -1, sp = z => k > 0 ? z : SPIEGEL - z, t = (x, z, gruppe, lehrer = false) => ({ raum, x, z: sp(z), vorn: lehrer ? k : -k, gruppe, lehrer });
   return [t(2.15, 7.62, 'Lehrer', true), ...[6.32, 5.02, 3.72].map(z => t(2.15, z, 'Fensterseite')), ...[6.1, 4.9, 3.7, 2.5].map(z => t(6.35, z, 'Türseite'))];
 });
 
@@ -178,8 +183,8 @@ const pl = (raum, x, z, l, kanal, quer = false) => ({ art: 'pendel', raum, x, z,
 const rl = (raum, x, z) => ({ art: 'rund', raum, x, z, y: 2.98, kanal: 0 });
 export const LEUCHTEN = [
   pl('A314', 1.0, 4.6, 6.6, 2), pl('A314', 4.05, 4.6, 6.6, 3), pl('A314', 7.6, 4.6, 6.6, 4), pl('A314', 4.2, 8.75, 2.6, 5, true),
-  pl('A316', 1.0, 21.5, 6.6, 2), pl('A316', 4.05, 21.5, 6.6, 3), pl('A316', 7.6, 21.5, 6.6, 4), pl('A316', 4.2, 17.35, 2.6, 5, true),
-  pl('A315', 5.9, 13.3, 3.9, 1), pl('A315', 2.3, 13.3, 3.9, 2),
+  pl('A316', 1.0, 19.9, 6.6, 2), pl('A316', 4.05, 19.9, 6.6, 3), pl('A316', 7.6, 19.9, 6.6, 4), pl('A316', 4.2, 15.75, 2.6, 5, true),
+  pl('A315', 6.05, 12.28, 3.2, 1), pl('A315', 2.3, 12.28, 3.2, 2),
   pl('A313', 14.2, 3.9, 5.6, 2), pl('A313', 10.6, 3.9, 5.6, 3),
   rl('FLUR', 10.4, 9.7), rl('FLUR', 13.7, 9.7), rl('FLUR', 10.4, 12.6), rl('FLUR', 13.7, 13.0), rl('FLUR', 10.4, 15.4),
   ...[18, 20.6, 23.2].map(z => rl('GANGS', 10.25, z)), ...[17.6, 21, 24.4, 27.8, 31.2, 34].map(x => rl('GANGO', x, 14.6)),
@@ -198,7 +203,7 @@ export const KANALZAHL = 6; // höchstens
 export const fensterkanal = (raum, id) => Math.max(0, (KANAELE[raum] || []).findIndex(k => k.fenster === id));
 // Beleuchtete Fluchtwegschilder über den Türen: Mitte des Schilds und Richtung in
 // den Raum. Ihr schwaches Licht bleibt, wenn alles andere aus ist.
-export const NOTLICHT = { A314: [8.46, 2.3, 8.8, -1, 0], A316: [8.46, 2.3, 23.6, -1, 0], A315: [8.46, 2.3, 12.1, -1, 0], A313: [14.7, 2.3, 7.71, 0, -1] };
+export const NOTLICHT = { A314: [8.46, 2.3, 8.8, -1, 0], A316: [8.46, 2.3, 22, -1, 0], A315: [8.46, 2.3, 12.25, -1, 0], A313: [14.7, 2.3, 7.71, 0, -1] };
 // Oberlicht im Treppenhaus (Foto 123001)
 export const OBERLICHT = { raum: 'TREPPE', x0: 17.2, x1: 18.8, z0: 9.6, z1: 11.0 };
 
@@ -234,7 +239,7 @@ export function koerper() {
       case 'abfall': q(m.raum, m.x, m.z, .4, .4, 0, .8, .3); break;
       case 'holzplatte': q(m.raum, m.x, m.z, .95, .16, 0, 1.75, .3); break;
       case 'gaerballon': q(m.raum, m.x, m.z, .52, .48, .44, .46, .4); q(m.raum, m.x, m.z, .58, .52, .78, .8, .4); break;
-      case 'stangen': q(m.raum, m.x, m.z, .3, .34, 0, 1.3, .3); break;
+      case 'stangen': q(m.raum, m.x - .09, m.z, .16, m.b, 0, 1.2, .25); break;
       case 'waschbecken': q(m.raum, m.x + (m.dreh ? .22 : 0), m.z + (m.dreh ? 0 : .22), .42, .42, .78, .92, .8); break;
       case 'kabelstaender': q(m.raum, m.x, m.z, .32, .32, .9, 1.5, .2); break;
       case 'leiter': q(m.raum, m.x, m.z, .12, .5, 0, 2.6, .5); break;

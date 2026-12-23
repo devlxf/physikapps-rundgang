@@ -27,10 +27,10 @@ const BILDER = {
     K.text(.72, .88, 's', .1); K.text(.17, .42, 'v', .06, 'gelb'); K.text(.96, 1.09, 't', .06, 'gelb');
     K.text(1.3, .34, 'Weg = Fläche unter der Linie', .06, 'blau'); K.text(1.3, .56, 's = \\frac{1}{2} · v · t', .072); K.text(2.05, .56, 'mit  v = a · t', .066, 'gelb');
     K.text(1.3, .83, '⇒', .07); K.rahme(1.5, K.text(1.5, .83, 's = \\frac{1}{2} · a · t^2', .078), .83, .078, 'rot', 1.75, 1); K.text(2.22, .83, '⇒  a = \\frac{2·s}{t^2}', .072);
-    K.text(1.3, 1.08, 's: Weg ab dem Start,  t: Zeit ab dem Loslassen', .046, 'gruen');
+    K.text(1.3, 1.08, 's: Weg ab dem Start,  t: Zeit ab dem Start', .054, 'gruen');
   },
   auftrag314(K) {
-    const X = K.text(.1, .16, 'Auftrag: Wie groß ist die Beschleunigung a ?', .078, 'gelb'); K.unterstreiche(.09, X, .2, 'rot'); tabelle(K, .14, .42, 1.62, .15, ['s in m', 't in s', 'a in m/s^2'], 4);
+    const X = K.text(.1, .16, 'Auftrag: Wie groß ist die Beschleunigung a ?', .078, 'gelb'); K.unterstreiche(.09, X, .2, 'rot'); tabelle(K, .14, .42, 1.62, .15, ['s in m', 't in s', 'a in m/s^2'], 4); K.text(.14, 1.13, 's und t ab dem Start, nicht von Schranke zu Schranke!', .05, 'gruen');
     const a = .32, L = .86, x = 1.9, y = 1.0; K.linie([[x, y], [x + L, y]]).linie([[x, y - L * Math.tan(a)], [x + L, y]], 'weiss', { dick: 1.2 }).linie([[x, y], [x, y - L * Math.tan(a)]]); K.linie(reihe(8, t => [x + L - .26 * Math.cos(t * a), y - .26 * Math.sin(t * a)]), 'gelb', { glatt: true }); K.text(x + L - .22, y - .015, 'α', .045, 'gelb'); K.linie([[2.06, .665], [2.09, .575], [2.27, .637], [2.24, .727], [2.06, .665]]); K.pfeil(2.32, .69, 2.55, .77, 'rot'); K.text(2.44, .68, '\\vec{a}', .065, 'rot');
   },
   schroedinger(K) {

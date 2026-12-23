@@ -16,7 +16,9 @@ import { baueTafeln, richteTafelEin, tafelSchritt, tafelGriff, tafelLos, tafelpl
 import { baueBeamer, beamer, beamerSchritt } from './beamer.js';
 import { baueTafelbilder, kreideSchritt } from './tafelbild.js';
 import { baueWellenkanal, kanalSchritt } from './wellenkanal.js';
+import { baueDrehscheibe, drehscheibeSchritt } from './drehscheibe.js';
 import { wellenplatz, richteWellenplatzEin } from './wellenplatz.js';
+import { drehplatz, richteDrehplatzEin } from './drehplatz.js';
 import { richteEscapeEin, escapeSchritt } from './escape.js';
 import { tour, tourSchritt, richteTourEin } from './tour.js';
 import { influenzSchritt, richteInfluenzEin } from './influenz.js';
@@ -74,13 +76,13 @@ function sichtbarkeit(raum) {
 let zuletzt = 0, letztes = 0; const lage = new THREE.Matrix4();
 function schleife(t) {
   requestAnimationFrame(schleife); const dt = Math.max(0, Math.min(.25, (t - zuletzt) / 1000)), roh = t - zuletzt; zuletzt = t; let bewegt = false;
-  if (laeuft) { if (tourSchritt(dt)) bewegt = true; steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); wellenplatz.kamera(dt); tafelplatz.kamera(dt); } if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
+  if (laeuft) { if (tourSchritt(dt)) bewegt = true; steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); wellenplatz.kamera(dt); drehplatz.kamera(dt); tafelplatz.kamera(dt); } if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
   for (const u of tueren) if (!u.soll && !u.sperre && u.offen > .3 && durchgang(u, steuerung.x, steuerung.z)) u.soll = 1; // niemanden einklemmen
   for (const u of tueren) if (u.offen !== u.soll) { u.offen += Math.sign(u.soll - u.offen) * Math.min(dt / (u.eile || .9), Math.abs(u.soll - u.offen)); const e = u.offen * u.offen * (3 - 2 * u.offen); u.blatt.rotation.y = u.zu + (u.auf - u.zu) * e; bewegt = true; }
   if (aufzug.offen !== aufzug.soll) { aufzug.offen += Math.sign(aufzug.soll - aufzug.offen) * Math.min(dt / 1.6, Math.abs(aufzug.soll - aufzug.offen)); for (const [g, w] of aufzug.fluegel) g.position.x = w * aufzug.offen; bewegt = true; }
   // vor einem geöffneten Oberschrank: Trittleiter
   const oben = schraenke.some(s => s.soll && s.plan.y > 1.9 && s.plan.raum === steuerung.raum && Math.hypot(s.mitte.x - steuerung.x, s.mitte.z - steuerung.z) < 1.9); steuerung.stufe = oben ? .75 : 0; if (Math.abs(steuerung.auge - AUGE - steuerung.stufe) > .002) bewegt = true;
-  if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; wellenplatz.schritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
+  if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; wellenplatz.schritt(); drehplatz.schritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
   const raum = steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
   if (bewegt || !lage.equals(kamera.matrixWorld)) { lage.copy(kamera.matrixWorld); app.unruhe(150); }
   if (t < unruhigBis || t - letztes > 1000) {
@@ -103,7 +105,7 @@ async function start() {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .86; setzeAnisotropie(Math.min(8, renderer.capabilities.getMaxAnisotropy())); groesse(); app.renderer = renderer;
   flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
   ui.laden(.05); [, , app.mehrFotos] = await Promise.all([ladeLicht(), ladeSchrankdaten(), fetch('daten/fotos.json').then(r => r.json()), ladeLehrmittel()]);
-  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); richteEin(app); richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
+  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); baueDrehscheibe(app); richteEin(app); richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteDrehplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
   welt.traverse(o => { if (o.userData.aktion) griffe.push(o); });
   let fertig = 0; for (const p of warten) p.then(() => ui.laden(.2 + .5 * ++fertig / warten.length, 'Oberflächen werden geladen …')); await Promise.all(warten);
   await nimmSondenAuf(renderer, welt, t => ui.laden(.7 + .3 * t, 'Licht und Spiegelungen …'));

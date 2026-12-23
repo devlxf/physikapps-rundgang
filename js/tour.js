@@ -1,8 +1,8 @@
 // Geführte Tour: Die Kamera geht von selbst eine Runde durch alle Räume, Türen
 // öffnen sich, und unterwegs passiert etwas: Die Influenzmaschine kommt aus dem
 // Schrank und wird angekurbelt, der Elektronikkoffer landet auf einem Tisch, der
-// Beamer zeigt das Willkommensbild, im Wellenkanal laufen Wellen und an der Tafel
-// entsteht die Schrödingergleichung. Ein Klick ins Bild oder eine Gehtaste, und
+// Beamer zeigt das Willkommensbild, die Stopfen fliegen von der Drehscheibe, im
+// Wellenkanal laufen Wellen und an der Tafel entsteht die Schrödingergleichung. Ein Klick ins Bild oder eine Gehtaste, und
 // man geht dort selbst weiter, wo die Tour gerade ist. Ohne Eingabe beginnt sie
 // am Ende von vorn. Die Adresse …/#/tour startet sie sofort (Tag der offenen Tür).
 import * as THREE from 'three';
@@ -33,11 +33,12 @@ const WEG = [
   { p: [7.75, 3.78], blick: [5.4, 1.15, .7], halt: 3.4, tun: holeKoffer, text: 'Zum Beispiel ein <b>Elektronikkoffer</b>: Mit ihm bauen Schülerinnen und Schüler ihre Schaltungen selbst.' },
   { p: [7.76, 3.86], blick: [6.56, .8, 3.12], halt: 3.6, tun: () => schrank('A314-5', 0) },
   { p: [7.6, 5.9], blick: [4.2, 1.5, 9.6] }, { p: [5.9, 6.72], blick: [3.95, 1.45, 9.65], halt: 5, text: 'Der <b>Beamer</b> wirft sein Bild an die Wand. Dafür müssen die Tafeln ganz unten sein.' },
-  { p: [6.9, 8.3], tun: () => stelleTafelBereit() }, { p: [7.7, 9.75], text: '<b>A315, die Vorbereitung.</b> Hier werden Versuche aufgebaut, bevor sie in den Unterricht rollen.' }, { p: [7.75, 11], blick: [5.7, .95, 12] },
-  { p: [7.72, 12.05], blick: [5.75, .9, 11.95], halt: 6.5, text: 'Im <b>Wellenkanal</b> laufen Wasserwellen durch neongelb gefärbtes Wasser. So lässt sich messen, wie schnell sie sind.' },
-  { p: [8.02, 13.4] }, { p: [7.98, 14.8] }, { p: [7.7, 16.2], text: '<b>A316, der zweite Physiksaal.</b>' }, { p: [7.1, 17.9], blick: [4.4, 1.6, 16.6], tun: () => schreibeTafel() },
-  { p: [5.45, 18.85], blick: [3.95, 1.6, 16.5], halt: 9.5, text: 'An der Tafel entsteht die <b>Schrödingergleichung</b>. Sie beschreibt, wie sich Elektronen und andere Teilchen verhalten.' },
-  { p: [7.3, 19.75], blick: [7.6, 1.4, 25.4] }, { p: [7.82, 21.1], blick: [6.6, 1.4, 25.5] }, { p: [7.8, 22.6], text: 'An den Schränken hängen <b>Steckbriefe</b> von Menschen, die die Physik geprägt haben.', blick: [6.2, 1.45, 25.5] }, { p: [8.05, 23.45] }, { p: [8.62, 23.63] }, { p: [9.9, 23.85] }, { p: [10.7, 22.9] }, { p: [10.5, 20.5], text: 'Einmal herum. Jetzt bist du dran: Öffne Schränke, baue Versuche auf oder wage dich in den <b>Escape-Room</b>.' }, { p: [10.4, 17.3] }, { p: [11.2, 15.4] }, { p: [12.6, 14.6], blick: [14.2, 1.5, 8.6] },
+  { p: [6.9, 8.3], tun: () => stelleTafelBereit() }, { p: [7.7, 9.75], text: '<b>A315, die Vorbereitung.</b> Hier werden Versuche aufgebaut, bevor sie in den Unterricht rollen.' }, { p: [7.5, 10.75], blick: [4.95, 1, 12.03], tun: () => dreheVor() },
+  { p: [6.4, 11.13], blick: [4.95, .95, 12.03], halt: 8, text: 'Die <b>Drehscheibe</b> wird immer schneller. Bald reicht die Reibung nicht mehr, und die Stopfen fliegen davon: der äußere zuerst.' },
+  { p: [7.3, 11.3] }, { p: [7.76, 12.4] }, { p: [7.74, 13.7] }, { p: [7.7, 14.7], text: '<b>A316, der zweite Physiksaal.</b>' }, { p: [7.6, 16], blick: [5.6, .95, 16.6] },
+  { p: [6.95, 17.55], blick: [5.65, .92, 16.6], halt: 6.5, text: 'Im <b>Wellenkanal</b> laufen Wasserwellen durch neongelb gefärbtes Wasser. So lässt sich messen, wie schnell sie sind.' }, { p: [6.6, 17.8], blick: [4.4, 1.6, 15], tun: () => schreibeTafel() },
+  { p: [5.2, 18.02], blick: [3.95, 1.6, 14.9], halt: 9.5, text: 'An der Tafel entsteht die <b>Schrödingergleichung</b>. Sie beschreibt, wie sich Elektronen und andere Teilchen verhalten.' },
+  { p: [7.3, 18.12], blick: [7.6, 1.4, 23.8] }, { p: [7.82, 19.5], blick: [6.6, 1.4, 23.9] }, { p: [7.8, 21], text: 'An den Schränken hängen <b>Steckbriefe</b> von Menschen, die die Physik geprägt haben.', blick: [6.2, 1.45, 23.9] }, { p: [8.05, 21.85] }, { p: [8.62, 22.03] }, { p: [9.9, 22.25] }, { p: [10.7, 21.3] }, { p: [10.5, 19.4], text: 'Einmal herum. Jetzt bist du dran: Öffne Schränke, baue Versuche auf oder wage dich in den <b>Escape-Room</b>.' }, { p: [10.4, 17.3] }, { p: [11.2, 15.4] }, { p: [12.6, 14.6], blick: [14.2, 1.5, 8.6] },
 ];
 const kurve = new THREE.CatmullRomCurve3(WEG.map(w => new THREE.Vector3(w.p[0], 0, w.p[1])), false, 'centripetal'); kurve.arcLengthDivisions = 1600;
 const LANG = kurve.getLength(), lang = kurve.getLengths(), STELLE = WEG.map((_, i) => lang[Math.round(i / (WEG.length - 1) * 1600)]); // Weglänge je Wegpunkt
@@ -62,14 +63,15 @@ function beamerAn() {
   spaeter('A314', () => { if (!alt.an) beamer.A314.an = false; S.ein = alt.ein; S.pruefe(); if (lampe) lampe.soll = alt.l; tafel.blaetter.forEach((B, i) => B.schiebe(alt.y[i])); });
 }
 function stelleKanal() { // Wer ihn schon aufgebaut hat, findet ihn genau so wieder
-  if (kanal.fahrt) return; const alt = kanal.merke(); if (alt) kanal.abbauen(true); if (!kanal.baueAuf({ raum: 'A315', x: 5.75, z: 11.95, w: Math.PI / 2 }, { sofort: true })) return; kanal.U = 9.2; kanal.fuelle(true, true); kanal.faerbe(true); kanal.schalte(true);
-  spaeter('A315', () => { if (kanal.steht && kanal.raum === 'A315' && !app.wellenplatz.offen) { kanal.abbauen(true); kanal.stelleHer(alt); } });
+  if (kanal.fahrt) return; const alt = kanal.merke(); if (alt) kanal.abbauen(true); if (!kanal.baueAuf({ raum: 'A316', x: 5.6, z: 16.6, w: 0 }, { sofort: true })) return; kanal.U = 9.2; kanal.fuelle(true, true); kanal.faerbe(true); kanal.schalte(true);
+  spaeter('A316', () => { if (kanal.steht && kanal.raum === 'A316' && !app.wellenplatz.offen) { kanal.abbauen(true); kanal.stelleHer(alt); } });
 }
+function dreheVor() { const D = app.drehscheibe; if (!D) return; const alt = D.fuehreVor(); spaeter('A315', () => D.stelleHer(alt)); }
 function stelleTafelBereit() { const alt = merke('A316'); for (const { B } of alt) B.wische(); spaeter('A316', () => stelleHer(alt)); }
 const schreibeTafel = () => beschrifte('A316', false, 11);
 // Verschobene Möbel, die im Weg stehen, kommen für die Dauer der Tour an ihren Platz
 function machePlatz() {
-  const punkte = wegpunkte(.25); for (const T of [...moebel]) { if (T === kanal.T || !T.plan || (T.x === T.plan.x && T.z === T.plan.z && T.raum === T.plan.raum && !T.auf)) continue; const braucht = [[11.15, 3.72], [6.56, 3.15]].some(([x, z]) => T.plan.x === x && T.plan.z === z), eng = braucht || punkte.some(([x, z]) => Math.abs(x - T.x) < 1.6 && Math.abs(z - T.z) < 1.6 && T.flaechen.some(k => treffen(umriss(k), rechteck(x, z, .6, .6)))); if (!eng) continue;
+  const punkte = wegpunkte(.25); for (const T of [...moebel]) { if (T === kanal.T || !T.plan || (T.x === T.plan.x && T.z === T.plan.z && T.raum === T.plan.raum && !T.auf)) continue; const braucht = [[11.15, 3.72], [6.56, 3.15], [4.95, 12.45]].some(([x, z]) => T.plan.x === x && T.plan.z === z), eng = braucht || punkte.some(([x, z]) => Math.abs(x - T.x) < 1.6 && Math.abs(z - T.z) < 1.6 && T.flaechen.some(k => treffen(umriss(k), rechteck(x, z, .6, .6)))); if (!eng) continue;
     if (T.auf) { herunterstellen(T); continue; } const [x, z, w, raum] = [T.x, T.z, T.w, T.raum]; setze(T, T.plan.x, T.plan.z, (T.plan.dreh || 0) * Math.PI / 180); spaeter(raum, () => { if (T.x === T.plan.x && T.z === T.plan.z) setze(T, x, z, w); }); }
   const T = tisch('A314', 6.56, 3.15); if (T) for (const S of [...(T.oben || [])]) if (S.auf) herunterstellen(S);
 }
@@ -77,7 +79,7 @@ function machePlatz() {
 // ---------------------------------------------------------------- Ablauf
 export const tour = { get laeuft() { return !!L; }, get stand() { return L; }, starte, uebernimm, raeumeAuf };
 function starte() {
-  if (L || !app.gebaut || app.escape.laeuft) return false; lass(); lehr.beendeAnsicht(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.tafelplatz.schliesse(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck(); app.escape.raeumeAuf(); raeumeAuf(); machePlatz();
+  if (L || !app.gebaut || app.escape.laeuft) return false; lass(); lehr.beendeAnsicht(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.tafelplatz.schliesse(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck(); app.escape.raeumeAuf(); raeumeAuf(); machePlatz();
   const st = app.steuerung; st.setze(WEG[0].p[0], WEG[0].p[1], richtung(WEG[0].blick)[0], 0); st.halt = true; st.aktiv = false; st.taste = {}; st.setzePause(false); document.exitPointerLock?.();
   L = { seit: performance.now(), s: 0, v: 0, i: 0, halt: WEG[0].halt, wg: 0, wn: 0, pause: false, fertig: 0, tueren: tueren.map(t => ({ t, war: t.soll, s: naechste(t) })).filter(q => q.s !== null) }; document.body.classList.add('tour'); $('#fuehrung').hidden = false; $('#endlich').hidden = true; sage(WEG[0].text); male(); app.traege(); app.unruhe(2000);
   for (const m of ['influenz', 'koffer']) lehr.teile.find(t => t.modell === m && !t.draussen)?.bogen.laden(); return true;

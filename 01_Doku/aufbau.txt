@@ -22,6 +22,9 @@ Ordner
   js/wellenkanal.js       Wasserwellenkanal: Modell, Aufbauen, Wasser, Griffe
   js/wellenphysik.js      Physik dazu (aus PhysikApps Simulationen übertragen)
   js/wellenplatz.js       Versuchsplatz am Wellenkanal
+  js/drehscheibe.js       Drehscheibe mit Stellmotor in A315: Bedienung, fliegende Stopfen
+  js/drehplatz.js         Versuchsplatz an der Drehscheibe: Frequenzregler, Anzeigen
+  js/drehphysik.js        Physik dazu (nur Rechnung, ohne Bild)
   js/influenz.js          laufende Influenzmaschine (Taste T: kurbeln)
   js/beamer.js            Beamer und Willkommensbild
   js/strahler.js          Licht von Beamer und Laborleuchten
@@ -55,6 +58,10 @@ Maße
 Der Grundriss ist eine Skizze. Wo die Fotos andere Verhältnisse zeigen, gelten
 die Fotos (Türen 1 m, Schränke 1,20 m breit). Der Südflur ist deshalb 3 m breit.
 Nachgemessene Werte einfach in js/plan.js eintragen.
+A315 ist nach den Fotos 4,6 m breit (von Wand zu Wand,
+auf etwa 5 cm genau), nicht 6,2 m wie zuerst angenommen. A316 und der Südflur rücken
+dadurch um 1,6 m nach Norden. A316 ist das Spiegelbild von A314; SPIEGEL in js/plan.js
+rechnet die Lage um (z wird zu SPIEGEL - z).
 
 Schrankinhalt
 -------------
@@ -158,13 +165,28 @@ als „Füße“ gelten die beiden gelochten Rahmen neben dem Kanal. Frequenz un
 Motorspannung hängen über eine angenommene Gerade zusammen (0,25 Hz je Volt).
 Nach Änderungen: node werkzeuge/pruefe_wellenkanal.mjs
 
+Drehscheibe
+-----------
+Steht auf einem Rolltisch in A315: Holzscheibe auf einem Stellmotor, Netzgerät mit
+Drehknopf und Schalter, drei rote Gummistopfen. Die Frequenz geht von 0 bis 2,5 Hz
+(uMax mal proVolt durch 60). Ein Stopfen rutscht los, wenn die
+Haftreibung die Zentripetalkraft nicht mehr aufbringt: n = Wurzel(µ·g/r) / 2 Pi. Der
+äußere geht bei rund 59, der mittlere bei 75, der innere bei 106 Umdrehungen je Minute.
+Die Masse spielt keine Rolle. Danach gleitet er nach außen, fällt vom Rand, rollt aus.
+Angenommen, nicht gemessen: Reibungszahlen 0,6 (haften) und 0,45 (gleiten), Abstände
+der Stopfen, 12,5 Umdrehungen je Minute und Volt. Die Werte stehen oben in
+js/drehphysik.js. Nach Änderungen: node werkzeuge/pruefe_drehscheibe.mjs
+
 Escape-Room
 -----------
 Oben in js/escape.js stehen beide Rätsel mit Text, Tipps und erlaubter Abweichung
 (tol: 5 % für a, 8 % für c), darunter die Plätze von Versuch, Leuchten und Truhe.
 Der gesuchte Wert wird aus derselben Physik berechnet, mit der gemessen wird. Neigung
 (5° oder 10°) und Frequenz (1,8 bis 2,2 Hz) wechseln zufällig. Typische Fehler
-(½ vergessen, nur λ eingegeben) bekommen einen eigenen Hinweis.
+(½ vergessen, nur λ eingegeben) bekommen einen eigenen Hinweis. Der häufigste bei der
+schiefen Ebene: Weg und Zeit zwischen den beiden Schranken in s = ½·a·t² einsetzen. Die
+Formel gilt nur ab dem Start aus der Ruhe; so kommt fast das Sechsfache heraus (bei 5°
+4,8 statt 0,83 m/s²).
 Warum man abbrechen darf: Echte Escape-Rooms haben immer einen Notausgang, das
 gehört also zur Geschichte. Am Tag der offenen Tür darf niemand feststecken, und das
 Gerät muss für die nächste Person wieder frei werden (RUHE = 300 Sekunden).
@@ -179,7 +201,8 @@ Geführte Tour
 WEG in js/tour.js ist die Liste der Wegpunkte: Ort, Blickpunkt, Haltezeit, Text und
 was dort passiert. Möbel, die im Weg stehen, kommen für die Dauer der Tour an ihren
 Platz. Der Weg muss frei bleiben: Nach Änderungen an js/plan.js einmal mitgehen.
-Aufgebautes verschwindet, sobald niemand mehr in dem Raum steht.
+Aufgebautes verschwindet, sobald niemand mehr in dem Raum steht. Der Wellenkanal wird
+nur für die Tour in A316 gezeigt, danach liegt er wieder auf dem Hängeschrank in A315.
 
 Wenn sich etwas ändert
 ----------------------
@@ -207,8 +230,8 @@ Wenn sich etwas ändert
 
 Ausblick
 --------
-  1. Weitere Versuche. Rollenfahrbahn und Wellenkanal haben Funktion, die
-     Influenzmaschine läuft. Die Deckenterminals liefern Strom.
+  1. Weitere Versuche. Rollenfahrbahn, Wellenkanal und Drehscheibe haben
+     Funktion, die Influenzmaschine läuft. Die Deckenterminals liefern Strom.
   2. Weitere Rätsel im Escape-Room, etwa ein Weg durch mehrere Räume.
 
 Veröffentlichung
