@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { MOEBEL, BEWEGLICH, RAEUME, TERMINALS } from './plan.js';
 import { Sammler, haengen } from './bau.js';
 import { bildmat, zufall, leinwand, texturMat } from './material.js';
+import { experimentiermotor, satschuessel, lochstativ } from './nachbau.js';
 
 const PI = Math.PI, r = zufall(42), zw = (a, b) => a + r() * (b - a), aus = l => l[Math.floor(r() * l.length)];
 // gewölbte Platte: Kasten, dessen Ecken von fn(x, y) in z verschoben werden
@@ -232,9 +233,18 @@ const ART = {
     s.kasten('schwarz', .46, .03, .05, 1.35, y + .1, -.08, 0, .5, .45).kasten('schwarz', .4, .03, .05, 1.42, y + .06, -.06, 0, -.6, -.1).zyl('schwarz', .1, .02, 1.3, y + .19, -.08, { rx: .9, n: 24 });
     s.zyl('dunkelholz', .16, .028, 1.78, y + .52, 0, { n: 30 }).zyl('schwarz', .05, .05, 1.78, y + .48, 0); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.rohr('schwarz', [[1.78 + x * .05, y + .48, z * .05], [1.78 + x * .16, y + .012, z * .16]], .02, 4, false).kasten('schwarz', .06, .012, .06, 1.78 + x * .165, y + .006, z * .165); for (const [a, c] of [[1, 0], [0, 1]]) for (const v of [-1, 1]) s.kasten('schwarz', a ? .22 : .02, .02, a ? .02 : .22, 1.78 + c * v * .11, y + .17, a * v * .11);
   },
-  aufschrank314(s) { // Balkenwaage, alte Messgeräte, Trommel (Foto 121911)
-    const y = 2.06; s.zyl('messing', .012, .42, -1.2, y + .21, 0).zyl('dunkelholz', .1, .025, -1.2, y + .012, 0, { n: 24 }).kasten('messing', .42, .012, .012, -1.2, y + .41, 0); for (const v of [-1, 1]) s.zyl('messing', .06, .008, -1.2 + v * .2, y + .16, 0, { n: 24 }).rohr('messing', [[-1.2 + v * .2, y + .41, 0], [-1.2 + v * .24, y + .165, 0]], .002, 4, false).rohr('messing', [[-1.2 + v * .2, y + .41, 0], [-1.2 + v * .16, y + .165, 0]], .002, 4, false);
-    s.kasten('hellgrau', 1.5, .1, .42, 1.6, y + .05, 0).zyl('hellgrau', .27, .06, 1.35, y + .37, .05, { rx: PI / 2 - .2, n: 40 }).zyl('papier', .21, .062, 1.35, y + .37, .053, { rx: PI / 2 - .2, n: 40 }).kasten('hellgrau', .55, .42, .1, 1.95, y + .31, -.05).kasten('schwarz', .22, .2, .16, -.3, y + .1, 0).zyl('papier', .07, .17, -.3, y + .12, .01, { rx: PI / 2, n: 24 }).kasten('dunkelholz', .4, .12, .2, .3, y + .06, 0);
+  aufschrank314(s) { // Fotos 121426, 121448, 121452, von links nach rechts; der Nullpunkt liegt bei x = 5,4
+    const y = 2.06, B = s.basis.clone(), bei = (x, Y, z, f, w = 0, kipp = 0) => { s.basis = B.clone().multiply(new THREE.Matrix4().makeRotationY(w).setPosition(x, y + Y, z)).multiply(new THREE.Matrix4().makeRotationX(kipp)); f(); s.basis = B; };
+    bei(-4.98, .15, .1, () => lochstativ(s), .12); s.kasten('schwarz', .13, .035, .16, -4.12, y + .018, .1).kasten('schwarz', 1.1, .012, .1, -2.95, y + .006, .12, 0, .03).kasten('dunkelblech', 1.0, .01, .05, -2.9, y + .017, .1, 0, -.02).kasten('schwarz', .05, .03, .05, -3.2, y + .03, .1);
+    s.kasten('klarweiss', .86, .006, .4, -1.75, y + .003, 0); for (const v of [-1, 1]) s.kasten('klarweiss', .86, .19, .006, -1.75, y + .098, v * .2).kasten('klarweiss', .006, .19, .4, -1.75 + v * .43, y + .098, 0); s.kasten('klarweiss', .89, .012, .43, -1.75, y + .196, 0);
+    // Experimentiermotor treibt über einen Riemen den kleinen Generator, daneben zwei schwarze Zylinder
+    s.kasten('dunkelholz', 1.02, .016, .24, -.38, y + .008, .09); bei(-.7, .016, .08, () => experimentiermotor(s)); for (const x of [0, .085]) s.zyl('schwarz', .023, .085, x, y + .06, .13, { n: 28 }).zyl('schwarz', .03, .004, x, y + .018, .13, { n: 28 });
+    { const x = .74, h = .38; s.kasten('eisen', .44, .014, .1, x, y + .007, .1).zyl('eisen', .005, h, x, y + h / 2, .1).kasten('eisen', .3, .007, .007, x, y + h - .012, .1, 0, 0, -.1).kasten('eisen', .012, .05, .006, x, y + h + .01, .1); // Balkenwaage: Schalen hängen an Drahtbügeln
+      for (const v of [-1, 1]) { const X = x + v * .145, Y = y + h - .012 - v * .0145, u = Y - .28; s.rohr('eisen', [[X - .055, u, .1], [X - .055, u + .19, .1], [X - .035, u + .235, .1], [X, u + .25, .1], [X + .035, u + .235, .1], [X + .055, u + .19, .1], [X + .055, u, .1]], .0016, 5).zyl('eisen', .0012, .034, X, u + .265, .1, { n: 5 }).zyl('eisen', .062, .006, X, u, .1, { n: 28 }); } }
+    s.kasten('schwarz', .035, .13, .13, 1.27, y + .066, .1).kasten('papier', .05, .12, .12, 1.225, y + .06, .1).kasten('schwarz', .16, .008, .16, 1.28, y + .138, .1, 0, 0, .1);
+    // Satellitenschüssel an der Wand, davor zwei Vierkantständer und die lange Papierrolle im Karton
+    bei(2.27, 0, -.17, () => satschuessel(s), 0, -.1); for (const [x, z, h] of [[2.76, -.13, .98], [2.86, -.12, .94]]) s.kasten('hellgrau', .05, h, .05, x, y + h / 2, z).kasten('schwarz', .052, .012, .052, x, y + h + .006, z).kasten('grau', .1, .012, .16, x, y + .006, z).kasten('schwarz', .006, h - .1, .003, x, y + h / 2, z + .0255);
+    s.kasten('karton', 1.62, .136, .136, 2.11, y + .07, .165, 0, .008).kasten('schrank', 1.624, .128, .1385, 2.11, y + .07, .165, 0, .008).kasten('papier', .28, .06, .001, 1.75, y + .08, .2355, 0, .008).zyl('papier', .055, 1.628, 2.11, y + .07, .165, { rz: PI / 2, ry: .008, n: 28 }).zyl('karton', .021, 1.63, 2.11, y + .07, .165, { rz: PI / 2, ry: .008, n: 20 });
   },
   runderTisch(s) { s.zyl('papier', .45, .022, 0, .74, 0, { n: 48 }).zyl('hellgrau', .452, .012, 0, .728, 0, { n: 48 }).zyl('chrom', .035, .7, 0, .37, 0).zyl('chrom', .24, .012, 0, .012, 0, { r2: .1, n: 36 }); },
   abfall(s) { // heller Behälter, dunkler Sack über den Rand gezogen (Foto 123056)
@@ -254,8 +264,9 @@ export function baueMoebel(ziel) {
   for (let i = 0; i < 26; i++) kabel(q, i < 18 ? 'schwarz' : 'papier', -.25 + i * .02, 1.86, i < 18 ? zw(.75, 1.15) : zw(1.4, 1.6), .03, .003); for (let i = 0; i < 7; i++) q.rohr('gruen', Array.from({ length: 9 }, (_, k) => [.5 + Math.cos(k * .785) * .09 + i * .004, 1.45 + Math.sin(k * .785) * .13, .03 + i * .003]), .003, 4); q.rohr('schwarz', [[.55, 1.5, .03], [.7, 1.58, .03], [.85, 1.5, .03]], .012, 6).kasten('schwarz', .32, .012, .012, .7, 1.49, .03);
   q.ort(1.95, 0, 10.18, 90); q.kasten('orange', .4, .75, .12, 0, 1.35, .05).kasten('orange', .13, .62, .1, -.24, 1.32, .07, 0, 0, -.12).kasten('orange', .13, .62, .1, .24, 1.32, .07, 0, 0, .12).kasten('schwarz', .35, .55, .24, 0, .29, .18); // Warnjacke, Koffer
   q.ort(6.4, 0, 15.98, 180).kasten('schwarz', .62, .34, .3, 0, .18, .02).kasten('hellgrau', .1, .02, .02, 0, .3, .18); 
-  // Lochwinkel-Rahmen über den Hängeschränken
-  q.kasten('hellgrau', 1.0, .03, .02, .2, 2.85, -.1).kasten('hellgrau', .03, .7, .02, -.3, 2.5, -.1).kasten('hellgrau', .03, .7, .02, .2, 2.5, -.1).kasten('hellgrau', .03, .7, .02, .7, 2.5, -.1).kasten('schwarz', .5, .12, .2, 0, 2.2, .1).zyl('rot', .06, .22, .6, 2.24, .08);
+  // Oben auf den Hängeschränken: Winkelprofil und ein flaches graues Gestell mit zwei schwarzen Platten. Daneben steht der Wellenkanal (wellenkanal.js), hinter ihm lehnt eine dunkle Platte
+  q.ort(0, 2.12, 15.95, 0).kasten('weiss', .05, .27, .006, 6.93, .135, -.03).kasten('hellgrau', .006, .27, .06, 6.905, .135, 0).kasten('hellgrau', .05, .006, .06, 6.96, .266, 0).kasten('grau', .46, .045, .2, 6.46, .0225, 0).zyl('hellgrau', .013, .03, 6.54, .025, -.112, { rx: Math.PI / 2, n: 20 }).zyl('schwarz', .009, .004, 6.54, .025, -.128, { rx: Math.PI / 2, n: 20 }); for (const x of [6.58, 6.32]) q.kasten('schwarz', .17, .008, .19, x, .062, 0, 0, 0, .13).zyl('weiss', .02, .008, x + .08, .078, -.05, { n: 20 });
+  q.kasten('schwarz', .69, .19, .008, 5.44, .1, .125, .1, 0, 0);
   for (const n in s) s[n].fertig(ziel);
   // Vitrine: Aushang
   haengen(ziel, 'FLUR', bildmat('assets/bilder/kaenguru.webp', 'FLUR'), 15.55, 1.6, 'W', 8.762, .5, .71, .004);

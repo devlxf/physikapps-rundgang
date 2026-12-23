@@ -133,7 +133,7 @@ export function setze(T, x, z, w, y = T.y) {
 // ---------------------------------------------------------------- Schieben
 let h = 0, h0 = 0, w0 = 0, rel = [0, 0];
 const lage = (x, z, a) => { const [u, v] = drehe(rel[0], rel[1], a - h0); return [x + u, z + v, w0 + a - h0]; };
-function greife(T) {
+export function greife(T) {
   if (T.fliegt || auskunft.sperrt(T)) return; const s = app.steuerung; schiebt = T; T.roll = null; T.v = [0, 0]; h = h0 = s.gier; w0 = T.w; rel = [T.x - s.x, T.z - s.z]; merkeNachbarn(T);
   s.last = { passt: (x, z) => geht(T, ...lage(x, z, h)), folge, lass, tempo: T.art.tempo || 1.35 };
 }
@@ -198,7 +198,7 @@ export function baueMoebelstuecke(a) {
     const A = ARTEN[m.art](m), T = neuesMoebel(m, A); gruppe(app.welt, m.raum).add(T.g);
     if (A.schwarm) (T.schwarm = schwaerme[art(m)] ||= new Schwarm(T, zahl[art(m)])).lege(T); else { const s = new Sammler(m.raum); baueArt(s, m, m.raum, app.welt); s.fertig(T.g); T.g.add(schatten(T)); }
     const tut = A.rollt ? 'rollen' : 'schieben';
-    T.aktion = { raeume: [m.raum], reichweite: A.geist ? 1.9 : 2.2, rollt: T, stuhl: A.hochstellbar ? T : null, text: () => T.auf ? 'Stuhl herunterstellen' : auskunft.sperrt(T) || `${A.name} ${tut}`, tun: () => T.auf ? herunterstellen(T) : greife(T), u: m.belegt === 'vakuum' ? ['vakuum'] : [] };
+    T.aktion = { raeume: [m.raum], reichweite: A.geist ? 1.9 : 2.2, rollt: T, stuhl: A.hochstellbar ? T : null, statt: () => auskunft.statt?.(T), text: () => T.auf ? 'Stuhl herunterstellen' : auskunft.statt?.(T)?.text || auskunft.sperrt(T) || `${A.name} ${tut}`, tun: () => { const s = auskunft.statt?.(T); s ? s.tun() : T.auf ? herunterstellen(T) : greife(T); }, u: m.belegt === 'vakuum' ? ['vakuum'] : [] };
     for (const [b, hh, t, x, y, z] of A.griffe) { const k = new THREE.Mesh(new THREE.BoxGeometry(b, hh, t), unsichtbar); k.position.set(x, y, z); k.userData.aktion = T.aktion; T.g.add(k); }
   }
 }

@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { RAEUME, KANAELE, KANALZAHL, NOTLICHT } from './plan.js';
 import { bodenspiegel } from './spiegel.js';
+import { strahler, STRAHLER } from './strahler.js';
 
 const lader = new THREE.TextureLoader();
 export const warten = [];                 // Versprechen, auf die der Start wartet
@@ -116,9 +117,11 @@ export function setzeLicht(raum, werte) {
 }
 function mische(g) { const w = g.werte, a = g.auge; g.a.value.set(w[0], w[1], w[2]).multiplyScalar(a); g.b.value.set(w[3], w[4], w[5]).multiplyScalar(a); g.max.value = g.max0 * a; g.glimm.value = GLIMM * a; g.not.value.w = NOTLICHT_STAERKE * a; g.dunkel.value = Math.min(1, helligkeit(g, g.i0, w) * a / g.mitte.value); }
 // Auge und Kamera gewöhnen sich langsam an Hell und Dunkel; true, solange sich etwas ändert
+export const starr = new Set(); // Räume, in denen sich das Auge gerade nicht ans Dunkel gewöhnt (Escape-Room)
 export function gewoehne(dt) {
-  let bewegt = false; for (const n in KANAELE) { const g = gitter[n], d = g.augeSoll - g.auge; if (!d) continue; g.auge = Math.abs(d) < .004 ? g.augeSoll : g.auge + d * Math.min(1, dt * (d > 0 ? 1.1 : 4)); mische(g); bewegt = true; } return bewegt;
+  let bewegt = false; for (const n in KANAELE) { const g = gitter[n], d = g.augeSoll - g.auge; if (!d || (d > 0 && starr.has(n))) continue; g.auge = Math.abs(d) < .004 ? g.augeSoll : g.auge + d * Math.min(1, dt * (d > 0 ? 1.1 : 4)); mische(g); bewegt = true; } return bewegt;
 }
+export const auge = raum => gitter[raum].auge;
 // Die Sonde zeigt den Raum so hell, wie er bei der Aufnahme war
 export function merkeSondenlicht(raum) { const g = gitter[raum]; g.mitte.value = helligkeit(g, g.i0, g.werte) * g.auge; mische(g); }
 // Wie hell ist es an dieser Stelle, verglichen mit vollem Licht? (für Fotos, die schon belichtet sind)
@@ -133,9 +136,9 @@ export function setzeSonde(raum, tex) { sonden[raum] = tex; for (const m of verz
 // sich die Fenster im Boden mitbewegen, statt am Platz zu bleiben.
 // Dazu kommt das Licht aus dem Raumgitter.
 function raumspiegel(m, raum, wand, boden = false) {
-  const r = RAEUME[raum], g = gitter[raum];
+  const r = RAEUME[raum], g = gitter[raum], extra = strahler[raum], dazu = extra ? ' + gStrahler( vOrt, N )' : ''; // Säle: Beamer und Laborleuchten
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, {
+    Object.assign(s.uniforms, extra, {
       rMin: { value: new THREE.Vector3(r.x0, 0, r.z0) }, rMax: { value: new THREE.Vector3(r.x1, r.h, r.z1) }, rMitte: { value: sondenOrt(raum) },
       gBild: { value: g.bild }, gAnz: { value: g.anz }, gMitte: g.mitte, gMax: g.max, gDunkel: g.dunkel, gHell: { value: HELL[raum] || 1 }, gNot: g.not, gNotRichtung: g.notRichtung,
     });
@@ -154,16 +157,16 @@ function raumspiegel(m, raum, wand, boden = false) {
         for ( int i = -2; i <= 2; i ++ ) for ( int j = -1; j <= 1; j ++ ) sum += textureLod( bsBild, bu + vec2( float( j ) * .0022, float( i ) * .006 ), 1.6 );
         return min( sum.rgb / max( sum.a, .01 ), vec3( 4. ) ) * envMapIntensity; }\nfloat nah`);
     }
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GITTER).replace('#include <envmap_physical_pars_fragment>', k);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GITTER + (extra ? STRAHLER : '')).replace('#include <envmap_physical_pars_fragment>', k);
     if (wand) {
       Object.assign(s.uniforms, { anteilA: anteil.a, anteilB: anteil.b, mischA: g.a, mischB: g.b, gGlimm: g.glimm }); const l = THREE.ShaderChunk.lights_fragment_maps, c = 'lightMapTexel.rgb * lightMapIntensity;'; if (!l.includes(c)) console.warn('Lichtkarte: three.js hat sich geändert');
       s.fragmentShader = 'uniform sampler2D anteilA, anteilB; uniform vec3 mischA, mischB; uniform float gGlimm;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', l.replace(c, `lightMapTexel.rgb * lightMapIntensity;
         vec3 kA = texture2D( anteilA, vLightMapUv ).rgb, kB = texture2D( anteilB, vLightMapUv ).rgb; kA *= kA; kB *= kB; // Anteile der Lichtkanäle
-        lightMapIrradiance = lightMapIrradiance * ( dot( kA, mischA ) + dot( kB, mischB ) ) / max( dot( kA + kB, vec3( 1. ) ), .01 ) + PI * gGlimm + PI * gNotlicht( vOrt, transformNormalByInverseViewMatrix( normal, viewMatrix ) );`));
+        lightMapIrradiance = lightMapIrradiance * ( dot( kA, mischA ) + dot( kB, mischB ) ) / max( dot( kA + kB, vec3( 1. ) ), .01 ) + PI * gGlimm; { vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); lightMapIrradiance += PI * ( gNotlicht( vOrt, N )${dazu} ); }`));
     }
-    if (!wand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nvec3 gN = transformNormalByInverseViewMatrix( normal, viewMatrix ); irradiance += PI * ( gHell * gLicht( vOrt, gN ) + gNotlicht( vOrt, gN ) );');
+    if (!wand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{ vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); irradiance += PI * ( gHell * gLicht( vOrt, N ) + gNotlicht( vOrt, N )${dazu} ); }`);
   };
-  m.customProgramCacheKey = () => 'raumspiegel' + wand + boden;
+  m.customProgramCacheKey = () => 'raumspiegel' + wand + boden + !!extra;
   return m;
 }
 // Raumgitter lesen: r = Wurzel der mittleren Helligkeit, gba = Richtung (R1 / R0).

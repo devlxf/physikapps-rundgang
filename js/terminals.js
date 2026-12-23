@@ -13,7 +13,7 @@ import { Antrieb } from './licht.js';
 import { pulte, biegsam } from './pult.js';
 
 const PI = Math.PI, ACHSE = 2.365, ARM = .66, B = .6, H = .19, T = .12; // Kopf: Breite, Höhe, Tiefe
-export const saele = {}, sperren = [];    // sperren: heruntergefahrene Köpfe, an denen man nicht vorbeikommt
+export const saele = {}, sperren = [], beiNotaus = [];    // sperren: heruntergefahrene Köpfe, an denen man nicht vorbeikommt
 const zahl = (x, n = 1) => x.toFixed(n).replace('.', ',');
 const schrift = (g, t, x, y, px, f = '#e8e8e4', dick = 600) => { g.fillStyle = f; g.font = `${dick} ${px}px system-ui, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
 const kreis = (g, x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -48,8 +48,8 @@ class Glut {
 
 // ---------------------------------------------------------------- Not-Aus-Taster
 function notaus(S, ziel, x, y, z, ort, raeume, r = .019) {
-  const n = { ort, an: false }, pilz = einzelteile(ziel, S.raum, s => s.zyl('orange', r, .012, 0, 0, .02, { rx: PI / 2, n: 24, r2: r * .9 }).zyl('rot', r * .6, .018, 0, 0, .008, { rx: PI / 2, n: 18 })); pilz.position.set(x, y, z); S.notaus.push(n);
-  n.griff = griffkasten(ziel, .066, .066, .05, x, y, z + .01, { raeume, reichweite: 2.4, text: () => n.an ? 'Notaus entriegeln' : 'Notaus drücken', tun: () => { n.an = !n.an; pilz.position.z = z - (n.an ? .009 : 0); pilz.rotation.z = n.an ? 0 : .5; if (n.an) S.ein = false; S.pruefe(); } });
+  const n = { ort, an: false, setze(an) { n.an = an; pilz.position.z = z - (an ? .009 : 0); pilz.rotation.z = an ? 0 : .5; if (an) S.ein = false; S.pruefe(); } }, pilz = einzelteile(ziel, S.raum, s => s.zyl('orange', r, .012, 0, 0, .02, { rx: PI / 2, n: 24, r2: r * .9 }).zyl('rot', r * .6, .018, 0, 0, .008, { rx: PI / 2, n: 18 })); pilz.position.set(x, y, z); S.notaus.push(n);
+  n.griff = griffkasten(ziel, .066, .066, .05, x, y, z + .01, { raeume, reichweite: 2.4, text: () => n.an ? 'Notaus entriegeln' : 'Notaus drücken', tun: () => { n.setze(!n.an); if (n.an) for (const f of beiNotaus) f(S.raum, n); } });
 }
 
 // ---------------------------------------------------------------- Terminal

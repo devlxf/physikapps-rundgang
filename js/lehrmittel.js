@@ -173,7 +173,7 @@ function setzeModell(t, raum) {
 }
 const raumlicht = (t, raum) => { if (!t.modell || !raum || t.licht === raum) return; t.licht = raum; for (const n of t.koerper.userData.netze) n.material = mat(n.name + '~', raum); t.versuch?.setzeRaum(raum); }; // anderes Zimmer, anderes Licht
 const zeige = (t, inHand) => { for (const n of t.koerper.userData.netze) { n.renderOrder = (inHand ? 999 : 0) + (n.userData.klar ? 2 : 0); n.layers.set(inHand ? 1 : 0); } };
-export const umbau = t => { const s = t?.draussen && t.ort !== 'heim' && MODELLE[t.modell]?.stufen; return s ? s[(t.stufe + 1) % s.length] : ''; };
+export const umbau = t => { const s = t?.draussen && !t.versuch?.spiel && t.ort !== 'heim' && MODELLE[t.modell]?.stufen; return s ? s[(t.stufe + 1) % s.length] : ''; };
 export function baueUm(t) {
   if (!umbau(t) || flug?.t === t) return; const s = (t.stufe + 1) % MODELLE[t.modell].stufen.length; t.versuch ? t.versuch.stelle('neigung', s) : stelleUm(t, s);
 }
@@ -199,8 +199,15 @@ export async function nimm(t) {
   } finally { beschaeftigt = false; }
 }
 function stelleAb(o) {
-  const t = hand; if (!t || flug || !o) return; beende(); hand = null; zeige(t, false); raumlicht(t, o.raum); t.raum = o.raum; t.ort = { x: o.x, y: o.y, z: o.z, g: o.g }; if (o.rt) { const T = o.rt; [t.ort.u, t.ort.v] = drehePunkt(o.x - T.x, o.z - T.z, -T.w); t.ort.dg = t.ort.g - T.w; t.ort.h = o.y - T.y; t.ort.rt = T; }
-  gruppen[o.raum].add(t.koerper); t.griff.userData.aktion.raeume = [o.raum]; app.griffe.push(t.griff); t.schatten.visible = true; fliege(t, .28); ring.visible = false; app.beiHand?.();
+  const t = hand; if (!t || flug || !o) return; beende(); hand = null; ring.visible = false; setzeAb(t, o, .28); app.beiHand?.();
+}
+function setzeAb(t, o, dauer) {
+  zeige(t, false); raumlicht(t, o.raum); t.raum = o.raum; t.ort = { x: o.x, y: o.y, z: o.z, g: o.g }; if (o.rt) { const T = o.rt; [t.ort.u, t.ort.v] = drehePunkt(o.x - T.x, o.z - T.z, -T.w); t.ort.dg = t.ort.g - T.w; t.ort.h = o.y - T.y; t.ort.rt = T; }
+  gruppen[o.raum].add(t.koerper); t.griff.userData.aktion.raeume = [o.raum]; app.griffe.push(t.griff); t.schatten.visible = true; fliege(t, dauer);
+}
+// Ohne Hand hinstellen (Escape-Room, Führung): o = { raum, x, y, z, g, rt }. dauer 0: steht sofort da
+export async function stelleHin(t, o, dauer = 0, danach = null) {
+  if (t.draussen || t === hand) return false; await t.bogen.laden(); if (t.draussen) return false; lande(); t.draussen = true; t.koerper = await baue(t); t.koerper.position.copy(t.heim.p); t.koerper.quaternion.copy(t.heim.q); erneuere(t.bogen, [t]); setzeAb(t, o, dauer || .01); if (dauer) flug.danach = danach; else { lande(); danach?.(); } app.beiHand?.(); return true;
 }
 export function legeZurueck(t = hand) {
   if (!t?.draussen || beschaeftigt || t.ort === 'heim') return; beende(); if (hand === t) hand = null; else ohne(t); t.raum = null; const k = t.koerper; zeige(t, false); t.schatten.visible = false; app.welt.add(k); t.ort = 'heim'; ring.visible = false; app.beiHand?.();

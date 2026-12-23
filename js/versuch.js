@@ -141,7 +141,7 @@ export class Versuch {
   weg(i) { return this.fahrt.schranken[i] - vorne; }
   ortstext(i) { return `Skala ${zahl((this.fahrt.schranken[i] - BAHN.skala) * 100)} cm, Weg ${zahl(this.weg(i) * 100)} cm`; }
   stelle(was, wert) { // während der Fahrt bleibt alles, wie es ist
-    const f = this.fahrt; if (f.laeuft && was !== 'art') return; if (was === 'faden') { if (!this.zugMoeglich) return; f.faden = wert; } else if (was === 'stueck') { if (!this.zugMoeglich) return; f.stueck = Math.min(MASSE.stuecke, Math.max(0, wert)); } else if (was === 'art') { this.timer.stelle(wert); this.lauf = null; } else if (was === 'klotz' || was === 'stoss') f[was] = wert;
+    const f = this.fahrt; if (f.laeuft && was !== 'art') return; if (this.spiel && was !== 'art') { app.melde?.('Im Escape-Room bleibt diese Einstellung, wie sie ist.'); return; } if (was === 'faden') { if (!this.zugMoeglich) return; f.faden = wert; } else if (was === 'stueck') { if (!this.zugMoeglich) return; f.stueck = Math.min(MASSE.stuecke, Math.max(0, wert)); } else if (was === 'art') { this.timer.stelle(wert); this.lauf = null; } else if (was === 'klotz' || was === 'stoss') f[was] = wert;
     else if (was === 'neigung') { this.fuss = 0; this.t.extra.hub = 0; lehr.stelleUm(this.t, wert); } else if (was === 'fuss') { this.fuss = wert; this.t.extra.hub = wert / 1000; lehr.stelleUm(this.t, 0); } if (was !== 'art') this.timer.reset(); this.lege();
   }
   schiebe(i, x) { const X = Math.min(.62, Math.max(vorne + .03, vorne + Math.round((x - vorne) * 200) / 200)), f = this.fahrt; if (Math.abs(f.schranken[1 - i] - X) < .045 || X === f.schranken[i]) return; if ((i ? X - f.schranken[0] : f.schranken[1] - X) < 0) return; f.schranken[i] = X; this.lege(); }

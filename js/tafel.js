@@ -8,7 +8,8 @@ import { leinwand, texturMat, tafelgrund, neueMaterialien, mat, zufall } from '.
 
 const $ = s => document.querySelector(s), klemm = (x, a, b) => Math.min(b, Math.max(a, x)), grob = matchMedia('(pointer: coarse)').matches;
 export const KREIDE = { weiss: ['Weiße Kreide', '#ffffff'], gelb: ['Gelbe Kreide', '#ffe964'], rot: ['Rote Kreide', '#ff7d78'], blau: ['Blaue Kreide', '#82c4ff'], gruen: ['Grüne Kreide', '#93f58a'] };
-const OBEN = 3.0, UNTEN = .3, STRICH = .009, SCHWAMM = [.16, .07, .045]; // Meter
+const OBEN = 3.0, UNTEN = .3, SCHWAMM = [.16, .07, .045]; // Meter
+export const STRICH = .009;
 neueMaterialien({ schwamm: { color: '#d9ae45', roughness: 1 }, ...Object.fromEntries(Object.entries(KREIDE).map(([k, [, f]]) => ['kreide_' + k, { color: f, roughness: .95 }])) });
 export const tafeln = [];
 let app = null;
@@ -66,7 +67,7 @@ export function tafelSchritt(dt) {
 
 // ---------------------------------------------------------------- Kreide und Schwamm
 const muster = {};
-function kreide(name, g) { // Körnung: Kreide bleibt nur auf den Spitzen der rauen Tafel hängen
+export function kreide(name, g) { // Körnung: Kreide bleibt nur auf den Spitzen der rauen Tafel hängen
   if (!muster[name]) { const c = document.createElement('canvas'), n = c.width = c.height = 256, k = c.getContext('2d'), d = k.createImageData(n, n), z = zufall(23), f = new THREE.Color(KREIDE[name][1]).getRGB({}, THREE.SRGBColorSpace); for (let i = 0; i < n * n; i++) { const a = z(); d.data.set([f.r * 255, f.g * 255, f.b * 255, a < .14 ? 60 : a < .34 ? 160 + z() * 60 : 225 + z() * 30], i * 4); } k.putImageData(d, 0, 0); muster[name] = c; }
   return g.createPattern(muster[name], 'repeat');
 }

@@ -12,7 +12,9 @@ lassen sich verschieben, die Stühle auch hochstellen. Die Pulte in A314 und A31
 sind höhenverstellbar, auf den Doppeltafeln kann man mit Kreide schreiben.
 Licht, Lamellen und Rollos werden an den Schaltern neben den Türen bedient, die
 Deckenterminals am Bedienfeld neben dem Waschbecken. Auf der Rollenfahrbahn kann
-man einen Versuch zur beschleunigten Bewegung aufbauen, messen und auswerten.
+man einen Versuch zur beschleunigten Bewegung aufbauen, messen und auswerten, im
+Wasserwellenkanal die Geschwindigkeit von Wellen bestimmen. Dazu gibt es eine
+geführte Tour durch alle Räume und in A314 und A316 je einen Escape-Room.
 
 ## Starten
 
@@ -36,6 +38,11 @@ nicht, weil Browser Module nur über http laden.
 | Geräteunterlagen lesen | U, blättern mit Pfeiltasten | Knopf „Unterlagen“ |
 | Licht, Lamellen, Rollo, Terminals, Notaus | E oder Klick auf den Schalter | antippen |
 | Fahrbahnversuch aufbauen, Versuchsplatz öffnen | V | Knopf „Versuch aufbauen“ |
+| Wellenkanal herunterholen, Versuchsplatz öffnen | V | Knopf „Aufbauen“ |
+| Beamer ein, aus | E auf die Fernbedienung am Pult | antippen |
+| Escape-Room starten | Knopf oben, Startseite oder Notaus | Knopf mit dem Schloss |
+| im Escape-Room: Tipp, Notausgang | I, N | Knöpfe |
+| Geführte Tour | Startseite oder Knopf „Tour“; Leertaste hält an, Esc oder W A S D übernimmt | Startseite oder Knopf oben; ins Bild tippen übernimmt |
 | Tisch, Stuhl, Rolltisch schieben | E oder Klick, dann gehen; noch einmal E zum Loslassen | antippen, schieben, antippen |
 | Stuhl hochstellen, herunterstellen | T; herunter mit E | Knopf „Hochstellen“, dann antippen |
 | alle Stühle des Saals hoch oder herunter | G | Knopf mit dem Stuhl |
@@ -47,7 +54,9 @@ nicht, weil Browser Module nur über http laden.
 | Karte | M | Knopf oben rechts |
 
 Direktlinks: `…/#/a314` führt in den Raum, `…/#/a314/4` vor den geöffneten
-Schrank 4, `…/#/a315/o2` vor den Oberschrank 2.
+Schrank 4, `…/#/a315/o2` vor den Oberschrank 2. `…/#/tour` startet sofort die
+geführte Tour. Sie wiederholt sich, bis jemand übernimmt, und eignet sich so für
+einen Bildschirm am Tag der offenen Tür.
 
 ## Fahrbahnversuch
 
@@ -65,13 +74,34 @@ Jede Fahrt kommt in die Messreihe zu ihrer Einstellung. Dazu gibt es Diagramme
 (s-t, s-t², v-t, v²-s, a-F) mit Ausgleichskurve; „Kopieren“ legt die Werte als
 Tabelle in die Zwischenablage. Die Messwerte streuen ein wenig, wie im Unterricht.
 
+## Wellenkanal
+
+Der Wasserwellenkanal liegt auf dem Hängeschrank in A315. „Aufbauen“ schraubt ihn
+auf seine beiden Füße und stellt ihn in den Raum; danach lässt er sich wie ein
+Tisch verschieben, auch in andere Räume. Am Versuchsplatz füllt man Wasser ein,
+färbt es neongelb und schaltet den Motor an. Es gibt Zeitlupe, Standbild,
+Stoppuhr und zwei verschiebbare Marken. Damit bestimmt man die
+Wellengeschwindigkeit aus c = s/t oder c = λ·f.
+
+## Escape-Room
+
+Türen zu, Licht aus, Rollos herunter: Zwei Laborleuchten zeigen auf einen Versuch.
+In A314 ist die Beschleunigung auf der schiefen Ebene gesucht, in A316 die
+Wellengeschwindigkeit. Der Wert (zwei Nachkommastellen, a auf 5 %, c auf 8 %
+genau) öffnet eine kleine Truhe, die jedes Mal an einer anderen Stelle stehen
+kann. Darin liegt der Schlüssel für die Türen. Auch ein Notaus löst das Spiel aus.
+Aufhören kann man jederzeit durch den Notausgang; nach fünf Minuten ohne Eingabe
+öffnet er sich von selbst. Der Raum sieht danach aus wie vorher.
+
 ## Tafeln
 
 In A314 und A316 hängen Doppeltafeln: eine vordere und eine hintere Fläche, jede
 für sich nach oben und unten verschiebbar. V öffnet den Platz an der Tafel mit
 Kreide in Weiß, Rot, Blau, Gelb und Grün und einem Schwamm. Mausrad oder zwei
 Finger holen die Tafel näher heran. Die Tafel in A313 ist einfach und fest. Alles
-Geschriebene bleibt, bis die Seite neu geladen wird.
+Geschriebene bleibt, bis die Seite neu geladen wird. Am Anfang stehen in A314 die
+Newtonschen Axiome, in A316 die Schrödingergleichung; im Escape-Room die passenden
+Hinweise. Der Beamer wirft sein Bild über die Tafeln: Sie müssen ganz unten sein.
 
 ## Aufbau
 

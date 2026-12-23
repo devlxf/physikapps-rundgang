@@ -20,12 +20,17 @@
 <div id="hud" hidden>
   <div id="ort"></div>
   <nav id="leiste">
+    <button data-tun="tour" title="Eine Runde durch alle Räume, ganz von selbst"><svg viewBox="0 0 24 24"><path d="M6 20c-1.7 0-2.5-1-2.5-2.2C3.500 15 9 15.500 9 12.500S3 10 3 7a3 3 0 0 1 3-3h9M12 1l3 3-3 3M13 20h7M17 16v4M17 16l4-2-4-2z"/></svg><span>Tour</span></button>
+    <button data-tun="escape" title="Türen zu, Licht aus: Nur der richtige Messwert öffnet die Truhe mit dem Schlüssel" hidden><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5"/></svg><span>Escape-Room spielen</span></button>
     <button data-tun="aufraeumen" title="Alle herausgenommenen Lehrmittel zurücklegen" hidden><svg viewBox="0 0 24 24"><path d="M4 9l8-5 8 5v11H4zM8 20v-7h8v7M8 16.5h8"/></svg><span>Aufräumen</span><b></b></button>
     <button data-tun="stuehle" hidden><svg viewBox="0 0 24 24"><path d="M3 20V13h18v7M8 13V4M8 9h7v4M8 4l-1 0"/></svg><span>Stühle hoch</span></button>
     <button data-tun="karte" title="Karte (M)"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Karte</span></button>
     <button data-tun="hilfe" title="Hilfe (H)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2.9-1.2 1.8M12 16.8v.2"/></svg><span>Hilfe</span></button>
     <button data-tun="vollbild" title="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
   </nav>
+  <section id="auftrag" aria-label="Escape-Room" hidden><header><b></b><time>0:00</time></header><p></p><ol></ol><div><button id="tipp"><kbd>I</kbd><span></span></button><button id="raus"><kbd>N</kbd><span>Notausgang</span></button></div></section>
+  <section id="fuehrung" aria-label="Geführte Tour" hidden><p aria-live="polite"></p><div><button id="tourpause"><kbd>␣</kbd><span></span></button><button id="selbst"><kbd>Esc</kbd><span>Selbst weitergehen</span></button></div><div id="endlich" hidden><button id="umsehen" class="haupt">Selbst umsehen</button><button id="tourescape">Escape-Room</button><button id="nochmal"><span>Noch einmal</span></button></div><i></i></section>
+  <p id="meldung" role="status" hidden></p>
   <div id="kreuz"></div>
   <div id="hinweis" hidden><p id="traegt" hidden></p><button id="tun"><kbd>E</kbd><span></span></button><button id="fotos" hidden><kbd>F</kbd><span>Fotos ansehen</span></button><button id="ansehen" hidden><kbd>F</kbd><span>Ansehen</span></button><button id="drehen" hidden><kbd>R</kbd><span>Drehen</span></button><button id="umbauen" hidden><kbd>T</kbd><span></span></button><button id="alle" hidden><kbd>G</kbd><span></span></button><button id="versuch" hidden><kbd>V</kbd><span></span></button><button id="akten" hidden><kbd>U</kbd><span>Unterlagen</span></button><button id="zurueck" hidden><kbd>Q</kbd><span>Zurücklegen</span></button></div>
   <div id="knueppel" hidden><i></i></div>
@@ -46,6 +51,20 @@
   <details><summary>Was sich untersuchen lässt</summary><ul><li><b>Reibung ausgleichen:</b> ohne Antrieb mit Startstoß fahren und die Stellschraube so weit herausdrehen, dass beide Dunkelzeiten gleich sind.</li><li><b>Weg und Zeit:</b> Lichtschranken verschieben und s über t², später v über t auftragen.</li><li><b>Kraft und Beschleunigung:</b> Schlitzgewichte vom Wagen an den Faden hängen. Die Gesamtmasse bleibt dabei gleich.</li><li><b>Masse und Beschleunigung:</b> bei gleicher Masse am Faden 400-g-Stücke auflegen.</li><li><b>Schiefe Ebene:</b> ohne Antrieb bei 5°, 10° und 20° messen.</li></ul></details>
 </aside>
 
+<aside id="wellen" aria-label="Wellenkanal" hidden>
+  <header><h2>Wellenkanal</h2><button id="wabbau" title="Wasser ablassen und zurück auf den Hängeschrank stellen">Abbauen</button><button class="zu" aria-label="Versuchsplatz verlassen" title="Versuchsplatz verlassen (V)">✕</button></header>
+  <div class="zeile"><button id="wfuellen"></button><button id="wfaerben" title="Fluorescein ins Wasser geben"></button></div>
+  <div class="takt"><button id="wmotor" title="Motor (M)"></button><output id="wstand"></output></div>
+  <p id="wtipp"></p>
+  <div id="wregler"></div>
+  <div id="wzeit" role="group" aria-label="Zeitlupe" title="Standbild (P)"></div>
+  <div class="takt"><button id="wuhr" title="Stoppuhr (Leertaste)"></button><output id="wuhrzeit"></output></div>
+  <p id="wabstand"></p>
+  <div class="zeile"><button id="wlambda" title="Der Abstand der Marken ist eine Wellenlänge">Als Wellenlänge notieren</button><button id="wlauf" title="So lange brauchte ein Wellenberg von Marke zu Marke">Als Laufzeit notieren</button></div>
+  <section class="messwerte" hidden><table><thead><tr><th>f in Hz</th><th>λ in cm</th><th>s in cm</th><th>t in s</th><th>c in m/s</th><th></th></tr></thead><tbody></tbody></table><p id="wselbst" hidden>Die Geschwindigkeit c musst du selbst ausrechnen.</p></section>
+  <details><summary>Was sich untersuchen lässt</summary><ul><li><b>Wellengeschwindigkeit:</b> einen Wellenberg zwischen den Marken stoppen: c = s/t. Oder die Welle einfrieren, die Wellenlänge ablesen und mit der Frequenz malnehmen: c = λ·f.</li><li><b>Dispersion:</b> die Motorspannung ändern. Lange Wellen laufen schneller als kurze.</li><li><b>Überlagerung:</b> die Tauchkörper gegenphasig stellen. Hinter der Trennwand löschen sich die Wellen aus.</li><li><b>Stehende Welle:</b> den Absorber am Ende herausnehmen. Die Welle läuft zurück und überlagert sich mit der ankommenden.</li><li><b>Teilchenbewegung:</b> Schwimmer schaukeln auf der Stelle, die Welle nimmt sie nicht mit.</li></ul></details>
+</aside>
+
 <div id="tafelleiste" role="toolbar" aria-label="Tafel" hidden>
   <button data-w="hand" title="Tafeln verschieben (0)"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg><span>Schieben</span></button>
   <button data-w="weiss" class="kreide" title="Weiße Kreide (1)" aria-label="Weiße Kreide"></button><button data-w="gelb" class="kreide" title="Gelbe Kreide (2)" aria-label="Gelbe Kreide"></button><button data-w="rot" class="kreide" title="Rote Kreide (3)" aria-label="Rote Kreide"></button><button data-w="blau" class="kreide" title="Blaue Kreide (4)" aria-label="Blaue Kreide"></button><button data-w="gruen" class="kreide" title="Grüne Kreide (5)" aria-label="Grüne Kreide"></button>
@@ -53,6 +72,7 @@
   <button id="wischen">Alles wischen</button><button id="tafelfertig" title="Zurück in den Raum (V)">Fertig</button>
 </div>
 
+<div id="schwarz"></div>
 <section id="start">
   <div>
     <p class="marke">PhysikApps</p>
@@ -60,6 +80,7 @@
     <p>Geh durch die Physikräume A313 bis A316, öffne die Schränke und nimm heraus, was darin liegt.</p>
     <div id="laden"><i></i><span>Räume werden aufgebaut …</span></div>
     <button id="los" hidden>Rundgang beginnen</button>
+    <div id="wege" hidden><button id="tourstart" title="Eine Runde durch alle Räume, ganz von selbst">Geführte Tour</button><button id="escapestart" title="Türen zu, Licht aus: Finde den Schlüssel">Escape-Room</button><div id="escwahl"><button value="A314">A314: Die schiefe Ebene</button><button value="A316">A316: Der Wellenkanal</button></div></div>
     <div id="tasten"></div>
   </div>
 </section>
@@ -67,8 +88,14 @@
 <dialog id="karte"><header><h2>Karte</h2><button class="zu" aria-label="Schließen">✕</button></header><p>Klick auf eine Stelle oder einen Raum, um dorthin zu gehen.</p><div id="raeume"></div><canvas id="plan"></canvas></dialog>
 <dialog id="hilfe"><header><h2>Bedienung</h2><button class="zu" aria-label="Schließen">✕</button></header><div class="tabelle"></div>
   <label>Umsehen <input id="empf" type="range" min="0.4" max="2" step="0.1" value="1"></label>
+  <label>Geräusche <input id="ton" type="checkbox"></label>
   <label>Bildqualität <select id="guete"><option value="auto">automatisch</option><option value="hoch">hoch</option><option value="spar">sparsam</option></select></label></dialog>
 <dialog id="galerie"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><figure><img alt=""></figure><footer><button data-w="-1" aria-label="Vorheriges Foto">‹</button><span></span><button data-w="1" aria-label="Nächstes Foto">›</button></footer></dialog>
 <dialog id="akte"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><select aria-label="Unterlage"></select><figure tabindex="-1"><img alt=""></figure><footer><button data-w="-1" aria-label="Vorherige Seite">‹</button><input type="range" min="1" step="1" aria-label="Seite"><span></span><button data-w="1" aria-label="Nächste Seite">›</button></footer></dialog>
+<dialog id="schloss"><header><h2>Zahlenschloss</h2><button class="zu" aria-label="Schließen">✕</button></header><p></p>
+  <div class="raeder"><div class="rad"><button aria-label="Einer höher">▲</button><output>0</output><button aria-label="Einer niedriger">▼</button></div><i>,</i><div class="rad"><button aria-label="Zehntel höher">▲</button><output>0</output><button aria-label="Zehntel niedriger">▼</button></div><div class="rad"><button aria-label="Hundertstel höher">▲</button><output>0</output><button aria-label="Hundertstel niedriger">▼</button></div><span class="einheit"></span></div>
+  <p class="meldung" role="status"></p><button class="auf haupt">Schloss öffnen</button></dialog>
+<dialog id="ausgang"><header><h2>Notausgang</h2><button class="zu" aria-label="Schließen">✕</button></header><p>Durch den Notausgang kommst du immer hinaus. Dann ist das Rätsel vorbei: Die Türen gehen auf, der Raum sieht aus wie vorher und der Rundgang geht normal weiter.</p><div class="knoepfe"><button id="bleiben" class="haupt">Weiterspielen</button><button id="wirklichraus">Raum verlassen</button></div></dialog>
+<dialog id="geschafft"><header><h2>Geschafft!</h2><button class="zu" aria-label="Schließen">✕</button></header><p class="zeit"></p><p class="text"></p><div class="knoepfe"><button id="fertiggeraten" class="haupt">Weiter im Rundgang</button><button id="weiterraetseln"></button></div></dialog>
 </body>
 </html>

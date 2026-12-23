@@ -27,6 +27,7 @@ const BILDER = {
 };
 function kurve(art, r, reihe) { // Ausgleich: Funktion und was sie bedeutet
   const gut = r.filter(q => !q.auf).map(q => q.p); if (gut.length < 2) return null; const a = (x, n = 2) => zahl(x, n);
+  if (V.spiel) { const c = art === 's-t' ? ausgleich(gut.map(([t, s]) => [t * t, s]), true) : ausgleich(gut, art === 's-t2' || art === 'v-t'), t = { 's-t': 'Parabel s = ½·a·t²', 's-t2': 'Ursprungsgerade: Die Steigung ist a/2', 'v-t': 'Ursprungsgerade: Die Steigung ist a', 'v2-s': 'Gerade: Die Steigung ist 2a' }[art]; return c && t ? { f: x => art === 's-t' ? c.b * x * x : (c.a || 0) + c.b * x, text: t } : null; }
   if (art === 's-t') { if (reihe.stoss) { const c = ausgleich(gut, false); return c && { f: x => c.a + c.b * x, text: `Gerade: Steigung ${a(c.b / 100)} m/s` }; } const c = ausgleich(gut.map(([t, s]) => [t * t, s]), true); return { f: x => c.b * x * x, text: `Parabel s = ½·a·t² mit a = ${a(c.b / 50)} m/s²` }; }
   if (art === 's-t2') { const c = ausgleich(gut, true); return { f: x => c.b * x, text: `Steigung ${a(c.b / 100, 3)} m/s² = a/2, also a = ${a(c.b / 50)} m/s²` }; }
   if (art === 'v-t') { const c = ausgleich(gut, !reihe.stoss); return c && { f: x => c.a + c.b * x, text: `Steigung: a = ${a(c.b)} m/s²` }; }
@@ -72,7 +73,7 @@ function baueTafel() {
   $('#platz').addEventListener('click', e => { if (e.detail && e.target.tagName === 'BUTTON') e.target.blur(); }); // damit die Leertaste danach wieder startet
 }
 function maleTafel() {
-  if (!V) return; const v = V, f = v.fahrt, fahrt = v.hat.has('wagen') && (f.laeuft || v.holt), fehlt = v.fehlt(); REGLER.forEach(([, wert, tun, da], i) => { const z = zeilen[i], an = da(v); z.d.classList.toggle('aus', !an); z.o.textContent = an ? wert(v) : '–'; z.a.disabled = !an || fahrt || !tun(v, -1); z.b.disabled = !an || fahrt || !tun(v, 1); });
+  if (!V) return; const v = V, f = v.fahrt, fahrt = v.hat.has('wagen') && (f.laeuft || v.holt), fehlt = v.fehlt(); REGLER.forEach(([, wert, tun, da], i) => { const z = zeilen[i], an = da(v); z.d.classList.toggle('aus', !an); z.o.textContent = an ? wert(v) : '–'; const fest = v.spiel && i < 5; z.a.disabled = !an || fahrt || fest || !tun(v, -1); z.b.disabled = !an || fahrt || fest || !tun(v, 1); }); $('#abbau').hidden = !!v.spiel;
   const S = $('#starte'), kann = v.hat.has('wagen') && v.hat.has('start'); S.disabled = !kann || v.holt; S.textContent = v.bereit ? 'Wagen starten' : 'Wagen zurückholen'; for (const b of document.querySelectorAll('#zeitart button')) b.setAttribute('aria-pressed', b.value === v.timer.art);
   $('#fehlt').hidden = !fehlt.length; $('#fehlt span').textContent = 'Es fehlt noch: ' + fehlt.map(k => ZUBEHOER[k][0]).join(', ') + '. Alles liegt in Schrank 4 von A314.'; const text = [`Gesamtmasse ${v.mGesamt} g (Wagen${v.zugMoeglich && f.faden ? ', Gewichtsteller' : ''} und alle Gewichte).`]; if (!v.kante) text.push('Hier ist keine freie Tischkante, deshalb fehlt die Umlenkrolle.'); else if (v.zugMoeglich && f.faden) text.push(`Nach ${zahl(f.fall * 100, 0)} cm setzt der Gewichtsteller auf dem Boden auf.`); $('#lage').textContent = text.join(' ');
 }

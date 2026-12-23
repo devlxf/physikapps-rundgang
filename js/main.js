@@ -13,6 +13,13 @@ import { baueTerminals, terminalSchritt, saele } from './terminals.js';
 import { richteVersucheEin, versuchSchritt, belichteVersuche, loslassen as lasslos, haken as versuchshaken } from './versuch.js';
 import { platz, richtePlatzEin, verbinde } from './messplatz.js';
 import { baueTafeln, richteTafelEin, tafelSchritt, tafelGriff, tafelLos, tafelplatz } from './tafel.js';
+import { baueBeamer, beamer, beamerSchritt } from './beamer.js';
+import { baueTafelbilder, kreideSchritt } from './tafelbild.js';
+import { baueWellenkanal, kanalSchritt } from './wellenkanal.js';
+import { wellenplatz, richteWellenplatzEin } from './wellenplatz.js';
+import { richteEscapeEin, escapeSchritt } from './escape.js';
+import { tour, tourSchritt, richteTourEin } from './tour.js';
+import { influenzSchritt, richteInfluenzEin } from './influenz.js';
 import { nimmSondenAuf } from './sonden.js';
 import { bodenspiegel, spiegelGroesse, zeichneSpiegel } from './spiegel.js';
 import { Steuerung, durchgang, begehbar, AUGE } from './steuerung.js';
@@ -25,9 +32,9 @@ let renderer, ui, unruhigBis = 0, laeuft = false, moebelneu = false; const griff
 if (grob) Object.assign(einstellung, { fotoKante: 1280, merken: 8 });
 
 const app = {
-  flaeche, steuerung, welt, kamera, schraenke, tueren, aufzug, gruppen, schalte, mehrFotos: {}, bilder: 0, begehbar, griffe, moebel, lichtraeume, saele,
+  flaeche, steuerung, welt, kamera, schraenke, tueren, aufzug, gruppen, schalte, mehrFotos: {}, bilder: 0, begehbar, griffe, moebel, lichtraeume, saele, beamer,
   unruhe(ms = 400) { unruhigBis = Math.max(unruhigBis, performance.now() + ms); },
-  springe(n) { const [x, z, g] = RAEUME[n].start; steuerung.setze(x, z, g); app.unruhe(1500); },
+  springe(n) { if (app.escape?.laeuft || app.tour?.laeuft) return; const [x, z, g] = RAEUME[n].start; steuerung.setze(x, z, g); app.unruhe(1500); },
   vor(s, auf = 1) { // vor einen Schrank stellen
     const w = { S: 0, N: Math.PI, O: Math.PI / 2, W: -Math.PI / 2 }[s.plan.blick], nx = Math.sin(w), nz = Math.cos(w); let ort = null;
     for (let d = 1.55; d > .5 && !ort; d -= .1) for (const q of [0, .2, -.2, .4, -.4]) { const x = s.mitte.x + nx * d + nz * q, z = s.mitte.z + nz * d - nx * q; if (begehbar(x, z)) { ort = [x, z]; break; } }
@@ -66,14 +73,14 @@ function sichtbarkeit(raum) {
 
 let zuletzt = 0, letztes = 0; const lage = new THREE.Matrix4();
 function schleife(t) {
-  requestAnimationFrame(schleife); const dt = Math.min(.25, (t - zuletzt) / 1000), roh = t - zuletzt; zuletzt = t; let bewegt = false;
-  if (laeuft) { steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); tafelplatz.kamera(dt); } if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
-  for (const u of tueren) if (!u.soll && u.offen > .3 && durchgang(u, steuerung.x, steuerung.z)) u.soll = 1; // niemanden einklemmen
-  for (const u of tueren) if (u.offen !== u.soll) { u.offen += Math.sign(u.soll - u.offen) * Math.min(dt / .9, Math.abs(u.soll - u.offen)); const e = u.offen * u.offen * (3 - 2 * u.offen); u.blatt.rotation.y = u.zu + (u.auf - u.zu) * e; bewegt = true; }
+  requestAnimationFrame(schleife); const dt = Math.max(0, Math.min(.25, (t - zuletzt) / 1000)), roh = t - zuletzt; zuletzt = t; let bewegt = false;
+  if (laeuft) { if (tourSchritt(dt)) bewegt = true; steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); wellenplatz.kamera(dt); tafelplatz.kamera(dt); } if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
+  for (const u of tueren) if (!u.soll && !u.sperre && u.offen > .3 && durchgang(u, steuerung.x, steuerung.z)) u.soll = 1; // niemanden einklemmen
+  for (const u of tueren) if (u.offen !== u.soll) { u.offen += Math.sign(u.soll - u.offen) * Math.min(dt / (u.eile || .9), Math.abs(u.soll - u.offen)); const e = u.offen * u.offen * (3 - 2 * u.offen); u.blatt.rotation.y = u.zu + (u.auf - u.zu) * e; bewegt = true; }
   if (aufzug.offen !== aufzug.soll) { aufzug.offen += Math.sign(aufzug.soll - aufzug.offen) * Math.min(dt / 1.6, Math.abs(aufzug.soll - aufzug.offen)); for (const [g, w] of aufzug.fluegel) g.position.x = w * aufzug.offen; bewegt = true; }
   // vor einem geöffneten Oberschrank: Trittleiter
   const oben = schraenke.some(s => s.soll && s.plan.y > 1.9 && s.plan.raum === steuerung.raum && Math.hypot(s.mitte.x - steuerung.x, s.mitte.z - steuerung.z) < 1.9); steuerung.stufe = oben ? .75 : 0; if (Math.abs(steuerung.auge - AUGE - steuerung.stufe) > .002) bewegt = true;
-  if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
+  if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; wellenplatz.schritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
   const raum = steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
   if (bewegt || !lage.equals(kamera.matrixWorld)) { lage.copy(kamera.matrixWorld); app.unruhe(150); }
   if (t < unruhigBis || t - letztes > 1000) {
@@ -96,13 +103,14 @@ async function start() {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .86; setzeAnisotropie(Math.min(8, renderer.capabilities.getMaxAnisotropy())); groesse(); app.renderer = renderer;
   flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
   ui.laden(.05); [, , app.mehrFotos] = await Promise.all([ladeLicht(), ladeSchrankdaten(), fetch('daten/fotos.json').then(r => r.json()), ladeLehrmittel()]);
-  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); richteEin(app); richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app);
+  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); richteEin(app); richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
   welt.traverse(o => { if (o.userData.aktion) griffe.push(o); });
   let fertig = 0; for (const p of warten) p.then(() => ui.laden(.2 + .5 * ++fertig / warten.length, 'Oberflächen werden geladen …')); await Promise.all(warten);
   await nimmSondenAuf(renderer, welt, t => ui.laden(.7 + .3 * t, 'Licht und Spiegelungen …'));
   app.pano = welt.getObjectByName('Panorama').material; app.gebaut = true; app.setzeGuete(guete);
 if (!ausAdresse()) app.springe('FLUR'); addEventListener('hashchange', ausAdresse); ui.bereit(); requestAnimationFrame(schleife);
-  losKnopf().onclick = () => { ui.los(); laeuft = true; app.traege(); app.weiter(); app.unruhe(1000); };
+  const los = () => { ui.los(); laeuft = true; app.traege(); app.weiter(); app.unruhe(1000); }; losKnopf().onclick = los; const fuehre = () => { los(); tour.starte(); }; document.querySelector('#tourstart').onclick = fuehre; if (/^#\/?tour$/i.test(location.hash)) fuehre();
+  for (const b of document.querySelectorAll('#escwahl button')) b.onclick = () => { app.springe(b.value); los(); setTimeout(() => app.escape.starte(b.value), 1800); };
 }
 ui = baueOberflaeche(app); start().catch(f => { console.error(f); ui.fehler('Beim Aufbau ist etwas schiefgegangen: ' + f.message); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

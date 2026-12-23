@@ -95,7 +95,7 @@ function tuer(o, welt) {
   blatt.position.set(o.wand === 'x' ? lage : u, 0, o.wand === 'x' ? u : lage); blatt.rotation.y = zu; welt.add(blatt);
   const t = { ...o, blatt, zu, auf: zu + (auf - zu) * .97, offen: 0, soll: 0, raeume: raeume, richtung: o.auf, rahmen: immer.children.slice(vorher), netze: blatt.children.slice() };
   const griff = new THREE.Mesh(new THREE.BoxGeometry(b, h, .06)); griff.position.set(b / 2, h / 2, 0); griff.visible = false; blatt.add(griff);
-  griff.userData.aktion = { raeume, reichweite: 3, text: () => t.soll ? 'Tür schließen' : 'Tür öffnen', tun: () => { t.soll = t.soll ? 0 : 1; }, tuer: t }; t.griff = griff;
+  griff.userData.aktion = { raeume, reichweite: 3, text: () => t.sperre ? t.sperre.text(t) : t.soll ? 'Tür schließen' : 'Tür öffnen', tun: () => { if (t.sperre) t.sperre.tun(t); else t.soll = t.soll ? 0 : 1; }, tuer: t }; t.griff = griff;
   tueren.push(t); return r0;
 }
 // Türen gehören zu zwei Räumen: beleuchtet aus dem, in dem man steht bzw. in den das offene Blatt ragt

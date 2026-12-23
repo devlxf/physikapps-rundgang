@@ -19,6 +19,17 @@ Ordner
   js/versuch.js           Fahrbahnversuch: Zubehör, Aufbau, Griffe, Bewegung
   js/fahrphysik.js        Physik dazu (nur Rechnung, ohne Bild)
   js/messplatz.js         Versuchsplatz: Tafel, Messreihen, Diagramme
+  js/wellenkanal.js       Wasserwellenkanal: Modell, Aufbauen, Wasser, Griffe
+  js/wellenphysik.js      Physik dazu (aus PhysikApps Simulationen übertragen)
+  js/wellenplatz.js       Versuchsplatz am Wellenkanal
+  js/influenz.js          laufende Influenzmaschine (Taste T: kurbeln)
+  js/beamer.js            Beamer und Willkommensbild
+  js/strahler.js          Licht von Beamer und Laborleuchten
+  js/kreideschrift.js     Schreibschrift und Formeln aus Kreidestrichen
+  js/tafelbild.js         die fertigen Tafelanschriebe
+  js/escape.js            Escape-Room: Ablauf, Truhe, Zahlenschloss, Tipps
+  js/tour.js              geführte Tour: Weg, Texte, was unterwegs passiert
+  js/ton.js               Geräusche (im Browser erzeugt, abschaltbar in der Hilfe)
   js/planeten.js          Planeten in A314 und ihre Infotafeln
   js/material.js          Oberflächen
   js/sonden.js            nimmt beim Start das Licht jedes Raums auf
@@ -137,6 +148,39 @@ Zeiten und die Bedeutung der Schalterstellungen am Timer. Die Werte stehen oben 
 js/fahrphysik.js. Nach Änderungen dort: node werkzeuge/pruefe_fahrbahn.mjs
 (vergleicht mit den Formeln für die gleichmäßig beschleunigte Bewegung).
 
+Wellenkanal
+-----------
+Die Rechnung (js/wellenphysik.js) ist die aus der Flutter-App „PhysikApps
+Simulationen“. Sie beschreibt Wellen in endlich tiefem Wasser: Lange Wellen laufen
+schneller als kurze. Zwei Tauchkörper, Vlies und Absorber lassen sich umstellen.
+Geschätzt nach dem Foto: Maße des Kanals (1,44 m lang), der Füße und des Netzgeräts;
+als „Füße“ gelten die beiden gelochten Rahmen neben dem Kanal. Frequenz und
+Motorspannung hängen über eine angenommene Gerade zusammen (0,25 Hz je Volt).
+Nach Änderungen: node werkzeuge/pruefe_wellenkanal.mjs
+
+Escape-Room
+-----------
+Oben in js/escape.js stehen beide Rätsel mit Text, Tipps und erlaubter Abweichung
+(tol: 5 % für a, 8 % für c), darunter die Plätze von Versuch, Leuchten und Truhe.
+Der gesuchte Wert wird aus derselben Physik berechnet, mit der gemessen wird. Neigung
+(5° oder 10°) und Frequenz (1,8 bis 2,2 Hz) wechseln zufällig. Typische Fehler
+(½ vergessen, nur λ eingegeben) bekommen einen eigenen Hinweis.
+Warum man abbrechen darf: Echte Escape-Rooms haben immer einen Notausgang, das
+gehört also zur Geschichte. Am Tag der offenen Tür darf niemand feststecken, und das
+Gerät muss für die nächste Person wieder frei werden (RUHE = 300 Sekunden).
+Alles, was das Spiel verändert (Tafeln, Licht, Rollo, Beamer, Möbel, Wellenkanal),
+wird vorher gemerkt und danach wiederhergestellt. Nach einem Sieg geschieht das erst,
+wenn man den Raum verlässt.
+Türen: sperre in js/bau.js (Text und Aktion der verschlossenen Tür), eile = Sekunden
+für das Zuschlagen.
+
+Geführte Tour
+-------------
+WEG in js/tour.js ist die Liste der Wegpunkte: Ort, Blickpunkt, Haltezeit, Text und
+was dort passiert. Möbel, die im Weg stehen, kommen für die Dauer der Tour an ihren
+Platz. Der Weg muss frei bleiben: Nach Änderungen an js/plan.js einmal mitgehen.
+Aufgebautes verschwindet, sobald niemand mehr in dem Raum steht.
+
 Wenn sich etwas ändert
 ----------------------
   Gerätename, Schranktitel oder Zuordnung der Unterlagen:
@@ -163,12 +207,9 @@ Wenn sich etwas ändert
 
 Ausblick
 --------
-  1. Weitere Versuche. Die Rollenfahrbahn hat schon Funktion, fünf weitere Geräte
-     haben ein Modell, aber noch keine Funktion. Die Deckenterminals liefern Strom.
-  2. Escape-Room: Ergebnis -> Zahlenschloss -> Schlüssel. Ein Messwert der Fahrbahn
-     (etwa die Beschleunigung) eignet sich, das Schloss muss wegen der Streuung
-     einen kleinen Bereich annehmen. Türen haben dafür in
-     js/bau.js schon einen Zustand (offen, soll); "abgeschlossen" käme hinzu.
+  1. Weitere Versuche. Rollenfahrbahn und Wellenkanal haben Funktion, die
+     Influenzmaschine läuft. Die Deckenterminals liefern Strom.
+  2. Weitere Rätsel im Escape-Room, etwa ein Weg durch mehrere Räume.
 
 Veröffentlichung
 ----------------
