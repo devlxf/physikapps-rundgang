@@ -1,14 +1,22 @@
 // Bauanleitungen der Möbel. Jede Funktion bekommt den Sammler des Raums,
 // dessen Nullpunkt schon auf dem Möbel liegt (y = 0 ist der Fußboden).
 import * as THREE from 'three';
+import { bildschirm } from './schulbild.js';
 import { MOEBEL, BEWEGLICH, RAEUME, SPIEGEL, TERMINALS } from './plan.js';
 import { Sammler, haengen } from './bau.js';
-import { bildmat, zufall, leinwand, texturMat } from './material.js';
+import { bildmat, zufall, leinwand, texturMat, neueMaterialien } from './material.js';
 import { feuerloescher } from './feuerloescher.js';
 import { vakuumtisch } from './vakuum.js';
 import { roehrentisch } from './roehre.js';
-import { satschuessel, lochstativ, drehtisch, dokumentenkamera, ELMO } from './nachbau.js';
+import { fensterplatz } from './arbeitsplatz.js';
+import { gaerballon } from './gaerglas.js';
+import { hakenleiste } from './anorak.js';
+import { korpus, blende, ipadtisch } from './rollcontainer.js';
+import { stelle } from './laborgeraete.js';
+import { bild, satschuessel, drehtisch, dokumentenkamera, ELMO, schrift } from './nachbau.js';
 
+export const stangen = [], netzkabel = []; // Einbau als einzelne Lehrmittel in wand.js
+export const DECKENHAKEN = { x: 3.95, z: 4.8 };            // Haken für Seilrollen in A314, Weltkoordinaten (A316 spiegelbildlich)
 const PI = Math.PI, r = zufall(42), zw = (a, b) => a + r() * (b - a), aus = l => l[Math.floor(r() * l.length)];
 // gewölbte Platte: Kasten, dessen Ecken von fn(x, y) in z verschoben werden
 function gebogen(b, h, d, nx, ny, fn) {
@@ -16,6 +24,14 @@ function gebogen(b, h, d, nx, ny, fn) {
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), e = fn(x / b * 2, y / h * 2); p.setXYZ(i, x * (e.sx ?? 1), y, p.getZ(i) + e.z); }
   g.computeVertexNormals(); return g;
 }
+// Kasten mit runden Kanten: Ecken, die weiter außen liegen als der Rundungsradius, rücken auf eine Kugel
+export function rundkasten(b, h, t, r, n = 9) {
+  const g = new THREE.BoxGeometry(b, h, t, n, n, n), p = g.attributes.position, q = new THREE.Vector3(), i0 = new THREE.Vector3(), M = [b, h, t].map(v => v / 2 - r);
+  for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); i0.set(...['x', 'y', 'z'].map((k, j) => Math.min(M[j], Math.max(-M[j], q[k])))); q.sub(i0); if (q.lengthSq() > 1e-12) q.setLength(r); q.add(i0); p.setXYZ(i, q.x, q.y, q.z); }
+  g.computeVertexNormals(); return g;
+}
+const schwamm = (grund, loch) => ({ map: () => leinwand(256, 256, (g, b, h) => { g.fillStyle = grund; g.fillRect(0, 0, b, h); const z = zufall(7); for (let i = 0; i < 620; i++) { g.fillStyle = i % 4 ? loch : 'rgba(255,240,210,.35)'; g.beginPath(); g.ellipse(z() * b, z() * h, 1 + z() * 4, 1 + z() * 3, z() * 3, 0, 7); g.fill(); } }), roughness: .97 });
+neueMaterialien({ schild3m: { map: () => leinwand(256, 128, (g, b, h) => { g.clearRect(0, 0, b, h); g.fillStyle = '#4a4f54'; g.font = '900 104px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('3M', b / 2, h / 2 + 6); }), transparent: true, depthWrite: false, roughness: .5 }, ohpcreme: { color: '#d9d4c4', roughness: .5 }, ohpgrau: { color: '#5c6267', roughness: .45 }, lichtfeld: { color: '#e9ece8', roughness: .18 }, schwammbraun: schwamm('#a8854f', 'rgba(74,50,22,.5)'), schwammorange: schwamm('#c9743c', 'rgba(110,44,14,.45)') });
 const rueckenG = gebogen(.40, .27, .012, 8, 5, (x, y) => ({ z: .045 * x * x - .012 * y, sx: 1 - .07 * Math.max(0, y) ** 3 }));
 const sitzG = gebogen(.40, .39, .012, 8, 8, (x, y) => ({ z: -.018 * (1 - x * x) + (y > .55 ? -.12 * (y - .55) ** 2 : 0), sx: 1 - .1 * Math.max(0, -y) ** 3 }));
 const schaleG = (() => { // Sitzschale aus einem Stück (runde Stühle)
@@ -30,11 +46,51 @@ const schaleG = (() => { // Sitzschale aus einem Stück (runde Stühle)
 function scheibe(punkte, d, fase = .006) {
   const f = new THREE.Shape(punkte.map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(f, { depth: d - 2 * fase, bevelEnabled: fase > 0, bevelThickness: fase, bevelSize: fase, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, -(d - 2 * fase) / 2); return g;
 }
+// Maus: flach gewölbter Rücken, zwei Tasten, Rad; vorn ist −z. Das Kabel gehört nicht dazu
+export function maus(s, x, y, z, w = 0) {
+  const n = 22, m = 26, L = .058, H = .036, ecke = (u, k) => { const a = u * 2 * PI, c = Math.cos(a), d = Math.sin(a), v = d < 0 ? 1.02 : 1, taille = 1 - .1 * Math.exp(-(((d + .1) / .4) ** 2)); return [Math.sign(c) * Math.abs(c) ** .8 * .031 * taille * k, Math.sign(d) * Math.abs(d) ** .86 * L * v * k]; };
+  const haut = (von, bis, fn) => { const p = [], ix = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) p.push(...fn(von + (bis - von) * i / n, j / m)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  const hoehe = (X, Z) => { const q = Math.min(1, Math.hypot(X / .0335, Z / (L * 1.04))); return .006 + (H - .006) * Math.max(0, 1 - q ** 2.6) ** .62 * (1 - .22 * ((Z / L - .22) ** 2)) * (Z < 0 ? 1 - .3 * (Z / L) ** 2 : 1); };
+  const A = s.basis; s.basis = A.clone().multiply(new THREE.Matrix4().makeRotationY(w).setPosition(x, y, z));
+  s.dazu('mausschwarz', haut(0, 1, (k, u) => { const [X, Z] = ecke(u, k); return [X, hoehe(X, Z), Z]; })).dazu('mausgrau', haut(1, 0, (k, u) => { const [X, Z] = ecke(u, .94 + .06 * k); return [X, .0012 + .0052 * k, Z]; })); // Rücken, darunter der etwas schmalere Rand
+  const spur = (X, z0, z1, k = 14) => Array.from({ length: k + 1 }, (_, i) => { const Z = z0 + (z1 - z0) * i / k, a = typeof X === 'function' ? X(i / k) : X; return [a, hoehe(a, Z) + .0001, Z]; });
+  s.rohr('mausfuge', spur(0, -.054, -.006), .0006, 5).rohr('mausfuge', spur(i => -.026 + .052 * i, -.006, -.006), .0006, 5); // Fuge zwischen den Tasten
+  s.zyl('mausfuge', .0088, .0082, 0, hoehe(0, -.031) - .0052, -.031, { rz: PI / 2, n: 24 }).zyl('radgrau', .0092, .0062, 0, hoehe(0, -.031) - .0046, -.031, { rz: PI / 2, n: 30 }); for (let i = 0; i < 30; i++) { const a = i / 30 * 2 * PI; s.kasten('mausschwarz', .0064, .0007, .0009, 0, hoehe(0, -.031) - .0046 + Math.sin(a) * .0092, -.031 + Math.cos(a) * .0092, a); }
+  s.basis = A;
+}
+// Zapfstelle auf der Medienzelle (Fotos 122004, 122714): runde Säule, Querrohr rechtwinklig zum Möbel, zwei Griffe und zwei Schlauchtüllen
+function zapfstelle(s, x, y, gas) {
+  const M = gas ? 'gashahn' : 'hahngriff', h = y + .125; s.zyl('hahngrau', .034, .006, x, y + .003, 0, { n: 40 }).zyl('hahngrau', .032, .01, x, y + .011, 0, { r2: .021, n: 40 }).zyl('hahngrau', .0175, .12, x, y + .07, 0, { n: 32 }).zyl('hahngrau', .0165, .17, x, h, 0, { rx: PI / 2, n: 32 });
+  for (const v of [-1, 1]) { const z = v * .056; s.zyl('hahngrau', .0195, .034, x, h, z, { rx: PI / 2, n: 32 }).zyl('hahngrau', .0135, .03, x, h + .026, z, { n: 28 }).zyl('chrom', .0095, .008, x, h + .044, z, { n: 24 }).zyl(M, .0165, .036, x, h + .065, z, { r2: .0225, n: 8 }).zyl(M, .0225, .003, x, h + .0845, z, { r2: .02, n: 8 }).zyl(gas ? 'gashahn' : 'hahnkappe', .014, .0014, x, h + .0866, z, { n: 24 });
+    s.zyl('chrom', .0165, .02, x, h, v * .094, { rx: PI / 2, n: 6 }).zyl('chrom', .012, .012, x, h, v * .109, { rx: PI / 2, n: 24 }); for (let i = 0; i < 4; i++) s.zyl('chrom', v > 0 ? .0105 : .0082, .0085, x, h, v * (.119 + i * .0085), { r2: v > 0 ? .0082 : .0105, rx: PI / 2, n: 24 }); s.zyl('schwarz', .0045, .001, x, h, v * .1494, { rx: PI / 2, n: 18 }); }
+}
+// Tastatur, 44 cm breit; w = 0: Leertaste bei +z
+export function tastatur(s, x, y, z, w = 0) { stelle(s, x, z, w, s => { s.dazu('tastgehaeuse', rundkasten(.442, .012, .142, .005), 0, .0065, 0, .035); bild(s, 'tastfeld', .43, .13, 0, .0136, 0, -PI / 2 + .035); }, y); }
+const tastenfeld = () => leinwand(1720, 520, (g, B, H) => { // Tasten mit heller Oberkante
+  g.fillStyle = '#17181b'; g.fillRect(0, 0, B, H); const e = 72, t = (x, y, b, h = 1) => { const X = 16 + x * e, Y = 14 + y * e + (y ? 12 : 0), W = b * e - 8, L = h * e - 8; g.fillStyle = '#0c0d0f'; g.beginPath(); g.roundRect(X, Y, W, L, 9); g.fill(); const v = g.createLinearGradient(0, Y, 0, Y + L); v.addColorStop(0, '#46494f'); v.addColorStop(.16, '#34373c'); v.addColorStop(1, '#292b2f'); g.fillStyle = v; g.beginPath(); g.roundRect(X + 4, Y + 3, W - 8, L - 11, 8); g.fill(); return [X, Y]; };
+  const zeile = (y, x, txt) => [...txt].forEach((c, i) => { const [X, Y] = t(x + i, y, 1); schrift(g, c, X + 21, Y + 21, 23, '#c9ccd0', 500); });
+  t(0, 0, 1); for (let i = 0; i < 12; i++) t(2 + i + Math.floor(i / 4) * .5, 0, 1); for (let i = 0; i < 3; i++) t(15.4 + i, 0, 1); zeile(1, 0, '^1234567890ß´'); t(13, 1, 2); t(0, 2, 1.5); zeile(2, 1.5, 'QWERTZUIOPÜ+'); t(13.75, 2, 1.25, 2); t(0, 3, 1.75); zeile(3, 1.75, 'ASDFGHJKLÖÄ#'); t(0, 4, 1.25); zeile(4, 1.25, '<YXCVBNM,.-'); t(12.25, 4, 2.75); let x = 0; for (const b of [1.4, 1.2, 1.2, 6, 1.2, 1.2, 1.2, 1.6]) { t(x, 5, b); x += b; }
+  for (const y of [1, 2]) for (let i = 0; i < 3; i++) t(15.4 + i, y, 1); t(16.4, 4, 1); for (let i = 0; i < 3; i++) t(15.4 + i, 5, 1); zeile(1, 18.8, 'N/*-'); zeile(2, 18.8, '789'); zeile(3, 18.8, '456'); zeile(4, 18.8, '123'); t(21.8, 2, 1, 2); t(21.8, 4, 1, 2); t(18.8, 5, 2); t(20.8, 5, 1);
+});
+// Papierkorb nach Foto 120554: schwarzer Eimer, darüber ein klarer Beutel, der außen bis zur halben Höhe herunterhängt
+function papierkorb(s) {
+  const H = .34, R = y => .122 + .034 * y / H, zu = zufall(21), F = Array.from({ length: 26 }, () => [zu() * 6.28, zu(), zu()]);
+  s.dazu('korbschwarz', new THREE.LatheGeometry([[0, .004], [R(0) - .004, .004], [R(0), .008], [R(0), .03], [R(H) - .001, H - .008], [R(H) + .003, H - .006], [R(H) + .004, H], [R(H) + .001, H + .003], [R(H) - .003, H], [R(H) - .004, H - .01], [R(0) - .003, .012], [0, .012]].map(p => new THREE.Vector2(...p)), 56));
+  const falte = (a, t) => { let v = 0; for (const [p, q, b] of F) { let d = Math.abs(((a - p + 3 * PI) % (2 * PI)) - PI); v += Math.exp(-((d / (.05 + .07 * b)) ** 2)) * (q - .35); } return v * t; };
+  const tuch = (n, m, fn) => { const p = [], uv = [], ix = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { p.push(...fn(i / n, j / m * 2 * PI)); uv.push(j / m * 3, i / n); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  s.dazu('beutelklar', tuch(16, 150, (t, a) => { const y = H + .006 - t * (.17 + .022 * Math.sin(2 * a + 1) + .012 * Math.sin(5 * a)), r = R(Math.max(0, y)) + .007 + .013 * Math.sin(Math.min(1, t * 1.6) * PI * .5) + falte(a, .011 * (.25 + t)); return [r * Math.sin(a), y, r * Math.cos(a)]; })); // außen
+  s.dazu('beutelklar', tuch(14, 150, (t, a) => { const y = H + .006 - t * .25, r = R(Math.max(0, y)) - .008 - .035 * t * t + falte(a, -.012 * (.3 + t)); return [r * Math.sin(a), y, r * Math.cos(a)]; })).dazu('beutelrand', new THREE.TorusGeometry(R(H) + .003, .0045, 8, 90), 0, H + .004, 0, PI / 2); // innen und über dem Rand
+  for (let i = 0; i < 7; i++) { const a = zu() * 6.28, d = .015 + zu() * .06, r = .032 + zu() * .014, g = new THREE.IcosahedronGeometry(r, 3), p = g.attributes.position, k = zu() * 50; for (let j = 0; j < p.count; j++) { const x = p.getX(j), y = p.getY(j), z = p.getZ(j), f = 1 + .2 * Math.sin(170 * x + k) * Math.sin(150 * y + 2 * k) + .13 * Math.sin(260 * z + k + 120 * x); p.setXYZ(j, x * f, y * f, z * f); } g.computeVertexNormals(); s.dazu(i % 3 ? 'knuell' : 'knuellgelb', g, d * Math.sin(a), .055 + i * .022, d * Math.cos(a), zu() * 3, zu() * 3); }
+}
+neueMaterialien({
+  tastgehaeuse: { color: '#1b1c1f', roughness: .55 }, tastfeld: { map: tastenfeld, roughness: .5 }, mausschwarz: { color: '#212327', roughness: .5 }, mausgrau: { color: '#34373c', roughness: .6 }, mausfuge: { color: '#08090a', roughness: .8 }, radgrau: { color: '#4b4f55', roughness: .7 },
+  hahngrau: { color: '#d4d6d4', roughness: .42 }, hahngriff: { color: '#a5a89f', roughness: .55, flatShading: true }, hahnkappe: { color: '#d6d2bd', roughness: .5 }, gashahn: { color: '#ecd566', roughness: .5, flatShading: true },
+  korbschwarz: { color: '#17181a', roughness: .45, side: THREE.DoubleSide }, beutelklar: { map: () => leinwand(1024, 512, (g, b, h) => { g.clearRect(0, 0, b, h); g.fillStyle = 'rgba(214,222,228,.2)'; g.fillRect(0, 0, b, h); const z = zufall(31); /* geknitterte Folie: helle und dunkle Knicke, meist von oben nach unten */ for (let i = 0; i < 230; i++) { let x = z() * b, y = z() * h * .8 - 30; const dx = (z() - .5) * 26, l = 3 + z() * 6; g.strokeStyle = i % 3 ? `rgba(255,255,255,${.14 + z() * .4})` : `rgba(60,68,76,${.08 + z() * .16})`; g.lineWidth = .8 + z() * z() * 5; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < l; j++) g.lineTo(x += dx + (z() - .5) * 34, y += 12 + z() * 34); g.stroke(); } }, { wiederholen: true }), transparent: true, roughness: .16, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 1.7, glasrand: .55 }, beutelrand: { color: '#e4eaee', transparent: true, opacity: .32, roughness: .2, depthWrite: false }, knuell: { color: '#e6e4de', roughness: .95, flatShading: true }, knuellgelb: { color: '#d9c58a', roughness: .95, flatShading: true }
+});
 const linse = (l, h, n = 14) => { const o = [], u = []; for (let i = 0; i <= n; i++) { const t = i / n * 2 - 1, y = h * (1 - t * t) + .018; o.push([t * l, y]); u.push([-t * l, -y]); } return [...o, ...u]; };
 const tropfen = (() => { const p = []; for (let i = 0; i <= 14; i++) { const w = -1.9 + i / 14 * 3.8; p.push([Math.cos(w) * .095, Math.sin(w) * .095]); } for (let i = 0; i <= 8; i++) { const w = 1.85 + i / 8 * 2.58; p.push([-.17 + Math.cos(w) * .035, Math.sin(w) * .035]); } return p; })();
 const lagerG = scheibe(tropfen, .024);
 const platte = (s, b, t, y, d = .028) => s.kasten('platte', b - .012, .004, t - .012, 0, y - .002, 0).kasten('kante', b, d, t, 0, y - .004 - d / 2, 0);
-const kabel = (s, m, x, y0, y1, z, dick = .0035) => s.rohr(m, [[x, y0, z], [x + zw(-.01, .01), (y0 + y1) / 2, z + zw(-.012, .012)], [x + zw(-.02, .02), y1, z + zw(-.01, .01)]], dick, 4);
 const rolle = (s, x, z, m = 'schwarz', R = .035) => s.zyl(m, R, .025, x, R, z, { rz: PI / 2, n: 12 });
 function buch(s, x, y, z, b, h, t, m) { s.kasten(m, b, h, t, x, y + h / 2, z); s.kasten('papier', b * .7, .035, .003, x, y + h * .72, z - t / 2 - .001); }
 
@@ -68,44 +124,46 @@ const ART = {
 // z zeigt hier zur Klasse; die Lehrkraft sitzt auf der Tafelseite (Fotos 115946, 120000)
     const S = dreh ? -1 : 1, K = (m, b, h, t, x, y, z, rx = 0, ry = 0, rz = 0) => s.kasten(m, b, h, t, S * x, y, -z, -rx, -S * ry, S * rz), Z = (m, r, h, x, y, z, o) => s.zyl(m, r, h, S * x, y, -z, o), R = (m, p, r, n) => s.rohr(m, p.map(([x, y, z]) => [S * x, y, -z]), r, n);
     const y = .77; K('schwarz', .56, .34, .022, -.3, y + .3, -.05, -.08);K('bildschirm', .545, .32, .004, -.3, y + .302, -.063, -.08);K('schwarz', .05, .2, .03, -.3, y + .1, -.02);K('schwarz', .24, .012, .18, -.3, y + .006, -.03);
-    K('schwarz', .44, .016, .14, -.3, y + .009, -.27); for (let i = 0; i < 4; i++) K('anthrazit', .42, .006, .02, -.3, y + .019, -.315 + i * .028); s.dazu('schwarz', new THREE.SphereGeometry(.035, 14, 8).scale(.8, .5, 1.3), .32 - S * .3, y + .005, .26);
+    K('schwarz', .44, .016, .14, -.3, y + .009, -.27); for (let i = 0; i < 4; i++) K('anthrazit', .42, .006, .02, -.3, y + .019, -.315 + i * .028); maus(s, S < 0 ? .62 : .02, y, .26, PI);
     // Dokumentenkamera, unter dem Objektiv ein Blatt; das Kabel führt zum Terminal
     dokumentenkamera(s, S * .44, y, -.17); s.kasten('papier', .21, .001, .297, S * .44 + ELMO.linse, y + .001, -.055, 0, .04);
-    K('schwarz', .05, .018, .19, .62, y + .009, -.27, 0, .5, 0);K('schwarz', .045, .016, .15, .72, y + .008, -.24, 0, .3, 0);K('hellgrau', .045, .016, .15, .52, y + .008, -.22, 0, .25, 0);K('schwarz', .1, .04, .13, -.02, y + .02, .1, 0, .3);Z('schwarz', .045, .17, .06, y + .085, .24, { n: 20 });
+    Z('schwarz', .045, .17, .06, y + .085, .24, { n: 20 });
     R('schwarz', [[-.3, y + .05, -.01], [-.42, y + .006, .12], [-.2, y + .006, .22], [.05, y + .006, .16], [.24, y + .006, .29], [.39, y + .01, .3], [.43, y + .024, .262]], .004, 5);
     if (S < 0) { // graue und weiße Steckdosenleiste, Kabelschlaufen, kleiner Rechner. x zählt nun von der Lehrkraft aus nach rechts
-      s.kasten('hellgrau', .4, .006, .075, .62, y + .003, -.33).kasten('geraet', .36, .056, .05, .61, y + .033, -.335).kasten('schwarz', .012, .06, .054, .796, y + .034, -.335).kasten('papier', .05, .03, .001, .74, y + .034, -.3095); for (const [x, l] of [[.47, .5], [.53, -.2], [.66, .3], [.72, -.4]]) s.zyl('schwarz', .019, .022, x, y + .072, -.335, { n: 16 }).rohr('schwarz', [[x, y + .082, -.335], [x + l * .06, y + .1, -.34], [x + l * .16, y + .07, -.3 + Math.abs(l) * .05], [x + l * .2, y + .006, -.24], [x - .12, y + .005, -.2]], .0035, 5);
+      s.kasten('hellgrau', .4, .006, .075, .62, y + .003, -.33).kasten('geraet', .36, .056, .05, .61, y + .033, -.335).kasten('schwarz', .012, .06, .054, .796, y + .034, -.335).kasten('papier', .05, .03, .001, .74, y + .034, -.3095); // Jedes Kabel endet an einem Gerät: kleiner Rechner, Bildschirm, weiße Leiste, Rechner hinter dem Bildschirm
+      for (const [x, ...weg] of [[.47, [.49, .06, -.275], [.5, .008, -.24], [.51, .014, -.19]], [.53, [.44, .03, -.28], [.4, .006, -.2], [.34, .016, -.08], [.3, .05, .005]], [.66, [.75, .03, -.285], [.8, .008, -.3], [.83, .012, -.325], [.855, .02, -.3]], [.72, [.69, .05, -.27], [.63, .008, -.2], [.64, .008, -.02], [.6, .006, .06], [.5, .006, .02], [.42, .006, -.11], [.3, .006, -.14], [.16, .006, -.12], [.06, .015, -.1]]]) s.zyl('schwarz', .019, .022, x, y + .072, -.335, { n: 16 }).rohr('schwarz', [[x, y + .082, -.335], [x + (weg[0][0] - x) * .2, y + .1, -.322], ...weg.map(([a, h, c]) => [a, y + h, c])], .0035, 5);
       s.kasten('weiss', .052, .04, .4, .855, y + .021, -.1).kasten('weiss', .036, .036, .036, .855, y + .06, -.24); for (let i = 0; i < 6; i++) s.zyl('hellgrau', .019, .002, .855, y + .0412, -.18 + i * .053, { n: 18 }); s.kasten('schwarz', .13, .034, .13, .52, y + .018, -.13, 0, .2);
-      s.rohr('weiss', Array.from({ length: 15 }, (_, i) => [.7 + Math.cos(i * .62) * (.1 - i * .001), y + .007 + i * .002, -.12 + Math.sin(i * .62) * .08]), .0036, 5).rohr('schwarz', [[.62, y + .006, -.02], [.7, y + .006, .06], [.79, y + .006, .03], [.76, y + .006, -.05], [.6, y + .006, -.08]], .0035, 5);
+      s.rohr('weiss', Array.from({ length: 15 }, (_, i) => [.7 + Math.cos(i * .62) * (.1 - i * .001), y + .007 + i * .002, -.12 + Math.sin(i * .62) * .08]), .0036, 5);
     }
   },
   medien(s, { b }, raum) { // Spüle, Steckdosenleiste, Hängeschränke (Fotos 120022, 121505); Türen: schrank.js
     // u zählt vom Betrachter aus nach rechts
     const K = (m, b, h, t, u, y, z, rx = 0, ry = 0, rz = 0) => s.kasten(m, b, h, t, -u, y, z, rx, -ry, -rz), Z = (m, r, h, u, y, z, o) => s.zyl(m, r, h, -u, y, z, o), R = (m, p, r, n, g) => s.rohr(m, p.map(([u, y, z]) => [-u, y, z]), r, n, g);
-    K('weiss', b + .04, .2, .62, 0, .81, -.31); K('grau', b, .3, .008, 0, 1.09, -.006);
+    K('grau', b, .3, .008, 0, 1.09, -.006);
     // Arbeitsplatte mit eingelassenem Becken: vier Streifen um die Öffnung
     const u0 = .04, u1 = .5, z0 = -.15, z1 = -.53, P = b / 2 + .03, pl = (a, c, za, zb) => K('platte', c - a, .03, Math.abs(zb - za), (a + c) / 2, .925, (za + zb) / 2);
     pl(-P, u0, 0, -.64); pl(u1, P, 0, -.64); pl(u0, u1, 0, z0); pl(u0, u1, z1, -.64);
+    // Kasten darunter, ausgespart für das Becken
+    const Q = b / 2 + .02, block = (a, c, za, zb) => K('weiss', c - a, .12, za - zb, (a + c) / 2, .85, (za + zb) / 2); K('weiss', b + .04, .08, .62, 0, .75, -.31); block(-Q, u0, 0, -.62); block(u1, Q, 0, -.62); block(u0, u1, 0, z0); block(u0, u1, z1, -.62);
     K('hellgrau', u1 - u0, .01, z0 - z1, .27, .8, (z0 + z1) / 2); for (const [bx, bz, u, z] of [[.008, .38, u0 + .003, -.34], [.008, .38, u1 - .003, -.34], [.46, .008, .27, z0 - .003], [.46, .008, .27, z1 + .003]]) K('hellgrau', bx, .13, bz, u, .864, z);
     Z('chrom', .024, .006, .27, .808, -.34); for (let i = 0; i < 6; i++) K('grau', .003, .001, .3, -.02 - i * .035, .941, -.34);
     Z('hellgrau', .024, .05, .1, .965, -.07); R('hellgrau', [[.1, .97, -.07], [.1, 1.16, -.07], [.13, 1.19, -.1], [.24, 1.19, -.22]], .013, 8); Z('chrom', .012, .11, .25, 1.13, -.225); Z('hellgrau', .022, .035, .25, 1.2, -.225);
     // Bedienfeld der Deckenterminals (terminals.js)
     K('hellgrau', b, .2, .06, 0, 1.27, -.03);
-    // was auf der Spüle liegt, Augendusche
-    Z('gruen', .035, .1, .47, .99, -.09); Z('orange', .022, .07, .47, 1.07, -.09); Z('gruen', .024, .06, .47, 1.13, -.09); for (const d of [-.045, .045]) Z('gruen', .034, .045, .47 + d, 1.18, -.12, { rx: .9 });
-    if (raum === 'A314') { K('gruen', .15, .05, .09, -.38, .965, -.4, 0, .5); K('gelb', .12, .02, .03, -.3, .99, -.36, 0, .7); K('karton', .15, .06, .08, -.3, .97, -.54, 0, -.2); K('ledschale', .2, .19, .012, .04, 1.04, -.04, -.12); Z('papier', .022, .22, -.2, .962, -.12, { rz: PI / 2 }); R('papier', Array.from({ length: 12 }, (_, i) => [-.12 + Math.cos(i * .29 - 1.4) * .17, .945, -.38 + Math.sin(i * .29 - 1.4) * .15]), .009, 6); }
-    else { Z('papier', .034, .15, -.2, 1.015, -.2); Z('papier', .013, .05, -.2, 1.11, -.2); K('papier', .2, .06, .12, -.06, .97, -.13, 0, .1); K('orange', .16, .06, .09, .0, .97, -.3, 0, -.15); Z('papier', .025, .22, -.45, .966, -.4, { rx: PI / 2, rz: .5 }); for (const [m, d] of [['rot', 0], ['gruen', .02], ['rot', .035]]) R(m, Array.from({ length: 9 }, (_, i) => [-.38 + Math.cos(i * .9 + d * 40) * (.1 + d), .945 + d * .3, -.24 + Math.sin(i * .9 + d * 40) * .06]), .004, 5); K('metall', .25, .008, .02, -.15, .945, -.45, 0, .3); }
+    // was auf der Spüle liegt; die Augendusche rechts am Becken steht in erstehilfe.js
+    // Der Tafelschwamm trocknet auf der Abtropffläche; Hahngriff: wasserhahn.js, Karte für den Feueralarm: alarmkarte.js
+    s.dazu(raum === 'A314' ? 'schwammbraun' : 'schwammorange', rundkasten(.155, .062, .085, .012), raum === 'A314' ? .36 : .2, .972, -.45, 0, raum === 'A314' ? .22 : -.3);
     // oberster, tieferer Schrank (geschlossen)
     K('schrank', b + .02, .72, .33, 0, 2.57, -.165); for (const v of [-1, 1]) K('schrank', b / 2 - .006, .7, .018, v * b / 4, 2.57, -.342);
     const S = raum === 'A314' ? 1 : -1, gitter = (u, y, z) => { K('hellgrau', .08, .055, .004, u, y, z); for (let i = 0; i < 4; i++) K('schwarz', .012, .035, .003, u - .024 + i * .016, y, z - .002); }; K('metall', .11, .01, .012, S * .12, 2.3, -.375); gitter(S * .27, 2.29, -.353); gitter(S * .27, 2.83, -.353); K('schwarz', b / 2, .004, .002, -S * b / 4, 2.74, -.352);
     K('schrank', b + .02, .02, .22, 0, 2.2, -.11); K('gelb', .06, .055, .002, -b / 2 + .13, 2.1, -.224); K('schwarz', .025, .14, .002, -b / 2 + .07, 2.08, -.224); for (let i = 0; i < 5; i++) K('papier', .042, .07, .002, -b / 2 + .08 + i * .048, 1.46, -.224);
-    K('gruen', .1, .13, .002, b / 2 - .08, .82, -.623); gitter(b / 4 + .1, .22, -.6);
+    K('augenschild', .1, .133, .002, b / 2 - .08, .82, -.623); gitter(b / 4 + .1, .22, -.6);
     // Drahtkorb mit blauem Sack auf der Fensterseite; in A314 lehnt eine gerillte Platte an der Wand
     const k = S * (b / 2 + .2); for (let i = 0; i <= 5; i++) for (const z of [-.12, -.42]) Z('weiss', .003, .3, k - .15 + i * .06, .16, z, { n: 5 }); for (let i = 1; i < 5; i++) for (const x of [-.15, .15]) Z('weiss', .003, .3, k + x, .16, -.12 - i * .06, { n: 5 }); for (const y of [.015, .11, .21, .31]) for (const v of [-1, 1]) { K('weiss', .3, .005, .005, k, y, -.27 + v * .15); K('weiss', .005, .005, .3, k + v * .15, y, -.27); }
     s.dazu('sack', gebogen(.33, .34, .33, 7, 5, (x, y) => ({ z: .012 * Math.sin(x * 9 + y * 4), sx: .92 + .06 * y })), -k, .4, -.27); K('schwarz', .27, .004, .27, k, .572, -.27); K('sack', .28, .24, .28, k, .14, -.27);
     if (raum === 'A314') { K('schwarz', .32, 1.35, .02, k + .42, .68, -.1, -.12); for (let i = 0; i < 4; i++) K('anthrazit', .03, 1.35, .004, k + .32 + i * .068, .68, -.112, -.12); }
   },
-  garderobe(s, { b }) { for (const v of [-1, 1]) s.kasten('hellgrau', .035, 1.72, .035, v * (b / 2 - .05), .87, 0).kasten('hellgrau', .04, .03, .42, v * (b / 2 - .05), .03, 0); for (const z of [-.1, .1]) s.kasten('hellgrau', b, .03, .02, 0, 1.74, z); for (let i = 0; i < 12; i++) for (const v of [-1, 1]) s.rohr('chrom', [[-b / 2 + .08 + i * .095, 1.74, v * .11], [-b / 2 + .08 + i * .095, 1.7, v * .15], [-b / 2 + .08 + i * .095, 1.74, v * .18]], .004, 5); s.kasten('hellgrau', b - .1, .025, .025, 0, .3, 0); },
+  garderobe(s, { b }) { for (const v of [-1, 1]) s.kasten('hellgrau', .035, 1.72, .035, v * (b / 2 - .05), .87, 0).kasten('hellgrau', .04, .03, .42, v * (b / 2 - .05), .085, 0); for (const u of [-1, 1]) for (const v of [-1, 1]) { const x = u * (b / 2 - .05), z = v * .19; s.zyl('schwarz', .009, .03, x, .062, z, { n: 14 }).kasten('taupe', .03, .03, .034, x, .045, z); rolle(s, x, z, 'schwarz', .028); } for (const z of [-.1, .1]) s.kasten('hellgrau', b, .03, .02, 0, 1.74, z); for (let i = 0; i < 12; i++) for (const v of [-1, 1]) s.rohr('chrom', [[-b / 2 + .08 + i * .095, 1.74, v * .11], [-b / 2 + .08 + i * .095, 1.7, v * .15], [-b / 2 + .08 + i * .095, 1.74, v * .18]], .004, 5); s.kasten('hellgrau', b - .1, .025, .025, 0, .3, 0); },
   halter(s, m, raum, ziel) { haengen(ziel, raum, bildmat('assets/bilder/halter.webp', raum), m.z, 1.55, m.dreh > 0 ? 'W' : 'O', m.dreh > 0 ? 0 : 8.5, .55, .85, .02); },
   deckensystem(s, { spiegel: k }, raum) { // Energieschienen mit klappbaren Anschlussflügeln (Fotos 121438, 121448, 121530)
     const H = RAEUME[raum].h, y = 2.49, ya = y - .125; // ya: Achse, um die die Flügel klappen
@@ -122,35 +180,39 @@ const ART = {
     s.kasten('grau', .3, .012, .2, bx, y - .075, bz).kasten('grau', .04, .16, .012, bx - .17, y - .04, bz).kasten('grau', .04, .16, .012, bx + .17, y - .04, bz).dazu('weiss', gebogen(.37, .115, .3, 8, 4, (a, b) => ({ z: -.02 * a * a, sx: 1 - .05 * b * b })), bx, y - .15, bz, 0, k > 0 ? 0 : PI, 0);
     s.kasten('bildschirm', .075, .06, .012, bx - .09, y - .14, bz + .148 * k).zyl('schwarz', .026, .02, bx - .09, y - .14, bz + .155 * k, { rx: PI / 2, n: 18 }); for (let i = 0; i < 6; i++) s.kasten('grau', .008, .07, .006, bx + .08 + i * .014, y - .15, bz + .143 * k);
     s.rohr('schwarz', [[bx + .05, y - .1, bz - .15 * k], [bx + .02, y - .22, bz - .16 * k], [bx + .1, y - .2, bz - .2 * k], [bx + .16, y + .1, bz - .1 * k], [bx + .2, y + .13, bz]], .007, 6).rohr('schwarz', [[bx - .02, y - .1, bz - .15 * k], [bx - .08, y - .24, bz - .17 * k], [bx + .03, y - .19, bz - .22 * k], [bx + .1, y + .1, bz - .1 * k]], .005, 5);
-    for (const [dx, dz] of [[.6, 0], [-1.1, -1.8], [1.3, 1.6]]) s.dazu('weiss', new THREE.CylinderGeometry(.05, .06, .035, 20), dx, H - .018, dz * k); s.kasten('hellgrau', .09, .06, .06, .35, H - .06, .9 * k).zyl('hellgrau', .006, .28, .45, H - .1, .9 * k, { rz: PI / 2, n: 6 });
+    for (const [dx, dz] of [[.6, 0], [-1.1, -1.8], [1.3, 1.6]]) s.dazu('weiss', new THREE.CylinderGeometry(.05, .06, .035, 20), dx, H - .018, dz * k);
+    // Haken über dem Mittelgang: Schraubzwinge an einer Lasche, Querstange, darunter zwei Haken (Fotos 121420, 121426, 121525)
+    const hx = DECKENHAKEN.x - 4.25, hz = (DECKENHAKEN.z - 5) * k; s.kasten('geraet', .1, .005, .07, hx + .01, H - .0025, hz).kasten('hellgrau', .055, .085, .005, hx + .015, H - .045, hz + .025 * k).kasten('geraet', .1, .012, .036, hx, H - .098, hz).kasten('grau', .036, .05, .034, hx - .018, H - .07, hz);
+    for (const v of [-1, 1]) s.kasten('geraet', .011, .06, .036, hx + v * .044, H - .076, hz).rohr('metall', [[hx + v * .04, H - .1, hz], [hx + v * .04, H - .135, hz], [hx + v * .04, H - .152, hz + .01], [hx + v * .04, H - .155, hz + .004], [hx + v * .04, H - .148, hz - .004]], .0032, 7);
+    s.zyl('metall', .0055, .33, hx + .025, H - .098, hz + .006 * k, { rz: PI / 2, n: 12 }).zyl('metall', .0045, .08, hx - .08, H - .062, hz, { rz: PI / 2, n: 10 }).dazu('metall', new THREE.TorusGeometry(.013, .0035, 8, 18), hx - .13, H - .062, hz, 0, PI / 2, 0).zyl('metall', .012, .012, hx + .01, H - .096, hz + .03 * k, { rx: PI / 2, n: 14 });
   },
-  projektorwagen(s, { b, t }) { // Rollwagen mit Overheadprojektor (Foto 120022)
-    for (const x of [-1, 1]) { s.kasten('weiss', .02, .62, t, x * (b / 2 - .01), .45, 0); for (const z of [-1, 1]) rolle(s, x * (b / 2 - .05), z * (t / 2 - .05), 'taupe', .045); }
-    s.kasten('weiss', b, .02, t, 0, .13, 0).kasten('alu', b, .02, .02, 0, .75, t / 2 - .01).kasten('alu', b, .02, .02, 0, .75, -t / 2 + .01).kasten('weiss', b - .04, .55, .012, 0, .43, t / 2 - .006).kasten('weiss', b - .04, .02, t - .02, 0, .45, 0);
-    s.kasten('taupe', b - .12, .2, t - .1, 0, .56, 0).kasten('hellgrau', b - .16, .05, t - .16, 0, .68, 0).kasten('papier', .3, .003, .29, -.02, .707, 0).zyl('taupe', .018, .45, b / 2 - .12, .9, -t / 2 + .12, { n: 12 }).kasten('hellgrau', .17, .09, .3, .08, 1.15, -.02, .1, .5).kasten('bildschirm', .12, .1, .01, .02, 1.17, .13, -.5, .5).rohr('grau', [[b / 2 - .1, .5, -t / 2 + .1], [b / 2, .3, -t / 2 - .05], [b / 2 + .1, .02, -t / 2 - .1], [.1, .01, -t / 2 - .15]], .006, 5);
+  projektorwagen(s, { b, t }) { // Rollwagen aus Aluprofilen mit Overheadprojektor (Foto 120022). Die Arbeitsfläche liegt mittig, das Bild geht nach -z
+    for (const x of [-1, 1]) for (const z of [-1, 1]) { s.kasten('alu', .028, .64, .028, x * (b / 2 - .014), .415, z * (t / 2 - .014)); rolle(s, x * (b / 2 - .05), z * (t / 2 - .05), 'taupe', .045); }
+    for (const y of [.11, .72]) { for (const z of [-1, 1]) s.kasten('alu', b - .05, .028, .026, 0, y, z * (t / 2 - .014)); for (const x of [-1, 1]) s.kasten('alu', .026, .028, t - .05, x * (b / 2 - .014), y, 0); }
+    for (const z of [-1, 1]) s.kasten('weiss', b - .056, .585, .006, 0, .415, z * (t / 2 - .01)); for (const x of [-1, 1]) s.kasten('weiss', .006, .585, t - .056, x * (b / 2 - .01), .415, 0); s.kasten('weiss', b - .04, .014, t - .04, 0, .13, 0).kasten('weiss', b - .04, .014, t - .04, 0, .52, 0);
+    const Y = OHP.y; s.dazu('ohpcreme', rundkasten(.37, .2, .36, .012), 0, Y - .137, 0).dazu('ohpgrau', rundkasten(.385, .036, .372, .012), 0, Y - .0185, 0).kasten('lichtfeld', .285, .0012, .285, 0, Y + .0004, 0).zyl('ohpgrau', .017, .022, -.1, Y - .09, .19, { rx: PI / 2, n: 26 }).kasten('schwarz', .03, .014, .004, .02, Y - .09, .181); bild(s, 'schild3m', .06, .03, .11, Y - .09, .1812); // Regler, Schalter, Schild
+    s.kasten('ohpgrau', .03, .05, .05, .205, Y - .01, .02).kasten('anthrazit', .016, OHP.kopf + .01, .03, .205, Y + OHP.kopf / 2, .02).kasten('ohpgrau', .024, .03, .042, .205, Y + .2, .02).kasten('anthrazit', .13, .016, .03, .14, Y + OHP.kopf, .02); // Säule und Arm
+    s.dazu('ohpcreme', rundkasten(.17, .062, .25, .02), 0, Y + OHP.kopf + .022, -.01).zyl('schwarz', .048, .016, 0, Y + OHP.kopf - .016, 0, { n: 36 }).zyl('glas', .041, .003, 0, Y + OHP.kopf - .025, 0, { n: 32 }).kasten('schwarz', .12, .04, .004, 0, Y + OHP.kopf + .02, -.1345).kasten('chrom', .11, .036, .002, 0, Y + OHP.kopf + .02, -.1365); bild(s, 'schild3m', .064, .032, 0, Y + OHP.kopf + .0537, .062, -PI / 2); // Kopf: unten die Linse, vorn der Spiegel, oben der Hersteller (Foto 120022)
+    s.rohr('grau', [[.18, .56, -.17], [.27, .6, -.22], [b / 2 - .02, .735, -t / 2 + .04], [b / 2 + .012, .66, -t / 2 - .01], [b / 2 + .03, .2, -t / 2 - .03], [b / 2 + .06, .008, -t / 2 - .06], [.1, .006, -t / 2 - .1]], .0045, 7);
   },
   arbeitsplatte(s, { b, t }) {
-    s.kasten('platte', b, .03, t, 0, .735, 0).kasten('kante', b, .03, .012, 0, .735, t / 2 + .004); for (const x of [-b / 2 + .04, -.8, .8, b / 2 - .04]) s.kasten('weiss', .03, .72, t - .06, x, .36, 0);
-    for (const x of [b / 2 - .3, .4]) { s.kasten('schrank', .42, .6, .55, x, .38, 0); for (let i = 0; i < 4; i++) s.kasten('schrank', .4, .135, .015, x, .15 + i * .148, .28).kasten('metall', .12, .01, .015, x, .19 + i * .148, .292); }
-    const y = .75; for (const [x, w] of [[-1.5, .15], [.9, -.1]]) { s.kasten('schwarz', .56, .34, .03, x, y + .31, -.12, -.06, w).kasten('bildschirm', .53, .31, .004, x, y + .312, -.1, -.06, w).kasten('schwarz', .05, .16, .04, x, y + .08, -.15).kasten('schwarz', .24, .012, .18, x, y + .006, -.14).kasten('schwarz', .44, .018, .14, x, y + .01, .14).dazu('schwarz', new THREE.SphereGeometry(.033, 10, 6).scale(.8, .5, 1.3), x + .3, y + .005, .14); }
-    s.kasten('weiss', .42, .3, .4, -.35, y + .15, -.1).kasten('kante', .4, .012, .02, -.35, y + .23, .105).kasten('schwarz', .1, .03, .003, -.24, y + .27, .101); // Drucker
-    s.kasten('schwarz', .34, .016, .24, 1.75, y + .008, .05, 0, .2).kasten('bildschirm', .34, .22, .008, 1.77, y + .11, -.09, -.3, .2); s.zyl('petrol', .035, .2, .3, y + .1, .1).zyl('schwarz', .036, .03, .3, y + .21, .1).zyl('petrol', .04, .12, .16, y + .06, .16);
-    for (let i = 0; i < 6; i++) s.kasten('papier', .21, .003 + i % 3 * .004, .297, zw(-2.05, 2.05), y + .003, zw(-.12, .15), 0, zw(-.5, .5)); s.kasten('karton', .3, .05, .22, 2.15, y + .025, -.1, 0, .1).kasten('rot', .24, .03, .32, 2.12, y + .065, -.08, 0, -.1);
-    s.kasten('schwarz', .16, .05, .2, -.95, y + .03, .05, 0, .3).kasten('schwarz', .05, .035, .2, -.99, y + .07, .05, 0, .3); // Telefon
+    s.kasten('platte', b, .03, t, 0, .735, 0).kasten('kante', b, .03, .012, 0, .735, t / 2 + .004); s.kasten('weiss', b, .06, .025, 0, .69, -t / 2 + .013); for (const v of [-1, 1]) s.kasten('weiss', .025, .06, t - .04, v * (b / 2 - .013), .69, 0); // liegt auf Wandleisten, darunter ist alles frei; die Rollcontainer: rollcontainer.js
+    fensterplatz(s, .75);
   },
   schreibtisch(s, { b, t }) { // Fotos 120528, 120543: Bildschirme, schwarze Geräte, grünes Kabel, bunte Ablagen
     s.kasten('platte', b, .028, t, 0, .738, 0); for (const v of [-1, 1]) s.kasten('taupe', .05, .7, .05, v * (b / 2 - .08), .36, 0).kasten('taupe', .05, .03, t - .06, v * (b / 2 - .08), .02, 0); s.kasten('weiss', b - .2, .35, .016, 0, .52, .32);
     const y = .752; for (const [x, w] of [[-.42, -.12], [.21, .12]]) s.kasten('schwarz', .6, .36, .03, x, y + .3, .18, .06, w).kasten('bildschirm', .57, .33, .004, x, y + .302, .163, .06, w).kasten('schwarz', .05, .15, .04, x, y + .07, .2).kasten('schwarz', .24, .012, .18, x, y + .006, .18);
-    s.kasten('schwarz', .44, .018, .14, -.1, y + .01, -.12).kasten('schwarz', .44, .018, .14, -.05, y + .012, -.3, 0, .12); for (let i = 0; i < 7; i++) s.rohr('weiss', [[zw(-.2, .3), y + .006, zw(-.1, .1)], [zw(-.2, .3), y + .02, zw(-.1, .1)], [zw(-.2, .3), y + .008, zw(-.2, .1)], [zw(-.2, .4), y + .006, zw(-.1, .15)]], .003, 4);
+    bildschirm(s,.21,y+.302,.159,.06,Math.PI+.12);
+    tastatur(s, -.1, y, -.12, PI); tastatur(s, -.05, y, -.3, PI + .12); maus(s, -.41, y, -.13, PI);
     for (let i = 0; i < 3; i++) s.kasten('schwarz', .1, .13, .3, .53 + i * .112, y + .066, .16).kasten('anthrazit', .07, .004, .24, .53 + i * .112, y + .134, .16); s.rohr('gruen', Array.from({ length: 22 }, (_, i) => [.62 + Math.cos(i * .7) * (.11 + .01 * Math.sin(i * 3)), y + .006 + i * .0008, -.2 + Math.sin(i * .7) * .09]), .005, 5).rohr('gruen', [[.73, y + .01, -.2], [.8, y + .01, 0], [.72, y + .06, .02]], .005, 5);
-    ['rot', 'gelb', 'gruen'].forEach((m, i) => s.kasten(m, .26, .012, .3, -.66, y + .006 + i * .05, -.2).kasten(m, .012, .04, .3, -.53, y + .025 + i * .05, -.2).kasten(m, .012, .04, .3, -.79, y + .025 + i * .05, -.2)); for (let i = 0; i < 4; i++) s.kasten('papier', .21, .004, .297, zw(-.5, .3), y + .003, zw(-.3, 0), 0, zw(-.6, .6));
-    s.kasten('schrank', .4, .52, .5, b / 2 - .3, .32, .05);
+    ['rot', 'gelb', 'gruen'].forEach((m, i) => s.kasten(m, .26, .012, .3, -.66, y + .006 + i * .05, -.2).kasten(m, .012, .04, .3, -.53, y + .025 + i * .05, -.2).kasten(m, .012, .04, .3, -.79, y + .025 + i * .05, -.2)); [[7, .0, .02], [5, .004, -.03], [9, -.004, .015]].forEach(([n, dx, w], i) => { for (let j = 0; j < n; j++) s.kasten('papier', .21, .0016, .285, -.66 + dx + (j % 3 - 1) * .003, y + .0135 + i * .05 + j * .0021, -.2, 0, w + (j % 4 - 1.5) * .012); }); // Zettel liegen in den Ablagen
+    stelle(s, -b / 2 + .32, .02, PI, s => { korpus(s); for (let i = 0; i < 5; i++) blende(s, i); }); // abgeschlossener Rollcontainer, vom Stuhl aus rechts
   },
   rolltisch(s, { b, t, belegt }) {
     platte(s, b, t, .75, .026); s.kasten('platte', b - .1, .022, t - .1, 0, .315, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) { s.kasten('rahmen', .035, .68, .035, x * (b / 2 - .035), .4, z * (t / 2 - .035)); rolle(s, x * (b / 2 - .035), z * (t / 2 - .035), 'taupe'); }
     for (const z of [-1, 1]) s.kasten('rahmen', b - .07, .035, .025, 0, .7, z * (t / 2 - .035)); for (const x of [-1, 1]) s.kasten('rahmen', .025, .035, t - .07, x * (b / 2 - .035), .7, 0);
     const y = .752;
-    if (belegt === 'kisten') { for (let j = 0; j < 3; j++) for (let i = 0; i < 6 + j % 2; i++) s.kasten('schwarz', .21, .02, .3, -.55 + j * .24, y + .011 + i * .023, -.1, 0, zw(-.03, .03)); s.kasten('karton', .34, .008, .24, .42, y + .004, .1); for (const [bx, bz, x, z] of [[.34, .01, .42, -.02], [.34, .01, .42, .22], [.01, .24, .25, .1], [.01, .24, .59, .1]]) s.kasten('karton', bx, .07, bz, x, y + .035, z); for (let i = 0; i < 7; i++) s.kasten('schwarz', .012, .1, .17, .29 + i * .042, y + .055, .1, 0, 0, -.35); s.kasten('karton', .36, .24, .3, -.4, .45, 0).kasten('schwarz', .3, .06, .32, .3, .36, 0); }
+    if (belegt === 'kisten') ipadtisch(s); // iPads, siehe rollcontainer.js
     if (belegt === 'drehteller') drehtisch(s, y); // alles, was sich dort bewegt, steht in drehscheibe.js
     if (belegt === 'vakuum') vakuumtisch(s); // was sich bewegt, steht in vakuum.js
     if (belegt === 'netzteil') roehrentisch(s); // Elektronenstrahlröhre, siehe roehre.js
@@ -164,58 +226,69 @@ const ART = {
   },
   waschbecken(s, m, raum) {
     if (raum === 'A315') { s.kasten('papier', .95, 1.25, .012, 0, 1.0, .006); for (let i = 0; i <= 6; i++) s.kasten('hellgrau', .003, 1.25, .002, -.475 + i * .158, 1, .013); for (let i = 0; i <= 8; i++) s.kasten('hellgrau', .95, .003, .002, 0, .375 + i * .156, .013); } else s.kasten('grau', .75, 3.18, .012, .02, 1.59, .006);
-    const w = 'weiss', y = .8; s.kasten(w, .46, .03, .36, 0, y - .1, .2).kasten(w, .46, .16, .035, 0, y, .37).kasten(w, .46, .22, .035, 0, y + .03, .03).kasten(w, .035, .16, .36, -.215, y, .2).kasten(w, .035, .16, .36, .215, y, .2);
-    s.zyl('chrom', .02, .1, 0, 1.07, .06, { rx: PI / 2 }).rohr('chrom', [[0, 1.07, .1], [0, 1.09, .18], [0, 1.03, .24]], .01, 8).zyl('chrom', .02, .16, 0, .62, .2).rohr('chrom', [[0, .56, .2], [0, .5, .16], [0, .52, .05], [0, .52, 0]], .018, 8);
-    s.kasten('weiss', .24, .34, .12, .32, 1.5, .07).kasten('papier', .2, .05, .08, .32, 1.32, .08).kasten('weiss', .09, .22, .09, -.22, 1.32, .06); if (raum === 'A315') { s.kasten('gruen', .24, .36, .1, 0, 1.62, .05).zyl('papier', .04, .16, -.05, 1.6, .11).zyl('papier', .04, .16, .05, 1.6, .11); s.kasten('papier', .3, .2, .004, -.3, 1.62, .004); }
-    s.zyl('hellgrau', .14, .38, -.42, .19, .22, { r2: .16, n: 20 });
-  },
-  kabelstaender(s, { farbe }) { // zwei Leisten mit Steckern, auf jeder Seite eine Farbe (Foto 120543)
-    this.fuenfstern(s); s.zyl('metall', .014, .95, 0, .87, 0); const [a, c] = farbe === 'rotblau' ? ['rot', 'blau'] : ['blau', 'petrol'], Y = 1.36; for (let j = 0; j < 3; j++) s.kasten('holz', .4, .045, .03, 0, Y - j * .1, 0);
-    for (const [v, m] of [[-1, a], [1, c]]) for (let j = 0; j < 3; j++) for (let i = 0; i < 10; i++) { const x = -.18 + i * .04, y = Y - j * .1, z = v * (.05 + j * .018); s.kasten(m, .013, .016, .05, x, y + .006, v * .04); s.rohr(m, [[x, y, v * .06], [x, y - .03, z + v * .02], [x + zw(-.012, .012), y - .35, z + zw(-.012, .012)], [x + zw(-.03, .03), y - zw(.6, .95), z + zw(-.02, .02)]], .0032, 4); }
-  },
-  koffer(s, { b, t }) { s.kasten('schwarz', b, .2, t, 0, .13, 0).kasten('schwarz', b + .01, .03, t + .01, 0, .24, 0).kasten('schwarz', b, .1, t, 0, .31, 0).kasten('anthrazit', .14, .02, .03, 0, .24, -t / 2 - .02); for (const v of [-1, 1]) s.kasten('anthrazit', .06, .07, .02, v * .15, .24, -t / 2 - .006); },
-  leiter(s) { // Aluleiter an der Schrankschiene (Foto 121203)
-    for (const z of [-.2, .2]) { s.kasten('alu', .062, 2.62, .024, 0, 1.32, z).kasten('schwarz', .066, .04, .03, 0, .02, z).rohr('schwarz', [[-.01, 2.62, z], [-.02, 2.7, z], [-.07, 2.72, z], [-.1, 2.66, z]], .012, 7); for (let i = 0; i < 9; i++) s.kasten('schwarz', .03, .022, .026, 0, .3 + i * .27, z); }
-    for (let i = 0; i < 9; i++) s.kasten('alu', .034, .026, .38, 0, .3 + i * .27, 0); s.kasten('blau', .064, .34, .002, 0, 1.95, .213).kasten('blau', .002, .34, .02, .032, 1.95, .2).kasten('papier', .002, .22, .01, .0335, 1.95, .2);
-  },
-  loescher(s) { feuerloescher(s, 0, .33, 0); },
-  medienzelle(s, { b, t, belegt }) {
-    s.kasten('kante', b, .92, t, 0, .46, 0).kasten('platte', b + .02, .03, t + .06, 0, .935, 0).kasten('kante', b + .024, .02, t + .064, 0, .912, 0);
-    for (const v of [-1, 1]) for (const q of [-1, 1]) { s.kasten('weiss', b / 2 - .06, .16, .01, q * b / 4, .81, v * (t / 2 + .003)).kasten('weiss', b / 2 - .06, .5, .01, q * b / 4, .42, v * (t / 2 + .003)); for (let i = 0; i < 4; i++) s.kasten('papier', .075, .075, .012, q * b / 4 - .16 + i * .085, .81, v * (t / 2 + .01)).zyl('hellgrau', .024, .004, q * b / 4 - .16 + i * .085, .81, v * (t / 2 + .017), { rx: PI / 2 }); s.kasten('schwarz', .05, .05, .012, q * b / 4 + .22, .81, v * (t / 2 + .01)); }
-    for (const v of [-1, 1]) s.kasten('weiss', .01, .75, t - .08, v * (b / 2 + .003), .45, 0); for (const x of [-.45, .45]) { s.zyl('hellgrau', .018, .12, x, 1.01, 0).kasten('hellgrau', .22, .025, .025, x, 1.07, 0, 0, .7); for (const v of [-1, 1]) s.zyl('gelb', .022, .05, x + v * .08 * Math.cos(.7), 1.11, -v * .08 * Math.sin(.7)).zyl('messing', .008, .06, x + v * .13 * Math.cos(.7), 1.07, -v * .13 * Math.sin(.7), { rz: PI / 2, ry: .7 }); }
-    // Gashähne und Druckluft an den Stirnseiten (Foto 122004)
-    for (const v of [-1, 1]) { const x = v * (b / 2 + .012); s.zyl('orange', .017, .07, x + v * .03, .84, -.09, { rz: PI / 2, n: 14 }).zyl('chrom', .02, .02, x, .84, -.09, { rz: PI / 2, n: 14 }); for (const [y, z] of [[.84, .04], [.76, -.03], [.76, .06]]) s.zyl('weiss', .021, .02, x, y, z, { rz: PI / 2, n: 16 }).zyl('chrom', .012, .03, x, y, z, { rz: PI / 2, n: 12 }); }
-    if (belegt === 'folie') { // blaue Schutzfolie mit Anleitung, Ventilteile, Flasche
-      s.dazu('folie', gebogen(.62, .5, .01, 16, 12, (x, y) => ({ z: .012 + .01 * Math.sin(x * 5 + y * 3) * Math.cos(y * 4 - x) - .06 * Math.max(0, Math.abs(y) - .74) * 3, sx: 1 - .06 * y })), -.58, .957, 0, -PI / 2, 0, .12).kasten('papier', .3, .003, .21, -.6, .982, .0, 0, .3).kasten('petrol', .13, .004, .09, -.16, .954, .02, 0, .4);
-      for (const [x, z, r] of [[.42, .02, .06], [.58, -.07, .055], [.7, .06, .065], [.55, .09, .045]]) s.zyl('metall', r, .012, x, .958, z, { n: 26 }).zyl('schwarz', r * .7, .014, x, .962, z, { n: 22 }).zyl('chrom', r * .35, .03, x, .972, z, { n: 16 }); s.zyl('weiss', .032, .13, .3, 1.015, .05, { n: 18 }).zyl('weiss', .012, .04, .3, 1.1, .05);
+    const w='weiss', c='chrom', n=28;
+    // Keramik mit elliptischer Mulde und umlaufendem Rand
+    const f=new THREE.Shape(); f.moveTo(-.25,-.17); f.lineTo(.25,-.17);f.quadraticCurveTo(.27,-.17,.27,-.15);
+    f.lineTo(.27,.21);f.lineTo(-.27,.21);f.lineTo(-.27,-.15);f.quadraticCurveTo(-.27,-.17,-.25,-.17);
+    const loch=new THREE.Path();loch.absellipse(0,0,.224,.142,0,2*PI,true);f.holes.push(loch);
+    s.dazu(w,new THREE.ExtrudeGeometry(f,{depth:.125,bevelSegments:4,bevelSize:.005,bevelThickness:.006,curveSegments:26}),0,.738,.225,-PI/2);
+    const mulde=new THREE.SphereGeometry(1,56,20,0,2*PI,PI/2,PI/2).scale(-.225,.112,.143);
+    mulde.computeVertexNormals();s.dazu(w,mulde,0,.869,.225).zyl(c,.026,.008,0,.758,.225,{n}).zyl('anthrazit',.013,.009,0,.758,.225,{n});
+    s.zyl(c,.018,.19,0,.65,.225,{n}).rohr(c,[[0,.56,.225],[0,.49,.224],[0,.45,.17],[0,.514,.116],[0,.525,.024]],.017,14)
+      .zyl(c,.045,.02,0,.525,.024,{rx:PI/2,n});
+    s.zyl(c,.023,.084,0,.907,.054,{n}).rohr(c,[[0,.93,.054],[0,1.08,.054],[0,1.114,.105],[0,1.11,.183],[0,1.095,.203],[0,1.06,.207]],.011,14)
+      .zyl(c,.014,.022,0,1.064,.207,{n}); // der Griff gehört zu wasserhahn.js
+    s.kasten('alu',.505,.612,.018,-.015,1.53,.022).kasten('spiegelblank',.492,.599,.005,-.015,1.53,.033);
+    s.kasten('beige',.225,.315,.13,-.32,1.52,.092).kasten('anthrazit',.219,.02,.12,-.32,1.357,.095)
+      .kasten('papier',.16,.088,.004,-.32,1.32,.128,.21);
+    s.kasten(w,.117,.19,.09,.19,1.165,.079).kasten('hellgrau',.068,.119,.008,.19,1.165,.125)
+      .kasten('petrol',.054,.078,.009,.19,1.15,.126).kasten(w,.105,.018,.16,.19,1.27,.12)
+      .zyl('alu',.012,.025,.19,1.06,.108);
+    s.kasten('papier',.13,.02,.056,.132,.881,.05).zyl('rot',.033,.017,.19,.898,.052,{n});
+    s.zyl('hellgrau',.115,.34,-.24,.17,.22,{r2:.135,n,offen:true}).zyl('schwarz',.114,.004,-.24,.015,.22,{n})
+      .dazu('papier',new THREE.TorusGeometry(.135,.009,8,36),-.24,.34,.22,PI/2);
+    if(raum==='A315') s.kasten('papier',.3,.2,.004,-.3,1.92,.024);
+    else {
+      s.kasten('gruen',.236,.25,.04,.176,1.99,.04);
+      for(const x of [.124,.227]) s.zyl('weiss',.039,.146,x,1.982,.085,{n}).zyl('gruen',.027,.03,x,2.067,.085,{n})
+        .zyl('petrol',.04,.046,x,1.98,.085,{n});
     }
   },
+  kabelstaender(s) {
+    this.fuenfstern(s);
+    s.zyl('chrom',.013,1.49,0,.872,0,{n:24}).zyl('schwarz',.019,.054,0,1.56,0)
+      .kasten('alu',.44,.062,.047,0,1.612,0).kasten('anthrazit',.439,.004,.046,0,1.644,0);
+    for(const v of [-1,1]) for(let i=0;i<=24;i++) {
+      const x=(i-12)*.018;
+      s.kasten('metall',.01,.006,.064,x,1.626,v*.054).kasten('alu',.01,.015,.007,x,1.633,v*.084);
+    }
+  },
+  koffer(s, { b, t }) { s.kasten('schwarz', b, .2, t, 0, .13, 0).kasten('schwarz', b + .01, .03, t + .01, 0, .24, 0).kasten('schwarz', b, .1, t, 0, .31, 0).kasten('anthrazit', .14, .02, .03, 0, .24, -t / 2 - .02); for (const v of [-1, 1]) s.kasten('anthrazit', .06, .07, .02, v * .15, .24, -t / 2 - .006); },
+  leiter(s) { // nur die Halterung; die Leiter selbst bewegt leiter.js
+    const [a, l] = LEITER.haken; s.zyl('hellgrau', .012, .52, -a, l + .05, 0, { rx: PI / 2, n: 18 }); for (const z of [-.24, .24]) s.kasten('hellgrau', .05, .03, .02, -a - .014, l + .05, z);
+  },
+  loescher(s) { feuerloescher(s, 0, .33, 0); },
+  medienzelle(s, { b, t, z: ort }) {
+    s.kasten('kante', b, .92, t, 0, .46, 0).kasten('platte', b + .02, .03, t + .06, 0, .935, 0).kasten('kante', b + .024, .02, t + .064, 0, .912, 0);
+    for (const v of [-1, 1]) for (const q of [-1, 1]) { s.kasten('weiss', b / 2 - .06, .16, .01, q * b / 4, .81, v * (t / 2 + .003)).kasten('weiss', b / 2 - .06, .5, .01, q * b / 4, .42, v * (t / 2 + .003)); for (let i = 0; i < 4; i++) s.kasten('papier', .075, .075, .012, q * b / 4 - .16 + i * .085, .81, v * (t / 2 + .01)).zyl('hellgrau', .024, .004, q * b / 4 - .16 + i * .085, .81, v * (t / 2 + .017), { rx: PI / 2 }); s.kasten('schwarz', .05, .05, .012, q * b / 4 + .22, .81, v * (t / 2 + .01)); }
+    for (const v of [-1, 1]) s.kasten('weiss', .01, .75, t - .08, v * (b / 2 + .003), .45, 0); for (const x of [-.45, .45]) zapfstelle(s, x, .95, ort > 5 && x < 0);
+    // Gashähne und Druckluft an den Stirnseiten (Foto 122004)
+    for (const v of [-1, 1]) { const x = v * (b / 2 + .012); s.zyl('orange', .017, .07, x + v * .03, .84, -.09, { rz: PI / 2, n: 14 }).zyl('chrom', .02, .02, x, .84, -.09, { rz: PI / 2, n: 14 }); for (const [y, z] of [[.84, .04], [.76, -.03], [.76, .06]]) s.zyl('weiss', .021, .02, x, y, z, { rz: PI / 2, n: 16 }).zyl('chrom', .012, .03, x, y, z, { rz: PI / 2, n: 12 }); }
+  },
   labortisch(s, { b, t }) { platte(s, b, t, .75, .03); for (const x of [-1, 1]) for (const z of [-1, 1]) s.kasten('rahmen', .04, .72, .04, x * (b / 2 - .04), .36, z * (t / 2 - .04)); for (const z of [-1, 1]) s.kasten('rahmen', b - .1, .04, .025, 0, .7, z * (t / 2 - .04)); for (const x of [-1, 1]) s.kasten('rahmen', .025, .04, t - .1, x * (b / 2 - .04), .7, 0); },
-  kabelwand(s, { b }, raum, ziel) { // entzerrtes Foto 121959, davor Hakenleisten und Schwamm als Körper
-    haengen(ziel, raum, bildmat('assets/bilder/kabelwand.webp', raum, { transparent: true, depthWrite: false, roughness: .7 }), 11.7, .825, 'S', 7.75, b, 1.65, .012);
+  kabelwand(s) { // Haken und Schwamm, die Teile selbst in wand.js
     // s zeigt nach Süden: links im Bild ist +x
     for (const [x, l] of [[.74, .56], [-.63, .72]]) { s.kasten('alu', l, .03, .004, x, 1.6, -.016).kasten('alu', l, .004, .05, x, 1.585, -.04); for (let i = 0; i < l / .028; i++) s.kasten('schwarz', .012, .012, .05, x - l / 2 + .014 + i * .028, 1.594, -.045, .25); }
     s.kasten('alu', .42, .012, .09, 1.14, 1.53, -.05).kasten('karton', .25, .07, .07, 1.26, 1.57, -.05);
   },
-  holzplatte(s) { // Spanplatte mit durchsichtigem Schlauch, der ein schmales Dreieck bildet (Fotos 122714, 122021)
+  holzplatte(s) { // Spanplatte der Brachistochrone (Fotos 122714, 122021). Schläuche, Schellen und Kugeln stehen in brachistochrone.js
     const w = -.09, auf = (x, y, d = .03) => [x, .87 + (y - .87) * Math.cos(w) - d * Math.sin(w), .12 + (y - .87) * Math.sin(w) + d * Math.cos(w)]; s.kasten('span', .95, 1.75, .02, 0, .87, .12, w);
-    const links = [[.26, 1.6], [.16, 1.2], [.05, .75], [-.04, .36], [-.1, .13]], rechts = [[.31, 1.6], [.39, 1.35], [.42, 1.05], [.37, .68], [.2, .33], [-.05, .13]];
-    for (const l of [links, rechts]) s.rohr('schlauch', l.map(([x, y]) => auf(x, y)), .0125, 10);
-    for (const [x, y, g] of [[.255, 1.57, .2], [.315, 1.57, -.3], [.16, 1.2, .22], [.41, 1.2, -.15], [.05, .75, .24], [.385, .75, .25], [-.075, .2, .2], [.02, .19, .9]]) { const o = auf(x, y); s.zyl('metall', .0165, .02, ...o, { rx: w, rz: -g, n: 16 }).kasten('schwarz', .045, .012, .02, ...auf(x + .012, y, .022), w, 0, g); }
-    s.kasten('holz', .5, .022, .02, ...auf(.12, .2, .02), w, 0, .42).kasten('metall', .05, .1, .004, ...auf(-.1, .1, .02), w).zyl('schwarz', .012, .022, ...auf(.14, .82, 0), { rx: Math.PI / 2 + w, n: 14 });
+    s.kasten('holz', .8, .022, .02, ...auf(-.03, .1, .02), w).kasten('holz', .045, .035, .024, ...auf(-.12, .165, .022), w).kasten('schwarz', .004, .05, .004, ...auf(-.12, .13, .022), w); for (const x of [-.36, -.03, .3]) s.zyl('metall', .004, .004, ...auf(x, .1, .032), { rx: Math.PI / 2 + w, n: 10 }); s.zyl('schwarz', .012, .022, ...auf(.06, .72, 0), { rx: Math.PI / 2 + w, n: 14 });
   },
-  gaerballon(s) { // Glasballon kopfüber in zwei Spanplatten, dahinter ein roter Rahmen (Foto 122714)
-    const loch = (b, t, r, y) => { const f = new THREE.Shape([[-b / 2, -t / 2], [b / 2, -t / 2], [b / 2, t / 2], [-b / 2, t / 2]].map(p => new THREE.Vector2(...p))); f.holes.push(new THREE.Path().absarc(0, 0, r, 0, 7)); return s.dazu('span', new THREE.ExtrudeGeometry(f, { depth: .019, bevelEnabled: false, curveSegments: 40 }), 0, y + .019, 0, PI / 2, 0, 0); };
-    loch(.52, .48, .165, .44); loch(.58, .52, .172, .78);
-    for (const x of [-1, 1]) for (const z of [-1, 1]) { s.kasten('schwarz', .03, .44, .03, x * .22, .22, z * .19); s.zyl('metall', .008, .008, x * .2, .463, z * .2, { n: 6 }).zyl('metall', .008, .008, x * .235, .463, z * .15, { n: 6 }).zyl('metall', .006, .003, x * .22, .801, z * .2, { n: 8 }); }
-    for (const [x, z] of [[-1, 1], [-1, -1], [1, -1]]) s.kasten('holz', .055, .32, .07, x * .225, .62, z * .19);
-    const prof = [[.018, .33], [.02, .39], [.06, .42], [.13, .45], [.185, .52], [.208, .6], [.21, .68], [.19, .75], [.165, .8], [.13, .842], [.09, .863], [.06, .866], [.045, .858], [.0005, .85]].map(([x, y]) => new THREE.Vector2(x, y));
-    s.dazu('ballon', new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(46), 48)).zyl('chrom', .02, .03, 0, .335, 0).rohr('schlauch', [[0, .32, 0], [.02, .24, .02], [.06, .2, .05]], .007, 7);
-    s.kasten('schwarzrot', .62, .03, .03, -.03, .78, -.3).kasten('rotlack', .62, .03, .03, -.03, .81, -.3).kasten('rotlack', .03, .03, .5, .3, .83, -.05).kasten('rotlack', .03, .8, .03, .3, .42, .18).kasten('schwarz', .034, .02, .034, .3, .83, .2).kasten('schwarz', .034, .02, .034, .3, .83, -.3);
-  },
+  gaerballon, // Glasballon mit Heizdraht: gaerglas.js
   stangen(s, { b }) { // Gestängehalterung an der Ostwand von A315 (Fotos 120535, 120554): Die Wand ist z = 0, links (-x) liegt die Tür zum Flur, rechts die Ecke
     s.kasten('holz', b, .03, .15, 0, .9, .075).kasten('holz', b, .1, .018, 0, .965, .009).kasten('holz', b, .03, .15, 0, .3, .075).kasten('holz', b, .02, .2, 0, .012, .1); for (const x of [-b / 2 + .012, .02, b / 2 - .012]) s.kasten('holz', .022, .9, .13, x, .45, .068); // Lochleisten, Bodenbrett, Stützen
-    const stange = (x, z, l, m = 'alu', R = .006, k = 0, d = 0) => s.zyl(m, R, l, x + k * l / 2, l / 2 + .022, z + d * l / 2, { n: 9, rz: -k, rx: d }), l = -b / 2;
+    const stange = (x, z, l, m = 'alu', R = .006, k = 0, d = 0) => stangen.push({ x, z, l, m, R, k, d }), l = -b / 2;
     for (let i = 0; i < 14; i++) stange(l + .045 + i * .033, .045 + i % 2 * .055, [.96, .93, .99, .95, .97, .93, .98][i % 7], i % 4 === 2 ? 'metall' : 'alu', i % 5 === 3 ? .008 : .006, zw(-.006, .006)); // kurze neben der Tür
     for (let i = 0; i < 19; i++) stange(l + .52 + i % 10 * .032, .038 + Math.floor(i / 10) * .055 + i % 2 * .014, [1.18, 1.15, 1.2, 1.17, 1.02, 1.19, 1.16][i % 7], i % 3 ? 'alu' : 'metall', i % 6 === 1 ? .0075 : .006, zw(-.006, .006)); // dicht an dicht die mittleren
     [[.86, 1.5], [.89, 1.74], [.915, 1.28], [.94, 1.98], [.965, 1.72], [.99, 1.5], [1.015, 1.74], [1.04, 1.3]].forEach(([x, h], i) => stange(l + x, .045 + i % 2 * .06, h, i % 3 ? 'alu' : 'metall', i === 3 ? .008 : .0062, .008 * (i % 3 - 1), -.012)); // die langen zur Ecke hin
@@ -224,38 +297,31 @@ const ART = {
   },
   kabelleiste(s, { b }) { // Hakenleiste mit Netzkabeln an der Ostwand von A315 (Foto 121406): Die Wand ist z = 0, links (-x) liegt die Tür zu A314
     s.kasten('leiste', b, .2, .02, 0, 2.055, .01).kasten('hellgrau', b - .03, .034, .012, .005, 2.066, .026); for (let i = 0; i < 26; i++) { const x = -b / 2 + .035 + i * (b - .06) / 25; s.kasten('hellgrau', .009, .009, .05, x, 2.066, .054).kasten('hellgrau', .009, .022, .006, x, 2.076, .079); }
-    const X = r => r - .05 - b / 2, stecker = (x, y, z, m, k) => { if (k) s.zyl(m, .0185, .03, x, y - .018, z, { r2: .012, n: 12 }).zyl('metall', .0024, .019, x - .0095, y - .042, z, { n: 6 }).zyl('metall', .0024, .019, x + .0095, y - .042, z, { n: 6 }); else s.kasten(m, .026, .05, .019, x, y - .024, z); }; // Schutzkontaktstecker oder Gerätestecker
-    // Ein Kabel hängt in der Mitte gefaltet über dem Haken: x ab der Nordwand, Unterkanten der beiden Enden
-    const kabel = (m, r, y0, y1, dick = .0042, k = 0) => { const x = X(r) + zw(-.007, .007), z = .058 + zw(-.012, .012), w = () => zw(-.014, .014), t = 2.071 + dick, h = f => 2 - f * (2 - Math.max(y0, y1)); s.rohr(m, [[x - .012 + w(), y0, z - .012], [x - .012 + w(), h(.8), z + w() / 2], [x - .01 + w(), h(.45), z - w() / 3], [x - .008, 2.02, z], [x - .003, t, z], [x + .005, t, z], [x + .009, 2.02, z], [x + .011 + w(), h(.5), z + w() / 3], [x + .012 + w(), h(.85), z + w() / 2], [x + .014 + w(), y1, z + .008]], dick, 5); if (k >= 0) { stecker(x - .012, y0, z - .012, m, 1); stecker(x + .014, y1, z + .008, m, k); } };
+    const kabel = (m, r, y0, y1, dick = .0042, k = 0) => netzkabel.push({m,x:r-.05-b/2,y0,y1,dick,k});
     kabel('schwarz', .1, .92, .9); kabel('schwarz', .13, .52, .95, .0036, 1); kabel('schwarz', .155, .97, .93, .0036); // einzelne lange neben der Tür
-    s.rohr('schwarz', [[X(.2), 2.075, .058], [X(.196), 1.7, .05], [X(.2), 1.2, .046], [X(.203), .9, .045]], .0024, 5).zyl('schwarz', .008, .06, X(.203), .87, .045, { n: 10 }).zyl('rot', .0085, .12, X(.204), .78, .045, { r2: .0075, n: 10 }).zyl('schwarz', .004, .03, X(.205), .705, .045, { r2: .007, n: 8 }); // Tastkopf
-    for (const [r, y] of [[.555, 1.02], [.605, 1.0]]) { const x = X(r); s.kasten('schwarz', .045, .32, .042, x, y, .045); for (let i = 0; i < 3; i++) s.zyl('anthrazit', .017, .003, x, y - .1 + i * .085, .067, { rx: PI / 2, n: 16 }); s.rohr('schwarz', [[x, y + .16, .045], [x + .006, 1.6, .05], [x - .004, 2.02, .056], [X(.585), 2.078, .058], [x + .014, 2, .056], [x + .02, 1.5, .06], [x + .026, y - .06, .076], [x + .012, y - .2, .06]], .0045, 5); stecker(x + .012, y - .2, .06, 'schwarz', 1); } kabel('grau', .63, .88, .84, .004); // Steckdosenleisten
+    kabel('schwarz', .2, .89, .89, .0024, 'tastkopf');
+    for (const r of [.555,.605]) kabel('schwarz', r, 1.18, .82, .0045, 'leiste');
+    kabel('grau', .63, .88, .84, .004);
     for (const [r, n, u] of [[.81, 5, .74], [.88, 4, .68], [.955, 4, .72], [1.02, 4, .7]]) for (let i = 0; i < n; i++) kabel('schwarz', r + (i - n / 2) * .009, u + zw(-.05, .1), u + zw(-.02, .26), .0044); kabel('schwarz', .91, .42, .72, .0044, 1);
     for (const [r, n, u] of [[1.09, 4, .72], [1.175, 3, .78]]) for (let i = 0; i < n; i++) kabel(i % 2 ? 'hellgrau' : 'weiss', r + (i - n / 2) * .01, u + zw(-.05, .1), u + zw(0, .28), .0042);
-    for (const [r, y] of [[.82, .98], [.86, .9], [.9, 1.04], [.97, .95], [1.03, 1.0], [1.1, .96], [1.17, 1.05]]) s.kasten('papier', .016, .028, .0012, X(r) + zw(-.01, .01), y, .083, 0, zw(-.4, .4), zw(-.3, .3)); // Schildchen an den Kabeln
   },
-  verbandkasten(s) { s.kasten('orange', .32, .17, .1, 0, .815, .052).kasten('schwarzrot', .322, .006, .102, 0, .825, .052).kasten('papier', .1, .034, .002, 0, .8, .103).kasten('papier', .034, .1, .002, 0, .8, .1032).rohr('schwarz', [[-.05, .9, .055], [-.045, .925, .055], [.045, .925, .055], [.05, .9, .055]], .006, 6); for (const v of [-1, 1]) s.kasten('hellgrau', .03, .03, .006, v * .11, .83, .104); },
+  verbandkasten() {},                                                // erstehilfe.js
   kehrblech(s) { // Kehrblech mit Handfeger unter dem Feuerlöscher (Foto 121406)
     s.kasten('gruen', .24, .004, .22, 0, .022, .02, .1).kasten('gruen', .24, .07, .006, 0, .05, -.088, -.2); for (const v of [-1, 1]) s.kasten('gruen', .005, .05, .21, v * .12, .04, .015, .1); s.kasten('gruen', .13, .018, .03, .18, .062, -.07, 0, .12); s.kasten('holz', .035, .016, .32, .03, .075, .06, -.12, .75, 0).kasten('stoff', .045, .045, .17, -.045, .05, -.02, -.12, .75, 0);
   },
-  papierkorb(s) { s.zyl('schwarz', .125, .34, 0, .17, 0, { r2: .155, n: 24, offen: true }).zyl('schwarz', .124, .006, 0, .004, 0, { n: 24 }).zyl('schlauch', .13, .36, 0, .195, 0, { r2: .165, n: 20, offen: true }).zyl('schlauch', .167, .07, 0, .345, 0, { r2: .162, n: 20, offen: true }); for (let i = 0; i < 4; i++) s.kasten('papier', .12, .05, .09, zw(-.05, .05), .08 + i * .03, zw(-.05, .05), zw(-.6, .6), i, zw(-.5, .5)); },
-  aufschrank313(s) { // Fotos 122016, 122047: Rad, langes Gehäuse, Tafel mit Messuhren, Skala, Schemel
-    const y = 2.06; s.dazu('schwarz', new THREE.TorusGeometry(.17, .022, 8, 32), -1.35, y + .1, .02, PI / 2 - .5, 0, 0).zyl('schwarz', .035, .05, -1.35, y + .1, .02, { rx: -.5 }); for (let i = 0; i < 3; i++) s.kasten('schwarz', .34, .02, .02, -1.35, y + .1, .02, -.5, i * PI / 3, 0);
-    s.kasten('anthrazit', .72, .2, .14, -.72, y + .17, .02).kasten('zarge', .74, .012, .16, -.72, y + .275, .02); for (const v of [-1, 1]) s.kasten('schwarz', .05, .07, .12, -.72 + v * .28, y + .035, .02).zyl('metall', .012, .09, -.72 + v * .28 + .05, y + .04, .1, { rz: PI / 2 });
-    s.kasten('weiss', .6, .44, .018, .12, y + .32, 0, -.06).kasten('alu', .62, .015, .024, .12, y + .1, .013, -.06).kasten('alu', .62, .015, .024, .12, y + .54, -.013, -.06).kasten('blau', .36, .035, .03, .14, y + .52, .02, -.06); for (const v of [-1, 1]) s.kasten('rot', .022, .13, .02, .14 + v * .025, y + .45, .02, 0, 0, v * .35).kasten('schwarz', .035, .03, .3, .12 + v * .16, y + .015, .02).kasten('schwarz', .02, .09, .02, .12 + v * .16, y + .07, -.02);
-    for (const [x, Y] of [[.02, .37], [.25, .33]]) s.zyl('metall', .058, .03, x, y + Y, .035, { rx: PI / 2, n: 30 }).zyl('papier', .05, .032, x, y + Y, .036, { rx: PI / 2, n: 30 }).kasten('schwarz', .003, .04, .002, x + .008, y + Y + .015, .053, 0, 0, -.4).kasten('metall', .16, .012, .012, x, y + Y - .02, .02, 0, 0, .3);
-    s.kasten('weiss', 1.0, .075, .012, .98, y + .06, .06, -.5).kasten('hellgrau', 1.0, .01, .09, .98, y + .012, .03); for (let i = 0; i < 9; i++) s.kasten('schwarz', .004, .03, .002, .54 + i * .11, y + .07, .072, -.5);
-    s.kasten('schwarz', .46, .03, .05, 1.35, y + .1, -.08, 0, .5, .45).kasten('schwarz', .4, .03, .05, 1.42, y + .06, -.06, 0, -.6, -.1).zyl('schwarz', .1, .02, 1.3, y + .19, -.08, { rx: .9, n: 24 });
-    s.zyl('dunkelholz', .16, .028, 1.78, y + .52, 0, { n: 30 }).zyl('schwarz', .05, .05, 1.78, y + .48, 0); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.rohr('schwarz', [[1.78 + x * .05, y + .48, z * .05], [1.78 + x * .16, y + .012, z * .16]], .02, 4, false).kasten('schwarz', .06, .012, .06, 1.78 + x * .165, y + .006, z * .165); for (const [a, c] of [[1, 0], [0, 1]]) for (const v of [-1, 1]) s.kasten('schwarz', a ? .22 : .02, .02, a ? .02 : .22, 1.78 + c * v * .11, y + .17, a * v * .11);
+  papierkorb(s) { papierkorb(s); },
+  aufschrank313(s) { // Die beiden herausnehmbaren Geräte stehen in prandtl.js.
+    const y = 2.06; // Der schwarze Kasten zur h-Bestimmung steht in hanlage.js, das Tafelgerät mit den zwei Kraftmessern in statik.js, weil beide für Versuche herunterkommen
+    s.kasten('holzhell', 1.0, .075, .012, .98, y + .06, .06, -.5); bild(s, 'meterstab', .99, .07, .98, y + .06 + .0035, .06 + .0062, -.5); s.kasten('holzhell', 1.0, .012, .05, .98, y + .012, .03); // Meterstab aus Holz
   },
   aufschrank314(s) { // Fotos 121426, 121448, 121452, von links nach rechts; der Nullpunkt liegt bei x = 5,4
     const y = 2.06, B = s.basis.clone(), bei = (x, Y, z, f, w = 0, kipp = 0) => { s.basis = B.clone().multiply(new THREE.Matrix4().makeRotationY(w).setPosition(x, y + Y, z)).multiply(new THREE.Matrix4().makeRotationX(kipp)); f(); s.basis = B; };
-    bei(-4.98, .15, .1, () => lochstativ(s), .12); s.kasten('schwarz', .13, .035, .16, -4.12, y + .018, .1).kasten('schwarz', 1.1, .012, .1, -2.95, y + .006, .12, 0, .03).kasten('dunkelblech', 1.0, .01, .05, -2.9, y + .017, .1, 0, -.02).kasten('schwarz', .05, .03, .05, -3.2, y + .03, .1);
-    s.kasten('klarweiss', .86, .006, .4, -1.75, y + .003, 0); for (const v of [-1, 1]) s.kasten('klarweiss', .86, .19, .006, -1.75, y + .098, v * .2).kasten('klarweiss', .006, .19, .4, -1.75 + v * .43, y + .098, 0); s.kasten('klarweiss', .89, .012, .43, -1.75, y + .196, 0);
+    s.zyl('metall', .0024, .05, -1.3, y + .5, -.24, { rx: PI / 2, n: 10 }).zyl('metall', .005, .002, -1.3, y + .5, -.215, { rx: PI / 2, n: 12 }); // Nagel für den Faden der Wasserrakete; Startvorrichtung und Pistole stehen in wasserrakete.js
+    s.kasten('schwarz', 1.1, .012, .1, -2.95, y + .006, .12, 0, .03).kasten('dunkelblech', 1.0, .01, .05, -2.9, y + .017, .1, 0, -.02).kasten('schwarz', .05, .03, .05, -3.2, y + .03, .1);
+    // Die Plastikwanne bei x = -1,75 steht in wasserwurf.js, weil sie für den Versuch herunterkommt
     // zwei schwarze Zylinder auf ihrer Leiste; links davon steht der Experimentiermotor (motor.js)
     s.kasten('schwarz', .22, .016, .09, .045, y + .008, .13); for (const x of [0, .085]) s.zyl('schwarz', .023, .085, x, y + .06, .13, { n: 28 }).zyl('schwarz', .03, .004, x, y + .018, .13, { n: 28 });
-    { const x = .74, h = .38; s.kasten('eisen', .44, .014, .1, x, y + .007, .1).zyl('eisen', .005, h, x, y + h / 2, .1).kasten('eisen', .3, .007, .007, x, y + h - .012, .1, 0, 0, -.1).kasten('eisen', .012, .05, .006, x, y + h + .01, .1); // Balkenwaage: Schalen hängen an Drahtbügeln
-      for (const v of [-1, 1]) { const X = x + v * .145, Y = y + h - .012 - v * .0145, u = Y - .28; s.rohr('eisen', [[X - .055, u, .1], [X - .055, u + .19, .1], [X - .035, u + .235, .1], [X, u + .25, .1], [X + .035, u + .235, .1], [X + .055, u + .19, .1], [X + .055, u, .1]], .0016, 5).zyl('eisen', .0012, .034, X, u + .265, .1, { n: 5 }).zyl('eisen', .062, .006, X, u, .1, { n: 28 }); } }
+    // Die Balkenwaage bei x = .74 steht in balkenwaage.js, weil sie für den Versuch herunterkommt
     s.kasten('schwarz', .035, .13, .13, 1.27, y + .066, .1).kasten('papier', .05, .12, .12, 1.225, y + .06, .1).kasten('schwarz', .16, .008, .16, 1.28, y + .138, .1, 0, 0, .1);
     // Satellitenschüssel an der Wand, davor zwei Vierkantständer und die lange Papierrolle im Karton
     bei(2.27, 0, -.17, () => satschuessel(s), 0, -.1); for (const [x, z, h] of [[2.76, -.13, .98], [2.86, -.12, .94]]) s.kasten('hellgrau', .05, h, .05, x, y + h / 2, z).kasten('schwarz', .052, .012, .052, x, y + h + .006, z).kasten('grau', .1, .012, .16, x, y + .006, z).kasten('schwarz', .006, h - .1, .003, x, y + h / 2, z + .0255);
@@ -270,17 +336,29 @@ const ART = {
     s.kasten('grau', g, y1 - y0, .006, 0, (y0 + y1) / 2, .004).kasten('glas', g, y1 - y0, .005, 0, (y0 + y1) / 2, .045).kasten('metall', g, .02, .03, 0, y0 + .01, .05).kasten('metall', g, .02, .03, 0, y1 - .01, .05).kasten('metall', .012, y1 - y0, .012, 0, (y0 + y1) / 2, .052);
   },
 };
+export const OHP = { y: .752, kopf: .345 }; // Overheadprojektor: Höhe der Arbeitsfläche, Linse darüber
+// Einhängeleiter aus Aluminium (Foto 121203: die beiden schwarzen Haken in der Schrankschiene). Ursprung zwischen den Füßen, die Haken zeigen nach -x
+export const LEITER = { haken: [.035, 2.16] }; // Mitte des Hakens: vor den Holmen, Höhe
+export function leitermodell(s) {
+  const [a, l] = LEITER.haken, hoch = l - .07;
+  for (const z of [-.2, .2]) {
+    s.kasten('alu', .062, hoch - .02, .024, 0, hoch / 2 + .01, z).kasten('schwarz', .068, .045, .03, 0, .0225, z).kasten('schwarz', .064, .012, .026, 0, hoch + .004, z).kasten('schwarz', .007, .19, .028, -a + .0245, l - .095, z).kasten('schwarz', .007, .012, .028, -a - .0235, l - .012, z);
+    for (let i = 0; i < 11; i++) { const w = (i + .5) / 11 * PI; s.kasten('schwarz', .0072, .007, .028, -a + .0245 * Math.cos(w), l + .0245 * Math.sin(w) - .004, z, 0, 0, w); }
+  }
+  for (let i = 0; i < 7; i++) { const y = .3 + i * .27; s.kasten('alu', .034, .026, .378, 0, y, 0); for (const v of [-1, 1]) s.zyl('chrom', .007, .006, 0, y, v * .214, { rx: PI / 2 }).kasten('metall', .005, .002, .374, v * .01, y + .014, 0); }
+  s.kasten('blau', .064, .34, .002, 0, 1.6, .213).kasten('blau', .002, .34, .02, .032, 1.6, .2).kasten('papier', .002, .22, .01, .0335, 1.6, .2);
+}
 export const baueArt = (s, m, raum, ziel, art = m.art) => ART[art](s, m, raum, ziel);
 export function baueMoebel(ziel) {
   const s = {};
   for (const m of MOEBEL) { if (BEWEGLICH.has(m.art) || m.art === 'tafel') continue; /* bauen beweglich.js, pult.js und tafel.js */ const q = s[m.raum] ||= new Sammler(m.raum); q.ort(m.x, m.y || 0, m.z, m.dreh); if (!ART[m.art]) { console.warn('Möbel?', m.art); continue; } ART[m.art](q, m, m.raum, ziel); }
   // Garderobe und Kabel an der Wand in A315
   const q = s.A315; q.ort(1.9, 0, RAEUME.A315.z1, 180); q.kasten('metall', .55, .05, .012, 0, 1.85, .006).kasten('metall', .5, .04, .012, .65, 1.6, .006);
-  for (let i = 0; i < 26; i++) kabel(q, i < 18 ? 'schwarz' : 'papier', -.25 + i * .02, 1.86, i < 18 ? zw(.75, 1.15) : zw(1.4, 1.6), .03, .003); for (let i = 0; i < 7; i++) q.rohr('gruen', Array.from({ length: 9 }, (_, k) => [.5 + Math.cos(k * .785) * .09 + i * .004, 1.45 + Math.sin(k * .785) * .13, .03 + i * .003]), .003, 4); q.rohr('schwarz', [[.55, 1.5, .03], [.7, 1.58, .03], [.85, 1.5, .03]], .012, 6).kasten('schwarz', .32, .012, .012, .7, 1.49, .03);
-  q.ort(1.95, 0, 10.18, 90); q.kasten('orange', .4, .75, .12, 0, 1.35, .05).kasten('orange', .13, .62, .1, -.24, 1.32, .07, 0, 0, -.12).kasten('orange', .13, .62, .1, .24, 1.32, .07, 0, 0, .12).kasten('schwarz', .35, .55, .24, 0, .29, .18); // Warnjacke, Koffer
+  q.rohr('schwarz', [[.55, 1.5, .03], [.7, 1.58, .03], [.85, 1.5, .03]], .012, 6).kasten('schwarz', .32, .012, .012, .7, 1.49, .03);
+  q.ort(2.099, 1.72, 10.215, -90); hakenleiste(q); // Seitenwand des ersten Schranks: sechs Haken, zwei Jacken
   q.ort(6.2, 0, 14.36, 180).kasten('schwarz', .62, .34, .3, 0, .18, .02).kasten('hellgrau', .1, .02, .02, 0, .3, .18); 
-  // Oben auf den Hängeschränken: Winkelprofil und ein flaches graues Gestell mit zwei schwarzen Platten. Daneben steht der Wellenkanal (wellenkanal.js), hinter ihm lehnt eine dunkle Platte
-  q.ort(0, 2.12, 14.35, 0).kasten('weiss', .05, .27, .006, 6.93, .135, -.03).kasten('hellgrau', .006, .27, .06, 6.905, .135, 0).kasten('hellgrau', .05, .006, .06, 6.96, .266, 0).kasten('grau', .46, .045, .2, 6.46, .0225, 0).zyl('hellgrau', .013, .03, 6.54, .025, -.112, { rx: Math.PI / 2, n: 20 }).zyl('schwarz', .009, .004, 6.54, .025, -.128, { rx: Math.PI / 2, n: 20 }); for (const x of [6.58, 6.32]) q.kasten('schwarz', .17, .008, .19, x, .062, 0, 0, 0, .13).zyl('weiss', .02, .008, x + .08, .078, -.05, { n: 20 });
+  // Oben auf den Hängeschränken liegen Luftkissentisch (luftkissentisch.js) und Wellenkanal (wellenkanal.js), dahinter lehnt eine dunkle Platte; links daneben die Luftkissenbahn (luftkissenbahn.js)
+  q.ort(0, 2.12, 14.35, 0);
   q.kasten('schwarz', .69, .19, .008, 5.44, .1, .125, .1, 0, 0);
   for (const n in s) s[n].fertig(ziel);
   // Vitrine: Aushang

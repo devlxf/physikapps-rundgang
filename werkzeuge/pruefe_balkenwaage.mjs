@@ -1,0 +1,16 @@
+// Prüft die Balkenwaage (js/balkenwaage.js) und die Größe der Gewichte (js/gewichte.js).
+// Aufruf: node werkzeuge/pruefe_balkenwaage.mjs
+import { readFileSync } from 'node:fs';
+const lies = (d, a, b) => { const q = readFileSync(new URL('../js/' + d, import.meta.url), 'utf8'); return q.slice(q.indexOf(a), q.indexOf(b)); }, lade = t => import('data:text/javascript,' + encodeURIComponent(t));
+const { BW, schwinge, ruhelage, verteile } = await lade('const { sin, cos, abs, min, max } = Math;' + lies('balkenwaage.js', 'export const BW', '// ---------------------------------------------------------------- Teile'));
+const { groesse, radius, hoehe, V, TAILLE, KNOPF, DICHTE } = await lade('const { PI, cbrt } = Math;' + lies('gewichte.js', 'export const DICHTE', 'const dreh =') + 'export { V, TAILLE, KNOPF };');
+let fehler = 0; const pruefe = (n, ist, soll, d) => { const ok = Math.abs(ist - soll) <= d; if (!ok) fehler++; console.log((ok ? 'ok     ' : 'FEHLER ') + n.padEnd(66), ist.toFixed(5), 'erwartet', soll.toFixed(5)); };
+const ende = (l, r, m, a) => { const z = { w: -.1, v: 0 }; for (let i = 0; i < 1500; i++) schwinge(z, .02, l, r, m, a); return z; };
+pruefe('leere Waage, 10 mm neben dem Nullpunkt: Neigung', ende(0, 0, -10, 0).w, -.1, .001); pruefe('gleiche Massen: Zeiger auf null', ende(200, 200, 0, 0).w, 0, 1e-5);
+for (const [l, r, m, a] of [[135, 134, 0, 0], [50, 48, 1, 0], [285, 280, 0, 1]]) pruefe(`Ruhelage ${l} g gegen ${r} g, Mutter ${m} mm, Arme ${a}`, ende(l, r, m, a).w, ruhelage(l, r, m, a), 1e-4);
+pruefe('1 g Unterschied: Zeigerweg an der Skala in mm', 200 * Math.tan(ruhelage(101, 100, 0, 0)), 2.4, .15); pruefe('Anschlag bei großer Last', ende(2000, 0, 0, 0).w, BW.anschlag, 1e-6);
+const suche = f => { let a = 0, b = 2000; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; f(m) > 0 ? a = m : b = m; } return a; }, m = 172.8, m1 = suche(g => ruhelage(m, g, 0, 1)), m2 = suche(g => -ruhelage(g, m, 0, 1)); pruefe('Doppelwägung: links gewogen', m1, m * BW.L / BW.lang, .01); pruefe('Doppelwägung: rechts gewogen', m2, m * BW.lang / BW.L, .01); pruefe('Doppelwägung: Wurzel aus dem Produkt', Math.sqrt(m1 * m2), m, .01);
+const z = { w: 0, v: 0 }, y = { w: 0, v: 0 }; for (let i = 0; i < 100; i++) schwinge(z, .01, 100, 95, 0); for (let i = 0; i < 10; i++) schwinge(y, .1, 100, 95, 0); pruefe('Schrittweite ändert wenig', y.w, z.w, 2e-3);
+for (const [g, art, p] of [[2000, 'taille', TAILLE], [100, 'taille', TAILLE], [2000, 'knopf', KNOPF]]) pruefe(`Volumen mal Dichte, ${g} g (${art})`, V.get(p) * groesse(g, art) ** 3 * DICHTE.guss * 1000, g, 1e-6); pruefe('2 kg mit Taille: Höhe in cm', hoehe(2000, 'taille') * 100, 14, 1);
+const r = [200, 200, 100, 50, 20, 20, 10, 5, 2, 2, 1].map(g => radius(g, 'knopf', DICHTE.messing)), o = verteile(r, .061); pruefe('Plätze: alle Gewichte passen auf eine Schale', o.filter(Boolean).length, r.length, 0); let eng = 1; o.forEach((p, i) => { eng = Math.min(eng, .061 - r[i] - Math.hypot(...p)); o.forEach((q, j) => { if (j > i) eng = Math.min(eng, Math.hypot(p[0] - q[0], p[1] - q[1]) - r[i] - r[j]); }); }); pruefe('Plätze: nichts überlappt', Math.min(0, eng), 0, 1e-6);
+console.log(fehler ? fehler + ' Abweichungen' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

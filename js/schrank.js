@@ -7,8 +7,11 @@ import { SCHRAENKE, DREH, schrankMass } from './plan.js';
 import { Sammler, gruppe } from './bau.js';
 import { bildmat, mat, lichtBei } from './material.js';
 
-export const schraenke = [];
-let daten; export const ladeSchrankdaten = async () => { daten = await (await fetch('daten/schraenke.json')).json(); };
+export const schraenke = [], obenauf = { tun: null }; // obenauf: Haken für leiter.js
+// Fotos, Ausschnitte und Lagedaten müssen zusammenpassen. Sie werden erst beim Öffnen eines Schranks geladen, deshalb hilft
+// auch ein Neuladen der Seite nicht gegen veraltete Dateien: jedes Mal beim Server nachfragen, ob es eine neuere gibt.
+export const FRISCH = { cache: 'no-cache' };
+let daten; export const ladeSchrankdaten = async () => { daten = await (await fetch('daten/schraenke.json', FRISCH)).json(); };
 export const einstellung = { fotoKante: 2048, merken: 16 }, beiFoto = { geladen: null }; // geladen: Haken für lehrmittel.js
 
 // ---------------------------------------------------------------- Fotos laden
@@ -34,7 +37,7 @@ export function belichteSchraenke() { for (const s of schraenke) { const w = DRE
 async function fotoHolen(nr) {
   const e = fotomaterial(nr); e.zeit = performance.now(); if (e.laedt || e.m.map) return; e.laedt = true;
   try {
-    const roh = await (await fetch(`assets/schrank/${nr}.webp`)).blob(); let b = await createImageBitmap(roh); const k = einstellung.fotoKante / Math.max(b.width, b.height);
+    const roh = await (await fetch(`assets/schrank/${nr}.webp`, FRISCH)).blob(); let b = await createImageBitmap(roh); const k = einstellung.fotoKante / Math.max(b.width, b.height);
     if (k < .99) { const c = await createImageBitmap(b, { resizeWidth: Math.round(b.width * k), resizeHeight: Math.round(b.height * k), resizeQuality: 'high' }); b.close(); b = c; }
     const t = new THREE.Texture(b); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
     e.orig = b; e.m.map = t; faerbe(e); e.m.needsUpdate = true; beiFoto.geladen?.(nr);
@@ -62,14 +65,17 @@ function feld(netz, P, ort, quelle, n, m, hell) {
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const c = a + i * (m + 1) + j, d = c + m + 1; netz.ix.push(c, d, c + 1, d, d + 1, c + 1); }
 }
 const BD = .02; // Dicke der Regalböden
+const NEUBAU = { 'A313-5': [0, 1, 2] }; // Fächer ganz ohne Foto: Böden und Inhalt sind eigene Körper (regalstuecke.js)
+const AUSGERAEUMT = { 'A315-3': [1] }; // Fächer, deren Inhalt aus echten Körpern besteht (gewichte.js): Das leere Foto liegt ganz hinten
 function inhalt(d, s) {
-  const netze = {}, n = d.boeden.length;
+  const netze = {}, n = d.boeden.length, neu = NEUBAU[s.id] || [];
   for (let i = 0; i <= n; i++) {
+    if (neu.includes(i)) continue;
     const nr = d.faecher[i], P = projektor(d.fotos[nr]), [Cx, Cy, Cz] = P.C, netz = netze[d.fotos[nr].bild] ||= { p: [], uv: [], c: [], ix: [] };
     const lo = i < n ? d.boeden[i] : 0, hi = i ? d.boeden[i - 1] - BD : d.h, H = hi - lo;
     // Tiefe der Gegenstandsebene: so weit hinten wie möglich, ohne dass zu viel
     // davon auf dem Foto vom Regalboden darüber oder darunter verdeckt war
-    let zi = Math.min(.3, d.t * .7); if (Cy > hi) zi = Math.min(zi, .16 * H * Cz / (Cy - hi)); if (Cy < lo) zi = Math.min(zi, .16 * H * Cz / (lo - Cy)); zi = Math.max(.04, zi);
+    let zi = Math.min(.3, d.t * .7); if (Cy > hi) zi = Math.min(zi, .16 * H * Cz / (Cy - hi)); if (Cy < lo) zi = Math.min(zi, .16 * H * Cz / (lo - Cy)); zi = Math.max(.04, zi); if (AUSGERAEUMT[s.id]?.includes(i)) zi = d.t - .04;
     const oben = Cy > hi ? hi - (Cy - hi) * zi / Cz : hi, unten = Cy < lo ? lo + (lo - Cy) * zi / Cz : lo;
     const spiegeln = ([x, y, z]) => [x, y > oben ? 2 * oben - y : y < unten ? 2 * unten - y : y, z], b = d.b;
     feld(netz, P, (u, v) => [u * b, lo + v * H, -zi], spiegeln, 12, 10);
@@ -85,6 +91,7 @@ function inhalt(d, s) {
     const q = netze[bild], geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(q.uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 3)); geo.setIndex(q.ix);
     const e = fotomaterial(bild); e.nutzer.add(s); s.fotos.push(bild); const m = new THREE.Mesh(geo, e.m); m.userData.bild = bild; g.add(m);
   }
+  if (neu.length) { const k = new Sammler(s.plan.raum); for (const i of neu) k.kasten('weiss', d.b, BD, d.t - .012, d.b / 2, d.boeden[i] - BD / 2, -d.t / 2 - .004); k.fertig(g); }
   return g;
 }
 
@@ -124,15 +131,15 @@ function schrank(p, welt) {
   const tref = new THREE.Mesh(new THREE.BoxGeometry(b, h, .02)); tref.visible = false; tref.position.set(b / 2, h / 2, -.03); tref.userData.aktion = aktion(s); tref.userData.drinnen = s; g.add(tref);
   g.updateMatrixWorld(true); s.mitte = new THREE.Vector3(b / 2, h / 2, 0).applyMatrix4(g.matrixWorld);
 }
-const aktion = s => s.aktion ||= { raeume: [s.plan.raum], reichweite: 3.2, schrank: s, text: () => (s.soll ? 'schließen' : 'öffnen') + ' · ' + s.titel, tun: () => schalte(s) };
-export function schalte(s, soll = s.soll ? 0 : 1) { s.soll = soll; if (soll) { s.braucht = true; s.fotos.forEach(fotoHolen); s.drin.visible = true; } }
+const aktion = s => s.aktion ||= { raeume: [s.plan.raum], reichweite: 3.2, schrank: s, text: () => (s.soll ? 'schließen' : 'öffnen') + ' · ' + s.titel, tun: () => { if (!(s.plan.y > 1.9 && obenauf.tun?.(s))) schalte(s); } };
+export function schalte(s, soll = s.soll ? 0 : 1) { s.soll = soll; if (soll) for (const o of schraenke) if (o !== s) o.soll = 0; /* geht einer auf, gehen alle anderen zu */ if (soll) { s.braucht = true; s.fotos.forEach(fotoHolen); s.drin.visible = true; } }
 export function baueSchraenke(welt) { for (const p of SCHRAENKE) { if (!daten[p.id]) { console.warn('Schrankdaten fehlen', p.id); continue; } schrank(p, welt); } }
 
 // je Bild: Türen bewegen, Inhalte nach Bedarf laden und ausblenden
 let naechste = 0;
 export function schraenkeSchritt(dt, ort, raum) {
   let bewegt = false;
-  for (const s of schraenke) if (s.offen !== s.soll) { s.offen += Math.sign(s.soll - s.offen) * Math.min(dt / .8, Math.abs(s.soll - s.offen)); const e = s.offen * s.offen * (3 - 2 * s.offen); for (const b of s.blaetter) b.g.rotation.y = b.v * e * 1.95; bewegt = true; }
+  for (const s of schraenke) if (s.offen !== s.soll && !(s.soll > s.offen && s.wartet?.())) { s.offen += Math.sign(s.soll - s.offen) * Math.min(dt / .8, Math.abs(s.soll - s.offen)); const e = s.offen * s.offen * (3 - 2 * s.offen); for (const b of s.blaetter) b.g.rotation.y = b.v * e * 1.95; bewegt = true; }
   const jetzt = performance.now(); if (jetzt < naechste) return bewegt; naechste = jetzt + 250;
   for (const s of schraenke) {
     const w = s.mitte.distanceTo(ort), hier = s.plan.raum === raum;

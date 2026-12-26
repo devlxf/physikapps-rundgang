@@ -1,0 +1,11 @@
+// Prüft die Rechnung des Maxwellschen Rades (js/fallrad.js): Beschleunigung, Umkehr, Kraft, Energie.
+// Aufruf: node werkzeuge/pruefe_fallrad.mjs
+import { readFileSync } from 'node:fs';
+const q = readFileSync(new URL('../js/fallrad.js', import.meta.url), 'utf8'), a = q.indexOf('export const RAD'), b = q.indexOf('// ---------------------------------------------------------------- Teile');
+const { RAD, G0, tiefeBei, winkelBei, rolle, energie } = await import('data:text/javascript,' + encodeURIComponent('const { PI, sin, cos, abs, sign } = Math, klemm = (x, a, b) => Math.min(b, Math.max(a, x));' + q.slice(a, b)));
+let fehler = 0; const pruefe = (n, ist, soll, d) => { const ok = Math.abs(ist - soll) <= d; if (!ok) fehler++; console.log((ok ? 'ok     ' : 'FEHLER ') + n.padEnd(66), ist.toFixed(4), 'erwartet', soll.toFixed(4)); };
+const a0 = G0 / (1 + RAD.J / RAD.m / RAD.r ** 2), h = .3, z = { w: winkelBei(h), v: 0 }, E0 = energie(z).reduce((x, y) => x + y); let t = 0, unten = 0, hoch = 0, kmax = 0, kab = [], kauf = [], oben = 0;
+while (t < 12) { const s = rolle(z, .001); t += .001; const g = -RAD.m * s / G0 * 1000; if (z.w > 0 && !unten) unten = t; kmax = Math.max(kmax, g); if (!unten && t > 1 && t < 3) kab.push(g); if (unten && t > unten + 1 && t < unten + 2.5) kauf.push(g); if (unten && !hoch && z.v <= 0) { hoch = t; oben = RAD.S - tiefeBei(z.w); } }
+const mittel = l => l.reduce((x, y) => x + y) / l.length; console.log('a =', a0.toFixed(4), 'm/s²'); pruefe('Fallzeit für 30 cm in s: √(2h/a)', unten, Math.sqrt(2 * h / a0), .12); pruefe('Waage beim Sinken in g: weniger als in Ruhe', mittel(kab), -RAD.m * a0 / G0 * 1000, .12); pruefe('Waage beim Steigen in g: ebenfalls weniger', mittel(kauf), -RAD.m * a0 / G0 * 1000, .12);
+pruefe('größter Ausschlag beim Umkehren in g: m · v²/(r · g)', kmax, RAD.m * 2 * a0 * h / RAD.r / G0 * 1000, 12); pruefe('erreichte Höhe nach dem Umkehren: 85 bis 97 %', oben / h, .91, .06); pruefe('Energie bleibt kleiner als am Anfang', +(energie(z).reduce((x, y) => x + y) < E0), 1, 0); pruefe('Drehenergie : Bewegungsenergie = J : (m r²)', RAD.J / RAD.m / RAD.r ** 2, 260, 1);
+console.log(fehler ? fehler + ' Abweichungen' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

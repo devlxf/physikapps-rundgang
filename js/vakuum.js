@@ -8,10 +8,13 @@
 // Achsen des Tisches: +x nach Norden, +z zur Fensterseite; Y = Tischfläche.
 import * as THREE from 'three';
 import { Sammler } from './bau.js';
-import { neueMaterialien, zufall } from './material.js';
+import { neueMaterialien } from './material.js';
 import { moebel, beiFahrt } from './beweglich.js';
 import { kugel, ring, drehteil, rund, bild, schrift, strich, flaeche, tief, quer, seiten, reihe } from './nachbau.js';
 import { GERAEUSCH as Ton, summen } from './ton.js';
+import * as lehr from './lehrmittel.js';
+import { D, anzeige, diptron, messleitung, halbkugel } from './druck.js';
+import { haltekraft } from './schwingung.js';
 
 const PI = Math.PI, { sin, cos } = Math, Y = .752, klemm = (x, a, b) => Math.min(b, Math.max(a, x)), zahl = (x, n = 0) => x.toFixed(n).replace('.', ',');
 const P0 = 1013, REST = .5, TAU = 2.7, TAU_AUF = .55; // hPa, Sekunden
@@ -20,13 +23,11 @@ const A = { y: .083, z: .11 }, UHR = [-.396, .285, .062]; // Motorachse; Mitte d
 const TUELLE = [-.396, .196, .026], HAHN = [-.168, .062, -.132]; // hier stecken die Schläuche
 
 neueMaterialien({
-  pumpenblau: { color: '#24479c', roughness: .38 }, pumpenalu: { color: '#c3c8cd', roughness: .36, metalness: .55 }, pumpenfuge: { color: '#5b6066', roughness: .6, metalness: .3 }, tellerschwarz: { color: '#24262a', roughness: .42 }, gummischlauch: { color: '#93463a', roughness: .62 }, orangeschlauch: { color: '#e5793c', roughness: .42 }, kastennacht: { color: '#141a33', roughness: .32 }, oel: { color: '#b9791c', roughness: .15 },
+  pumpenblau: { color: '#24479c', roughness: .38 }, pumpenalu: { color: '#c3c8cd', roughness: .36, metalness: .55 }, pumpenfuge: { color: '#5b6066', roughness: .6, metalness: .3 }, tellerschwarz: { color: '#24262a', roughness: .42 }, gummischlauch: { color: '#b32821', roughness: .62 }, oel: { color: '#b9791c', roughness: .15 },
   rezipient: { color: '#c3d0d1', roughness: .02, transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 3.4, glasrand: .92 }, styropor: { color: '#f7f7f4', roughness: .85 }, schoko: { color: '#3a2014', roughness: .3 }, waffel: { color: '#cf9d5b', roughness: .8 },
   luefter: flaeche(256, 256, '#b7bcc1', (g, b) => { const m = b / 2; g.fillStyle = '#17191c'; g.beginPath(); g.arc(m, m, 9, 0, 7); g.fill(); for (let i = 0; i < 6; i++) { g.save(); g.translate(m, m); g.rotate(i * PI / 3); for (let j = 0; j < 5; j++) { const h = 14 + j * 9; g.beginPath(); g.roundRect(26 + j * 15, -h / 2 - 4, 8, h + 8, 4); g.fill(); } g.restore(); } }, { roughness: .4, metalness: .4 }),
   pumpenschild: flaeche(256, 192, '#d9dcdd', (g, b, h) => { schrift(g, 'VAKUUMPUMPE', b / 2, 30, 26, '#1c2b55', 800); g.fillStyle = '#1c2b55'; g.fillRect(16, 48, b - 32, 3); ['zweistufig', '230 V ~  50 Hz', '250 W   51 l/min', 'Enddruck 0,3 Pa'].forEach((t, i) => schrift(g, t, 18, 72 + i * 30, 20, '#26282c', 600, 'left')); }, { roughness: .5 }),
   manometer0: flaeche(256, 256, '#f6f5f0', (g, b) => { const m = b / 2; g.strokeStyle = '#17181b'; for (let i = 0; i <= 50; i++) { const w = winkel(i / 50), k = i % 5 ? 100 : 90; g.lineWidth = i % 5 ? 2 : 4; strich(g, m + sin(w) * k, m - cos(w) * k, m + sin(w) * 112, m - cos(w) * 112); } for (let i = 0; i <= 5; i++) { const w = winkel(i / 5); schrift(g, i ? '−' + zahl(i / 5, 1) : '0', m + sin(w) * 72, m - cos(w) * 72, 23, '#17181b', 700); } schrift(g, 'bar', m, m + 44, 26, '#17181b', 700); }, { roughness: .4 }),
-  sortiment: flaeche(512, 320, '#c9cdd0', (g, b, h) => { const r = zufall(12); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const x = 8 + i * 84, y = 8 + j * 78; g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x, y, 78, 72); g.strokeStyle = '#33363a'; g.lineWidth = 4 + (i + j) % 3; for (let n = 0; n < 9; n++) { g.beginPath(); g.arc(x + 14 + r() * 50, y + 14 + r() * 44, 5 + j * 3, 0, 7); g.stroke(); } } g.fillStyle = 'rgba(244,244,240,.92)'; g.fillRect(170, 96, 250, 130); schrift(g, 'O-Ringe · 419 Teile', 295, 122, 24, '#b3372a', 700); g.fillStyle = '#6a6e72'; for (let i = 0; i < 5; i++) g.fillRect(186, 146 + i * 15, 215 - r() * 40, 5); }, { roughness: .15 }),
-  netzanleitung: flaeche(256, 360, '#f7f7f4', (g, b, h) => { schrift(g, 'Bedienungsanleitung', b / 2, 34, 21, '#23252a', 700); g.fillStyle = '#2a4f93'; g.fillRect(0, h - 62, b, 62); g.fillStyle = '#3a3d42'; g.fillRect(48, 96, 160, 104); g.fillStyle = '#c9ccd0'; for (let i = 0; i < 3; i++) g.fillRect(58 + i * 50, 108, 40, 28); g.fillStyle = '#8c9094'; for (let i = 0; i < 4; i++) g.fillRect(40, 224 + i * 14, 176, 5); }, { roughness: .6 }),
 });
 // Skala über drei Viertel des Kreises: 0 bar rechts unten, −1 bar links unten
 function winkel(t) { return (.75 - 1.5 * t) * PI; }
@@ -61,36 +62,21 @@ function teller(s) {
   // Glocke mit geschliffenem Rand und Knauf
   const p = [[.103, .0005], [.103, .005], [.0885, .0075], [.0865, .014], [.086, .06], [.0855, .1], [.083, .13], [.074, .153], [.056, .17], [.033, .18], [.014, .185], [.0105, .191], [.0105, .196]]; drehteil(s, 'rezipient', p, x, y, z, 0, 0, 0, 72); drehteil(s, 'rezipient', rund([[.0105, .194], [.017, .199], [.0215, .211], [.019, .224], [.009, .2315], [.0001, .2325]], 20), x, y, z, 0, 0, 0, 40); ring(s, 'rezipient', .0103, .0028, x, y + .195, z, PI / 2); s.zyl('schwarz', .1035, .0012, x, y + .0006, z, { n: 64, offen: true });
 }
-function drumherum(s) {
-  // Netzgerät mit weißen Streifen und Griffen, Anleitung darauf; graue Messleitung davor
-  s.kasten('schwarz', .25, .088, .24, .53, Y + .052, -.18).kasten('anthrazit', .254, .092, .006, .53, Y + .052, -.058); for (const d of [-.03, .0, .03]) s.kasten('weiss', .252, .004, .0008, .53, Y + .052 + d, -.0546); for (const v of seiten) for (const w of seiten) { const X = .53 + v * .137, Z = -.18 + w * .08; s.kasten('schwarz', .02, .012, .012, X, Y + .085, Z).kasten('schwarz', .02, .012, .012, X, Y + .02, Z).kasten('schwarz', .008, .078, .014, X + v * .012, Y + .052, Z); }
-  for (const i of reihe(14)) s.kasten('anthrazit', .2, .0014, .004, .53, Y + .0968, -.28 + i * .012); s.dazu('netzanleitung', new THREE.PlaneGeometry(.15, .21).rotateX(-PI / 2), .52, Y + .1, -.185, 0, .2); s.kasten('papier', .15, .003, .21, .52, Y + .0982, -.185, 0, .2); for (const a of seiten) for (const b of seiten) s.zyl('schwarz', .008, .008, .53 + a * .11, Y + .004, -.18 + b * .1, { n: 12 });
-  const r = zufall(8), buendel = (m, x, z, a, b, n, d) => s.rohr(m, reihe(n * 9).map(i => { const w = i / 9 * 2 * PI, k = 1 + .12 * sin(i * 2.7); return [x + cos(w) * a * k + (r() - .5) * .006, Y + .005 + d * (.5 + (i % 9) * .3 + r()) * .7, z + sin(w) * b * k + (r() - .5) * .006]; }), d, 6); buendel('grau', .57, .02, .085, .026, 5, .0038); s.zyl('schwarz', .007, .032, .668, Y + .011, .026, { rz: 1.2, n: 14 });
-  // dunkelblauer Kasten mit vier Fächern
-  { const q = (b, h, t, x, y, z) => s.kasten('kastennacht', b, h, t, .465 + x * cos(.06), Y + y, .235 - x * sin(.06) + z, 0, .06); q(.4, .005, .13, 0, .004, 0); for (const v of seiten) { q(.4, .098, .005, 0, .05, v * .064); q(.005, .098, .13, v * .1985, .05, 0); } for (const x of [-.1, 0, .1]) q(.004, .085, .126, x, .046, 0); s.kasten('papier', .0006, .034, .07, .2648, Y + .06, .2465, 0, .06); }
-  // Sortimentskasten mit O-Ringen, Rolle Dichtband, Glasfläschchen, Spritzflasche
-  s.kasten('klarweiss', .2, .03, .125, -.49, Y + .016, .292, 0, .05); s.dazu('sortiment', new THREE.PlaneGeometry(.196, .121).rotateX(-PI / 2), -.49, Y + .0315, .292, 0, .05); s.dazu('papier', new THREE.CylinderGeometry(.027, .027, .014, 40, 1, true), -.635, Y + .008, .315).dazu('papier', new THREE.RingGeometry(.013, .027, 36).rotateX(-PI / 2), -.635, Y + .0152, .315).zyl('hellgrau', .0131, .0145, -.635, Y + .0078, .315, { n: 28, offen: true }).zyl('schwarz', .0065, .014, -.7, Y + .007, .335, { ...quer, n: 14 });
-  s.zyl('petrol', .0068, .022, .11, Y + .011, .29, { n: 16 }).zyl('klarweiss', .007, .034, .11, Y + .017, .29, { n: 16 }).zyl('schwarz', .0055, .01, .11, Y + .038, .29, { n: 14 }); drehteil(s, 'folienweiss', [[.0001, 0], [.027, .001], [.0285, .006], [.0285, .1], [.025, .112], [.0125, .121], [.0125, .13]], .15, Y, -.29, 0, 0, 0, 36); s.zyl('weiss', .0145, .017, .15, Y + .136, -.29, { n: 26 });
-  // dünne Leitungen aus dem Teller, Aluschiene an der Tischkante, Schlauchring auf der unteren Platte
-  for (const [m, d] of [['rot', 0], ['schwarz', .008]]) s.rohr(m, [[B.x + .03, Y + .088, B.z - .03], [.1, Y + .05, -.11 - d], [.17, Y + .008, -.15 - d], [.24, Y + .005, -.21 + d], [.31, Y + .005, -.14 + d], [.27, Y + .005, -.07 + d], [.2, Y + .006, -.09 + d]], .0017, 6).zyl(m, .0045, .034, .192, Y + .007, -.095 + d, { rz: PI / 2, ry: -.5, n: 12 });
-  s.kasten('alu', 1.6, .036, .022, 0, .7355, .386).kasten('grau', 1.6, .004, .001, 0, .744, .3976).kasten('grau', 1.6, .003, .001, 0, .727, .3976).kasten('alu', 1.6, .003, .034, 0, .754, .38); s.rohr('schlauch', reihe(40).map(i => [.42 + cos(i * .5) * (.15 + .004 * sin(i)), .338 + i * .0009, .06 + sin(i * .5) * .15]), .0085, 8);
-}
-export function vakuumtisch(s) { pumpe(s); teller(s); drumherum(s); }
 
-// ---------------------------------------------------------------- Schläuche und Netzkabel: erst wie auf dem Foto lose, dann angeschlossen
-const h = (l, d = Y) => l.map(([x, y, z]) => [x, d + y, z]);
-const LAGE = [
-  s => { // lose
-    const g = .0125; s.rohr('gummischlauch', h([[TUELLE[0], TUELLE[1], TUELLE[2] - .004], [-.4, .19, -.022], [-.43, .11, -.045], [-.49, .03, -.05], [-.58, g, -.062], [-.69, g, -.105], [-.765, g, -.098], [-.785, g, -.045], [-.765, g, .005], [-.7, g, .022], [-.63, .016, .02], [-.575, .036, -.02], [-.54, .036, -.075], [-.535, .014, -.14], [-.56, g, -.21], [-.61, g, -.27]]), g, 16, 9);
-    s.rohr('orangeschlauch', h([[HAHN[0] - .012, HAHN[1], HAHN[2] - .008], [-.205, .05, -.13], [-.27, .012, -.09], [-.34, .0105, -.1], [-.37, .0105, -.17], [-.33, .0105, -.25], [-.24, .0105, -.285], [-.12, .0105, -.25], [0, .0105, -.19], [.09, .0105, -.1], [.128, .0105, .0], [.1, .0105, .095], [.0, .0105, .165], [-.1, .0105, .198], [-.2, .0105, .212]]), .0105, 16, 9);
-    s.rohr('schwarz', h([[-.6, .155, .09], [-.63, .13, .05], [-.63, .03, .012], [-.56, .006, -.03], [-.47, .006, -.1], [-.4, .006, -.21], [-.33, .02, -.16], [-.3, .006, -.05], [-.36, .006, -.0], [-.44, .006, -.08], [-.5, .006, -.17], [-.49, .006, -.31], [-.62, .006, -.34], [-.73, .006, -.27], [-.73, .008, -.19], [-.7, .016, -.165]]), .0042, 8, 8); s.zyl('schwarz', .0185, .036, -.683, Y + .02, -.15, { rz: PI / 2, ry: -.7, n: 20 }); for (const v of seiten) s.zyl('metall', .0024, .019, -.662 + v * .0065, Y + .02, -.132 - v * .0065, { rz: PI / 2, ry: -.7, n: 8 });
-  },
-  s => { // Pumpe am Hahn, Kabel über die Tischkante zur Steckdosenleiste auf der unteren Platte
-    const g = .0125; s.rohr('gummischlauch', h([[TUELLE[0], TUELLE[1], TUELLE[2] - .004], [-.4, .19, -.022], [-.425, .11, -.06], [-.49, .03, -.12], [-.57, g, -.2], [-.6, g, -.27], [-.54, g, -.32], [-.44, g, -.305], [-.34, .016, -.24], [-.25, .044, -.17], [HAHN[0] - .012, HAHN[1], HAHN[2] - .008]]), g, 16, 9);
-    s.rohr('orangeschlauch', h([[-.26, .0105, -.352], [-.14, .0105, -.366], [0, .0105, -.356], [.14, .0105, -.366], [.28, .0105, -.352], [.36, .0105, -.36]]), .0105, 16, 9);
-    s.rohr('schwarz', h([[-.6, .155, .09], [-.63, .13, .05], [-.64, .03, .012], [-.68, .006, -.08], [-.7, .006, -.2], [-.69, .006, -.34], [-.68, -.01, -.384], [-.66, -.15, -.395], [-.6, -.3, -.37], [-.5, -.395, -.29], [-.42, -.385, -.22]]), .0042, 8, 8); const u = .326; s.kasten('weiss', .3, .034, .052, -.3, u + .02, -.2, 0, .1); for (const i of reihe(4)) s.zyl('hellgrau', .0195, .002, -.4 + i * .064, u + .038, -.19 - i * .0064, { n: 24 }); s.zyl('schwarz', .0185, .034, -.4, u + .055, -.19, { n: 20 });
-  },
-];
+const h = l => l.map(([x, y, z]) => [x, Y+y, z]);
+export function vakuumtisch(s) {
+  pumpe(s); teller(s); diptron(s,Y);
+  s.kasten('alu', 1.6, .036, .022, 0, .7355, .386).kasten('grau', 1.6, .004, .001, 0, .744, .3976).kasten('grau', 1.6, .003, .001, 0, .727, .3976).kasten('alu', 1.6, .003, .034, 0, .754, .38);
+  s.rohr('schwarz', h([[-.6, .155, .09], [-.63, .13, .05], [-.64, .03, .012], [-.68, .006, -.08], [-.7, .006, -.2], [-.69, .006, -.34], [-.68, -.01, -.384], [-.66, -.15, -.395], [-.6, -.3, -.37], [-.5, -.395, -.29], [-.42, -.385, -.22]]), .0042, 8, 8); const u = .326; s.kasten('weiss', .3, .034, .052, -.3, u + .02, -.2, 0, .1); for (const i of reihe(4)) s.zyl('hellgrau', .0195, .002, -.4 + i * .064, u + .038, -.19 - i * .0064, { n: 24 }); s.zyl('schwarz', .0185, .034, -.4, u + .055, -.19, { n: 20 });
+}
+const PAAR=[.333,.063,.218];
+function schlauch(s,paar){
+  const g=.0125;
+  const ende=paar
+    ? [[-.305,g,-.257],[-.066,g,-.219],[.128,g,-.192],[.177,g,-.097],[.187,g,.012],[.237,.018,.072],[.303,.047,.093],[.303,.063,.141]]
+    : [[-.34,.016,-.24],[-.25,.044,-.17],[HAHN[0]-.012,HAHN[1],HAHN[2]-.008]];
+  s.rohr('gummischlauch',h([TUELLE,[-.4,.19,-.022],[-.425,.11,-.06],[-.49,.03,-.12],[-.57,g,-.2],[-.6,g,-.27],[-.54,g,-.32],[-.44,g,-.305],...ende]),g,16,9);
+}
 
 // ---------------------------------------------------------------- Unter der Glocke; Ursprung: Mitte des Tellers
 const STAND = .092; // Drehpunkt der Waage über dem Teller
@@ -112,34 +98,139 @@ const INHALT = {
 const ART = Object.keys(INHALT), NAME = ['nichts', 'Waage', 'Klingel', 'Schaumkuss'];
 
 class Vakuum {
-  titel = 'Vakuumpumpe mit Glocke'; knopf = 'Experimentieren'; p = P0; an = false; auf = true; dreht = 0; inhalt = 0; lautet = false; angeschlossen = false; zeiger = 0; gemeldet = {};
-  constructor(app, T) {
-    this.app = app; this.T = T; const g = T.g; this.lagen = LAGE.map(f => this.teil(f, g)); this.lagen[1].visible = false;
+  titel = 'Vakuumpumpe'; knopf = 'Experimentieren'; p = P0; an = false; auf = true; dreht = 0; inhalt = 0; lautet = false; zeiger = 0;
+  paar=false; getrennt=false; zug=150; spalt=0; ergebnis='';
+  verbunden=false; messen=false; absolut=false; einheit=0; detail=false;
+  constructor(app,T) {
+    this.app=app;this.T=T;
+    const g=T.g;
+    this.schlaeuche=[false,true].map(p=>this.teil(s=>schlauch(s,p),g));
+    this.kabel=[false,true].map(an=>this.teil(s=>messleitung(s,Y,an),g));
+    this.zeige=anzeige(g,Y);
+    this.paarteile=seiten.map(v=>{
+      const k=this.teil(s=>halbkugel(s,v<0),g);
+      k.rotation.z=-v*PI/2;
+      k.position.set(PAAR[0],Y+PAAR[1],PAAR[2]);
+      return k;
+    });
     this.nadel = this.teil(s => s.kasten('schwarz', .0016, .03, .0008, 0, .0095, 0).zyl('schwarz', .0028, .0012, 0, 0, .0002, { ...tief, n: 16 }), g); this.nadel.position.set(UHR[0], Y + UHR[1] + .0016, UHR[2] + .0156); this.nadel.rotation.order = 'XYZ'; this.nadel.rotation.x = -.12;
     this.griffHahn = this.teil(s => s.kasten('schwarz', .034, .006, .009, 0, .003, 0).zyl('schwarz', .0065, .008, 0, .003, 0, { n: 16 }), g); this.griffHahn.position.set(HAHN[0] + .018, Y + HAHN[1] + .028, HAHN[2] + .011);
     this.drin = ART.map(n => { const G = new THREE.Group(); G.position.set(B.x, Y + B.teller, B.z); G.visible = false; g.add(G); const o = INHALT[n]((f, ziel = G) => this.teil(f, ziel)); o.G = G; if (n !== 'schaumkuss') G.scale.setScalar(1.18); return o; });
-    const kiste = (b, h, t, x, y, z, o) => { const k = new THREE.Mesh(new THREE.BoxGeometry(b, h, t)); k.visible = false; k.position.set(x, Y + y, z); k.userData.aktion = { raeume: [T.raum], reichweite: 2.4, geraet: this, u: ['vakuum'], ...o }; this.aktionen.push(k.userData.aktion); g.add(k); }; this.aktionen = [];
+    this.aktionen=[];
+    const kiste=(b,h,t,x,y,z,o,aktiv)=>{
+      const k=new THREE.Mesh(new THREE.BoxGeometry(b,h,t));
+      k.visible=false;k.position.set(x,Y+y,z);
+      k.userData.aktion={raeume:[T.raum],reichweite:2.4,geraet:this,u:['vakuum'],...o};
+      if(aktiv){
+        const test=k.raycast.bind(k);
+        k.raycast=(r,z)=>{if(aktiv())test(r,z);};
+      }
+      this.aktionen.push(k.userData.aktion);g.add(k);
+    };
     kiste(.42, .27, .17, -.47, .14, .1, { text: () => `Vakuumpumpe ${this.an ? 'ausschalten' : 'einschalten'} · Manometer ${this.manometer()}`, tun: () => this.schalte() });
     kiste(.09, .08, .09, HAHN[0] + .01, HAHN[1] + .01, HAHN[2], { text: () => this.auf ? 'Hahn schließen' : 'Hahn öffnen und belüften', tun: () => this.auf ? this.schliesse() : this.belueften() });
-    kiste(.22, .27, .22, B.x + .01, .22, B.z + .01, { text: () => app.geraeteplatz.offen ? (this.fest() ? 'Die Glocke sitzt fest' : 'etwas anderes unter die Glocke stellen') : 'Mit der Vakuumglocke experimentieren', tun: () => { if (!app.geraeteplatz.offen) app.geraeteplatz.oeffne(this); else if (this.fest()) app.melde('Die Glocke lässt sich nicht abheben: Der Luftdruck drückt sie auf den Teller. Erst belüften.', 3600); else this.stelle((this.inhalt + 1) % ART.length); } });
+    kiste(.22,.27,.22,B.x+.01,.22,B.z+.01,{
+      text:()=>this.paar?'Schlauch zur Glocke wechseln':this.fest()?'Die Glocke sitzt fest':'Mit der Vakuumglocke experimentieren',
+      tun:()=>{
+        if(!app.geraeteplatz.offen)app.geraeteplatz.oeffne(this);
+        else if(this.paar)this.wechsle(false);
+        else if(this.fest())app.melde('Der Luftdruck hält die Glocke auf dem Teller.');
+        else this.stelle((this.inhalt+1)%ART.length);
+      }
+    });
+    kiste(.353,.14,.29,D,.07,-.147,{
+      u:['diptron'],text:()=>this.messen?'Diptron 3 ausschalten':'Diptron 3 einschalten',tun:()=>this.messgeraet()
+    });
+    const front=(i,text,tun)=>kiste(.023,.021,.022,D+.066+i*.024,.048,.004,
+      {u:['diptron'],text:()=>text,tun:()=>{tun();this.richte();app.unruhe();}},()=>this.messen);
+    front(0,'UNIT · Einheit wechseln',()=>this.einheit=(this.einheit+1)%3);
+    front(1,'RANGE · Druckaufnehmer wechseln',()=>this.absolut=!this.absolut);
+    front(2,'Diptron 3 ausschalten',()=>this.messgeraet());
+    kiste(.16,.047,.222,.677,.022,-.127,{
+      u:['diptron'],text:()=>'Messleitung anschließen',tun:()=>this.verbinde()
+    },()=>!this.verbunden);
+    kiste(.36,.14,.16,PAAR[0]+.049,.07,PAAR[2],{
+      text:()=>!app.geraeteplatz.offen?'Mit den Halbkugeln experimentieren':this.getrennt?'Halbkugeln zusammensetzen':'An den Halbkugeln ziehen',
+      tun:()=>app.geraeteplatz.offen?this.ziehe():app.geraeteplatz.oeffne(this)
+    },()=>this.paar);
     beiFahrt.push(t => { if (t === T) for (const k of this.aktionen) k.raeume.splice(0, 9, ...T.aktion.raeume); });
-    this.felder = [
-      { art: 'knoepfe', liste: [{ haupt: true, titel: 'Pumpe (P)', text: () => this.an ? 'Pumpe ausschalten' : 'Pumpe einschalten', tun: () => this.schalte() }, { titel: 'Hahn (H)', text: () => this.auf ? 'Hahn schließen' : 'Belüften', tun: () => this.auf ? this.schliesse() : this.belueften() }] },
-      { art: 'wahl', name: 'Unter der Glocke', werte: NAME, lies: () => this.inhalt, stelle: i => this.stelle(i), fest: i => this.fest() && i !== this.inhalt },
+    this.felder=[
+      {art:'wahl',name:'Roter Schlauch',werte:['Glocke','Halbkugeln'],lies:()=>+this.paar,
+        stelle:i=>this.wechsle(!!i),fest:i=>i!==+this.paar && !this.frei()},
+      { art: 'knoepfe', liste: [{ haupt: true, fest:()=>this.getrennt, titel: 'Pumpe (P)', text: () => this.an ? 'Pumpe ausschalten' : 'Pumpe einschalten', tun: () => this.schalte() }, { titel: 'Hahn (H)', text: () => this.auf ? 'Hahn schließen' : 'Belüften', tun: () => this.auf ? this.schliesse() : this.belueften() }] },
+      { art: 'wahl', wenn:()=>!this.paar, name: 'Unter der Glocke', werte: NAME, lies: () => this.inhalt, stelle: i => this.stelle(i), fest: i => this.fest() && i !== this.inhalt },
       { art: 'knoepfe', wenn: () => ART[this.inhalt] === 'klingel', liste: [{ text: () => this.lautet ? 'Klingel ausschalten' : 'Klingel einschalten', tun: () => { this.lautet = !this.lautet; app.unruhe(); } }] },
-      { art: 'werte', liste: [['Manometer', () => this.manometer()]] },
+      {art:'regler',wenn:()=>this.paar,name:'Zugkraft',min:0,max:850,stufe:5,lies:()=>this.zug,
+        stelle:v=>{this.ergebnis='';this.zug=v;},text:v=>v+' N',fest:()=>!this.paar || this.getrennt},
+      {art:'knoepfe',wenn:()=>this.paar,liste:[{text:()=>this.getrennt?'Zusammensetzen':'Ziehen',tun:()=>this.ziehe(),haupt:true}]},
+      {art:'werte',liste:[['Manometer',()=>this.manometer()],['Diptron 3',()=>this.messen?this.wert():'aus']]},
+      {art:'knoepfe',liste:[
+        {text:()=>this.verbunden?'Messleitung lösen':'Messleitung anschließen',tun:()=>this.verbinde()},
+        {text:()=>this.messen?'Diptron aus':'Diptron ein',tun:()=>this.messgeraet()}]},
+      {art:'wahl',wenn:()=>this.messen,name:'Druckaufnehmer · RANGE',werte:['Relativ','Absolut'],lies:()=>+this.absolut,stelle:i=>{this.absolut=!!i;this.richte();}},
+      {art:'wahl',wenn:()=>this.messen,name:'Einheit · UNIT',werte:['bar','mbar','kPa'],lies:()=>this.einheit,stelle:i=>{this.einheit=i;this.richte();}},
+      {art:'knoepfe',liste:[{text:()=>this.detail?'Gesamtaufbau':'Diptron ansehen',tun:()=>{this.detail=!this.detail;app.geraeteplatz.passe();}}]}
     ];
     this.tasten = { KeyP: () => this.schalte(), KeyH: () => this.auf ? this.schliesse() : this.belueften() }; this.richte();
   }
   teil(baue, ziel) { const s = new Sammler(this.T.raum), g = new THREE.Group(); baue(s); s.fertig(g); ziel.add(g); return g; }
   get raum() { return this.T.raum; }
-  blick() { const M = this.T.g.localToWorld(new THREE.Vector3(-.2, Y + .125, .03)); return { mitte: M, w: this.T.w, a: .22, b: .27, breite: .84, hoch: .4 }; }
-  wissen = '<li><b>Auftriebswaage:</b> In Luft halten sich Styroporkugel und Gegengewicht die Waage. Beim Abpumpen sinkt die Kugel. Sie ist also schwerer als das Gegengewicht, nur trägt die Luft sie stärker, weil sie mehr davon verdrängt.</li><li><b>Klingel:</b> Beim Abpumpen wird sie leiser, obwohl der Klöppel weiter schlägt. Schall braucht einen Stoff, der ihn weiterträgt; Licht nicht.</li><li><b>Schaumkuss:</b> Die eingeschlossene Luft dehnt sich aus, wenn der Druck außen fehlt. Beim Belüften schrumpft er stärker, als er vorher war, denn ein Teil der Luft ist entwichen.</li><li><b>Druck:</b> Das Manometer zeigt, wie viel kleiner der Druck innen ist als außen. Außen sind es 1,013 bar. Wie groß ist er unter der Glocke?</li><li><b>Kraft:</b> F = Δp·A. Die Glocke hat 17 cm Innendurchmesser. Mit welcher Kraft drückt die Luft sie auf den Teller, und welche Masse hätte dieselbe Gewichtskraft?</li><li><b>Druck und Zeit:</b> die Pumpe einschalten und das Manometer alle 2 Sekunden ablesen. Um welchen Bruchteil sinkt der Druck unter der Glocke jedes Mal?</li>';
+  // Die Magdeburger Halbkugeln liegen im Schrank. Wer eine in die Hand nimmt, kann sie gleich anschließen
+  kenneHaelften(){
+    this.haelften=lehr.teile.filter(t=>/^magde(griff|ventil)$/.test(t.modell));
+    for(const t of this.haelften)t.geraet={knopf:'An die Pumpe anschließen',hole:()=>{
+      if(this.app.steuerung.raum!==this.raum)return this.app.melde('Der Pumpentisch steht in '+this.raum+'.');
+      this.wechsle(true);this.app.geraeteplatz.oeffne(this);
+    }};
+  }
+  blick(){
+    const m=this.detail?[D,Y+.07,-.01]:[-.034,Y+.127,.01];
+    return {mitte:this.T.g.localToWorld(new THREE.Vector3(...m)),w:this.T.w,a:.06,b:.5,breite:this.detail?.51:1.55,hoch:this.detail?.32:.78,von:.27};
+  }
+  raeumeAuf(){
+    this.schalte(false);this.auf=true;this.p=P0;this.zeiger=this.dreht=0;
+    this.messen=this.verbunden=this.getrennt=this.detail=this.absolut=false;
+    this.paar=false;this.ergebnis='';this.einheit=this.spalt=0;
+    lehr.verwende(this.haelften,false);
+    this.stelle(0);this.richte();
+  }
+  wissen = '<li>Der Diptron 3 ist hier mit zwei Druckaufnehmern modelliert. Der Relativdruck bezieht sich auf die Raumluft bei 1013 mbar. Unter −1 bar zeigt das Modell eine Bereichsüberschreitung. Wechsle dann auf Absolutdruck.</li><li>Wie viel Zug hält der Druckunterschied an den Magdeburger Halbkugeln aus? Rechne mit 10 cm Innendurchmesser und der Kreisfläche der Öffnung.</li><li><b>Auftriebswaage:</b> In Luft halten sich Styroporkugel und Gegengewicht die Waage. Beim Abpumpen sinkt die Kugel. Sie ist also schwerer als das Gegengewicht, nur trägt die Luft sie stärker, weil sie mehr davon verdrängt.</li><li><b>Klingel:</b> Beim Abpumpen wird sie leiser, obwohl der Klöppel weiter schlägt. Schall braucht einen Stoff, der ihn weiterträgt; Licht nicht.</li><li><b>Schaumkuss:</b> Die eingeschlossene Luft dehnt sich aus, wenn der Druck außen fehlt. Beim Belüften schrumpft er stärker, als er vorher war, denn ein Teil der Luft ist entwichen.</li><li><b>Druck:</b> Das Manometer zeigt, wie viel kleiner der Druck innen ist als außen. Außen sind es 1,013 bar. Wie groß ist er unter der Glocke?</li><li><b>Kraft:</b> F = Δp·A. Die Glocke hat 17 cm Innendurchmesser. Mit welcher Kraft drückt die Luft sie auf den Teller, und welche Masse hätte dieselbe Gewichtskraft?</li><li><b>Druck und Zeit:</b> die Pumpe einschalten und das Manometer alle 2 Sekunden ablesen. Um welchen Bruchteil sinkt der Druck unter der Glocke jedes Mal?</li>';
+  frei(){return !this.an && this.p===P0;}
+  wert(){
+    if(!this.verbunden)return '– – –';
+    const p=this.absolut?this.p:this.p-P0;
+    if(p< -1000)return 'Bereich < −1 bar';
+    return zahl(p*[.001,1,.1][this.einheit],[4,1,2][this.einheit]).replace('-','−')+[' bar',' mbar',' kPa'][this.einheit];
+  }
+  messgeraet(){this.messen=!this.messen;Ton.lampe();this.richte();this.app.unruhe();}
+  verbinde(){this.verbunden=!this.verbunden;Ton.rad();this.richte();this.app.unruhe();}
+  wechsle(paar){
+    if(this.paar===paar)return;
+    if(!this.frei())return this.app.melde('Vor dem Umstecken die Pumpe ausschalten und vollständig belüften.');
+    this.stelle(0);this.getrennt=false;this.ergebnis='';this.spalt=0;this.paar=paar;
+    lehr.verwende(this.haelften,paar,true);
+    this.richte();Ton.rad();this.app.beiHand?.();this.app.unruhe();
+  }
+  ziehe(){
+    if(this.getrennt){this.getrennt=false;this.ergebnis='';}
+    else if(this.zug>haltekraft(this.p,P0)){
+      this.belueften();this.p=P0;this.getrennt=true;this.ergebnis='';Ton.plopp(.5);
+    }else this.ergebnis='Die Halbkugeln halten bei '+this.zug+' N zusammen.';
+    this.app.unruhe(800);
+  }
   manometer() { return zahl((this.p - P0) / 1000, 2).replace('-', '−').replace('−0,00', '0,00') + ' bar'; } // mehr zeigt das Gerät nicht: Druck und Kraft soll man selbst ausrechnen
   fest = () => this.p < P0 - 25;
   nah(d) { const s = this.app.steuerung; return s.raum === this.T.raum && Math.hypot(s.x - this.T.x, s.z - this.T.z) < d; }
   tipp() {
     const n = ART[this.inhalt], leer = this.p < 12;
+    if(this.messen && !this.verbunden)return 'Schließe die Messleitung des Diptron 3 an die Pumpe an.';
+    if(this.messen && !this.absolut && this.p<P0-1000)return 'Der relative Messbereich ist überschritten. Wähle Absolutdruck.';
+    if(this.auf && this.p!==P0)return 'Luft strömt ein. Sobald der Druck ausgeglichen ist, kannst du den Schlauch umstecken.';
+    if(this.paar){
+      if(this.getrennt)return 'Die Halbkugeln haben sich getrennt. Luft ist eingeströmt. Setze sie für den nächsten Durchgang wieder zusammen.';
+      if(this.ergebnis)return this.ergebnis+' Wie verändert sich das beim Belüften?';
+      return 'Pumpe Luft ab. Schalte die Pumpe aus und versuche, die Halbkugeln auseinanderzuziehen. Der Innendurchmesser beträgt 10 cm.';
+    }
     if (this.an && this.auf) return 'Der Hahn ist offen: Die Pumpe saugt nur Luft aus dem Raum an. Schließe ihn.';
     if (this.fest() && !this.an) return leer ? 'Der Hahn ist zu, das Vakuum hält. Belüfte langsam und schau noch einmal hin.' : 'Schalte die Pumpe wieder ein oder belüfte, um die Glocke abheben zu können.';
     if (n === 'leer') return this.an ? 'Die Pumpe läuft. Achte auf das Manometer.' : 'Stelle etwas unter die Glocke und schalte dann die Pumpe ein.';
@@ -150,18 +241,27 @@ class Vakuum {
 
   // ------------------------------------------------------------ Bedienung
   schalte(an = !this.an) {
-    if (an === this.an) return; this.an = an; Ton.lampe(); if (an) { if (!this.angeschlossen) { this.angeschlossen = true; this.lagen[0].visible = false; this.lagen[1].visible = true; this.app.melde('Der Schlauch der Pumpe steckt jetzt am Hahn der Glocke.', 3000); } this.schliesse(); } this.app.unruhe();
+    if(an===this.an || (an && this.getrennt))return;
+    this.an=an;this.ergebnis='';Ton.lampe();if(an)this.schliesse();this.app.unruhe();
   }
-  belueften() { if (this.auf) return; if (this.an) this.schalte(false); this.auf = true; if (this.fest() && this.nah(6)) Ton.zischt?.(1.6, .5 * (P0 - this.p) / P0); this.app.unruhe(); }
+  belueften() { if (this.auf) return; if (this.an) this.schalte(false); this.auf = true;this.ergebnis=''; if (this.fest() && this.nah(6)) Ton.zischt?.(1.6, .5 * (P0 - this.p) / P0); this.app.unruhe(); }
   schliesse() { if (!this.auf) return; this.auf = false; Ton.rad(); this.app.unruhe(); }
-  stelle(i) { if (this.fest() || i === this.inhalt) return; this.inhalt = i; this.lautet = ART[i] === 'klingel' && this.lautet; this.drin[3].alt = 1; Ton.plopp(.3); this.richte(); this.app.unruhe(); }
+  stelle(i) { if (this.paar || this.fest() || i === this.inhalt) return; this.inhalt = i; this.lautet = ART[i] === 'klingel' && this.lautet; this.drin[3].alt = 1; Ton.plopp(.3); this.richte(); this.app.unruhe(); }
   richte() { // alles, was vom Druck abhängt
+    this.schlaeuche.forEach((g,i)=>g.visible=i===+this.paar);
+    this.kabel.forEach((g,i)=>g.visible=i===+this.verbunden);
+    this.paarteile.forEach((g,i)=>{g.visible=this.paar;g.position.x=PAAR[0]+this.spalt*i;});
+    this.zeige(this.messen?this.wert():'');
     this.drin.forEach((o, i) => { o.G.visible = i === this.inhalt; }); this.nadel.rotation.z = -winkel(klemm(this.zeiger, 0, 1)); this.griffHahn.rotation.y = .56 + (this.auf ? 0 : PI / 2);
     const W = this.drin[1]; W.balken.rotation.z = W.w; W.faden.rotation.z = -W.w; const S = this.drin[3], f = this.p / P0, k = S.alt * (1 + 1.05 * (1 - f) ** 1.5); S.haube.scale.set(1 + (k - 1) * .62, k * (S.alt < 1 ? .86 : 1), 1 + (k - 1) * .62);
   }
   schritt(dt) {
     let bewegt = false; const alt = this.p; this.dreht += ((this.an ? 1 : 0) - this.dreht) * Math.min(1, dt * (this.an ? 5 : 2.5));
-    if (this.auf) this.p += (P0 - this.p) * (1 - Math.exp(-dt / TAU_AUF)); else if (this.dreht > .3) this.p += (REST - this.p) * (1 - Math.exp(-dt * this.dreht / TAU)); if (P0 - this.p < .4) this.p = P0; if (this.p !== alt) bewegt = true;
+    const ziel=this.getrennt?.103:0;
+    if(this.spalt!==ziel){
+      this.spalt+=klemm(ziel-this.spalt,-.4*dt,.4*dt);bewegt=true;
+    }
+    if (this.auf) this.p += (P0 - this.p) * (1 - Math.exp(-dt / TAU_AUF)); else if (this.an && this.dreht > .3) this.p += (REST - this.p) * (1 - Math.exp(-dt * this.dreht / TAU)); if (P0 - this.p < .4) this.p = P0; if (this.p !== alt) bewegt = true;
     const z = (P0 - this.p) / 1000 + (this.an ? .004 * Math.random() : 0); if (Math.abs(z - this.zeiger) > 1e-5) { this.zeiger += (z - this.zeiger) * Math.min(1, dt * 9); bewegt = true; }
     const n = ART[this.inhalt], W = this.drin[1]; if (n === 'waage') { const soll = -.44 * (1 - this.p / P0); W.v += ((soll - W.w) * 26 - W.v * 2.1) * Math.min(dt, .05); W.w += W.v * Math.min(dt, .05); if (Math.abs(W.v) > 1e-4 || Math.abs(soll - W.w) > 1e-4) bewegt = true; } else { W.w = -.44 * (1 - this.p / P0); W.v = 0; }
     if (n === 'schaumkuss' && this.p < 60) this.drin[3].zuletzt = true; if (n !== 'schaumkuss') this.drin[3].zuletzt = false; if (this.drin[3].zuletzt && this.auf && this.p > 300) { this.drin[3].alt = 1 - .3 * klemm((this.p - 300) / 700, 0, 1); if (this.p === P0) this.drin[3].zuletzt = false; }

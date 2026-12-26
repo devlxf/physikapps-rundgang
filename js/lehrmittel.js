@@ -4,36 +4,40 @@
 // gewölbtes Relief, beklebt mit seinem Ausschnitt aus dem Foto. Im Schrankfoto
 // wird die Stelle durch das leere Regal ersetzt.
 // Umrisse, Lage und leere Regale berechnet werkzeuge/lehrmittel.py.
-// Namen und zugehörige Unterlagen stehen in daten/geraete.json (werkzeuge/geraete.py);
+// Namen und zugehörige Geräteblätter stehen in daten/geraete.json (werkzeuge/geraete.py),
+// die Texte der Blätter in daten/blaetter.json;
 // für einzelne Geräte gibt es ein eigenes 3D-Modell (modelle.js).
 import * as THREE from 'three';
 import { RAEUME, koerper, feinteile } from './plan.js';
-import { schraenke, fotomaterial, projektor, beiFoto } from './schrank.js';
+import { schraenke, fotomaterial, projektor, beiFoto, FRISCH } from './schrank.js';
 import { gruppen } from './bau.js';
 import { mat, lichtBei } from './material.js';
 import { MODELLE, modell } from './modelle.js';
 import { moebel, beiFahrt, auskunft, rechteck, treffen, umriss, drehe as drehePunkt } from './beweglich.js';
 
-let daten, geraete, app; export const teile = []; export let unterlagen = {}; // Kürzel -> [Titel, Seiten]
+let daten, geraete, app; export const teile = []; export let unterlagen = {}; // Geräteblätter: Kürzel -> [Titel, Gerät, Versuch, Kennung in versuchsliste.js]
 export const haken = {}; // versuch.js trägt hier ein, was sich an ein Gerät anbauen lässt
 export const ladeLehrmittel = async () => {
-  const hole = async p => (await fetch(p)).json(); [daten, geraete, unterlagen] = await Promise.all([hole('daten/lehrmittel.json'), hole('daten/geraete.json'), hole('unterlagen/index.json').catch(() => ({}))]); // Unterlagen liegen nur auf dem eigenen Rechner
+  const hole = async p => (await fetch(p, FRISCH)).json(); [daten, geraete, unterlagen] = await Promise.all([hole('daten/lehrmittel.json'), hole('daten/geraete.json'), hole('daten/blaetter.json')]);
 };
 const klemm = (x, a, b) => Math.min(b, Math.max(a, x));
 const FLACH = /Anleitung|Aushang|Glasplatte|heft|platte|Prospekt|Tuch|Winkelskala|Papier|Etiketten|Drahtnetz|scheibe|Folie/i, KUGEL = /[Bb]all$|[Gg]lobus$|Metallkugel/, GLAS = /[Gg]las(?!platte)|[Kk]olben|zylinder|Plexiglas/;
 
 // ---------------------------------------------------------------- Bögen: alle ausgeschnittenen Teile eines Fotos
+// Fächer, deren Inhalt aus eigenen Körpern besteht (gewichte.js): Vieleck im Foto, das ganz aus dem leeren Regal kommt
+const LEER = { 120703: [[.025, .284], [.5, .289], [.975, .284], [.921, .4245], [.5, .4245], [.077, .4275]] };
 const boegen = new Map(), weg = t => t.draussen || t.fort; // Fotonummer -> Bogen; fort: steckt gerade in einem aufgebauten Versuch
 class Bogen {
   constructor(s, nr, d) {
     Object.assign(this, { s, bild: s.daten.fotos[nr].bild, breit: d.m[0], hoch: d.m[1], P: projektor(s.daten.fotos[nr]), stauch: s.daten.fotos[nr].s || 1 });
+    // Name „–“: gehört nicht (mehr) in den Schrank und fehlt dort für immer, etwa ein Papierknäuel
     // n = Name, wie er angezeigt wird; form = was auf dem Foto zu sehen ist, danach richtet sich der Körper
-    this.teile = d.teile.map((t, i) => { const [name, u, m] = geraete.teile[this.bild]?.[i] || []; return { ...t, form: t.n, n: name || t.n, u: (u || []).filter(k => unterlagen[k]), modell: m, stufe: 0, bogen: this, platz: i, draussen: false }; }); teile.push(...this.teile); boegen.set(this.bild, this);
+    this.teile = d.teile.map((t, i) => { const [name, u, m] = geraete.teile[this.bild]?.[i] || []; return { ...t, form: t.n, n: name || t.n, u: (u || []).filter(k => unterlagen[k]), modell: m, stufe: 0, bogen: this, platz: i, draussen: false, fort: name === '–' }; }); teile.push(...this.teile); boegen.set(this.bild, this); const L = LEER[this.bild]; if (L) { const x = L.map(p => p[0]), y = L.map(p => p[1]), u = Math.min(...x), v = Math.min(...y); this.feld = { vieleck: L, r: [u, v, Math.max(...x) - u, Math.max(...y) - v] }; }
   }
   // Masken in halber Auflösung genügen, um zu erkennen, worauf man zeigt
   laden() {
     return this.bereit ||= (async () => {
-      this.datei = await (await fetch(`assets/teile/${this.bild}.webp`)).blob(); const b = await createImageBitmap(this.datei), w = this.mb = this.breit >> 1, h = this.mh = this.hoch >> 1, c = zettel(w, h);
+      this.datei = await (await fetch(`assets/teile/${this.bild}.webp`, FRISCH)).blob(); const b = await createImageBitmap(this.datei), w = this.mb = this.breit >> 1, h = this.mh = this.hoch >> 1, c = zettel(w, h);
       c.drawImage(b, 0, this.hoch, this.breit, this.hoch, 0, 0, w, h); b.close(); const q = c.getImageData(0, 0, w, h).data, m = this.maske = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = q[i * 4];
     })().catch(f => { console.warn('Lehrmittel fehlen:', this.bild, f); this.bereit = null; });
   }
@@ -61,15 +65,15 @@ function weich(m, w, h, r) { // Umriss verbreitern und auslaufen lassen (zweimal
 let schlange = Promise.resolve(); // nacheinander, damit sich zwei Änderungen nicht überholen
 export const erneuere = (bg, welche) => bg.stand ? (bg.zeige(), Promise.resolve()) : schlange = schlange.then(() => setzeZusammen(bg, welche)).catch(f => console.warn(f));
 async function setzeZusammen(bg, welche) {
-  const e = fotomaterial(bg.bild); if (!e.orig) return; const W = e.orig.width, H = e.orig.height, fehlt = bg.teile.filter(weg);
-  await bg.laden(); if (!bg.maske) return; bg.leer ||= await (await fetch(`assets/teile/${bg.bild}_leer.webp`)).blob(); const [leer, alle] = await Promise.all([createImageBitmap(bg.leer), createImageBitmap(bg.datei)]);
+  const e = fotomaterial(bg.bild); if (!e.orig) return; const W = e.orig.width, H = e.orig.height, fehlt = [...bg.teile.filter(weg), ...bg.feld ? [bg.feld] : []];
+  await bg.laden(); if (!bg.maske) return; bg.leer ||= await (await fetch(`assets/teile/${bg.bild}_leer.webp`, FRISCH)).blob(); const [leer, alle] = await Promise.all([createImageBitmap(bg.leer), createImageBitmap(bg.datei)]);
   if (!e.orig) return; if (!e.blatt) { e.blatt = zettel(W, H); e.blatt.drawImage(e.orig, 0, 0); }
   const R = Math.max(3, Math.round(W * .006));
   for (const t of welche) {
     const x0 = Math.max(0, Math.floor(t.r[0] * W) - 3 * R), y0 = Math.max(0, Math.floor(t.r[1] * H) - 3 * R), w = Math.min(W, Math.ceil((t.r[0] + t.r[2]) * W) + 3 * R) - x0, h = Math.min(H, Math.ceil((t.r[1] + t.r[3]) * H) + 3 * R) - y0, feld = [x0 / W, y0 / H, w / W, h / H];
     e.blatt.drawImage(e.orig, x0, y0, w, h, x0, y0, w, h); const loch = new Float32Array(w * h); let offen = false;
     // Umriss eines Teils auf die Bildpunkte dieses Ausschnitts bringen
-    const umriss = q => { const c = zettel(w, h), m = new Float32Array(w * h); c.drawImage(alle, q.a[0], bg.hoch + q.a[1], q.a[2], q.a[3], q.r[0] * W - x0, q.r[1] * H - y0, q.r[2] * W, q.r[3] * H); const d = c.getImageData(0, 0, w, h).data; for (let i = 0; i < m.length; i++) m[i] = d[i * 4] / 255; return m; };
+    const umriss = q => { const c = zettel(w, h), m = new Float32Array(w * h); if (q.vieleck) { c.fillStyle = '#fff'; q.vieleck.forEach(([u, v], i) => c[i ? 'lineTo' : 'moveTo'](u * W - x0, v * H - y0)); c.fill(); } else c.drawImage(alle, q.a[0], bg.hoch + q.a[1], q.a[2], q.a[3], q.r[0] * W - x0, q.r[1] * H - y0, q.r[2] * W, q.r[3] * H); const d = c.getImageData(0, 0, w, h).data; for (let i = 0; i < m.length; i++) m[i] = d[i * 4] / 255; return m; };
     for (const q of fehlt) if (ueberlappt([q.r[0] - .02, q.r[1] - .02, q.r[2] + .04, q.r[3] + .04], feld)) { const m = weich(umriss(q), w, h, R); for (let i = 0; i < m.length; i++) if (m[i] > loch[i]) loch[i] = m[i]; offen = true; }
     if (!offen) continue;
     const bild = e.blatt.getImageData(x0, y0, w, h), d = bild.data, c = zettel(w, h); c.imageSmoothingQuality = 'high'; c.drawImage(leer, feld[0] * leer.width, feld[1] * leer.height, feld[2] * leer.width, feld[3] * leer.height, 0, 0, w, h); const l = c.getImageData(0, 0, w, h).data;
@@ -80,7 +84,7 @@ async function setzeZusammen(bg, welche) {
   }
   leer.close(); alle.close(); let k = e.m.map; if (!e.eigen) { k?.dispose(); k = e.eigen = new THREE.CanvasTexture(e.blatt.canvas); k.flipY = false; k.colorSpace = THREE.SRGBColorSpace; k.anisotropy = 8; e.m.map = k; } k.needsUpdate = true; app.unruhe(300);
 }
-beiFoto.geladen = nr => { const b = boegen.get(nr); if (b?.teile.some(weg)) erneuere(b, b.teile.filter(weg)); };
+beiFoto.geladen = nr => { const b = boegen.get(nr); if (b?.teile.some(weg)) erneuere(b, b.feld ? [b.feld, ...b.teile.filter(weg)] : b.teile.filter(weg)); };
 
 // ---------------------------------------------------------------- Hervorheben, worauf man zeigt
 let hell = null;
@@ -163,9 +167,11 @@ export async function baue(t) {
 }
 let geleert = -1; // Was in der Hand ist, liegt vor allem anderen: Tiefe einmal je Bild leeren
 function ausstatten(k, t, kasten) { // Größe, Schatten auf der Unterlage und Griff
-  t.mass = kasten.getSize(new THREE.Vector3()); for (const n of k.userData.netze) n.onBeforeRender = r => { if (hand === t && geleert !== r.info.render.frame) { geleert = r.info.render.frame; r.clearDepth(); } }; t.schatten?.removeFromParent(); t.griff?.removeFromParent();
+  t.mass = kasten.getSize(new THREE.Vector3()); if (t.hoch) t.mass.y = Math.max(t.mass.y, t.hoch); for (const n of k.userData.netze) n.onBeforeRender = r => { if (hand === t && geleert !== r.info.render.frame) { geleert = r.info.render.frame; r.clearDepth(); } }; t.schatten?.removeFromParent(); t.griff?.removeFromParent();
   const s = t.schatten = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: schattenbild(), transparent: true, depthWrite: false, toneMapped: false, opacity: MODELLE[t.modell]?.schatten?.[t.stufe] ?? .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); s.rotation.x = -Math.PI / 2; s.scale.set(t.mass.x * 1.1 + .05, t.mass.z * 1.1 + .05, 1); s.position.y = .0015; s.visible = false; k.add(s);
-  const griff = new THREE.Mesh(new THREE.BoxGeometry(Math.max(.05, t.mass.x), Math.max(.05, t.mass.y), Math.max(.05, t.mass.z))); griff.visible = false; griff.position.y = Math.max(.05, t.mass.y) / 2; griff.userData.aktion = { raeume: [], reichweite: 2.7, teil: t, geraet: t.geraet, text: () => t.fest ? t.n : 'nehmen · ' + t.n, tun: () => t.fest ? t.geraet.hole() : nimm(t) }; k.add(griff); t.griff = griff; // fest: großer Aufbau, den niemand am Stück trägt
+  // Bei großen beweglichen Aufbauten reicht das feste Grundgestell zum Greifen nicht aus.
+  const [b,h,d] = t.griffmass || t.mass.toArray();
+  const griff = new THREE.Mesh(new THREE.BoxGeometry(Math.max(.05,b), Math.max(.05,h), Math.max(.05,d))); griff.visible = false; griff.position.y = Math.max(.05,h) / 2; griff.userData.aktion = { raeume: [], reichweite: 2.7, teil: t, geraet: t.geraet, text: () => t.fest ? t.n : (t.inhalt ? 'auswählen · ' : 'nehmen · ') + t.n, tun: () => t.fest ? t.geraet.hole() : t.inhalt ? app.zeigeKiste(t) : nimm(t) }; k.add(griff); t.griff = griff; // fest: großer Aufbau, den niemand am Stück trägt
 }
 function heimweg(t, m, g, { hoch = 0, z = 0 } = {}) { // Lage im Schrank, von dort fliegt es in die Hand
   const G = t.bogen.s.drin; G.updateWorldMatrix(true, false); t.heim = { p: G.localToWorld(new THREE.Vector3(m[0], m[1] + hoch, m[2])), q: G.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, g, z))) };
@@ -187,7 +193,7 @@ export function stelleUm(t, stufe) {
   t.griff.userData.aktion.raeume = raeume; if (!da) { if (!t.versuch) app.griffe.push(t.griff); t.schatten.visible = true; } app.beiHand?.(); app.unruhe(500);
 }
 const HOCH = new THREE.Vector3(0, 1, 0), QUER = new THREE.Vector3(1, 0, 0);
-let schattenTextur; function schattenbild() { if (schattenTextur) return schattenTextur; const c = zettel(64, 64), b = c.createImageData(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const a = Math.max(0, Math.abs(x - 31.5) / 32 - .55) / .45, d = Math.max(0, Math.abs(y - 31.5) / 32 - .55) / .45, v = Math.max(0, 1 - Math.hypot(a, d)); b.data[(y * 64 + x) * 4 + 3] = 255 * v * v * (3 - 2 * v); } c.putImageData(b, 0, 0); return schattenTextur = new THREE.CanvasTexture(c.canvas); }
+let schattenTextur; export function schattenbild() { if (schattenTextur) return schattenTextur; const c = zettel(64, 64), b = c.createImageData(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const a = Math.max(0, Math.abs(x - 31.5) / 32 - .55) / .45, d = Math.max(0, Math.abs(y - 31.5) / 32 - .55) / .45, v = Math.max(0, 1 - Math.hypot(a, d)); b.data[(y * 64 + x) * 4 + 3] = 255 * v * v * (3 - 2 * v); } c.putImageData(b, 0, 0); return schattenTextur = new THREE.CanvasTexture(c.canvas); }
 
 // ---------------------------------------------------------------- Nehmen, abstellen, zurücklegen
 export let hand = null; let flug = null, dreh = 0, sicht = null, beschaeftigt = false;
@@ -214,14 +220,14 @@ export async function stelleHin(t, o, dauer = 0, danach = null) {
   if (t.draussen || t === hand) return false; await t.bogen.laden(); if (t.draussen) return false; lande(); t.draussen = true; t.koerper = await baue(t); t.koerper.position.copy(t.heim.p); t.koerper.quaternion.copy(t.heim.q); erneuere(t.bogen, [t]); setzeAb(t, o, dauer || .01); if (dauer) flug.danach = danach; else { lande(); danach?.(); } app.beiHand?.(); return true;
 }
 export function legeZurueck(t = hand) {
-  if (!t?.draussen || beschaeftigt || t.ort === 'heim') return; beende(); if (hand === t) hand = null; else ohne(t); t.raum = null; const k = t.koerper; zeige(t, false); t.schatten.visible = false; app.welt.add(k); t.ort = 'heim'; ring.visible = false; app.beiHand?.();
+  if (!t?.draussen || beschaeftigt || t.ort === 'heim') return; t.versuch?.wegDamit(); /* sein Zubehör hängt am Körper, der gleich verschwindet */ beende(); if (hand === t) hand = null; else ohne(t); t.raum = null; const k = t.koerper; zeige(t, false); t.schatten.visible = false; app.welt.add(k); t.ort = 'heim'; ring.visible = false; app.beiHand?.();
   if (flug?.t === t) flug = null; // war noch auf dem Weg in die Hand
   const weit = k.position.distanceTo(t.heim.p) > 4, ende = () => { t.draussen = false; erneuere(t.bogen, [t]).then(() => { k.removeFromParent(); for (const n of k.userData.netze) { n.geometry.dispose(); if (!t.modell) { n.material.map.dispose(); n.material.dispose(); } } if (t.koerper === k) t.koerper = null; app.unruhe(); }); }; weit ? ende() : fliege(t, .35, ende);
 }
 // Teile, die in einem aufgebauten Versuch stecken, fehlen so lange im Schrank
-export function verwende(l, an) { for (const t of l) if (!!t.fort !== an) { if (an && t.draussen) legeZurueck(t); t.fort = an; if (!t.draussen) erneuere(t.bogen, [t]); } }
+export function verwende(l, an, sofort = false) { for (const t of l) if (!!t.fort !== an) { if (an && t.draussen) { legeZurueck(t); if (sofort) lande(); } t.fort = an; if (!t.draussen) erneuere(t.bogen, [t]); } }
 export const draussen = () => teile.filter(t => t.draussen);
-export function alleZurueck() { beende(); flug = null; hand = null; ring.visible = false; const l = draussen(); for (const t of l) if (t.versuch) { t.versuch.timerteil = null; t.versuch.wegDamit(); } const jeBogen = new Map(); for (const t of l) { ohne(t); t.draussen = false; t.koerper.removeFromParent(); t.koerper = null; jeBogen.set(t.bogen, [...(jeBogen.get(t.bogen) || []), t]); } for (const [b, l2] of jeBogen) erneuere(b, l2); app.beiHand?.(); app.unruhe(800); }
+export function alleZurueck() { beende(); flug = null; hand = null; ring.visible = false; const l = draussen(); for (const t of l) if (t.versuch) { t.versuch.timerteil = null; t.versuch.wegDamit(); } const jeBogen = new Map(); for (const t of l) { ohne(t); t.draussen = false; t.raum = null; t.ort = 'heim'; t.koerper.removeFromParent(); t.koerper = null; jeBogen.set(t.bogen, [...(jeBogen.get(t.bogen) || []), t]); } for (const [b, l2] of jeBogen) erneuere(b, l2); app.beiHand?.(); app.unruhe(800); }
 export function drehe(w = Math.PI / 4) { if (hand) { dreh += w; if (sicht) sicht.b += w; app.unruhe(); } }
 
 // ---------------------------------------------------------------- Wohin damit? Freie Stelle unter dem Fadenkreuz
@@ -253,6 +259,22 @@ function stelle(strahl) {
   return { raum, x, y, z, g, t, frei, rt: T, auf: was ? 'hier' : 'auf den Boden' };
 }
 // Freier Tisch in der Nähe, auf den das Gerät längs passt, Vorderseite zu einer Stelle, an der man stehen kann.
+// Alles, woran man in einem Raum anstoßen kann, als gedrehte Quader { x, z, w, b, t, y0, y1 }
+export const hindernisse = (raum, ohne = []) => [...koerperIn(raum).map(k => ({ x: k.m.x, z: k.m.z, w: k.m.w, b: k.b, t: k.t, y0: k.y0, y1: k.y1 })), ...klein.filter(k => k.raum === raum).map(k => ({ x: (k.x0 + k.x1) / 2, z: (k.z0 + k.z1) / 2, w: 0, b: k.x1 - k.x0, t: k.z1 - k.z0, y0: k.y0, y1: k.y1 })), ...teile.filter(t => t.raum === raum && t.ort?.x !== undefined && !ohne.includes(t)).map(t => ({ x: t.ort.x, z: t.ort.z, w: t.ort.g, b: t.mass.x, t: t.mass.z, y0: t.ort.y, y1: t.ort.y + t.mass.y }))];
+// Schwenkbereich eines Bodenversuchs. Freiräume im Grundriss können durch
+// verschobene Möbel oder abgestellte Lehrmittel belegt sein.
+export function freierBoden(raum, stellen, radius, verwendet) {
+  const hier = [...koerperIn(raum), ...klein.filter(k=>k.raum===raum)];
+  const andere = teile.filter(t=>t.raum===raum && t.ort?.x!==undefined && !verwendet.includes(t));
+  for (const [x,z] of stellen) {
+    const platz = rechteck(x,z,2*radius,2*radius);
+    if (hier.some(k=>k.y0<1.6 && treffen(platz,umrissVon(k),.01))) continue;
+    if (andere.some(t=>treffen(platz,rechteck(t.ort.x,t.ort.z,t.mass.x,t.mass.z,t.ort.g)))) continue;
+    if (Math.hypot(x-app.steuerung.x,z-app.steuerung.z)<radius) continue;
+    return {raum,x,y:.002,z,g:0};
+  }
+  return null;
+}
 // bei: Ort eines Geräts, neben dem es am liebsten stehen soll
 export function freierPlatz(t, bei = null) {
   const s = app.steuerung, raum = s.raum, hier = koerperIn(raum), M = t.mass; let best = null;
@@ -295,10 +317,11 @@ auskunft.sperrt = T => { if (T.geist || !hatPlatte(T)) return ''; const r = umri
 export function deute(strahl, treffer) {
   const s = treffer?.object.userData.drinnen, a = treffer?.object.userData.aktion;
   if (!hand) {
-    if (!s || !s.soll || s.offen < .5) return a || null; if (treffer.distance > 2.8) return a; const h = strahl.intersectObject(s.drin, true)[0], t = h?.uv && s.boegen?.[h.object.userData.bild]?.bei(h.uv.x, h.uv.y); if (!t) return a;
-    return t.aktion ||= { teil: t, u: t.u, geraet: t.geraet, schrank: s, imSchrank: true, text: () => 'nehmen · ' + t.n, tun: () => nimm(t) };
+    if (!s || !s.soll || s.offen < .5) return a || null; if (treffer.distance > 2.8) return a; const h = strahl.intersectObject(s.drin, true)[0], K = s.stehend && strahl.intersectObjects(s.stehend.filter(g => g.userData.aktion.raeume.length), false)[0]; if (K && (!h || K.distance < h.distance + .02)) return K.object.userData.aktion; const t = h?.uv && s.boegen?.[h.object.userData.bild]?.bei(h.uv.x, h.uv.y); if (!t) return a;
+    return t.aktion ||= { teil: t, u: t.u, geraet: t.geraet, schrank: s, imSchrank: true, text: () => (t.inhalt ? 'auswählen · ' : 'nehmen · ') + t.n, tun: () => t.inhalt ? app.zeigeKiste(t) : nimm(t) };
   }
-  const an = a && haken.aufsetzen?.(hand, a); if (an) return an; if (s && s === hand.bogen.s && s.soll) return zurueck; const o = stelle(strahl.ray); if (a && !a.teil && !a.rollt && (!o || treffer.distance < o.t)) return a; if (!o) return null; return { ...o, ablage: true, text: () => o.frei ? (o.auf === 'hier' ? 'hier abstellen' : 'auf den Boden stellen') : 'hier ist kein Platz', tun: () => o.frei && stelleAb(o) };
+  if (hand.extra?.werkzeug && a?.tafel) return { tafel:a.tafel, text:()=>hand.n+' an der Tafel benutzen', tun:()=>app.tafelplatz.oeffne(a.tafel) };
+  const an = a && (a.geraet?.nimmt?.(hand, treffer.point) || haken.aufsetzen?.(hand, a)); if (an) return an; if (s && (s === hand.bogen.s || s === hand.bogen.schrank) && s.soll) return zurueck; const o = stelle(strahl.ray); if (a && !a.teil && !a.rollt && (!o || treffer.distance < o.t)) return a; if (!o) return null; return { ...o, ablage: true, text: () => o.frei ? (o.auf === 'hier' ? 'hier abstellen' : 'auf den Boden stellen') : 'hier ist kein Platz', tun: () => o.frei && stelleAb(o) };
 }
 export const zurueck = { text: () => 'zurücklegen · ' + hand?.n, tun: () => legeZurueck() };
 // Anzeige zum Ziel in der Bildmitte
@@ -310,7 +333,7 @@ export function zeigeZiel(z) {
 // ---------------------------------------------------------------- Ansehen: groß vor die Augen halten und mit Maus oder Finger drehen
 const vorhang = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { a: { value: 0 } }, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform float a; void main() { gl_FragColor = vec4(.03, .035, .04, a); }' })); vorhang.frustumCulled = false; vorhang.renderOrder = 998; vorhang.layers.set(1); vorhang.visible = false;
 export const siehtAn = () => !!sicht;
-export function ansehen() { if (sicht) { beende(); return; } if (!hand) return; sicht = { a: .35, b: dreh - .4, nah: 1 }; app.steuerung.halt = true; app.steuerung.taste = {}; fliege(hand, .25); app.beiHand?.(); }
+export function ansehen() { if (sicht) { beende(); return; } if (!hand) return; sicht = { a: MODELLE[hand.modell]?.blick ?? .35, b: dreh - (MODELLE[hand.modell]?.gerade ? 0 : .4), nah: 1 }; app.steuerung.halt = true; app.steuerung.taste = {}; fliege(hand, .25); app.beiHand?.(); }
 function beende() { if (!sicht) return; sicht = null; app.steuerung.halt = false; vorhang.visible = false; if (hand) fliege(hand, .25); app.beiHand?.(); }
 export { beende as beendeAnsicht };
 

@@ -2,11 +2,11 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>PhysikApps · Rundgang</title>
+<title>HEID TECH Rundgang</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="description" content="Ein Rundgang durch die Physikräume im Browser.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#22262a">
+<meta name="theme-color" content="#17203a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -20,10 +20,13 @@
 <div id="hud" hidden>
   <div id="ort"></div>
   <nav id="leiste">
+    <div id="tonregler" role="group" aria-label="Lautstärke der Führung" hidden><button type="button"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="laut" d="M15 9.300a4 4 0 0 1 0 5.400M17.600 6.700a7.600 7.600 0 0 1 0 10.600"/><path class="aus" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button><input type="range" min="0" max="1" step=".05" value="1" aria-label="Lautstärke"></div>
     <button data-tun="tour" title="Eine Runde durch alle Räume, ganz von selbst"><svg viewBox="0 0 24 24"><path d="M6 20c-1.7 0-2.5-1-2.5-2.2C3.500 15 9 15.500 9 12.500S3 10 3 7a3 3 0 0 1 3-3h9M12 1l3 3-3 3M13 20h7M17 16v4M17 16l4-2-4-2z"/></svg><span>Tour</span></button>
     <button data-tun="escape" title="Türen zu, Licht aus: Nur der richtige Messwert öffnet die Truhe mit dem Schlüssel" hidden><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5"/></svg><span>Escape-Room spielen</span></button>
     <button data-tun="aufraeumen" title="Alle herausgenommenen Lehrmittel zurücklegen" hidden><svg viewBox="0 0 24 24"><path d="M4 9l8-5 8 5v11H4zM8 20v-7h8v7M8 16.5h8"/></svg><span>Aufräumen</span><b></b></button>
     <button data-tun="stuehle" hidden><svg viewBox="0 0 24 24"><path d="M3 20V13h18v7M8 13V4M8 9h7v4M8 4l-1 0"/></svg><span>Stühle hoch</span></button>
+    <button data-tun="stapeln" hidden><svg viewBox="0 0 24 24"><path d="M6 3v17M6 8h11M6 12h11M6 16h11M17 8v12"/></svg><span>Stühle stapeln</span></button>
+    <button data-tun="versuche" title="Liste aller Versuche (L)"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.200 9.300A1.800 1.800 0 0 0 6.400 21h11.200a1.800 1.800 0 0 0 1.600-2.700L14 9V3M7.500 15h9"/></svg><span>Versuche</span></button>
     <button data-tun="karte" title="Karte (M)"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Karte</span></button>
     <button data-tun="hilfe" title="Hilfe (H)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2.9-1.2 1.8M12 16.8v.2"/></svg><span>Hilfe</span></button>
     <button data-tun="vollbild" title="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
@@ -31,14 +34,15 @@
   <section id="auftrag" aria-label="Escape-Room" hidden><header><b></b><time>0:00</time></header><p></p><ol></ol><div><button id="tipp"><kbd>I</kbd><span></span></button><button id="raus"><kbd>N</kbd><span>Notausgang</span></button></div></section>
   <section id="fuehrung" aria-label="Geführte Tour" hidden><p aria-live="polite"></p><div><button id="tourpause"><kbd>␣</kbd><span></span></button><button id="selbst"><kbd>Esc</kbd><span>Selbst weitergehen</span></button></div><div id="endlich" hidden><button id="umsehen" class="haupt">Selbst umsehen</button><button id="tourescape">Escape-Room</button><button id="nochmal"><span>Noch einmal</span></button></div><i></i></section>
   <p id="meldung" role="status" hidden></p>
+  <p id="gruss" aria-live="polite"></p>
   <div id="kreuz"></div>
-  <div id="hinweis" hidden><p id="traegt" hidden></p><button id="tun"><kbd>E</kbd><span></span></button><button id="fotos" hidden><kbd>F</kbd><span>Fotos ansehen</span></button><button id="ansehen" hidden><kbd>F</kbd><span>Ansehen</span></button><button id="drehen" hidden><kbd>R</kbd><span>Drehen</span></button><button id="umbauen" hidden><kbd>T</kbd><span></span></button><button id="alle" hidden><kbd>G</kbd><span></span></button><button id="versuch" hidden><kbd>V</kbd><span></span></button><button id="akten" hidden><kbd>U</kbd><span>Unterlagen</span></button><button id="zurueck" hidden><kbd>Q</kbd><span>Zurücklegen</span></button></div>
+  <div id="hinweis" hidden><p id="traegt" hidden></p><button id="tun"><kbd>E</kbd><span></span></button><button id="fotos" hidden><kbd>F</kbd><span>Fotos ansehen</span></button><button id="ansehen" hidden><kbd>F</kbd><span>Ansehen</span></button><button id="drehen" hidden><kbd>R</kbd><span>Drehen</span></button><button id="umbauen" hidden><kbd>T</kbd><span></span></button><button id="alle" hidden><kbd>G</kbd><span></span></button><button id="versuch" hidden><kbd>V</kbd><span></span></button><button id="akten" hidden><kbd>U</kbd><span>Geräteblatt</span></button><button id="zurueck" hidden><kbd>Q</kbd><span>Zurücklegen</span></button></div>
   <div id="knueppel" hidden><i></i></div>
   <div id="pause" hidden><b>Pause</b><span>Klick ins Bild, dann geht es weiter</span></div>
 </div>
 
 <aside id="platz" aria-label="Versuchsplatz" hidden>
-  <header><h2>Fahrbahnversuch</h2><button id="anleitung">Anleitung</button><button id="abbau">Abbauen</button><button class="zu" aria-label="Versuchsplatz verlassen" title="Versuchsplatz verlassen (V)">✕</button></header>
+  <header><h2>Fahrbahnversuch</h2><button id="anleitung">Geräteblatt</button><button id="abbau">Abbauen</button><button class="zu" aria-label="Versuchsplatz verlassen" title="Versuchsplatz verlassen (V)">✕</button></header>
   <p id="fehlt" hidden><span></span> <button id="holen">Alles holen</button></p>
   <div class="takt"><button id="starte"></button><output id="uhr"></output><button id="nulle" title="Timer zurücksetzen (R)">Reset</button></div>
   <div id="zeitart" role="group" aria-label="Betriebsart des Timers"><button value="lauf">Laufzeit</button><button value="dunkel">Dunkelzeit</button></div>
@@ -78,36 +82,55 @@
 <aside id="geraet" hidden>
   <header><h2></h2><button class="extra" hidden></button><button class="zu" aria-label="Versuchsplatz verlassen" title="Versuchsplatz verlassen (V)">✕</button></header>
   <div id="gfelder"></div>
+  <button class="blatt" hidden title="Was die Geräte können (U)">Geräteblatt</button>
   <details><summary>Was sich untersuchen lässt</summary><ul></ul></details>
 </aside>
 
+<canvas id="vorschau" hidden aria-hidden="true"></canvas>
 <div id="tafelleiste" role="toolbar" aria-label="Tafel" hidden>
   <button data-w="hand" title="Tafeln verschieben (0)"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg><span>Schieben</span></button>
-  <button data-w="weiss" class="kreide" title="Weiße Kreide (1)" aria-label="Weiße Kreide"></button><button data-w="gelb" class="kreide" title="Gelbe Kreide (2)" aria-label="Gelbe Kreide"></button><button data-w="rot" class="kreide" title="Rote Kreide (3)" aria-label="Rote Kreide"></button><button data-w="blau" class="kreide" title="Blaue Kreide (4)" aria-label="Blaue Kreide"></button><button data-w="gruen" class="kreide" title="Grüne Kreide (5)" aria-label="Grüne Kreide"></button>
+  <button data-w="schwarz" class="kreide" title="Schwarzer Stift (1)" aria-label="Schwarzer Stift" hidden></button><button data-w="weiss" class="kreide" title="Weiße Kreide (1)" aria-label="Weiße Kreide"></button><button data-w="gelb" class="kreide" title="Gelbe Kreide (2)" aria-label="Gelbe Kreide"></button><button data-w="rot" class="kreide" title="Rote Kreide (3)" aria-label="Rote Kreide"></button><button data-w="blau" class="kreide" title="Blaue Kreide (4)" aria-label="Blaue Kreide"></button><button data-w="gruen" class="kreide" title="Grüne Kreide (5)" aria-label="Grüne Kreide"></button>
   <button data-w="schwamm" title="Schwamm (6)"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 11.5v.1M11 13.5v.1M15 11.5v.1M18 14v.1"/></svg><span>Schwamm</span></button>
+  <button id="geometrie" hidden></button>
   <button id="wischen">Alles wischen</button><button id="tafelfertig" title="Zurück in den Raum (V)">Fertig</button>
 </div>
 
 <div id="schwarz"></div>
 <section id="start">
   <div>
-    <p class="marke">PhysikApps</p>
-    <h1>Rundgang</h1>
-    <p>Geh durch die Physikräume A313 bis A316, öffne die Schränke und nimm heraus, was darin liegt.</p>
+    <h1 aria-label="HEID TECH Rundgang">
+      <svg class="marke" viewBox="0 0 555 81" role="img" aria-label="HEID TECH">
+        <title>HEID TECH</title>
+        <defs>
+          <filter id="wortmarke" color-interpolation-filters="sRGB">
+            <feColorMatrix values="0 0 0 0 .349  0 0 0 0 .722  0 0 0 0 .875  -1.536 0 0 1.536 0"/>
+          </filter>
+          <image id="schullogo" href="assets/bilder/heidtech.webp" width="704" height="187" filter="url(#wortmarke)"/>
+        </defs>
+        <svg width="264" height="81" viewBox="4 4 264 81" overflow="hidden"><use href="#schullogo"/></svg>
+        <svg x="291" width="264" height="81" viewBox="4 103 264 81" overflow="hidden"><use href="#schullogo"/></svg>
+      </svg>
+      Rundgang
+    </h1>
+    <p>Entdecke die Physikräume und experimentiere.</p>
     <div id="laden"><i></i><span>Räume werden aufgebaut …</span></div>
     <button id="los" hidden>Rundgang beginnen</button>
     <div id="wege" hidden><button id="tourstart" title="Eine Runde durch alle Räume, ganz von selbst">Geführte Tour</button><button id="escapestart" title="Türen zu, Licht aus: Finde den Schlüssel">Escape-Room</button><div id="escwahl"><button value="A314">A314: Die schiefe Ebene</button><button value="A316">A316: Der Wellenkanal</button></div></div>
     <div id="tasten"></div>
+    <button id="erklaere" type="button"><span class="info" aria-hidden="true">i</span>So geht es genau</button>
   </div>
 </section>
 
 <dialog id="karte"><header><h2>Karte</h2><button class="zu" aria-label="Schließen">✕</button></header><p>Klick auf eine Stelle oder einen Raum, um dorthin zu gehen.</p><div id="raeume"></div><canvas id="plan"></canvas></dialog>
 <dialog id="hilfe"><header><h2>Bedienung</h2><button class="zu" aria-label="Schließen">✕</button></header><div class="tabelle"></div>
+  <div id="orte"></div>
   <label>Umsehen <input id="empf" type="range" min="0.4" max="2" step="0.1" value="1"></label>
-  <label>Geräusche <input id="ton" type="checkbox"></label>
+  <label>Ton und Geräusche <input id="ton" type="checkbox"></label>
   <label>Bildqualität <select id="guete"><option value="auto">automatisch</option><option value="hoch">hoch</option><option value="spar">sparsam</option></select></label></dialog>
 <dialog id="galerie"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><figure><img alt=""></figure><footer><button data-w="-1" aria-label="Vorheriges Foto">‹</button><span></span><button data-w="1" aria-label="Nächstes Foto">›</button></footer></dialog>
-<dialog id="akte"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><select aria-label="Unterlage"></select><figure tabindex="-1"><img alt=""></figure><footer><button data-w="-1" aria-label="Vorherige Seite">‹</button><input type="range" min="1" step="1" aria-label="Seite"><span></span><button data-w="1" aria-label="Nächste Seite">›</button></footer></dialog>
+<dialog id="kiste"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><div></div></dialog>
+<dialog id="akte"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><div></div></dialog>
+<dialog id="versuche"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><p>Wähle einen Versuch. Du kommst in den richtigen Raum, und alles steht fertig aufgebaut da.</p><input type="search" placeholder="Suchen, zum Beispiel Transistor" aria-label="Versuche suchen"><div class="filter"></div><div class="liste"></div></dialog>
 <dialog id="schloss"><header><h2>Zahlenschloss</h2><button class="zu" aria-label="Schließen">✕</button></header><p></p>
   <div class="raeder"><div class="rad"><button aria-label="Einer höher">▲</button><output>0</output><button aria-label="Einer niedriger">▼</button></div><i>,</i><div class="rad"><button aria-label="Zehntel höher">▲</button><output>0</output><button aria-label="Zehntel niedriger">▼</button></div><div class="rad"><button aria-label="Hundertstel höher">▲</button><output>0</output><button aria-label="Hundertstel niedriger">▼</button></div><span class="einheit"></span></div>
   <p class="meldung" role="status"></p><button class="auf haupt">Schloss öffnen</button></dialog>

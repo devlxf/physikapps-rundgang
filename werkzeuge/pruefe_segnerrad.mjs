@@ -1,0 +1,11 @@
+// Prüft die Rechnung des Segnerschen Wasserrads (js/segnerrad.js): Ausfluss, Drehmoment, Gleichgewicht.
+// Aufruf: node werkzeuge/pruefe_segnerrad.mjs
+import { readFileSync } from 'node:fs';
+const q = readFileSync(new URL('../js/segnerrad.js', import.meta.url), 'utf8'), a = q.indexOf('export const SR'), b = q.indexOf('// ---------------------------------------------------------------- Teile');
+const { SR, austritt, dreheRad } = await import('data:text/javascript,' + encodeURIComponent('const { PI, abs, sqrt, max } = Math, g0 = 9.81, klemm = (x, a, b) => Math.min(b, Math.max(a, x));' + q.slice(a, b)));
+let fehler = 0; const pruefe = (n, ist, soll, d) => { const ok = Math.abs(ist - soll) <= d; if (!ok) fehler++; console.log((ok ? 'ok     ' : 'FEHLER ') + n.padEnd(66), ist.toFixed(4), 'erwartet', soll.toFixed(4)); };
+const lauf = (h, o, T = 12) => { const z = { h, w: 0, a: 0, schale: 0 }; for (let t = 0; t < T; t += .01) dreheRad(z, .01, o); return z; }, A = Math.PI * SR.r ** 2;
+pruefe('Ausströmen nach Torricelli in m/s (ruhend, 20 cm)', austritt(.2, 0) / SR.cv, Math.sqrt(2 * 9.81 * .2), 1e-9); const z = lauf(.2, { offen: 4 }, 8); pruefe('Wasser geht nicht verloren: Zylinder + Schale in ml', (z.h * A + z.schale) * 1e6, .2 * A * 1e6, .5);
+let t = 0; const l = { h: .2, w: 0, a: 0, schale: 0 }; while (l.h && t < 200) { dreheRad(l, .01, { offen: 4 }); t += .01; } console.log('leer nach', t.toFixed(1), 's'); const w20 = lauf(.2, { offen: 4, zulauf: true }).w, w10 = lauf(.1, { offen: 4, zulauf: true }).w, w2 = lauf(.2, { offen: 2, zulauf: true }).w; console.log('10 Umdrehungen bei 20 cm:', (20 * Math.PI / w20).toFixed(1), 's, bei 10 cm:', (20 * Math.PI / w10).toFixed(1), 's, zwei Düsen:', (20 * Math.PI / w2).toFixed(1), 's');
+pruefe('voller Zylinder dreht schneller als halb voller', +(w20 > 1.3 * w10), 1, 0); pruefe('vier Düsen drehen schneller als zwei', +(w20 > 1.3 * w2), 1, 0); pruefe('Düsen abwechselnd: das Rad bleibt stehen', lauf(.2, { offen: 4, wechsel: true }).w, 0, 1e-6); pruefe('geschlossene Düsen: nichts bewegt sich', lauf(.2, { offen: 0 }).w, 0, 0); pruefe('Die Düsen laufen langsamer als das Wasser ausströmt', +(w20 * SR.R < austritt(.2, w20)), 1, 0);
+console.log(fehler ? fehler + ' Abweichungen' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

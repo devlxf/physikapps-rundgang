@@ -8,6 +8,8 @@ import { mat, leinwand, neueMaterialien, lichtBei } from './material.js';
 import { Sammler } from './bau.js';
 import { Fahrt, Timer, BAHN, MASSE, STOSS, vorne } from './fahrphysik.js';
 import * as lehr from './lehrmittel.js';
+import { TB, TH, BUCHSEN, KNOPF, timer as timergehaeuse } from './timer.js';
+export { TB, TH, BUCHSEN, KNOPF };
 
 const PI = Math.PI, OBEN = .087, FADEN = .024, ROLLE_X = .79, ROLLE_R = .0125, HAENGT = .05, TELLER = .076, UEBER = .745;   // Oberkante der Bahn, Höhe des Fadens darüber …
 export const versuche = new Set(), haken = {};                       // haken.neu: messplatz.js führt das Protokoll
@@ -20,12 +22,11 @@ export const ZUBEHOER = {
 export const zahl = (x, n = 1) => x.toFixed(n).replace('.', ',').replace(/^-(0(,0+)?)$/, '$1').replace('-', '−');
 
 // ---------------------------------------------------------------- Oberflächen
-const schrift = (g, t, x, y, px, f = '#1a2c33', dick = 600, wo = 'center') => { g.fillStyle = f; g.font = `${dick} ${px}px system-ui, Arial, sans-serif`; g.textAlign = wo; g.textBaseline = 'middle'; g.fillText(t, x, y); };
-const TB = .186, TH = .092, BUCHSEN = { start: [[.068, .72], [.068, .88]], 0: [[.235, .885], [.35, .885], [.465, .885]], 1: [[.625, .885], [.74, .885], [.855, .885]] };   // Buchsen auf der Frontplatte, Anteile von links und oben
-const KNOPF = [.75, .55], KNOPF_W = { dunkel: .5, lauf: -.12 };
+const schrift = (g, t, x, y, px, f = '#1a2c33', dick = 600, wo = 'center') => { g.fillStyle = f; g.font = `${dick} ${px}px Arial, Helvetica, sans-serif`; g.textAlign = wo; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+export const KNOPF_W = { dunkel: .5, lauf: -.12 };
 function timerfront(g, b, h) {
   const X = u => u * b, Y = v => v * h, kasten = (u0, v0, u1, v1) => { g.fillStyle = '#a9dde4'; g.beginPath(); g.roundRect(X(u0), Y(v0), X(u1 - u0), Y(v1 - v0), 6); g.fill(); };
-  g.fillStyle = '#efece6'; g.fillRect(0, 0, b, h); schrift(g, 'Timer 2-1', X(.09), Y(.13), 36, '#26282c', 500, 'left'); g.save(); g.translate(X(.87), Y(.1)); g.transform(1, 0, -.12, 1, 0, 0); schrift(g, 'PHYWE', 0, 0, 40, '#15171a', 900); g.restore();
+  g.fillStyle = '#efece6'; g.fillRect(0, 0, b, h); schrift(g, 'Timer 2-1', X(.09), Y(.13), 36, '#26282c', 500, 'left');
   g.fillStyle = '#7f8f96'; g.fillRect(X(.105) - 5, Y(.2) - 5, X(.42) + 10, Y(.27) + 10); g.fillStyle = '#160505'; g.fillRect(X(.105), Y(.2), X(.42), Y(.27));
   schrift(g, 'Gate', X(.75), Y(.2), 24, '#26282c', 500); kasten(.665, .31, .9, .62); schrift(g, 't/s', X(.78), Y(.37), 36, '#1a2c33', 700); schrift(g, 'Count', X(.625), Y(.49), 24, '#26282c', 500); schrift(g, 'Reset', X(.33), Y(.53), 26, '#26282c', 500);
   const puls = (x, y, n) => { g.strokeStyle = '#1a2c33'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < n; i++) { g.lineTo(x + i * 20 + 6, y); g.lineTo(x + i * 20 + 6, y - 16); g.lineTo(x + i * 20 + 16, y - 16); g.lineTo(x + i * 20 + 16, y); } g.lineTo(x + n * 20 + 2, y); g.stroke(); }; puls(X(.684), Y(.47), 1); puls(X(.765), Y(.475), 2); puls(X(.83), Y(.55), 3);
@@ -41,7 +42,7 @@ neueMaterialien({
   marke: { color: '#000000', emissive: '#ff4020', emissiveIntensity: 1.4 },
 });
 const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
-function siebensegment(g, text, x, y, h, an, aus) { // Ziffern von rechts nach links
+export function siebensegment(g, text, x, y, h, an, aus) { // Ziffern von rechts nach links
   const b = h * .52, d = h * .1, lage = { a: [0, 0, 1], b: [b, 0, 0], c: [b, h / 2, 0], d: [0, h, 1], e: [0, h / 2, 0], f: [0, 0, 0], g: [0, h / 2, 1] }; g.lineCap = 'butt'; g.lineWidth = d; let punkt = false;
   for (const z of [...text].reverse()) { if (z === '.') { punkt = true; continue; } x -= b + h * .3; for (const s in lage) { const [u, v, quer] = lage[s]; g.strokeStyle = z !== ' ' && SEG[z]?.includes(s) ? an : aus; g.beginPath(); quer ? (g.moveTo(x + u + d * .6, y + v), g.lineTo(x + u + b - d * .6, y + v)) : (g.moveTo(x + u, y + v + d * .6), g.lineTo(x + u, y + v + h / 2 - d * .6)); g.stroke(); } if (punkt) { g.fillStyle = an; g.fillRect(x + b + d * .7, y + h - d * .5, d * 1.1, d * 1.1); punkt = false; } }
   if (punkt) { g.fillStyle = an; g.fillRect(x - h * .3 + d * .7, y + h - d * .5, d * 1.1, d * 1.1); }
@@ -109,9 +110,7 @@ export class Versuch {
     });
     // Timer 2-1 vor der Bahn, Frontplatte zur Beobachterin oder zum Beobachter
     W.timer = new THREE.Group(); this.wurzel.add(W.timer); const T = gruppeAus(r, W.timer, s => {
-      s.kasten('timerblau', TB + .008, TH + .008, .118, 0, .058, -.005).kasten('timerblau', TB + .012, .006, .124, 0, .109, -.005).kasten('timerblau', TB + .012, .006, .124, 0, .009, -.005).dazu('timerfront', new THREE.PlaneGeometry(TB, TH), 0, .058, .0545);
-      for (const v of [-1, 1]) { s.kasten('timergrau', .008, .05, .06, v * (TB / 2 + .007), .05, -.01).zyl('timerblau', .012, .012, v * (TB / 2 + .009), .064, .034, { rz: PI / 2, n: 24 }).kasten('timerblau', .009, .016, .07, v * (TB / 2 + .009), .075, 0, .25, 0, 0); for (const z of [-.05, .04]) s.zyl('schwarz', .006, .006, v * .08, .003, z, { n: 14 }); }
-      s.zyl('timergrau', .0052, .006, ...this.front(.33, .62, .057), { rx: PI / 2, n: 22 }); for (const k in BUCHSEN) BUCHSEN[k].forEach(([u, v], i) => { const m = k === 'start' ? ['gelb', 'weiss'][i] : ['gelb', 'weiss', 'rot'][i], [x, y, z] = this.front(u, v, .056); s.zyl(m, .0036, .005, x, y, z, { rx: PI / 2, n: 18 }).zyl(m, .0029, .02, x, y, z + .012, { rx: PI / 2, n: 14 }); });
+      timergehaeuse(s, true, 'start');
     }); W.timer.position.set(0, 0, .143); this.knopf = gruppeAus(r, W.timer, s => s.zyl('schwarz', .0062, .008, 0, 0, .004, { rx: PI / 2, n: 24 }).kasten('schwarz', .0035, .0165, .009, 0, .0015, .0045).kasten('weiss', .0008, .006, .0004, 0, .0065, .0092)); this.knopf.position.set(...this.front(...KNOPF, .0545));
     const c = document.createElement('canvas'); c.width = 420; c.height = 134; this.schirm = new THREE.CanvasTexture(c); this.schirm.colorSpace = THREE.SRGBColorSpace; const d = new THREE.Mesh(new THREE.PlaneGeometry(TB * .42, TH * .27), new THREE.MeshBasicMaterial({ map: this.schirm, toneMapped: false })); d.position.set(...this.front(.315, .335, .0548)); W.timer.add(d); this.gate = new THREE.Mesh(new THREE.CircleGeometry(.0014, 12), mat('ledaus', r)); this.gate.position.set(...this.front(.75, .26, .0548)); W.timer.add(this.gate);
     griff(W.timer, [.12, .1, .07, -.035, .058, .03], { text: () => 'Timer zurücksetzen (Reset)', tun: () => this.nulle() }); griff(W.timer, [.066, .1, .07, .06, .058, .03], { text: () => 'Timer umstellen auf ' + (this.timer.art === 'lauf' ? 'Dunkelzeit' : 'Laufzeit'), tun: () => this.stelle('art', this.timer.art === 'lauf' ? 'dunkel' : 'lauf') });
@@ -127,7 +126,7 @@ export class Versuch {
   get zugMoeglich() { return this.hat.has('rolle') && this.hat.has('gewichte') && this.kante; }
   alles() { for (const k of this.fehlt()) this.nimmAuf(k); this.lege(); }
   // Darf dieses Teil aus dem Schrank an die Bahn? Liefert den Schlüssel in ZUBEHOER
-  static passt(teil) { return Object.keys(ZUBEHOER).find(k => ZUBEHOER[k][1].test(teil.n)); }
+  static passt(teil) { return teil.zubehoer || Object.keys(ZUBEHOER).find(k => ZUBEHOER[k][1].test(teil.n)); }
   aufsetzen(teil) { // aus der Hand; die Kästen gehen danach zurück in den Schrank, der Timer bleibt am Versuch
     const k = Versuch.passt(teil); if (k === 'timer') { this.timerteil = teil; lehr.gibAb(teil); } else lehr.legeZurueck(teil); this.nimmAuf(k);
   }
@@ -197,10 +196,10 @@ export class Versuch {
   }
   belichte() { const o = this.t.ort; if (o && this.raum) this.fadenbild.material.color.set('#e9e7e0').multiplyScalar(lichtBei(this.raum, o.x, o.y + .1, o.z)); } // der Faden hat kein beleuchtetes Material
   setzeRaum(raum) { this.wurzel.traverse(n => { if (n.isMesh && n.name) n.material = mat(n.name, raum); }); this.kabelStand = ''; this.schmutzig = true; }
-  wegDamit() { // Versuch auflösen; die Fahrbahn selbst bleibt stehen
+  wegDamit() { // Versuch auflösen, ohne die Fahrbahn selbst wegzuräumen
     app.messplatz?.schliesse(this); for (const g of this.griffe) { const i = app.griffe.indexOf(g); if (i >= 0) app.griffe.splice(i, 1); } this.wurzel.removeFromParent(); this.wurzel.traverse(n => n.geometry?.dispose()); this.schirm.dispose(); versuche.delete(this); this.t.versuch = null; this.t.extra = null; if (this.timerteil) { const q = this.timerteil; this.timerteil = null; lehr.legeZurueck(q); }
   }
-  abbauen() { this.wegDamit(); lehr.stelleUm(this.t, this.t.stufe); lehr.gibGriffZurueck(this.t); app.unruhe(); }
+  abbauen() { this.wegDamit(); lehr.stelleUm(this.t, 0); lehr.legeZurueck(this.t); app.unruhe(1500); } // auch die Fahrbahn kommt zurück in den Schrank
 }
 
 // ---------------------------------------------------------------- Anbindung

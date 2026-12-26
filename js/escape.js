@@ -74,7 +74,7 @@ export const escape = { get laeuft() { return !!E && !E.vorbei; }, get spiel() {
 export let eingabe = 0; for (const n of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(n, () => { eingabe = performance.now(); }, { passive: true, capture: true });
 
 function starte(raum, ausNotaus = null) {
-  if (!escape.kann(raum) || !app.gebaut) return false; if (E) raeumeAuf(); app.tour?.raeumeAuf(); lass(); lehr.beendeAnsicht(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); app.kondensator?.abbauen(); for (const v of app.aufbauten) v.abbauen(); app.tafelplatz.schliesse?.(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck();
+  if (!escape.kann(raum) || !app.gebaut) return false; if (E) raeumeAuf(); app.tour?.raeumeAuf(); lass(); lehr.beendeAnsicht(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); app.kondensator?.abbauen(); app.impuls?.merke(); for (const v of app.aufbauten) v.abbauen(); app.tafelplatz.schliesse?.(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck();
   const st = app.steuerung, S = saele[raum], R = licht[raum]; if (st.raum !== raum) { const [x, z, g] = RAEUME[raum].start; st.setze(x, z, g); }
   E = { raum, R: RAETSEL[raum], S, t: 0, uhr: 0, stufe: 0, stellung: [0, 0, 0], versuche: 0, tipps: 0, offen: false, hat: false, vorbei: false, notaus: ausNotaus, gemerkt: { lampen: R.lampen.map(l => l.soll), rollo: R.rollo.soll, dauer: R.rollo.dauer, beamer: beamer[raum].an, tafel: null } }; eingabe = performance.now(); if (lehr.siehtAn()) lehr.beendeAnsicht();
   // steht man in einer Tür, erst einmal hinein
@@ -87,7 +87,7 @@ const SPERRE = { text: t => E.hat ? 'Tür aufschließen' : t.id.endsWith('Flur')
 
 // Im Dunkeln: Bühne aufbauen
 async function baueBuehne() {
-  const r = E.raum, z = sp(r), Z = z(BUEHNE.z), st = app.steuerung, flaeche = rechteck(BUEHNE.x, Z, 2.1, 1.5), im = T => T.flaechen.some(k => treffen(umriss(k), flaeche, 0)); E.gemerkt.tafel = merke(r); beschrifte(r, true); const k = kanal;
+  const r = E.raum, z = sp(r), Z = z(BUEHNE.z), st = app.steuerung, flaeche = rechteck(BUEHNE.x, Z, 2.1, 1.5), im = T => T.flaechen.some(k => treffen(umriss(k), flaeche, 0)); E.gemerkt.tafel = merke(r); for (const { B } of E.gemerkt.tafel) if (!B.fest) B.schiebe(B.heim); /* ein Versuch kann die Blätter hochgeschoben haben */ beschrifte(r, true); const k = kanal;
   if (k.steht && (r === 'A316' || (k.raum === r && im(k.T)))) { E.gemerkt.kanal = k.merke(); k.abbauen(true); }
   for (const T of [...moebel]) if (T.raum === r && !T.hub && im(T)) { E.gemerkt.weg = [...(E.gemerkt.weg || []), [T, T.x, T.z, T.w]]; setze(T, T.plan.x, T.plan.z, T.plan.dreh * PI / 180); if (T.raum === r && im(T)) setze(T, 7.6, z(6.6), 0); }
   for (const t of lehr.teile) if (t.raum === r && t.ort?.x !== undefined && treffen(rechteck(t.ort.x, t.ort.z, t.mass.x, t.mass.z, t.ort.g), flaeche, 0) && !t.versuch) lehr.legeZurueck(t);
@@ -159,7 +159,7 @@ function raeumeAuf() {
   if (!E) return; if (!E.vorbei) schliesseAb(); const e = E, g = e.gemerkt, r = e.raum; E = null; for (const l of e.leuchten || []) { l.setze(0); l.g.removeFromParent(); } for (const T of e.staender || []) moebel.splice(moebel.indexOf(T), 1); e.truhe?.removeFromParent(); for (const m of griffe) { const i = app.griffe.indexOf(m); if (i >= 0) app.griffe.splice(i, 1); } griffe.length = 0;
   if (e.v && e.vorrat.draussen) { app.messplatz.schliesse(e.v); if (e.vorrat.versuch) { e.v.timerteil = null; e.v.wegDamit(); } lehr.legeZurueck(e.vorrat); } if (e.tisch && g.tisch) setze(e.tisch, ...g.tisch);
   if (e.fertig) { if (r === 'A316' && kanal.steht) kanal.abbauen(true); kanal.stelleHer(g.kanal); }
-  for (const [T, x, z, w] of g.weg || []) setze(T, x, z, w); if (g.tafel) stelleHer(g.tafel); if (g.beamer) beamer[r].an = true; strahler[r].spPlatteY.value = -1; app.beiHand(); app.unruhe(800);
+  for (const [T, x, z, w] of g.weg || []) setze(T, x, z, w); if (g.tafel) stelleHer(g.tafel); if (g.beamer) beamer[r].an = true; strahler[r].spPlatteY.value = -1; app.beiHand(); app.impuls?.stelleWiederHer(); app.unruhe(800);
 }
 
 // ---------------------------------------------------------------- Einrichten

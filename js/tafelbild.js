@@ -1,25 +1,28 @@
-// Was auf den Tafeln steht. Im normalen Rundgang: Newtonsche Axiome und
-// s = v · t in A314, die Schrödinger-Gleichung in A316. Im Escape-Room stehen
+// Was auf den Tafeln steht. Im normalen Rundgang: Strom, Spannung, U = R · I
+// und Kennlinien in A314, die Schrödinger-Gleichung in A316. Im Escape-Room stehen
 // dort die Hinweise zum Versuch: Flächensatz und c = λ · f. Die geführte Tour
 // schreibt in A316 etwas zum Wellenkanal daneben an: c = λ · f und Überlagerung.
+// Die Tafelbilder zu den einzelnen Versuchen stehen in tafelversuche.js, wann sie erscheinen, in tafelfolge.js.
 import { Anschrieb } from './kreideschrift.js';
 import { tafeln, kreide, STRICH } from './tafel.js';
+import { BLATT, vorne, hinten } from './tafelversuche.js';
 
 const PI = Math.PI, reihe = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const tabelle = (K, x, y, b, h, koepfe, zeilen) => { const n = koepfe.length; for (let i = 0; i <= zeilen; i++) K.linie([[x, y + i * h], [x + b, y + i * h + .003]], 'weiss', { dick: i ? .75 : 1 }); for (let i = 1; i < n; i++) K.linie([[x + b * i / n, y - h * .9], [x + b * i / n + .002, y + zeilen * h]], 'weiss', { dick: .75 }); koepfe.forEach((t, i) => K.text(x + b * (i + .5) / n, y - .03, t, .05, 'weiss', 'm')); };
 const BILDER = {
-  newton(K) {
-    const X = K.text(.1, .16, 'Die Newtonschen Axiome', .095); K.unterstreiche(.09, X + .02, .2);
-    K.text(.1, .43, '1. Trägheit', .066, 'gelb'); K.text(.9, .43, '\\vec{F} = 0  ⇒  \\vec{v} = konstant', .078);
-    K.text(.1, .71, '2. Grundgesetz', .066, 'gelb'); K.rahme(.9, K.text(.9, .71, '\\vec{F} = m · \\vec{a}', .09), .71, .09, 'rot', 1.6, .5);
-    K.text(.1, .99, '3. actio = reactio', .066, 'gelb'); K.text(.98, .99, '\\vec{F}_{12} = –\\vec{F}_{21}', .08);
-    // Wagen mit Kraftpfeil, zwei Kugeln
-    K.linie([[2.0, .7], [2.72, .702]]).linie([[2.1, .655], [2.1, .55], [2.36, .552], [2.36, .655], [2.1, .655]]); for (const x of [2.15, 2.31]) K.linie(reihe(14, t => [x + .024 * Math.cos(t * 6.6), .676 + .024 * Math.sin(t * 6.6)]), 'weiss', { glatt: true }); K.pfeil(2.36, .6, 2.68, .6, 'rot'); K.text(2.49, .56, '\\vec{F}', .055, 'rot'); K.text(2.2, .62, 'm', .05);
-    for (const [x, f] of [[2.24, 'gelb'], [2.52, 'blau']]) K.linie(reihe(18, t => [x + .058 * Math.cos(t * 6.5), .96 + .058 * Math.sin(t * 6.5)]), f, { glatt: true }); K.pfeil(2.17, .96, 1.92, .96, 'gelb').pfeil(2.59, .96, 2.8, .96, 'blau'); K.text(1.93, .91, '\\vec{F}_{12}', .046, 'gelb'); K.text(2.66, .91, '\\vec{F}_{21}', .046, 'blau');
+  ohm(K) { // Strom, Spannung, Widerstand: passt zu Wassermodell und Messung an der Glühlampe
+    const X = K.text(.1, .16, 'Der elektrische Strom', .095); K.unterstreiche(.09, X + .02, .2); K.rahme(.18, K.text(.18, .5, 'U = R · I', .15), .5, .15, 'rot', 1.5, .6);
+    K.text(.1, .74, 'U: Spannung in Volt', .056, 'gelb'); K.text(.1, .88, 'R: Widerstand in Ohm', .056, 'gruen'); K.text(.1, 1.02, 'I: Stromstärke in Ampere', .056, 'blau');
+    // Schaltplan: Quelle, Schalter, Amperemeter, Widerstand, Voltmeter daneben
+    const x0 = 1.3, x1 = 2.12, y0 = .42, y1 = .94, kreis = (x, y, t, f) => { K.linie(reihe(18, u => [x + .062 * Math.cos(u * 6.5), y + .062 * Math.sin(u * 6.5)]), f, { glatt: true }); K.text(x, y + .028, t, .07, f, 'm'); };
+    K.linie([[x0, .615], [x0, y0], [1.52, y0]]).linie([[1.52, y0], [1.625, y0 - .062]]).linie([[1.645, y0], [1.788, y0]]).linie([[1.912, y0], [x1, y0], [x1, .565]]).linie([[x1, .795], [x1, y1], [x0, y1], [x0, .665]]); K.linie([[x0 - .085, .62], [x0 + .085, .622]], 'gelb', { dick: 1.1 }).linie([[x0 - .045, .66], [x0 + .045, .661]], 'gelb', { dick: 1.9 }); K.text(x0 - .12, .6, '+', .055, 'gelb', 'm'); K.text(x0 - .12, .73, '–', .055, 'gelb', 'm');
+    kreis(1.85, y0, 'A', 'blau'); K.linie([[x1 - .045, .565], [x1 + .045, .566], [x1 + .045, .795], [x1 - .045, .794], [x1 - .045, .565]], 'gruen', { dick: 1.2 }); K.text(x1 - .12, .7, 'R', .065, 'gruen', 'm'); K.linie([[x1, .5], [2.36, .5], [2.36, .618]]).linie([[2.36, .742], [2.36, .86], [x1, .86]]); kreis(2.36, .68, 'V', 'gelb'); for (const y of [.5, .86]) K.linie(reihe(6, u => [x1 + .008 * Math.cos(u * 6.5), y + .008 * Math.sin(u * 6.5)]), 'weiss', { dick: 1.6 }); K.pfeil(1.4, .345, 1.6 - .13, .345, 'blau'); K.text(1.36, .33, 'I', .06, 'blau', 'm');
+    K.text(1.3, 1.08, 'A in Reihe,  V parallel', .05, 'gruen');
+    K.text(2.5, .3, 'z. B.', .05); K.text(2.5, .42, '6 V : 0,3 A', .052); K.text(2.5, .54, '= 20 Ω', .06, 'rot');
   },
-  gleichfoermig(K) {
-    const X = K.text(.1, .16, 'Gleichförmige Bewegung', .095); K.unterstreiche(.09, X + .02, .2); K.rahme(.18, K.text(.18, .54, 's = v · t', .15), .54, .15, 'gelb', 1.4, .5); K.text(.18, .92, 'v = \\frac{Δs}{Δt}', .095); K.text(.72, .92, 'Einheit: 1 \\frac{m}{s} = 3,6 \\frac{km}{h}', .062, 'blau');
-    K.achsen(1.95, .98, .8, .8, 't', 's'); K.linie([[1.95, .98], [2.62, .32]], 'gelb', { dick: 1.2 }); K.strichel(2.17, .763, 2.47, .763).strichel(2.47, .763, 2.47, .468); K.text(2.27, .84, 'Δt', .052); K.text(2.5, .64, 'Δs', .052);
+  kennlinie(K) {
+    const X = K.text(.1, .16, 'Kennlinien', .095); K.unterstreiche(.09, X + .02, .2); K.achsen(.24, 1.0, 1.15, .72, 'U', 'I'); K.linie([[.24, 1.0], [1.2, .4]], 'gruen', { dick: 1.2 }); K.linie(reihe(30, t => [.24 + 1.0 * t, 1.0 - .5 * Math.pow(t, .5)]), 'gelb', { glatt: true, dick: 1.2 }); K.text(1.22, .38, 'Widerstand', .052, 'gruen'); K.text(1.27, .57, 'Glühlampe', .052, 'gelb');
+    K.text(1.75, .4, 'R = \\frac{U}{I}', .1); K.text(1.75, .72, 'Gerade: R bleibt gleich', .054, 'gruen'); K.text(1.75, .88, 'Lampe: heißer Draht, R steigt', .054, 'gelb');
   },
   flaechensatz(K) {
     const X = K.text(.1, .14, 'Beschleunigte Bewegung: der Flächensatz', .08); K.unterstreiche(.09, X + .02, .18);
@@ -74,18 +77,27 @@ function maleStrich(B, s, von = 0, bis = s.p.length - 1) { const g = B.stift, k 
 let laufend = [];
 // Schreibt ein Tafelbild. Mit dauer (Sekunden) entsteht es Strich für Strich wie von Geisterhand
 export function schreibe(B, name, dauer = 0) {
-  brichAb(B); B.stift; B.wische(); B.beschrieben = true; const K = new Anschrieb(); BILDER[name](K, ...B.flaeche); if (!dauer) { for (const s of K.s) maleStrich(B, s); B.tex.needsUpdate = true; return; }
-  laufend.push({ B, s: K.s, i: 0, j: 0, tempo: K.s.reduce((n, s) => n + s.p.length + 2, 0) / dauer, rest: 0 });
+  const K = new Anschrieb(); BILDER[name](K, ...B.flaeche); bringeAn(B, K.s, dauer);
 }
+function bringeAn(B, striche, dauer) {
+  brichAb(B); B.stift; B.wische(); B.beschrieben = true; B.hand = false; if (!dauer) { for (const s of striche) maleStrich(B, s); B.tex.needsUpdate = true; return; }
+  laufend.push({ B, s: striche, i: 0, j: 0, tempo: striche.reduce((n, s) => n + s.p.length + 2, 0) / dauer, rest: 0 });
+}
+// Tafelbild zu einem Versuch, passend vergrößert. A313 hat nur ein Blatt; in A314 rutscht das vordere hoch, damit beide zu sehen sind
+export function schreibeVersuch(raum, id, titel, frage, { dauer = 0, schieben = true } = {}) {
+  blaetter(raum).forEach((B, i) => { const K = new Anschrieb(), [b, h] = B.flaeche, k = Math.min(b / BLATT[0], h / BLATT[1]), u = (b - BLATT[0] * k) / 2, v = (h - BLATT[1] * k) / 2; (i ? hinten : vorne)(K, id, titel, frage); for (const s of K.s) { s.p = s.p.map(([x, y]) => [u + x * k, v + y * k]); s.dick *= k; } bringeAn(B, K.s, dauer); });
+  const [V, H] = blaetter(raum); if (H && schieben && Math.abs(V.ziel - H.ziel) < V.h) { V.schiebe(9); H.schiebe(V.ziel - H.h - .04); }
+}
+export function schreibeNormal(raum) { if (NORMAL[raum]) beschrifte(raum); else for (const B of blaetter(raum)) { brichAb(B); B.stift; B.wische(); B.hand = false; } }
 const brichAb = B => { laufend = laufend.filter(l => l.B !== B); };
 export function kreideSchritt(dt) {
   if (!laufend.length) return false; for (const l of laufend) { l.rest += l.tempo * dt; while (l.rest >= 1 && l.i < l.s.length) { const s = l.s[l.i], n = Math.min(s.p.length - 1 - l.j, Math.floor(l.rest)); if (n > 0) maleStrich(l.B, s, l.j, l.j + n); l.j += Math.max(0, n); l.rest -= Math.max(1, n); if (l.j >= s.p.length - 1) { l.i++; l.j = 0; l.rest -= 2; } } l.B.tex.needsUpdate = true; } laufend = laufend.filter(l => l.i < l.s.length); return true;
 }
 const blaetter = raum => tafeln.find(t => t.raum === raum).blaetter; // [vorderes, hinteres]
-const NORMAL = { A314: ['newton', 'gleichfoermig'], A316: ['schroedinger', 'kasten'] }, ESCAPE = { A314: ['flaechensatz', 'auftrag314'], A316: ['welle', 'auftrag316'] }, TOUR = { A316: ['welle', 'ueberlagerung'] };
+const NORMAL = { A314: ['ohm', 'kennlinie'], A316: ['schroedinger', 'kasten'] }, ESCAPE = { A314: ['flaechensatz', 'auftrag314'], A316: ['welle', 'auftrag316'] }, TOUR = { A316: ['welle', 'ueberlagerung'] };
 export const beschrifte = (raum, escape = false, dauer = 0) => schreibeSatz((escape ? ESCAPE : NORMAL)[raum], raum, dauer), beschrifteTour = (raum, dauer = 0) => schreibeSatz(TOUR[raum], raum, dauer);
 const schreibeSatz = (namen, raum, dauer) => blaetter(raum).forEach((B, i) => schreibe(B, namen[i], dauer));
 export function baueTafelbilder() { for (const n in NORMAL) beschrifte(n); }
 // Tafelanschrieb und Stellung der Blätter merken und später wiederherstellen
-export function merke(raum) { return blaetter(raum).map(B => { brichAb(B); B.stift; const c = document.createElement('canvas'); c.width = B.g2.canvas.width; c.height = B.g2.canvas.height; c.getContext('2d').drawImage(B.g2.canvas, 0, 0); return { B, c, beschrieben: B.beschrieben, y: B.ziel }; }); }
-export function stelleHer(l) { for (const { B, c, beschrieben, y } of l) { brichAb(B); B.stift; B.g2.globalAlpha = 1; B.g2.drawImage(c, 0, 0); B.beschrieben = beschrieben; B.tex.needsUpdate = true; B.schiebe(y); } }
+export function merke(raum) { return blaetter(raum).map(B => { brichAb(B); B.stift; const c = document.createElement('canvas'); c.width = B.g2.canvas.width; c.height = B.g2.canvas.height; c.getContext('2d').drawImage(B.g2.canvas, 0, 0); return { B, c, beschrieben: B.beschrieben, hand: B.hand, y: B.ziel }; }); }
+export function stelleHer(l) { for (const { B, c, beschrieben, hand, y } of l) { brichAb(B); B.stift; B.g2.globalAlpha = 1; B.g2.drawImage(c, 0, 0); B.beschrieben = beschrieben; B.hand = hand; B.tex.needsUpdate = true; B.schiebe(y); } }

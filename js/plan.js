@@ -74,6 +74,9 @@ export const BLINDTUEREN = [
   { x: 13.6, z: 21.7, blick: 'N', art: 'grau', schild: 'WC' }, { x: 15.4, z: 21.7, blick: 'N', art: 'grau', schild: 'WC' }, { x: 14.2, z: 19.9, blick: 'S', art: 'grau' },
 ];
 
+// Die schmalen Felder der Raumfenster sind Drehkippflügel (fensterfluegel.js), die breiten stehen fest
+export const istFluegel = (o, i) => /^F31/.test(o.id) && o.teile[i] < Math.min(...o.teile) + .07;
+
 // ---------------------------------------------------------------- Schränke
 // blick: Himmelsrichtung, in die die Schranktüren zeigen. (x, z) ist die von
 // vorn gesehen LINKE vordere Ecke, y die Unterkante. id verweist auf
@@ -131,13 +134,14 @@ function saal(raum, sp) {
   m.push(M('deckensystem', raum, 4.25, sp(5), { spiegel: d ? -1 : 1 }));
   return m;
 }
+export const FENSTERTISCH = ['A313', 15.02, 2.2];
 export const MOEBEL = [
   ...saal('A314', z => z), ...saal('A316', z => SPIEGEL - z),
   // A315
   M('arbeitsplatte', 'A315', .4, 12.25, { b: 4.6, t: .72, dreh: 90 }), // reicht von Wand zu Wand
   M('drehstuhl', 'A315', 1.3, 11.55, { dreh: 70 }), M('drehstuhl', 'A315', 1.4, 13.2, { dreh: 110 }),
   M('schreibtisch', 'A315', 2.45, 13.4, { b: 1.7, t: .8, dreh: 90 }),
-  M('rolltisch', 'A315', 3.8, 12.6, { b: 1.3, t: .65, dreh: 88 }),
+  M('rolltisch', 'A315', 3.8, 12.3, { b: 1.3, t: .65, dreh: 88 }),
   M('rolltisch', 'A315', 4.95, 12.45, { b: 1.3, t: .75, dreh: 90, belegt: 'drehteller' }),
   M('rolltisch', 'A315', 5.42, 13.74, { b: 1.5, t: .7 }),
   M('rolltisch', 'A315', 2.65, 12.17, { b: 1.25, t: .75, dreh: 180, belegt: 'kisten' }), M('papierkorb', 'A315', 1.72, 12.2), M('koffer', 'A315', 6.4, 14.27, { b: .5, t: .38 }),
@@ -148,16 +152,17 @@ export const MOEBEL = [
   M('kabelleiste', 'A315', 8.5, 10.615, { b: 1.23, dreh: -90 }), M('verbandkasten', 'A315', 8.5, 13.07, { dreh: -90 }), M('kehrblech', 'A315', 8.36, 11.36, { dreh: -90 }),
   // A313
   ...[2.45, 5.6].flatMap(z => [
-    M('medienzelle', 'A313', 12.32, z, { b: 1.8, t: .34, dreh: 90, belegt: z > 4 ? 'folie' : '' }),
+    M('medienzelle', 'A313', 12.32, z, { b: 1.8, t: .34, dreh: 90 }),
     M('labortisch', 'A313', 11.73, z, { b: 1.8, t: .8, dreh: 90 }), M('labortisch', 'A313', 10.93, z, { b: 1.8, t: .8, dreh: 90 }),
     M('rolltisch', 'A313', 12.9, z, { b: 1.6, t: .75, dreh: 90, belegt: z > 4 ? 'vakuum' : 'netzteil' }),
   ]),
-  M('rolltisch', 'A313', 11.15, 3.72, { b: 1.5, t: .7 }), M('rolltisch', 'A313', 13.25, 3.66, { b: 1.2, t: .7 }),
-  ...[[10.95, 1.3, 0], [11.6, 1.27, 12], [11.0, 6.85, 180], [11.7, 6.88, 168], [14.3, 1.35, -50]].map(([x, z, d]) => M('drehstuhlHolz', 'A313', x, z, { dreh: d, stern: 'schwarz' })),
+  M('rolltisch', ...FENSTERTISCH, { b: 1.6, t: .75, dreh: 90 }),
+  ...[[10.95, 1.3, 0], [11.6, 1.27, 12], [11.0, 6.85, 180], [11.7, 6.88, 168]].map(([x, z, d]) => M('drehstuhlHolz', 'A313', x, z, { dreh: d, stern: 'schwarz' })),
   M('tafel', 'A313', 11.7, 7.75, { b: 2.8, h: 1.1, t: .1, hoch: 1.65 }), M('kabelwand', 'A313', 11.7, 7.75, { b: 2.8, t: .12 }),
+  M('leiter', 'A313', 9.02, 7.08, { dreh: -90 }),
   M('waschbecken', 'A313', 8.75, 7.38, { dreh: 90 }),
   M('holzplatte', 'A313', 9.55, .1), M('gaerballon', 'A313', 10.42, .34), M('loescher', 'A313', 15.55, 6.6, { dreh: -90 }),
-  M('kabelstaender', 'A313', 9.55, 7.28, { farbe: 'blaugelb' }),
+  M('kabelstaender', 'A313', 9.51, 7.15, { dreh: 32, farbe: 'blaugelb' }),
   M('aufschrank313', 'A313', 13.2, .28), M('aufschrank314', 'A314', 5.4, .28),
   // Flur und Treppenhaus
   M('runderTisch', 'TREPPE', 17.7, 9.75), ...[8, -11, 3, 13, -6, -2].map((d, i) => { const w = i * Math.PI / 3 + .3; return M('stuhlRund', 'TREPPE', 17.7 + Math.sin(w) * .82, 9.75 + Math.cos(w) * .82, { dreh: w * 180 / Math.PI + 180 + d, farbe: i % 2 ? 'schaleGruen' : 'schale' }); }),
@@ -171,7 +176,7 @@ export const MOEBEL = [
 // und rechts getrennt; die Seiten zählen wie vom Pult aus mit Blick zur Klasse.
 export const TERMINALS = ['A314', 'A316'].flatMap(raum => {
   const k = raum === 'A314' ? 1 : -1, sp = z => k > 0 ? z : SPIEGEL - z, t = (x, z, gruppe, lehrer = false) => ({ raum, x, z: sp(z), vorn: lehrer ? k : -k, gruppe, lehrer });
-  return [t(2.15, 7.62, 'Lehrer', true), ...[6.32, 5.02, 3.72].map(z => t(2.15, z, 'Fensterseite')), ...[6.1, 4.9, 3.7, 2.5].map(z => t(6.35, z, 'Türseite'))];
+  return [t(2.15, 7.62, 'Lehrer', true), ...[6.32, 5.02, 3.72, ...(raum === 'A316' ? [2.42] : [])].map(z => t(2.15, z, 'Fensterseite')), ...[6.1, 4.9, 3.7, 2.5].map(z => t(6.35, z, 'Türseite'))];
 });
 
 export const TERMINALSEITEN = { A314: { links: 'Fensterseite', rechts: 'Türseite' }, A316: { links: 'Türseite', rechts: 'Fensterseite' } };
@@ -182,8 +187,8 @@ export const TERMINALSEITEN = { A314: { links: 'Fensterseite', rechts: 'Türseit
 const pl = (raum, x, z, l, kanal, quer = false) => ({ art: 'pendel', raum, x, z, l, quer, y: 2.72, kanal });
 const rl = (raum, x, z) => ({ art: 'rund', raum, x, z, y: 2.98, kanal: 0 });
 export const LEUCHTEN = [
-  pl('A314', 1.0, 4.6, 6.6, 2), pl('A314', 4.05, 4.6, 6.6, 3), pl('A314', 7.6, 4.6, 6.6, 4), pl('A314', 4.2, 8.75, 2.6, 5, true),
-  pl('A316', 1.0, 19.9, 6.6, 2), pl('A316', 4.05, 19.9, 6.6, 3), pl('A316', 7.6, 19.9, 6.6, 4), pl('A316', 4.2, 15.75, 2.6, 5, true),
+  pl('A314', 1.0, 4.6, 6.6, 2), pl('A314', 4.4, 4.6, 6.6, 3), pl('A314', 7.6, 4.6, 6.6, 4), pl('A314', 4.2, 8.75, 2.6, 5, true),
+  pl('A316', 1.0, 19.9, 6.6, 2), pl('A316', 4.4, 19.9, 6.6, 3), pl('A316', 7.6, 19.9, 6.6, 4), pl('A316', 4.2, 15.75, 2.6, 5, true),
   pl('A315', 6.05, 12.28, 3.2, 1), pl('A315', 2.3, 12.28, 3.2, 2),
   pl('A313', 14.2, 3.9, 5.6, 2), pl('A313', 10.6, 3.9, 5.6, 3),
   rl('FLUR', 10.4, 9.7), rl('FLUR', 13.7, 9.7), rl('FLUR', 10.4, 12.6), rl('FLUR', 13.7, 13.0), rl('FLUR', 10.4, 15.4),
@@ -217,7 +222,7 @@ export const schrankMass = s => ({
 // Was sich verschieben oder verstellen lässt, fehlt in koerper() und feinteile()
 // und wirft deshalb keinen vorberechneten Schatten: js/beweglich.js legt einen
 // mitwandernden darunter.
-export const BEWEGLICH = new Set(['tisch', 'stuhl', 'stuhlRund', 'drehstuhl', 'drehstuhlHolz', 'labortisch', 'schreibtisch', 'runderTisch', 'pult', 'rolltisch', 'projektorwagen']);
+export const BEWEGLICH = new Set(['garderobe', 'tisch', 'stuhl', 'stuhlRund', 'drehstuhl', 'drehstuhlHolz', 'labortisch', 'schreibtisch', 'runderTisch', 'pult', 'rolltisch', 'projektorwagen']);
 const GEDREHT = m => Math.round(Math.abs(m.dreh) / 90) % 2 === 1;
 export function koerper() {
   const k = [], q = (raum, x, z, b, t, y0, y1, r, frei) => k.push({ raum, x0: x - b / 2, x1: x + b / 2, y0, y1, z0: z - t / 2, z1: z + t / 2, r, frei });
@@ -235,14 +240,13 @@ export function koerper() {
       case 'medien': { const v = m.dreh ? 1 : -1; q(m.raum, m.x, m.z + v * .3, b, .6, .72, .92, .7); q(m.raum, m.x - (b / 2 + .2), m.z + v * .27, .32, .32, .01, .56, .15); break; }
       case 'regal': q(m.raum, m.x, m.z, b, t, 0, 2.08, .4); k.at(-1).hohl = true; break;   // offen: Licht fällt hinein
       case 'koffer': q(m.raum, m.x, m.z, b, t, .02, .36, .05); break;
-      case 'garderobe': q(m.raum, m.x, m.z, .3, 1.1, 1.72, 1.76, .5); break;
       case 'abfall': q(m.raum, m.x, m.z, .4, .4, 0, .8, .3); break;
       case 'holzplatte': q(m.raum, m.x, m.z, .95, .16, 0, 1.75, .3); break;
       case 'gaerballon': q(m.raum, m.x, m.z, .52, .48, .44, .46, .4); q(m.raum, m.x, m.z, .58, .52, .78, .8, .4); break;
       case 'stangen': q(m.raum, m.x - .09, m.z, .16, m.b, 0, 1.2, .25); break;
       case 'waschbecken': q(m.raum, m.x + (m.dreh ? .22 : 0), m.z + (m.dreh ? 0 : .22), .42, .42, .78, .92, .8); break;
       case 'kabelstaender': q(m.raum, m.x, m.z, .32, .32, .9, 1.5, .2); break;
-      case 'leiter': q(m.raum, m.x, m.z, .12, .5, 0, 2.6, .5); break;
+      case 'leiter': q(m.raum, m.x, m.z, m.dreh ? .5 : .12, m.dreh ? .12 : .5, 0, 2.6, .5); break;
       case 'deckensystem': for (const x of [2.05, 6.35]) q(m.raum, x, m.z, .16, 7.4, 2.42, 2.56, .5, true); break;
     }
   }
@@ -258,8 +262,7 @@ export function feinteile() {
     const q = (dx, dz, bx, bz, y0, y1, r = .15) => { const x = m.x + c * dx + s * dz, z = m.z - s * dx + c * dz, X = c ? bx : bz, Z = c ? bz : bx; k.push({ raum: m.raum, x0: x - X / 2, x1: x + X / 2, z0: z - Z / 2, z1: z + Z / 2, y0, y1, r }); };
     const beide = f => { f(-1); f(1); };
     switch (m.art) {
-      case 'arbeitsplatte': for (const x of [-b / 2 + .04, -.8, .8, b / 2 - .04]) q(x, 0, .03, t - .06, 0, .72, .7); for (const x of [b / 2 - .3, .4]) q(x, 0, .42, .55, .08, .68, .7); break;
-      case 'garderobe': beide(v => q(v * (b / 2 - .05), 0, .035, .42, 0, .05, .5)); break;
+      case 'arbeitsplatte': for (const x of [1.64, -2.02]) q(x, .012, .42, .56, .06, .665, .7); break; // Rollcontainer
       case 'regal': beide(v => q(v * (b / 2 - .011), 0, .022, t, 0, 2.08, .7)); q(0, t / 2 - .005, b, .012, 0, 2.08, .7); for (const y of [.06, .42, .78, 1.13, 1.48]) q(0, 0, b - .04, t - .02, y - .011, y + .011, .7); for (const [y, h] of [[.42, .24], [.78, .25], [1.13, .3]]) q(0, .05, b - .1, .2, y + .01, y + h, .3); break;
       case 'deckensystem': for (const z of [2.9, -3.3]) q(0, z * (m.spiegel || 1), 6.9, .15, 2.43, 2.56, .5); break;
     }

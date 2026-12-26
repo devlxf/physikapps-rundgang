@@ -9,6 +9,7 @@ import { nimmSondeAuf } from './sonden.js';
 
 const T_LAMELLEN = 9, T_ROLLO = 7, T_LAMPE = .18;          // Sekunden für den ganzen Weg
 export const raeume = {}, beiLicht = [];                   // beiLicht: wer Fotos nachbelichten muss
+export const hinweis = { zeige() {} };                     // Meldung an den Benutzer, trägt fensterfluegel.js ein
 const treppe = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 
 // ---------------------------------------------------------------- Antriebe
@@ -17,7 +18,7 @@ export class Antrieb {
   constructor(name, dauer) { Object.assign(this, { name, dauer, ist: 0, soll: 0, letztes: 0 }); }
   get laeuft() { return this.ist !== this.soll; }
   druecke() { if (this.laeuft) this.soll = this.ist; else { this.letztes = this.ist <= 0 ? 1 : this.ist >= 1 ? 0 : 1 - this.letztes; this.soll = this.letztes; } }
-  schritt(dt) { if (!this.laeuft) return false; const d = this.soll - this.ist, T = this.eile || this.dauer; this.ist = Math.abs(d) <= dt / T ? this.soll : this.ist + Math.sign(d) * dt / T; if (!this.laeuft) this.eile = 0; this.stelle?.(); return true; } // eile: Dauer für diese eine Fahrt (Zeitraffer in der Tour)
+  schritt(dt) { if (!this.laeuft || this.wartet?.()) return false; const d = this.soll - this.ist, T = this.eile || this.dauer; this.ist = Math.abs(d) <= dt / T ? this.soll : this.ist + Math.sign(d) * dt / T; if (!this.laeuft) this.eile = 0; this.stelle?.(); return true; } // eile: Dauer für diese eine Fahrt (Zeitraffer in der Tour)
   text() { return this.name + (this.laeuft ? ' anhalten' : (this.ist <= 0 ? 1 : this.ist >= 1 ? 0 : 1 - this.letztes) ? ' herunterfahren' : ' hochfahren'); }
 }
 class Lampe {
@@ -52,19 +53,19 @@ function rollo(o, raum, ziel) { // schwarze Führungsschienen wie auf Foto 12153
 const SAAL = [[{ l: ['Tafel', 'Fenster'] }, { l: ['Mitte', 'Tür'] }, { d: 1 }], [{ j: 'vorne' }, { j: 'hinten' }, { r: 1 }]];
 const TAFELN = [
   { raum: 'A316', wand: 'N', u: 7.04, y: 1.08, felder: SAAL }, { raum: 'A314', wand: 'S', u: 7.04, y: 1.08, felder: SAAL },
-  { raum: 'A315', wand: 'S', u: 7.1, y: 1.08, felder: [[{ l: ['vorne', 'hinten'] }, { j: '' }, { r: 1 }, { d: 1 }]] },
+  { raum: 'A315', wand: 'S', u: 7.152, y: 1.08, felder: [[{ l: ['vorne', 'hinten'] }, { j: '' }, { r: 1 }, { d: 1 }]] },
   { raum: 'A315', wand: 'O', u: 11.565, y: 1.06, felder: [[{ l: ['vorne', 'hinten'] }, { j: '' }, { r: 1 }, { d: 1 }]] },
   { raum: 'A313', wand: 'S', u: 13.5, y: .92, felder: [[{ l: ['vorne', 'hinten'] }, { a: ['vorne', 'hinten'] }, { j: 'vorne' }, { j: 'hinten' }, { d: 1 }]] },
   { raum: 'A314', wand: 'O', u: 9.44, y: 1.1, felder: [[{ a: ['Fenster', 'Mitte', 'Tür'] }, { l: ['Tafel'] }]] }, { raum: 'A316', wand: 'O', u: 21.35, y: 1.1, felder: [[{ a: ['Fenster', 'Mitte', 'Tür'] }, { l: ['Tafel'] }]] },
 ];
 const F = .071;
 function male(g, x, y, w, f) { // ein Feld, 160 × 160 Bildpunkte
-  g.fillStyle = '#f1f0eb'; g.fillRect(x, y, w, w); g.strokeStyle = 'rgba(60,62,66,.55)'; g.lineWidth = 2.5; g.strokeRect(x + 3, y + 3, w - 6, w - 6); g.fillStyle = '#54585c'; g.textAlign = 'center'; g.font = '600 21px system-ui, Arial, sans-serif'; const m = x + w / 2;
+  g.fillStyle = '#f1f0eb'; g.fillRect(x, y, w, w); g.strokeStyle = 'rgba(60,62,66,.55)'; g.lineWidth = 2.5; g.strokeRect(x + 3, y + 3, w - 6, w - 6); g.fillStyle = '#54585c'; g.textAlign = 'center'; g.font = '600 21px Arial, Helvetica, sans-serif'; const m = x + w / 2;
   const birne = (cx, cy) => { g.lineWidth = 2.5; g.strokeStyle = '#54585c'; g.beginPath(); g.arc(cx, cy, 10, 0, 7); g.moveTo(cx - 7, cy - 7); g.lineTo(cx + 7, cy + 7); g.moveTo(cx + 7, cy - 7); g.lineTo(cx - 7, cy + 7); g.stroke(); };
-  if (f.l) { const n = f.l.length; if (n > 1) { g.beginPath(); g.moveTo(m, y + 4); g.lineTo(m, y + w - 4); g.stroke(); } f.l.forEach((t, i) => { const c = x + w * (2 * i + 1) / (2 * n); birne(c, y + 62); g.font = `600 ${n > 1 ? 17 : 21}px system-ui, Arial, sans-serif`; g.fillText(t, c, y + 118); }); }
+  if (f.l) { const n = f.l.length; if (n > 1) { g.beginPath(); g.moveTo(m, y + 4); g.lineTo(m, y + w - 4); g.stroke(); } f.l.forEach((t, i) => { const c = x + w * (2 * i + 1) / (2 * n); birne(c, y + 62); g.font = `600 ${n > 1 ? 17 : 21}px Arial, Helvetica, sans-serif`; g.fillText(t, c, y + 118); }); }
   else if (f.a) { for (const d of [-26, 0, 26]) birne(m + d, y + 62); g.fillText('alle', m, y + 118); }
   else if (f.d) { g.fillStyle = '#e3e2dc'; g.beginPath(); g.arc(m, y + w / 2, 56, 0, 7); g.fill(); g.strokeStyle = 'rgba(60,62,66,.5)'; g.stroke(); g.fillStyle = '#25272a'; for (const d of [-24, 24]) { g.beginPath(); g.arc(m + d, y + w / 2, 7, 0, 7); g.fill(); } g.fillStyle = '#9b9b96'; for (const d of [-50, 36]) g.fillRect(m - 7, y + w / 2 + d, 14, 14); }
-  else { g.beginPath(); for (const [c, v] of [[y + 34, -1], [y + 74, 1]]) { g.moveTo(m, c + v * 12); g.lineTo(m - 13, c - v * 8); g.lineTo(m + 13, c - v * 8); } g.fill(); g.font = '600 20px system-ui, Arial, sans-serif'; g.fillText(f.r ? 'Rollo' : 'Lamellen', m, y + 114); if (f.j) g.fillText(f.j, m, y + 137); }
+  else { g.beginPath(); for (const [c, v] of [[y + 34, -1], [y + 74, 1]]) { g.moveTo(m, c + v * 12); g.lineTo(m - 13, c - v * 8); g.lineTo(m + 13, c - v * 8); } g.fill(); g.font = '600 20px Arial, Helvetica, sans-serif'; g.fillText(f.r ? 'Rollo' : 'Lamellen', m, y + 114); if (f.j) g.fillText(f.j, m, y + 137); }
 }
 function schalttafel(t, welt) {
   const r = RAEUME[t.raum], quer = t.wand === 'O' || t.wand === 'W', R = raeume[t.raum], g = new THREE.Group(), n = t.felder.length, h = Math.max(...t.felder.map(s => s.length)), B = n * F + (n - 1) * .012 + .012, H = h * F + .012;
@@ -76,7 +77,7 @@ function schalttafel(t, welt) {
     spalte.forEach((f, k) => {
       const y = oben - (k + .5) * F, licht = (namen, X, b) => { const l = namen.map(n => R.lampen.find(l => l.name === n)); s.kasten('glimm', .013, .0036, .001, X, y + .028, .0122); griff(X, y, b, F, { text: () => (namen.length > 1 ? 'alle Lampen' : 'Licht ' + namen[0]) + (l.some(l => l.soll) ? ' ausschalten' : ' einschalten'), tun: () => { const an = l.some(l => l.soll) ? 0 : 1; for (const q of l) q.soll = an; } }); };
       if (f.l) f.l.forEach((q, j) => licht([q], x + F * ((j + .5) / f.l.length - .5), F / f.l.length)); else if (f.a) licht(f.a, x, F);
-      else if (!f.d) { const a = f.r ? R.rollo : R.lamellen.find(l => l.ort === f.j); griff(x, y, F, F, { text: () => a.text(), tun: () => a.druecke() }); }
+      else if (!f.d) { const a = f.r ? R.rollo : R.lamellen.find(l => l.ort === f.j); griff(x, y, F, F, { text: () => a.sperre?.() ? a.name + ' gesperrt: Ein Fenster ist offen' : a.text(), tun: () => { const g = a.sperre?.(); if (g) hinweis.zeige(g); else a.druecke(); } }); }
     });
   });
   s.fertig(g);
@@ -97,8 +98,8 @@ export function baueLicht(welt) {
 const fenster = (a, R) => (1 - treppe(a.ist, 0, .88) * (.45 + .45 * treppe(a.ist, .88, 1))) * (1 - (R.rollo?.ist || 0));
 // Abdunkeln: Lampen aus, Lamellen und Rollos zu. eile: Sekunden im Zeitraffer. Zurück kommt eine Funktion, die alles wieder so stellt wie vorher
 export function verdunkle(raum, eile = 0) {
-  const R = raeume[raum]; if (!R) return () => {}; const A = [...R.lamellen, R.rollo].filter(Boolean), lampen = R.lampen.map(l => l.soll), antriebe = A.map(a => a.soll); for (const l of R.lampen) l.soll = 0; for (const a of A) { a.soll = a.letztes = 1; a.eile = eile; }
-  return (eile = 0) => { R.lampen.forEach((l, i) => { l.soll = lampen[i]; }); A.forEach((a, i) => { a.soll = a.letztes = antriebe[i]; a.eile = eile; }); };
+  const R = raeume[raum]; if (!R) return () => {}; const A = [...R.lamellen, R.rollo].filter(Boolean), lampen = R.lampen.map(l => l.soll), antriebe = A.map(a => a.soll); const fluegel = (R.fluegel || []).map(f => f.soll); for (const f of R.fluegel || []) f.soll = 0; for (const l of R.lampen) l.soll = 0; for (const a of A) { a.soll = a.letztes = 1; a.eile = eile; }
+  return (eile = 0) => { R.lampen.forEach((l, i) => { l.soll = lampen[i]; }); A.forEach((a, i) => { a.soll = a.letztes = antriebe[i]; a.eile = eile; }); (R.fluegel || []).forEach((f, i) => { f.soll = fluegel[i]; }); };
 }
 export const dunkelheit = raum => { const R = raeume[raum]; if (!R) return 0; return 1 - Math.min(1, lichtwerte(raum).reduce((a, b) => a + b, 0) / (R.lampen.length + R.lamellen.length || 1) * 1.15); }; // 0 hell, 1 dunkel
 export function lichtwerte(n) { const R = raeume[n], w = new Array(KANALZAHL).fill(0); for (const l of R.lampen) w[l.kanal] = l.ist; for (const a of R.lamellen) w[a.kanal] = fenster(a, R); return w; }

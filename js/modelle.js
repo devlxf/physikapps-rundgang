@@ -8,7 +8,7 @@ import { Sammler } from './bau.js';
 import { NACHBAUTEN } from './nachbau.js';
 
 const PI = Math.PI, GRAD = PI / 180;
-const schrift = (g, t, x, y, px, f = '#fff', dick = 600, wo = 'center') => { g.fillStyle = f; g.font = `${dick} ${px}px system-ui, Arial, sans-serif`; g.textAlign = wo; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+const schrift = (g, t, x, y, px, f = '#fff', dick = 600, wo = 'center') => { g.fillStyle = f; g.font = `${dick} ${px}px Arial, Helvetica, sans-serif`; g.textAlign = wo; g.textBaseline = 'middle'; g.fillText(t, x, y); };
 // uv = Lage von oben gesehen, damit eine Zeichnung über viele Einzelteile passt
 function vonOben(geo, B, T, x = 0, z = 0) { const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, (p.getX(i) + x) / B + .5, .5 - (p.getZ(i) + z) / T); return g; }
 function abgerundet(b, h, r) { const s = new THREE.Shape(), x = b / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, PI / 2); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, PI / 2, PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, PI, 1.5 * PI); return s; }
@@ -101,20 +101,6 @@ function fadenstrahl(s, stufe) {
   fadenrohr(s, Y); if (stufe === 2) { const R = .04; for (const [m, k] of [['strahl', .0011], ['strahlhof', .0042]]) s.dazu(m, new THREE.TorusGeometry(R, k, 8, 96, 1.96 * PI), ROHR.x + R, Y, 0, 0, 0, PI + .1); }
 }
 
-// ---------------------------------------------------------------- Millikan-Gerät PHYWE 09071.00
-function millikan(s) {
-  for (const w of [0, 120, 240]) { const a = w * GRAD, x = Math.sin(a), z = Math.cos(a); s.dazu('schwarz', ziehe(abgerundet(.125, .024, .008), .03, .004), x * .06, .028, z * .06, 0, a + PI / 2, 0).zyl('schwarz', .017, .018, x * .118, .012, z * .118, { n: 22, r2: .013 }); }
-  s.zyl('schwarz', .024, .04, 0, .036, 0, { n: 28 }).zyl('schwarz', .008, .2, 0, .145, 0, { n: 20 }).zyl('schwarz', .005, .03, .022, .05, .012, { rz: PI / 2, n: 12 });
-  s.kasten('schwarz', .06, .012, .19, .045, .25, -.02).kasten('schwarz', .1, .012, .07, .075, .25, -.06).kasten('schwarz', .034, .05, .03, 0, .235, .045);
-  // Mikroskop: weißer Kopf mit schrägem Okular, Trieb mit zwei schwarzen Knöpfen
-  s.kasten('weiss', .034, .02, .03, 0, .271, .05).zyl('metall', .0045, .09, 0, .27, .05, { rz: PI / 2, n: 14 }); for (const v of [-1, 1]) s.zyl('schwarz', .019, .014, v * .044, .27, .05, { rz: PI / 2, n: 26 });
-  s.kasten('weiss', .03, .075, .022, 0, .31, .046, -.12).dazu('weiss', new THREE.SphereGeometry(.031, 28, 20), 0, .355, .045).kasten('weiss', .046, .052, .046, 0, .372, .056, .62).zyl('schwarz', .0135, .095, 0, .408, .108, { rx: .98, n: 26 }).zyl('schwarz', .017, .024, 0, .435, .148, { rx: .98, n: 26 }).zyl('glas', .011, .002, 0, .4417, .1583, { rx: .98, n: 22 }).zyl('schwarz', .013, .05, 0, .335, .005, { rx: PI / 2, n: 22 });
-  // Kondensatorkammer mit Vorkammer, Lampengehäuse, Zerstäuber
-  const x = .045, z = -.045; s.zyl('metall', .028, .012, x, .262, z, { n: 40 }).zyl('schwarz', .025, .02, x, .278, z, { n: 40 }).zyl('glas', .024, .012, x, .294, z, { n: 40 }); for (let i = 0; i < 4; i++) s.zyl('alu', i % 2 ? .024 : .0275, .011, x, .306 + i * .0105, z, { n: 40 }); s.zyl('schwarz', .012, .01, x, .35, z, { n: 24 });
-  s.kasten('schwarz', .07, .085, .06, .118, .302, z - .012).kasten('anthrazit', .074, .004, .064, .118, .346, z - .012); for (const k of [-1, 1]) s.zyl(k < 0 ? 'rot' : 'blau', .005, .006, .118 + k * .012, .29, z - .045, { rx: PI / 2, n: 12 });
-  s.zyl('messing', .004, .03, x + .012, .322, z + .034, { rx: PI / 2, n: 12 }).zyl('glas', .009, .034, x + .012, .335, z + .052, { n: 18 }); s.rohr('orange', [[x + .012, .318, z + .055], [x + .014, .27, z + .068], [x + .008, .2, z + .075], [x + .012, .165, z + .078]], .0045, 10); s.dazu('orange', new THREE.SphereGeometry(.024, 24, 18).scale(1, 1.45, 1), x + .012, .13, z + .079); s.zyl('metall', .004, .012, x + .012, .092, z + .079, { n: 12 });
-}
-
 // ---------------------------------------------------------------- Elektronikkoffer PHYWE „Elektrik-Elektronik“
 // Bestückung nach dem Bestückungsplan: oberer Einsatz und unteres Fach mit 6 × 6 Bausteinen
 const KB = .51, KT = .36, PX = 3200, RM = .0246, TEIL = .0525;
@@ -194,7 +180,6 @@ export const MODELLE = { ...NACHBAUTEN,
   drehwaage: { baue: drehwaage, stufen: ['Bleikugeln abnehmen', 'Bleikugeln auflegen', 'Bleikugeln umschwenken'], schatten: [.35, .35, .35] },
   fadenstrahl: { baue: fadenstrahl, stufen: ['auf das Polster legen', 'in die Helmholtz-Spulen setzen', 'Strahl einschalten'], schatten: [.45, .3, .3] },
   helmholtz: { baue: s => helmholtz(s, HELMHOLTZ.y), schatten: [.3] },
-  millikan: { baue: millikan, schatten: [.35] },
   koffer: { baue: koffer, stufen: ['schließen', 'öffnen', 'Einsatz herausnehmen'] },
 };
 // Baut das Modell als Gruppe, deren Netze nach ihrem Material benannt sind

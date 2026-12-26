@@ -26,6 +26,18 @@ export function begehbar(x, z) {
   return true;
 }
 
+// Nächste Stelle, an der man stehen kann und von der aus man auch wieder wegkommt: Eine Lücke
+// zwischen Tischen, die ringsum zu ist, zählt nicht. null: im Umkreis ist nichts frei
+export function freieStelle(x, z, weit = 3) {
+  const S = .12, n = Math.ceil(weit / S), raum = raumBei(x, z), key = (i, j) => i * 1000 + j, geht = new Map(), ok = (i, j) => { const k = key(i, j); if (!geht.has(k)) { const a = x + i * S, b = z + j * S; geht.set(k, begehbar(a, b) && (!raum || raumBei(a, b) === raum)); } return geht.get(k); };
+  const orte = []; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const d = Math.hypot(i, j) * S; if (d <= weit) orte.push([d, i, j]); } orte.sort((a, b) => a[0] - b[0]); const eng = new Set();
+  for (const [, i, j] of orte) {
+    if (eng.has(key(i, j)) || !ok(i, j)) continue; const da = new Set([key(i, j)]), offen = [[i, j]]; // wie weit kommt man von hier?
+    while (offen.length && da.size < 220) { const [a, b] = offen.pop(); for (const [p, q] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (!da.has(key(p, q)) && ok(p, q)) { da.add(key(p, q)); offen.push([p, q]); } }
+    if (da.size >= 220) return [x + i * S, z + j * S]; for (const k of da) eng.add(k);
+  } return null;
+}
+
 export class Steuerung {
   constructor(flaeche, kamera) {
     Object.assign(this, { flaeche, kamera, x: 0, z: 0, gier: 0, neig: 0, vx: 0, vz: 0, taste: {}, knueppel: null, empf: 1, aktiv: false, halt: false, tippen: null, last: null, weg: 0, geht: 0, auge: AUGE, stufe: 0, gefangen: false, pause: false, ohneFang: !matchMedia('(pointer: fine)').matches || !flaeche.requestPointerLock });
@@ -59,11 +71,13 @@ export class Steuerung {
   setzePause(an) { if (this.ohneFang) an = false; if (this.pause === an) return; this.pause = an; this.taste = {}; this.knueppel = null; this.beiPause?.(an); }
   schau(dx, dy, k) { if (this.halt) return; // halt: es wird gerade ein Lehrmittel angesehen
     this.gier -= dx * k * this.empf; this.neig = klemm(this.neig - dy * k * this.empf, -1.45, 1.45); }
-  setze(x, z, gier = this.gier, neig = 0) { this.last?.lass(); Object.assign(this, { x, z, gier, neig, vx: 0, vz: 0 }); this.schritt(0); }
+  setze(x, z, gier = this.gier, neig = 0) { this.last?.lass(); Object.assign(this, { x, z, gier, neig, vx: 0, vz: 0 }); if (this.aktiv) this.befreie(); this.schritt(0); }
+  // Steht jemand in einem Möbel, etwa weil gerade eins zurück an seinen Platz kam, oder in einer Lücke ohne Ausgang? Dann daneben stellen
+  befreie() { const o = freieStelle(this.x, this.z); if (!o || Math.hypot(o[0] - this.x, o[1] - this.z) < .01) return false; [this.x, this.z] = o; this.vx = this.vz = 0; return true; }
   get raum() { return raumBei(this.x, this.z); }
   schritt(dt) {
     const t = this.aktiv && !this.halt && !this.pause ? this.taste : {}; let v = (t.v || 0) - (t.r || 0), q = (t.e || 0) - (t.l || 0); this.gier += ((t.dl || 0) - (t.dr || 0)) * dt * 1.9; if (this.knueppel && !this.halt) { q += this.knueppel[0]; v -= this.knueppel[1]; }
-    const l = Math.hypot(v, q); if (l > 1) { v /= l; q /= l; } const tempo = this.last ? this.last.tempo : t.lauf ? 4.2 : 2.1, s = Math.sin(this.gier), c = Math.cos(this.gier), zx = (-s * v + c * q) * tempo, zz = (-c * v - s * q) * tempo, k = 1 - Math.exp(-dt * 11);
+    if (v || q) { if (!this.last && (!this.ging || !begehbar(this.x, this.z))) this.befreie(); this.ging = true; } else this.ging = false; const l = Math.hypot(v, q); if (l > 1) { v /= l; q /= l; } const tempo = this.last ? this.last.tempo : t.lauf ? 4.2 : 2.1, s = Math.sin(this.gier), c = Math.cos(this.gier), zx = (-s * v + c * q) * tempo, zz = (-c * v - s * q) * tempo, k = 1 - Math.exp(-dt * 11);
     this.vx += (zx - this.vx) * k; this.vz += (zz - this.vz) * k; const dx = this.vx * dt, dz = this.vz * dt, n = Math.ceil(Math.hypot(dx, dz) / .05); const x0 = this.x, z0 = this.z, last = this.last, frei = (x, z) => !sperren.some(f => f(x, z)), drunter = !frei(x0, z0), geht = (x, z) => begehbar(x, z) && (drunter || frei(x, z)) && (!last || last.passt(x, z)); // last: ein Möbel wird geschoben
     for (let i = 0; i < n; i++) { const a = this.x + dx / n, b = this.z + dz / n; if (geht(a, b)) { this.x = a; this.z = b; } else if (Math.abs(dx) > Math.abs(dz) ? geht(a, this.z) : !geht(this.x, b) && geht(a, this.z)) this.x = a; else if (geht(this.x, b)) this.z = b; else { this.vx *= .5; this.vz *= .5; break; } } last?.folge(dt);
     const g = Math.hypot(this.x - x0, this.z - z0); this.weg += g; this.geht = dt ? this.geht * .9 + .1 * Math.min(1, g / dt / 2) || 0 : 0;

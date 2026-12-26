@@ -55,8 +55,8 @@ export function baueSonnensystem(welt) {
     // Blatt darunter
     if (masse) haengen(welt, RAUM, texturMat(leinwand(420, 594, (g, b, h) => {
       g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, b, h); g.save(); g.translate(300, 28); g.scale(.19, .19); g.fillStyle = '#15171c'; g.fillRect(0, 0, 512, 380); g.translate(0, -66); ring ? saturn(g, 256, 100, farben) : scheibe(g, 256, 150, farben, 4); g.restore();
-      g.fillStyle = '#1b1d20'; g.font = '700 46px system-ui, sans-serif'; g.fillText(name, 30, 78); g.font = '20px system-ui, sans-serif';
-      [['Abstand zur Sonne', ae.toLocaleString('de') + ' AE'], ['Durchmesser', km.toLocaleString('de') + ' km'], ['Masse', masse], ['Umlaufzeit', jahr]].forEach(([a, w], i) => { g.fillStyle = '#666'; g.fillText(a, 30, 160 + i * 74); g.fillStyle = '#1b1d20'; g.font = '600 26px system-ui, sans-serif'; g.fillText(w, 30, 190 + i * 74); g.font = '20px system-ui, sans-serif'; });
+      g.fillStyle = '#1b1d20'; g.font = '700 46px Arial, Helvetica, sans-serif'; g.fillText(name, 30, 78); g.font = '20px Arial, Helvetica, sans-serif';
+      [['Abstand zur Sonne', ae.toLocaleString('de') + ' AE'], ['Durchmesser', km.toLocaleString('de') + ' km'], ['Masse', masse], ['Umlaufzeit', jahr]].forEach(([a, w], i) => { g.fillStyle = '#666'; g.fillText(a, 30, 160 + i * 74); g.fillStyle = '#1b1d20'; g.font = '600 26px Arial, Helvetica, sans-serif'; g.fillText(w, 30, 190 + i * 74); g.font = '20px Arial, Helvetica, sans-serif'; });
       g.fillStyle = '#444'; let zeile = '', y = 482; for (const w of satz.split(' ')) { if (g.measureText(zeile + w).width > 350) { g.fillText(zeile, 30, y); zeile = ''; y += 27; } zeile += w + ' '; } g.fillText(zeile, 30, y);
     }), RAUM), name === 'Neptun' ? 9.47 : z, 1.65, 'O', WAND, .21, .297, .002);
   }

@@ -2,7 +2,7 @@
 // und Treppe. Was draußen liegt, steht in draussen.js.
 import * as THREE from 'three';
 import { mergeGeometries } from './../vendor/BufferGeometryUtils.js';
-import { RAEUME, OEFFNUNGEN, BLINDTUEREN, TREPPENLOCH, OBERLICHT, LEUCHTEN, NISCHEN, loecher } from './plan.js';
+import { RAEUME, OEFFNUNGEN, BLINDTUEREN, TREPPENLOCH, OBERLICHT, LEUCHTEN, NISCHEN, loecher, istFluegel } from './plan.js';
 import { baueSonnensystem } from './planeten.js';
 import { flaeche, kachel, mat, bildmat, leinwand, texturMat, lichtlage } from './material.js';
 
@@ -133,15 +133,15 @@ function fenster(o, welt) {
   o.teile.forEach((a, i) => {
     const b = a * L, m = u + b / 2, fl = o.fassade ? .03 : .075;
     k('anthrazit', fl, H, d, u + fl / 2, ym, n0); k('anthrazit', fl, H, d, u + b - fl / 2, ym, n0);
-    if (!o.fassade && (a < .2 || o.glastuer)) { // Flügel mit Griff
+    if (o.glastuer) { // Flügel mit Stangengriff
       k('anthrazit', b - .1, .05, d + .03, m, o.y0 + .1, n0); k('anthrazit', b - .1, .05, d + .03, m, o.y1 - .1, n0);
-      if (o.glastuer) { if (i === 1 || i === 2) k('edelstahl', .03, 1.9, .03, i === 1 ? u + b - .14 : u + .14, 1.15, n0 + .11); }
-      else { k('hellgrau', .025, .13, .02, u + .04, ym - .15, n0 + .06); k('hellgrau', .02, .02, .05, u + .04, ym - .1, n0 + .08); }
+      if (i === 1 || i === 2) k('edelstahl', .03, 1.9, .03, i === 1 ? u + b - .14 : u + .14, 1.15, n0 + .11);
     }
+    if (/^F31/.test(o.id) && !istFluegel(o, i)) k('fensterglas', b - .02, H - .04, .006, m, ym, n0); // die Scheiben der Flügel gehen mit auf, siehe fensterfluegel.js
     if (o.riegel) k('anthrazit', b, .045, .05, m, o.riegel, n0);
     u += b;
   });
-  k('fensterglas', L - .02, H - .04, .006, mitte, ym, n0);
+  if (!/^F31/.test(o.id)) k('fensterglas', L - .02, H - .04, .006, mitte, ym, n0);
   if (o.fassade) { k('metall', L, .035, .035, mitte, 1.02, .3); k('betonM', .35, 3.1, .3, o.a - .18, 1.55, .15); }
   // Heizkörper unter dem Fenster
   if (o.y0 > .5) { const h = .55, n = Math.floor((L - 1) / .075); for (let i = 0; i < n; i++) k('heizung', .055, h, .1, o.a + .5 + i * .075, .42, tief + .08); k('heizung', L - 1, .03, .08, mitte, .16, tief + .08); k('heizung', L - 1, .03, .08, mitte, .68, tief + .08); }
@@ -247,9 +247,7 @@ function wandschmuck(welt) {
     mal(); setInterval(mal, 20000); const n = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .04, 36), [mat('schwarz', raum), texturMat(t, raum), mat('schwarz', raum)]); n.rotation.set(Math.PI / 2, 0, 0); n.rotation.order = 'YXZ'; n.rotation.y = { N: 0, S: Math.PI, O: -Math.PI / 2 }[wand]; n.position.set(wand === 'O' ? lage - .02 : u, y, wand === 'N' ? lage + .02 : wand === 'S' ? lage - .02 : u); n.geometry.rotateY(Math.PI / 2); gruppe(welt, raum).add(n);
   };
   uhr('A314', 7.7, 2.45, 'S', 9.7); uhr('A316', 7.7, 2.45, 'N', RAEUME.A316.z0); uhr('A313', 9.35, 2.5, 'S', 7.75);
-  // Whiteboards, Lichtschalter im Flur
-  const w = (raum, u, y, wand, lage, b = .6, h = .8) => { const q = new Sammler(raum); q.ort(wand === 'O' ? lage : u, y, wand === 'O' ? u : lage, { N: 0, S: 180, O: -90, W: 90 }[wand]); q.kasten('alu', b, h, .015, 0, 0, .008).kasten('papier', b - .04, h - .04, .006, 0, 0, .016).fertig(welt); };
-  w('A314', 6.75, 1.65, 'S', 9.7); w('A316', 20.8, 1.65, 'O', 8.5); w('A313', 6.75, 1.6, 'O', 15.65, .55, .7);
+  // Lichtschalter im Flur; die Whiteboards hängt tafel.js auf
   { const q = new Sammler('FLUR'); q.ort(8.75, 1.1, 11.6, 90).kasten('weiss', .08, .16, .012, 0, 0, .006).kasten('hellgrau', .055, .055, .006, 0, .035, .014).kasten('hellgrau', .055, .055, .006, 0, -.035, .014).fertig(welt); } // die übrigen Schalter: licht.js
 }
 function sockelleisten(welt) {

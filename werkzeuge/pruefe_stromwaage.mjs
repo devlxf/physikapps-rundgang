@@ -1,0 +1,9 @@
+// Prüft die Rechnung zum Leiterrahmen in der Feldspule (js/stromwaage.js) gegen die Anleitung der eisenlosen Spulen. Aufruf: node werkzeuge/pruefe_stromwaage.mjs
+import { readFileSync } from 'node:fs';
+const text = readFileSync(new URL('../js/stromwaage.js', import.meta.url), 'utf8'), a = text.indexOf('export const MU0'), b = text.indexOf('// ---------------------------------------------------------------- Teile');
+const M = await import('data:text/javascript;base64,' + Buffer.from('const { PI } = Math;\n' + text.slice(a, b)).toString('base64')); let fehler = 0; const ok = (n, b, w = '') => { console.log((b ? 'ok     ' : 'FEHLER ') + n + (w !== '' ? ' · ' + w : '')); if (!b) fehler++; }, nah = (a, b, p) => Math.abs(a / b - 1) < p, [S0, S1, S2, S3, S4] = M.SCHALTUNG, B = M.flussdichte, F = M.kraft;
+ok('6534 bei 1,5 A: 5,01 mT', nah(B(S0, 1.5), 5.01e-3, .01), (B(S0, 1.5) * 1e3).toFixed(3) + ' mT');
+{ const hoch = { n: 16000, l: .48, R: .0385 }, f = F(M.RAHMEN[0], 1, B(hoch, .1)) * 1e3; ok('Zahlenbeispiel: 6533, 0,1 A, Rahmen 50 Wdg. bei 1 A: 10,47 mN', nah(f, 10.47, .03), f.toFixed(2) + ' mN'); }
+ok('doppelte Windungszahl am Rahmen → doppelte Kraft', nah(F(M.RAHMEN[1], .4, 1e-3), 2 * F(M.RAHMEN[0], .4, 1e-3), 1e-9)); ok('äußere und innere Lage: gleiches Feld trotz anderem Querschnitt', nah(B(S1, 1), B(S2, 1), .005), (B(S1, 1) / B(S2, 1)).toFixed(4)); ok('eine Lage → halbes Feld', nah(B(S1, 1), B(S0, 1) / 2, .005)); ok('gegeneinander → null', B(S3, 1) === 0);
+ok('ohne Enden kaum kleiner', B(S4, 1) < B(S0, 1) && nah(B(S4, 1), B(S0, 1), .01), (B(S4, 1) / B(S0, 1)).toFixed(4)); ok('Fehler gegen die unendlich lange Spule unter 1 %', nah(B(S0, 1), M.MU0 * 2660, .01)); ok('µ₀ aus Kraft, Strom und Windungsdichte', nah(F(M.RAHMEN[0], 1, B(S0, 1)) / (2.5 * 2660), M.MU0, .01), (F(M.RAHMEN[0], 1, B(S0, 1)) / (2.5 * 2660) * 1e6).toFixed(3) + ' µVs/Am');
+console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

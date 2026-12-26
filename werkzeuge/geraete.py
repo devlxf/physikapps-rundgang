@@ -14,10 +14,10 @@ from lehrmittel_liste import L
 HIER = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(HIER, '..')
 
 TITEL = {
- 'A314-1': 'Mechanik-Spielzeug', 'A314-2': 'Mechanik-Spielzeug, Bahnen und Fahrzeuge', 'A314-3': 'Energie und Leistung', 'A314-4': 'Schülerversuche Mechanik (PHYWE)', 'A314-5': 'Multimeter, Mobile-CASSY, Elektronikkoffer', 'A314-6': 'Netzgeräte und Optikkoffer OE 2', 'A314-7': 'Optikkoffer OE 1 und Gläser',
+ 'A314-1': 'Mechanik-Spielzeug', 'A314-2': 'Mechanik-Spielzeug, Bahnen und Fahrzeuge', 'A314-3': 'Energie und Leistung', 'A314-4': 'Schülerversuche Mechanik (PHYWE)', 'A314-5': 'Multimeter, Mobile-CASSY, Elektronikkoffer', 'A314-6': 'Labornetzgeräte, Bausatzmotor, Optikkasten OE2', 'A314-7': 'Optikkasten OE1 und Gläser',
  'A316-1': 'Drehbewegung und Himmelskunde', 'A316-2': 'Schwingungen', 'A316-3': 'Wellen und Akustik', 'A316-4': 'Optik: Linsen, Spiegel, Schirme', 'A316-5': 'Laser, Lampen, optische Bank', 'A316-6': 'Ultraschall, Mikrowellen, Interferometer', 'A316-7': 'Atom- und Kernphysik',
- 'A315-1': 'Netzgeräte, Lautsprecher, Werkzeug', 'A315-2': 'CASSY-Messwerterfassung und Generatoren', 'A315-3': 'Wägen und Längen messen', 'A315-4': 'Stativmaterial und Kraftmesser', 'A315-O1': 'Koffer, Fernrohr, Stoffe', 'A315-O2': 'Zähler und Stoppuhren', 'A315-O3': 'Bastelmaterial', 'A315-O4': 'Glasgeräte', 'A315-H1': 'Luftkissenbahn und Glasgeräte', 'A315-H2': 'Fachbücher', 'A315-R': 'Ordner und Unterrichtsmaterial', 'A315-S': 'Strahlenschutzschrank',
- 'A313-1': 'Fahrbahnen', 'A313-2': 'Netz- und Hochspannungsgeräte', 'A313-3': 'Elektrostatik', 'A313-4': 'Spulen und Magnetismus', 'A313-5': 'Fadenstrahlrohr, Millikan, Röhren', 'A313-O1': 'Bücher und RAAbits', 'A313-O2': 'Oszilloskop und Demo-Skalen', 'A313-O3': 'Stapelkästen und Drehteller', 'A313-O4': 'Braunsche Röhre, Spulen, Magnetfeldmessung', 'A313-O5': 'Messgeräte und Schaltungen', 'A313-N1': 'Widerstände und Elektronik', 'A313-N2': 'Wärmelehre, Gase und Vakuum', 'A313-N3': 'Brenner, Stative, Schläuche', 'A313-N4': 'Kalorimeter, Gläser, Druck',
+ 'A315-1': 'Netzgeräte, Lautsprecher, Werkzeug', 'A315-2': 'CASSY-Messwerterfassung und Generatoren', 'A315-3': 'Wägen und Längen messen', 'A315-4': 'Stativmaterial und Kraftmesser', 'A315-O1': 'Koffer, Fernrohr, Stoffe', 'A315-O2': 'Zähler und Stoppuhren', 'A315-O3': 'Bastelmaterial', 'A315-O4': 'Glasgeräte', 'A315-H1': 'Luftkissenbahn und Glasgeräte', 'A315-H2': 'Fachbücher, Formelsammlungen, Taschenrechner', 'A315-R': 'Ordner und Unterrichtsmaterial', 'A315-S': 'Strahlenschutzschrank',
+ 'A313-1': 'Fahrbahnen', 'A313-2': 'Netz- und Hochspannungsgeräte', 'A313-3': 'Elektrostatik, Coulomb-Kraft', 'A313-4': 'Spulen und Magnetismus', 'A313-5': 'Fadenstrahlrohr, Millikan, Tesla und Schwingkreis', 'A313-O1': 'Bücher und RAAbits', 'A313-O2': 'Oszilloskop und Demo-Skalen', 'A313-O3': 'Stapelkästen und Drehteller', 'A313-O4': 'Braunsche Röhre, Spulen, Magnetfeldmessung', 'A313-O5': 'Messgeräte und Schaltungen', 'A313-N1': 'Widerstände und Elektronik', 'A313-N2': 'Wärmelehre, Gase und Vakuum', 'A313-N3': 'Brenner, Stative, Schläuche', 'A313-N4': 'Kalorimeter, Gläser, Druck',
 }
 
 # Foto -> Zeilen „Nummern | Name | Unterlagen | Modell“; Nummer = Zeile in lehrmittel_liste.py ab 0,
@@ -28,10 +28,15 @@ G['121608'] = """
 2 | Chaospendel | chaospendel
 3 | Chaospendel, groß | chaospendel
 6 | Holzkiste mit Bällen
-9 | Seilrollen, rot
+8 | | klettern | kletterseil
+9 | Seilrollen, rot | klettern | seilrollen
 10 | Großes Wurfgerät LEYBOLD 336 56 | wurfgeraet kontaktplatte
-11 | Modellhubschrauber mit Fernsteuerung
+11 | Modellhubschrauber mit Fernsteuerung | hubschrauber | hubschrauber
 14 | Graue Kiste mit Schnüren und Kabeln
+15 | Karton „Rakete“ mit Wasserrakete | wasserrakete
+17 | | wasserleiste | wasserleiste
+19 | Maxwellsches Rad | fallrad | fallrad
+20 | Segnersches Wasserrad mit Auffangschale | segnerrad | segnerrad
 """
 G['121642'] = """
 0 | Rennbahnteile
@@ -40,16 +45,33 @@ G['121642'] = """
 17 | „Die Wahrscheinlichkeits-Box“, mehrere
 20 | Riesenrad aus Metallbaukasten
 """
+# Nach der Beschriftung von Alexander Ferling; „–“ nimmt ein Teil für immer aus dem Schrank
 G['121703'] = """
+2 | Handyhalterungen, grün | handyhalter | handyhalter
+3 | Handyhalterungen, blau | handyhalter | handyhalter
+4 | Schiefe Ebene mit Winkelmesser | schiefeebene
+6 | Kasten mit Klötzen | reibklotz
+7 | Sortierkasten mit Peltonschaufeln
+9 | –
+10 | Winkelmesser | schiefeebene
+11 | Winkelmesser auf Platte | schiefeebene
+12 | Bretter für Reibungsversuche | reibklotz
+13 | Schleifpapier auf Platte | reibklotz
+16 | Glasplatte für Springversuche | springkugel | glasplatte
+17 | Kabel zum Bandschleifgerät | bandschleifer
+18 | Gehörschutz zum Bandschleifgerät | bandschleifer | gehoerschutz
+20 | Holzklemme
 21 | Rote Schale mit Keilen
-24 | Altes Messgerät in grauer Wanne
+22 | Messstäbe mit Halterung im Karton
+24 | Dampfmaschine von Wilesco | dampfmaschine | dampfanlage
 """
 G['121730'] = """
-0,1,2,10,11,12 | Stoppuhr „Timer 2-1“ PHYWE | mechanik gabellicht2
+0,1,10,12 | Stoppuhr „Timer 2-1“ PHYWE | timer gabellicht | timer21
+2,11 | Stoppuhr „Timer 2-1“ PHYWE, zwei | timer gabellicht | timer21paar
 3 | Schale mit Halbkugeln aus Blei
 4 | Gravitations-Drehwaage LEYBOLD 332 10, älteres Modell | drehwaage
 5 | Gravitations-Drehwaage nach Cavendish LEYBOLD | drehwaage | drehwaage
-9 | Steckbrief Henry Cavendish
+9 | –
 13 | Startvorrichtungen PHYWE (Fach 5) | mechanik fahrbahn
 14 | Drahtauslöser (Fach 6) | mechanik
 15 | Gabellichtschranken PHYWE (Fach 7) | gabellicht gabellicht2 mechanik
@@ -61,24 +83,40 @@ G['121730'] = """
 21 | Messwagen PHYWE 11306.00 (Fach 13) | fahrbahn mechanik
 22 | Messwagen mit Antrieb PHYWE 11061.00 (Fach 14) | messwagen mechanik
 23 | Explosionsvorrichtungen und Halter (Fach 15) | mechanik fahrbahn
-24 | Tonnenfüße (Fach 16) | mechanik
-25 | Klemmen und Reiter (Fach 17) | mechanik
-26 | Kraftmesser (Fach 18) | mechanik
+24 | Fangschalter (Fach 16) | mechanik
+25 | Auslöser mit Kugel (Fach 17) | mechanik
+26 | Kraftmesser 1 N (Fach 18) | mechanik
 27 | Kraftmesser 2 N (Fach 19) | mechanik
 28 | Kraftmesser 5 N (Fach 20) | mechanik
 29 | Kraftmesser 10 N (Fach 21) | mechanik
 30 | Kraftmesser 20 N (Fach 22) | mechanik
 31 | Kraftmesser 100 N (Fach 23) | mechanik
-32 | Sichtkasten mit Kleinteilen
+32 | Sichtkasten mit Haken und Kleinteilen
 33 | Sichtkasten mit Klemmen und Haken
 """
 G['121734'] = """
 14 | Netzgeräte 5 V für Timer 2-1 (Fach 3)
 15 | Netzkabel (Fach 4)
-0-13,16-18 | | mechanik
+0 | Kasten mit Reitern und Stäben | mechanik
+1 | Kasten mit Wagen für Schülerversuche | mechanik
+2 | Kasten mit Messschiebern und Schnur | mechanik
+3 | Kasten mit Klötzen, Reibungsklotz und Lot | mechanik
+4 | Kasten mit Gewichtstellern und Schlitzgewichten | mechanik
+5 | Kasten mit Stoppuhren und Maßbändern | mechanik
+6 | Kasten mit Rollen am Stiel | mechanik
+7 | Kasten mit losen Rollen und Doppelrollen | mechanik
+8 | Kasten mit Waagschalen | mechanik
+9 | Kasten mit Wägesätzen | mechanik
+10 | Kasten mit Nadelstäben | mechanik
+11 | Sichtkasten mit Kugeln | riesenpendel mechanik
+12 | Kasten mit Hebeln und Skalen | mechanik
+13 | Kasten mit Schraubenfedern | mechanik
+16 | | mechanik
+17 | Stativfüße, zusammengeklappt | mechanik
+18 | Kasten mit Stativstangen und Doppelmuffen | mechanik
 """
 G['121801'] = """
-0-3 | Holzkoffer LEYBOLD
+0-3 | Statikbaukasten LEYBOLD im Holzkoffer | statik | statikkoffer
 4-11 | PHYCON Starter-Kit PHYWE
 12 | Mobile-CASSY 2 im Karton LEYBOLD
 17-20 | Mobile-CASSY 2 LEYBOLD
@@ -91,10 +129,10 @@ G['121801'] = """
 """
 G['121817'] = """
 0-7 | Schülerkasten LEYBOLD
-9 | Solarmodelle und kleine Aufbauten
-10,11,14-19 | Labornetzgerät VOLTCRAFT, zweifach
+9 | Elektro-Bausatzmotor Leopold Eschke |  | eschke
+10,11,14-19 | VOLTCRAFT PS-2403D Labornetzgerät (2 × 0–40 V) |  | ps2403
 13 | Lautsprecher, beige
-20-24 | Optikkoffer PHYWE OE 2 | optik1 optik2
+20-24 | Optikkasten OE2 | optik2 optik1 netz671 | optikkasten2
 """
 G['121836'] = """
 5 | Helium-Neon-Laser auf Holzblock | laser laser2
@@ -103,7 +141,7 @@ G['121836'] = """
 11 | Schachtel PHYWE
 """
 G['121845'] = """
-7-14 | Optikkoffer PHYWE OE 1 | optik1 optik2
+7-14 | Optikkasten OE1 | optik1 optik2 netz671 | optikkasten1
 """
 # ------------------------------------------------------------ A316
 G['120138'] = """
@@ -229,8 +267,9 @@ G['120414'] = """
 20 | Mikroskop
 """
 G['120439'] = """
-0 | Betriebsgerät zum Franck-Hertz-Versuch LEYBOLD | franckhertz
-1 | Franck-Hertz-Röhre LEYBOLD | franckhertz
+0 | Betriebsgerät zum Franck-Hertz-Versuch LEYBOLD | fhneon | fhnetz
+1 | Franck-Hertz-Röhre LEYBOLD | fhneon | fhneon
+2 | h-Bestimmung mit LEDs · 8 Schülergeräte | ledh | ledkasten
 4 | Röhrenfassung mit Kabeln
 5 | Zinkplatte im Karton (Hallwachs-Versuch)
 7 | Große Elektronenröhre auf Holzsockel
@@ -256,7 +295,7 @@ G['120616'] = """
 7,8 | Netzteil
 9-11 | Scheinwerfer
 13 | Netzwerkkabel
-15-19 | Labornetzgerät VOLTCRAFT
+15-19 | VOLTCRAFT SPS 1540PFC Labornetzgerät |  | sps1540
 20 | Energiemesser
 21 | Joule- und Wattmeter LEYBOLD | leistungsmesser
 24 | Transformator
@@ -270,21 +309,23 @@ G['120638'] = """
 3 | Tongenerator HONOR
 4 | Tonfrequenzgenerator PHYWE | tonfrequenz schall1
 5 | CASSY-Netzteile und Kabel
-6 | CASSY-Sensoren
+6 | CASSY-Sensoren und Sensorboxen
 7 | Sensorkarten
 8 | Sensor am Stativ
 10 | Universal-Messgerät LEYBOLD
 11 | Mobile-CASSY 2
 12 | Ordner LD Didactic
 13 | Power-CASSY
-14-17 | Sensorbox CASSY
+14-17 | Sensor-CASSY 2 LEYBOLD 524 013 |  | cassy
 19 | Karton PicoScope
 20 | Oszilloskop HAMEG HM205-3 | hm205
 23,24 | Stabmagnet und Stahlstab mit rotem Griff
 28 | Kiste mit Experimentiermotoren | motor motorneva
 """
+# 0 bis 14: Die Gewichte stehen als eigene Körper im Fach (js/gewichte.js)
 G['120703'] = """
-10 | Waagbügel
+0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 | –
+26 | Schale mit großen Pendelkugeln | riesenpendel | pendelkugeln
 33 | Laser-Entfernungsmesser PeakTech
 35 | Hängewaage KERN
 38,39 | Digitalwaage
@@ -317,14 +358,23 @@ G['120736'] = """
 8 | Luftschlauch zur Luftkissenbahn | luftkissen
 9 | Gebläse, stellbar, PHYWE 11206.93 | geblaese luftkissen
 """
+# Nach der Beschriftung von Alexander Ferling
+G['120746'] = """
+18 | Karton „Merkhilfe Physik“ | bkmerkhilfe | bkmerkhilfe
+19 | IQB-Formelsammlung, Klassensatz | iqbheft | iqbheft
+20,21 | Karton mit Taschenrechnern
+22 | Taschenrechner, gestapelt
+23 | Merkhilfe Mathematik, Klassensatz | mathemerkhilfe | mathemerkhilfe
+"""
 # ------------------------------------------------------------ A313
 G['122047'] = """
 0-7 | Rollenfahrbahn PHYWE 11305.00 (1,5 m) | fahrbahn mechanik messwagen | fahrbahn
 """
 G['122057'] = """
 0,3 | Demonstrations-Messgerät PHYWE | vielfach
-1,2 | Demonstrations-Vielfachinstrument PHYWE | vielfach
-4 | Messverstärker LEYBOLD | imess
+1 | Demonstrations-Vielfachinstrument PHYWE | vielfach | zehner
+2 | Hochspannungsvoltmeter PHYWE 0–7 kV | | volt7
+4 | Messverstärker LEYBOLD | imess | ladungsverstaerker
 5 | Röhren-Netzgerät LEYBOLD
 6 | Hochspannungsnetzgerät LEYBOLD, digital | hv25
 7 | Hochspannungsgerät 25 kV PHYWE
@@ -332,7 +382,7 @@ G['122057'] = """
 9 | Hochspannungsnetzgerät LEYBOLD 522 37 | hv52237
 10 | Netzanschlussgerät PHYWE | netzanschluss
 11 | Hochspannungsgerät 5 kV~ PHYWE
-12 | Hochspannungsnetzgerät 25 kV LEYBOLD | hv25
+12 | Hochspannungsnetzgerät 25 kV LEYBOLD | hv25 | hv25
 13 | Hochspannungsnetzgerät 0…25 kV PHYWE
 """
 G['122101'] = """
@@ -344,29 +394,34 @@ G['122101'] = """
 5 | Netzgerät mit zwei Anzeigen
 """
 G['122113'] = """
-1 | Bandgenerator | efeld1
+1 | Bandgenerator PHYWE | efeld1 | bandgenerator
 2 | Elektroskop mit Kugel | elektroskop efeld1
-3 | Kugel zum Bandgenerator | efeld1
+3 | Kugel zum Bandgenerator | efeld1 | funkenkugel
 4,6 | Halbkugel (Influenz) | efeld1
-5 | Influenzmaschine PHYWE 07616.00 | influenz efeld1
+5 | Wimshurst-Maschine PHYWE 07616.00 | influenz efeld1 | influenz
 7 | Faradaybecher auf Isolator | efeld1
 8 | Leidener Flasche | efeld2
-9 | Faradaykäfig | efeld1
-11 | Plattenkondensator | efeld2 kondensator
+9 | Faradaykäfig mit Siemens-Kondensator | efeld1 | drahtkorb
+11 | Grundplatte mit Lampenfassung
+12 | Glimmlampen, Reibzeug und Papierbüschel | efeld1
 13 | Isolatoren im Holzblock LEYBOLD 512 85 (Hallwachs-Versuch) | isolator
-14 | Kiste mit Reibstäben | efeld1
+14 | Ladungsschaufeln und Kugeln | efeld1
+15 | Reibstäbe und Zubehör | efeld1
+16 | Acrylglasstäbe und Reibzeug | efeld1
+17 | Acrylglasstäbe | efeld1
 18 | Kasten „Reibzeug“ | efeld1
+20 | Coulombsches Gesetz: Kugeln, Messwagen, Kraftsensor | efeld1 | coulombkiste
 21 | Kunstharzplatten mit Stromleitern LEYBOLD 442 64 | kunstharz
-22 | Drehgerät mit Scheibe
+22 | Plattenkondensator PHYWE 06220.00 | efeld2 kondensator | plattenkondensator
 27 | Plexiglasscheiben (Hallwachs-Versuch) |  | plexiglas
 """
 G['122134'] = """
 0 | Helmholtz-Spulenpaar PHYWE 06960.00 | fadenstrahl fadenstrahl2 bfeld2 | helmholtz
-2 | Spule auf Acrylständer
-3 | Spulenrohr im Holzhalter
-4,5 | Spulenrohre | bfeld2
-6 | Spule im Acrylhalter
-7-9 | Zylinderspule NEVA 6533/6534 | eisenlos
+2 | Feldspule auf Acrylständer, 120 Windungen | induktion | spuleAcryl
+3 | Zylinderspule Ø 12 cm im Holzständer LEYBOLD 516 22 | feldspulen | spulenrohr
+4,5 | Zylinderspulen Ø 12 cm und Ø 7 cm LEYBOLD 516 22 | feldspulen | spulenrohre
+6 | Spule mit veränderlicher Windungsdichte | windungsdichte | spuleVariabel
+7-9 | Zylinderspule NEVA 6533/6534 | eisenlos | nevaspule
 10 | Spulen LEYBOLD | spule250 klein
 11 | U-Kern mit Joch und Spannvorrichtung | ukern polschuhe
 12 | Netzspule 500 Windungen LEYBOLD | netzspule
@@ -381,19 +436,30 @@ G['122137'] = """
 5 | Schüttellampe (Induktion)
 12-14 | Kondensatorplatte mit Stiel | kondensator
 """
+G['121343'] = """
+0 | Aluminiumkiste | | aluschatz
+1 | Erlenmeyerkolben 250 ml | | erlen250
+2 | Volum-Dilatometer LEYBOLD 382 15 | dilato | dilato
+3 | Volum-Dilatometer LEYBOLD 382 15 | dilato | dilato
+4 | Erlenmeyerkolben 100 ml | | erlen100
+5 | Glastrichter, groß | | trichter90
+6 | Glastrichter, klein | | trichter50
+7 | Glastrichter, mittel | | trichter70
+8,11 | Becherglas 400 ml | | becher400
+9 | Becherglas 150 ml | | becher150
+10 | Becherglas 100 ml | | becher100
+12 | Becherglas 600 ml | | becher600
+13,14 | Becherglas 1000 ml | | becher1000
+"""
+# „–“: Die oberen drei Fächer in Schrank 5 bestehen aus eigenen Körpern, siehe js/regalstuecke.js
 G['122152'] = """
-1 | Millikan-Gerät PHYWE 09071.00 | millikan millikan2 efeld2 | millikan
-2 | Rotes Betriebsgerät LEYBOLD
-3 | Röhre mit Kupferring (Ringentladung)
-4 | Fadenstrahlrohr PHYWE 06959.00 | fadenstrahl fadenstrahl2 bfeld2 | fadenstrahl
-5 | Anleitung 3B Scientific
+0-5 | –
 """
 G['122154'] = """
-0 | Kleine Vorrichtung mit Spule
-1 | Fadenstrahlrohr in Styropor | fadenstrahl fadenstrahl2 bfeld2
-2 | Röhrenhalter, blau
-7 | Tesla-Transformator
-8 | Vorrichtung mit kleiner Röhre
+0-3,10 | –
+7 | Tesla-Transformator | | tesla
+8 | Funkenstrecke für die Teslaspule | | teslafunken
+9 | Neonröhre in Schutzpapier | | teslaneon
 """
 G['122256'] = """
 0 | Oszilloskop HAMEG HM205-3 | hm205
@@ -453,7 +519,8 @@ G['122547'] = """
 2 | Metallflaschen
 3 | Kanister, dunkel
 5 | Styroporkasten mit Chemikalien
-6,7 | Magdeburger Halbkugel
+6 | Magdeburger Halbkugel mit Griff | vakuum | magdegriff
+7 | Magdeburger Halbkugel mit Ventil | vakuum | magdeventil
 8 | Glasflasche mit Metallrohr
 9 | Barometer
 10 | Winkelmesser am Stativ
@@ -490,6 +557,9 @@ def nummern(t):
     for x in t.split(','):
         a, _, b = x.strip().partition('-'); yield from range(int(a), int(b or a) + 1)
 
+# Früher gab es zu manchen Geräten mehrere Hefte, heute ein Blatt: altes Kürzel -> Blatt
+ALT = {'fadenstrahl2': 'fadenstrahl', 'gabellicht2': 'gabellicht', 'kalorimeter': 'dewar', 'bmwbuch': 'bmw', 'trivac2': 'trivac', 'laser2': 'laser', 'luftkissen2': 'luftkissen', 'wellenerreger': 'wellenwanne', 'ablenkkammer2': 'ablenkkammer', 'klein': 'spule250', 'motorneva': 'motor', 'galvanometer2': 'galvanometer', 'vc272daten': 'vc272'}
+
 # Als eigenes 3D-Modell nachgebaut (js/nachbau.js), weil der Ausschnitt aus dem Foto schlecht war: Name -> Modell
 NACHBAU = {
  'Chaospendel': 'chaospendel', 'Chaospendel, groß': 'chaospendelGross', 'Großes Wurfgerät LEYBOLD 336 56': 'wurfgeraet', 'Rohrstück mit Abzweig': 'abzweig', 'Roter Ring': 'roterRing', 'Looping, grün-rot': 'loopingRot', 'Looping, grün-blau': 'loopingBlau',
@@ -501,7 +571,7 @@ NACHBAU = {
  'Franck-Hertz-Röhre LEYBOLD': 'franckhertz', 'Gasentladungsröhre im Halter': 'gasentladung', 'Entladungsröhre aus Glas': 'entladungsroehre', 'Große Elektronenröhre auf Holzsockel': 'grosseRoehre', 'Nebelkammer NEVA 7121': 'nebelkammer', 'Hufeisenmagnete': 'magnete',
  'Stimmgabel': 'stimmgabel', 'Stabmagnet und Stahlstab mit rotem Griff': 'stabmagnet', 'Bügelmessschraube': 'messschraube', 'Messschieber': 'messschieber', 'Rollen am Stiel, rot': 'rollenRot', 'Rollen am Stiel, gelb': 'rollenGelb', 'Tischklemmen': 'schraubzwingen', 'Stativfuß': 'stativA', 'Schul-Spiegelgalvanometer LEYBOLD 532 10': 'galvanometer', 'Kolben mit Rohr': 'kolben',
  'Leidener Flasche': 'leidenerFlasche', 'Influenzmaschine PHYWE 07616.00': 'influenz', 'Elektroskop mit Kugel': 'elektroskop', 'Faradaybecher auf Isolator': 'faradaybecher', 'Plattenkondensator': 'plattenkondensator', 'Drehgerät mit Scheibe': 'drehgeraet', 'Stativfüße, dreibeinig': 'dreibein',
- 'Spulenrohre': 'spulenrohre', 'Spule auf Acrylständer': 'spuleAcryl', 'Spulenrohr im Holzhalter': 'spulenrohr', 'Röhrenhalter, blau': 'roehrenhalter', 'Tesla-Transformator': 'tesla', 'Röhre mit Kupferring (Ringentladung)': 'ringentladung', 'Drehkondensator auf Platte': 'drehkondensator', 'Schwungrad auf Fuß': 'schwungrad', 'Drehteller, groß': 'drehteller', 'Drehteller, klein': 'drehtellerKlein',
+ 'Röhrenhalter, blau': 'roehrenhalter', 'Tesla-Transformator': 'tesla', 'Röhre mit Kupferring (Ringentladung)': 'ringentladung', 'Drehkondensator auf Platte': 'drehkondensator', 'Schwungrad auf Fuß': 'schwungrad', 'Drehteller, groß': 'drehteller', 'Drehteller, klein': 'drehtellerKlein',
  'Transformator mit zwei Spulen, blauer Kern': 'trafo', 'Transformator mit Spule 23 000 Windungen LEYBOLD': 'trafoHv', 'Transformatorspulen': 'spulenpaar', 'Spule, schwarz': 'spuleSchwarz', 'Helmholtz-Spulen mit Röhre auf Halter': 'helmholtzklein', 'Elektronenröhre in Glaskugel': 'beugungsroehre', 'Lehroszilloskop NEVA 6720 mit Braunscher Röhre': 'lehroszi',
  'Dreifuß mit Brenner': 'dreifuss', 'Auftriebswaage mit Glaskugel': 'auftriebswaage', 'Tischklemme': 'tischklemme', 'Tischklemme mit Kurbel': 'tischklemmeKurbel', 'Standzylinder, groß': 'standzylinder',
  'Kohlebogenlampe': 'bogenlampe', 'Membranpumpe PHYWE': 'membranpumpe', 'Stoppuhr JUNGHANS, groß': 'stoppuhr', 'Bahnhofsuhr, Tischmodell': 'bahnhofsuhr', 'Drehspiegel zur Bestimmung der Lichtgeschwindigkeit LEYBOLD': 'drehspiegel', 'Gravitations-Drehwaage LEYBOLD 332 10, älteres Modell': 'drehwaageAlt', 'Spektralröhren': 'spektralroehren', 'Morsetasten': 'morsetasten', 'Föhn': 'foehn', 'Schnittmodell einer Dampfmaschine': 'dampfmaschine',
@@ -522,7 +592,7 @@ def lies():
     return aus
 
 if __name__ == '__main__':
-    from unterlagen import U
+    U = json.load(open(os.path.join(ZIEL, 'daten/blaetter.json'))) # selbst geschriebene Geräteblätter
     schraenke = json.load(open(os.path.join(ZIEL, 'daten/schraenke.json'))); teile = json.load(open(os.path.join(ZIEL, 'daten/lehrmittel.json'))); erkannt = lies(); raus = {}; benutzt = set(); zahl = mit = 0; gebaut = Counter()
     assert set(TITEL) <= set(schraenke), set(TITEL) - set(schraenke)
     for id_, je in teile.items():
@@ -531,8 +601,8 @@ if __name__ == '__main__':
             for t in b['teile']: # Zeile zum Teil: gleicher Name, nächstgelegene Mitte
                 x, y = (t['r'][0] + t['r'][2] / 2) * 100, (t['r'][1] + t['r'][3] / 2) * 100
                 i = min((i for i in frei if zeilen[i][5] == t['n']), key=lambda i: abs(float(zeilen[i][0]) + float(zeilen[i][2]) - 2*x) + abs(float(zeilen[i][1]) + float(zeilen[i][3]) - 2*y)); frei.discard(i)
-                name, u, modell = erkannt.get(foto, {}).get(i, ['', [], '']); platz = len(namen); modell = modell or (t['f'] == 'f' and (AUSFUEHRUNG.get((foto, platz)) or NACHBAU.get(name or t['n']))) or ''; gebaut.update([modell]); fehlt = [k for k in u if k not in U]; assert not fehlt, f'{foto} {i}: {fehlt}'
+                name, u, modell = erkannt.get(foto, {}).get(i, ['', [], '']); u = list(dict.fromkeys(ALT.get(k, k) for k in u)); platz = len(namen); modell = modell or (t['f'] == 'f' and (AUSFUEHRUNG.get((foto, platz)) or NACHBAU.get(name or t['n']))) or ''; gebaut.update([modell]); fehlt = [k for k in u if k not in U]; assert not fehlt, f'{foto} {i}: {fehlt}'
                 benutzt |= set(u); zahl += 1; mit += bool(u); namen.append([name if name != t['n'] else '', u, modell][:3 if modell else 2] if name or u or modell else 0)
     json.dump(dict(titel=TITEL, teile=raus), open(os.path.join(ZIEL, 'daten/geraete.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    print(zahl, 'Teile,', mit, 'mit Unterlagen,', len(benutzt), 'Unterlagen; ohne Gerät:', ' '.join(sorted(set(U) - benutzt)) or '–')
+    print(zahl, 'Teile,', mit, 'mit Geräteblatt,', len(benutzt), 'Blätter; ohne Gerät:', ' '.join(sorted(set(U) - benutzt)) or '–')
     print(sum(gebaut.values()) - gebaut[''], 'Teile als 3D-Modell,', len(gebaut) - 1, 'Modelle; nicht zugeordnet:', ' '.join(sorted((set(NACHBAU.values()) | set(AUSFUEHRUNG.values())) - set(gebaut))) or '–')

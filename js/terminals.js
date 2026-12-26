@@ -6,6 +6,7 @@
 // wieder einschalten. Die Bananenbuchsen aller Terminals hängen parallel am
 // Lehrerterminal und führen, was das Netzgerät auf dem Pult dort einspeist.
 import * as THREE from 'three';
+import { schulbild } from './schulbild.js';
 import { TERMINALS, TERMINALSEITEN, MOEBEL, RAEUME } from './plan.js';
 import { Sammler, gruppe } from './bau.js';
 import { mat, leinwand, texturMat } from './material.js';
@@ -15,7 +16,7 @@ import { pulte, biegsam } from './pult.js';
 const PI = Math.PI, ACHSE = 2.365, ARM = .66, B = .6, H = .19, T = .12; // Kopf: Breite, Höhe, Tiefe
 export const saele = {}, sperren = [], beiNotaus = [];    // sperren: heruntergefahrene Köpfe, an denen man nicht vorbeikommt
 const zahl = (x, n = 1) => x.toFixed(n).replace('.', ',');
-const schrift = (g, t, x, y, px, f = '#e8e8e4', dick = 600) => { g.fillStyle = f; g.font = `${dick} ${px}px system-ui, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+const schrift = (g, t, x, y, px, f = '#e8e8e4', dick = 600) => { g.fillStyle = f; g.font = `${dick} ${px}px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
 const kreis = (g, x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 
 // ---------------------------------------------------------------- Kopf
@@ -58,12 +59,12 @@ function terminal(S, t, welt) {
   const s = new Sammler(raum); s.zyl('geraet', .026, ARM - .06, 0, -(ARM - .06) / 2, 0, { n: 18 }).dazu('geraet', kopfG, 0, -ARM, 0).kasten('schwarz', .09, .05, .1, 0, .02, 0);
   for (const v of [-1, 1]) s.zyl('weiss', .03, .012, v * .222, -ARM, T / 2 + .004, { rx: PI / 2, n: 24 }).zyl('weiss', .014, .05, v * .222, -ARM + .004, T / 2 + .03, { rx: PI / 2, n: 16 }).zyl('gelb', .026, .013, v * .226, -ARM + .016, T / 2 + .06, { rx: PI / 2 - .5, rz: v * .3, n: 24 }).rohr('messing', [[v * .222, -ARM, T / 2 + .045], [v * .236, -ARM - .05, T / 2 + .055]], .008, 8, false).zyl('messing', .011, .012, v * .229, -ARM - .025, T / 2 + .05, { n: 14 });
   s.fertig(arm); const f = new THREE.Mesh(frontG, texturMat(front(), raum, { roughness: .42 })); f.position.z = T / 2 + .0006; kopf.add(f);
-  const r = [], q = { t, g, arm, kopf, raeume: r, led: null, birne: null, stecker: null }; const z = T / 2;
+  const r = [], q = { t, g, arm, kopf, raeume: r, led: null, birne: null, stecker: null, dosen: new Set() }; const z = T / 2;
   q.led = new THREE.Mesh(new THREE.CircleGeometry(.0042, 14), mat('ledgruen', raum)); q.led.position.set(-FELD, .076, z + .0014); kopf.add(q.led);
   notaus(S, kopf, -FELD - MODUL, REIHE, z, t.lehrer ? 'am Lehrerterminal' : 'an einem Terminal ' + (t.gruppe === 'Fensterseite' ? 'der Fensterseite' : 'der Türseite'), r);
-  // Prüflampe in der unteren Steckdose
-  const steck = () => { if (q.stecker) { q.stecker.removeFromParent(); q.stecker = null; } else { const p = q.stecker = einzelteile(kopf, raum, s => s.zyl('weiss', .021, .03, 0, 0, .014, { rx: PI / 2, n: 24 })); p.position.set(-FELD + MODUL, -REIHE, z); const m = new THREE.MeshBasicMaterial({ toneMapped: false }), k = new THREE.Mesh(new THREE.SphereGeometry(.02, 18, 12, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), m); k.position.z = .029; p.add(k); p.glut = new Glut(p, 0, 0, .055, .34); p.glut.kolben = m; } S.pruefe(); };
-  for (const y of [REIHE, -REIHE]) griffkasten(kopf, .06, .066, .04, -FELD + MODUL, y, z, { raeume: r, reichweite: 2.4, text: () => q.stecker ? 'Prüflampe abziehen' + (S.ein ? '' : ' · Steckdose ohne Strom') : 'Prüflampe in die Steckdose stecken', tun: steck });
+  // Eine belegte Dose bleibt für die Dauer des Versuchs reserviert.
+  const steck = y => { if(q.dosen.has(y)) return; if (q.stecker) { q.stecker.removeFromParent(); q.stecker = null; } else { const p = q.stecker = einzelteile(kopf, raum, s => s.zyl('weiss', .021, .03, 0, 0, .014, { rx: PI / 2, n: 24 })); p.position.set(-FELD + MODUL, y, z); const m = new THREE.MeshBasicMaterial({ toneMapped: false }), k = new THREE.Mesh(new THREE.SphereGeometry(.02, 18, 12, 0, 2 * PI, 0, PI / 2).rotateX(PI / 2), m); k.position.z = .029; p.add(k); p.glut = new Glut(p, 0, 0, .055, .34); p.glut.kolben = m; } S.pruefe(); };
+  for (const y of [REIHE, -REIHE]) griffkasten(kopf, .06, .066, .04, -FELD + MODUL, y, z, { raeume: r, reichweite: 2.4, text: () => q.dosen.has(y) ? 'Steckdose · Versuchsaufbau' : q.stecker ? 'Prüflampe abziehen' + (S.ein ? '' : ' · Steckdose ohne Strom') : 'Prüflampe in die Steckdose stecken', tun: () => steck(y) });
   // Bananenbuchsen: am Lehrerterminal speist das Netzgerät ein, an den anderen lässt sich eine Lampe anschließen
   const lampe = () => {
     if (q.birne) { q.birne.removeFromParent(); q.birne = null; } else {
@@ -101,8 +102,7 @@ function pultgeraete(S) {
   const m = MOEBEL.find(m => m.art === 'pult' && m.raum === S.raum), g = new THREE.Group(), y = .77, P = pulte[S.raum], V = m.dreh ? -1 : 1; P.oben.add(g); // V: In A316 steht alles seitenverkehrt auf dem Pult
   // Die Gruppe // fährt mit dem Pult hoch und herunter; +z zeigt zur Tafel, dort sitzt die Lehrkraft
   // Bildschirm am Lehrerterminal
-  const bild = leinwand(960, 540, (c, b, h) => { const v = c.createLinearGradient(0, 0, b, h); v.addColorStop(0, '#1d3f5e'); v.addColorStop(1, '#0f2233'); c.fillStyle = v; c.fillRect(0, 0, b, h); c.fillStyle = '#e2b472'; c.fillRect(70, 190, 10, 150); schrift(c, 'PhysikApps', 300, 220, 64, '#f6f4ee', 700); schrift(c, 'Rundgang · ' + S.raum, 268, 300, 38, '#b9c8d4', 500); c.fillStyle = '#0a1722'; c.fillRect(0, 500, b, 40); });
-  const schirm = new THREE.Mesh(new THREE.PlaneGeometry(.53, .305), new THREE.MeshBasicMaterial({ map: bild, toneMapped: false })); schirm.position.set(V * -.3, y + .302, .0675); schirm.rotation.x = .08; schirm.rotation.order = 'YXZ'; schirm.visible = false; g.add(schirm); S.schirm = { m: schirm, an: false };
+  const schirm = new THREE.Mesh(new THREE.PlaneGeometry(.53, .305), new THREE.MeshBasicMaterial({ map: schulbild, toneMapped: false })); schirm.position.set(V * -.3, y + .302, .0675); schirm.rotation.x = .08; schirm.rotation.order = 'YXZ'; schirm.visible = false; g.add(schirm); S.schirm = { m: schirm, an: true };
   griffkasten(g, .56, .34, .05, V * -.3, y + .3, .05, { raeume: [S.raum], reichweite: 2, text: () => 'Bildschirm ' + (S.schirm.an ? 'ausschalten' : 'einschalten') + (S.ein ? '' : ' · ohne Strom'), tun: () => { S.schirm.an = !S.schirm.an; S.pruefe(); } });
   // Labornetzgerät: Anzeige für Spannung und Strom, Tasten − und +, Ausgang ein/aus
   const n = S.netzgeraet = { an: false, ausgang: false, stufe: 0, strom: 0 }, gk = new THREE.Group(); gk.position.set(V * -.73, y, .02); gk.visible = false; g.add(gk);
@@ -110,7 +110,7 @@ function pultgeraete(S) {
   s.zyl('schwarz', .0055, .03, -.026, .026, .118, { rx: PI / 2, n: 14 }).zyl('blau', .0065, .022, -.026, .026, .13, { rx: PI / 2, n: 14 }).zyl('rot', .0065, .022, .026, .026, .13, { rx: PI / 2, n: 14 }).zyl('schwarz', .0055, .03, .026, .026, .118, { rx: PI / 2, n: 14 }).fertig(gk);
   const tafel = new THREE.Mesh(new THREE.PlaneGeometry(.15, .131), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })), grund = new THREE.Mesh(new THREE.PlaneGeometry(.15, .131), texturMat(tex, S.raum, { roughness: .5 })); tafel.position.set(0, .079, .1034); grund.position.copy(tafel.position); tafel.visible = false; gk.add(grund); // Anzeige leuchtet nur in den Ziffern: siehe male()
   const ziffern = new THREE.CanvasTexture(document.createElement('canvas')); ziffern.image.width = 512; ziffern.image.height = 120; ziffern.colorSpace = THREE.SRGBColorSpace; const zf = new THREE.Mesh(new THREE.PlaneGeometry(.15, .0352), new THREE.MeshBasicMaterial({ map: ziffern, toneMapped: false })); zf.position.set(0, .1225, .1038); gk.add(zf);
-  n.male = () => { const q = ziffern.image.getContext('2d'), U = STUFEN[n.stufe]; q.fillStyle = '#170706'; q.fillRect(0, 0, 512, 120); if (S.ein) { q.font = '700 78px ui-monospace, Consolas, monospace'; q.textBaseline = 'middle'; q.textAlign = 'right'; q.fillStyle = '#ff5a3c'; q.fillText(zahl(U), 200, 64); q.fillText(zahl(n.strom, 2), 462, 64); q.font = '600 34px system-ui, sans-serif'; q.textAlign = 'left'; q.fillText('V', 206, 78); q.fillText('A', 468, 78); if (n.ausgang) kreis(q, 24, 24, 9, '#4dff7a'); } ziffern.needsUpdate = true; };
+  n.male = () => { const q = ziffern.image.getContext('2d'), U = STUFEN[n.stufe]; q.fillStyle = '#170706'; q.fillRect(0, 0, 512, 120); if (S.ein) { q.font = '700 78px ui-monospace, Consolas, monospace'; q.textBaseline = 'middle'; q.textAlign = 'right'; q.fillStyle = '#ff5a3c'; q.fillText(zahl(U), 200, 64); q.fillText(zahl(n.strom, 2), 462, 64); q.font = '600 34px Arial, Helvetica, sans-serif'; q.textAlign = 'left'; q.fillText('V', 206, 78); q.fillText('A', 468, 78); if (n.ausgang) kreis(q, 24, 24, 9, '#4dff7a'); } ziffern.needsUpdate = true; };
   { const q = c.getContext('2d'); q.fillStyle = '#2a2f36'; q.fillRect(0, 0, 512, 448); schrift(q, 'Labornetzgerät 0–24 V', 256, 152, 26); for (const [x, t] of [[88, '−'], [256, '+']]) { q.fillStyle = '#d5d7d8'; q.beginPath(); q.roundRect(x - 60, 182, 120, 92, 10); q.fill(); schrift(q, t, x, 230, 72, '#22262a', 700); } q.fillStyle = '#c0572f'; q.beginPath(); q.roundRect(364, 182, 120, 92, 10); q.fill(); schrift(q, 'ein/aus', 424, 230, 28); schrift(q, 'Spannung', 172, 296, 22, '#b9c0c6'); schrift(q, 'Ausgang', 424, 296, 22, '#b9c0c6'); schrift(q, '−', 120, 360, 40); schrift(q, '+', 392, 360, 40); tex.needsUpdate = true; }
   // Kabel zu den Bananenbuchsen des Lehrerterminals (linkes Feld, von der Lehrkraft aus gesehen)
   const te = S.terminals.find(t => t.t.lehrer), kx = te.t.x - m.x, kz = (te.t.z - m.z) * (m.dreh ? -1 : 1), bx = kx - FELD - MODUL, W = p => p.map(([x, ...q]) => [V * x, ...q]), by = ACHSE - ARM - REIHE + .007, bz = kz + T / 2, k = new Sammler(S.raum);

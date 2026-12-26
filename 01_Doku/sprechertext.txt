@@ -1,0 +1,81 @@
+SPRECHERTEXT DER FÜHRUNG
+========================
+Neunzehn kurze Texte, zusammen knapp drei Minuten. Sie stehen genau so in daten/tour.json.
+Wer beim Lesen etwas anders formuliert, ändert dort auch den Text, denn er erscheint im Bild.
+
+So klingt die Aufnahme gut
+  - Handy genügt. Abstand eine Handbreit, leicht neben dem Mund statt davor.
+  - Kleiner Raum mit Teppich, Vorhang oder Bett. Kein Klassenraum: Dessen Hall lässt sich nicht mehr entfernen.
+  - Fenster zu, Kühlschrank und Lüfter aus, Handy im Flugmodus.
+  - Am Anfang fünf Sekunden Stille aufnehmen, daraus wird das Rauschen bestimmt.
+  - Alles in einem Zug lesen. Vor jedem Text die Nummer sagen, danach zwei Sekunden Pause.
+  - Versprochen? Pause machen, Satz noch einmal lesen, weiter. Geschnitten wird später.
+  - Eine Datei reicht (m4a, mp3 oder wav).
+
+Was danach geschieht
+  Schneiden, entrauschen, Lautstärke angleichen, als <name>.mp3 nach assets/ton/tour legen und in daten/tour.json
+  unter "ton" eintragen, zum Beispiel  "ton": { "los": "los.mp3" }.  Texte ohne Aufnahme spricht weiter der Browser.
+  Prüfen: node werkzeuge/pruefe_sprecher.mjs
+
+Aussprache: Terminal und Escape-Room englisch. Vor „Nun bist du eingeladen“ kein Räuspern und kein Anlauf.
+
+Bis dahin spricht eine nachgebildete Stimme. Jede eigene Aufnahme ersetzt einfach die Datei gleichen Namens.
+
+Die Begrüßung („Herzlich willkommen …“) kommt aus dem Video und bleibt, wie sie ist.
+
+01  los   (Flur, die Führung geht los)
+    Komm mit auf einen Rundgang durch unsere Physik! Er dauert gut drei Minuten.
+
+02  vorbereitung   (A313, Blick auf die Schränke)
+    Wir beginnen in der Vorbereitung. In diesen Schränken warten Exponate zur Elektrizität und zur Wärmelehre auf ihren Auftritt.
+
+03  wimshurst   (A313, an der Influenzmaschine)
+    Das ist die Wimshurst-Maschine. Zwei Scheiben drehen sich gegeneinander und trennen dabei elektrische Ladungen. So entstehen Spannungen von vielen Tausend Volt.
+
+04  funke   (A313, dicht an den Kugeln)
+    Bei jedem Funken bricht die Spannung zusammen, und das Spiel beginnt von vorn.
+
+05  saal   (Durchgang nach A314, Prisma auf dem ersten Tisch)
+    Nebenan liegt der erste Physiksaal. In den Schränken findest du Lehrmittel zur Mechanik und zur Elektrotechnik. Gleich an der Tür steht ein Versuch aus den Optikkästen: Ein Prisma zerlegt Licht in seine Farben.
+
+06  koffer   (A314, der Elektronikkoffer kommt aus dem Schrank auf den Tisch)
+    Mit unseren Elektronikkästen experimentieren die Schülerinnen und Schüler selbst.
+
+07  birne   (A314, Messung an der Glühlampe)
+    Hier messen zwei Multimeter an einer Glühlampe: das eine die Spannung, das andere den Strom. Steigt die Spannung, steigt auch der Strom. Die Energie kommt aus dem Terminal an der Decke.
+
+08  bahn   (A314, die Kamera geht dicht an die Rollenfahrbahn, der Wagen fährt)
+    Vorn wartet die Rollenfahrbahn. Ein kleines Gewicht zieht den Wagen, und zwei Lichtschranken messen, wie er immer schneller wird.
+
+09  pult   (A314, Beamer zeigt das Wassermodell)
+    Das ist der Lehrerplatz. Von hier aus lassen sich physikalische Konzepte bis ins Detail vorführen, zum Beispiel am Wassermodell des Stromkreises: Die Quelle hebt die Ladungen an, an den Widerständen rollen sie wieder hinab.
+
+10  lehrerzimmer   (Durchgang nach A315)
+    Im Lehrerzimmer bauen wir Versuche auf und probieren sie aus, bevor sie in den Unterricht kommen.
+
+11  drehscheibe   (A315, Drehscheibe läuft an)
+    Diese Drehscheibe wird immer schneller. Bald reicht die Reibung nicht mehr, und die Stopfen fliegen davon, der äußere zuerst.
+
+12  hallwachs   (A315, UV-Lampe leuchtet; ruhig und etwas langsamer sprechen)
+    Das ist der Hallwachs-Versuch. Ultraviolettes Licht löst Elektronen aus einer Zinkplatte. Das Rätsel dahinter führte zur Entdeckung des Photons, des Lichtteilchens.
+
+13  saal2   (Durchgang nach A316)
+    Im zweiten Physiksaal bewahren wir unsere Sammlung zu Schwingungen, Wellen und Quanten auf.
+
+14  kanal   (A316, Wellenkanal)
+    In diesem Wellenkanal laufen Wellen durch leuchtend gelbes Wasser. Im Escape-Room kannst du ihn selbst ausprobieren.
+
+15  tafel   (A316, Tafel)
+    An der Tafel steht, was dahintersteckt: Wellenlänge mal Frequenz ergibt die Ausbreitungsgeschwindigkeit.
+
+16  steckbriefe   (A316, Schranktüren)
+    An den Schränken begegnest du Menschen, die die Physik geprägt haben.
+
+17  fadenstrahl   (A316, Weg nach hinten, Licht geht aus)
+    Und hier siehst du das Fadenstrahlrohr. Elektronen bringen das Gas darin zum Leuchten, und ein Magnetfeld biegt ihren Strahl zum Kreis.
+
+18  em   (A316, am leuchtenden Kreis)
+    Aus dem Radius dieses Kreises lässt sich das Verhältnis von Ladung zu Masse des Elektrons bestimmen.
+
+19  ende   (zurück in den Flur)
+    Nun bist du eingeladen, selbst zu experimentieren. Heute darfst du in alle Schränke schauen. Die meisten Exponate lassen sich herausnehmen und ausprobieren. Viel Freude beim Entdecken!

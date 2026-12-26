@@ -1,0 +1,48 @@
+{
+ "hinweis": "Texte der Führung in der Reihenfolge des Wegs. Unter sprich steht nur, was anders ausgesprochen als geschrieben wird. Unter ton stehen die Aufnahmen: Name des Texts und Datei in assets/ton/tour. Ohne Aufnahme spricht die Stimme des Browsers.",
+ "texte": {
+  "los": "Komm mit auf einen Rundgang durch unsere <b>Physik</b>! Er dauert gut drei Minuten.",
+  "vorbereitung": "Wir beginnen in der <b>Vorbereitung</b>. In diesen Schränken warten Exponate zur Elektrizität und zur Wärmelehre auf ihren Auftritt.",
+  "wimshurst": "Das ist die <b>Wimshurst-Maschine</b>. Zwei Scheiben drehen sich gegeneinander und trennen dabei elektrische Ladungen. So entstehen Spannungen von vielen Tausend Volt.",
+  "funke": "Bei jedem <b>Funken</b> bricht die Spannung zusammen, und das Spiel beginnt von vorn.",
+  "saal": "Nebenan liegt der erste <b>Physiksaal</b>. In den Schränken findest du Lehrmittel zur Mechanik und zur Elektrotechnik. Gleich an der Tür steht ein Versuch aus den <b>Optikkästen</b>: Ein Prisma zerlegt Licht in seine Farben.",
+  "koffer": "Mit unseren <b>Elektronikkästen</b> experimentieren die Schülerinnen und Schüler selbst.",
+  "birne": "Hier messen zwei Multimeter an einer <b>Glühlampe</b>: das eine die Spannung, das andere den Strom. Steigt die Spannung, steigt auch der Strom. Die Energie kommt aus dem Terminal an der Decke.",
+  "bahn": "Vorn wartet die <b>Rollenfahrbahn</b>. Ein kleines Gewicht zieht den Wagen, und zwei Lichtschranken messen, wie er immer schneller wird.",
+  "pult": "Das ist der <b>Lehrerplatz</b>. Von hier aus lassen sich physikalische Konzepte bis ins Detail vorführen, zum Beispiel am Wassermodell des Stromkreises: Die Quelle hebt die Ladungen an, an den Widerständen rollen sie wieder hinab.",
+  "lehrerzimmer": "Im <b>Lehrerzimmer</b> bauen wir Versuche auf und probieren sie aus, bevor sie in den Unterricht kommen.",
+  "drehscheibe": "Diese <b>Drehscheibe</b> wird immer schneller. Bald reicht die Reibung nicht mehr, und die Stopfen fliegen davon, der äußere zuerst.",
+  "hallwachs": "Das ist der <b>Hallwachs-Versuch</b>. Ultraviolettes Licht löst Elektronen aus einer Zinkplatte. Das Rätsel dahinter führte zur Entdeckung des Photons, des Lichtteilchens.",
+  "saal2": "Im zweiten <b>Physiksaal</b> bewahren wir unsere Sammlung zu Schwingungen, Wellen und Quanten auf.",
+  "kanal": "In diesem <b>Wellenkanal</b> laufen Wellen durch leuchtend gelbes Wasser. Im Escape-Room kannst du ihn selbst ausprobieren.",
+  "tafel": "An der Tafel steht, was dahintersteckt: Wellenlänge mal Frequenz ergibt die <b>Ausbreitungsgeschwindigkeit</b>.",
+  "steckbriefe": "An den Schränken begegnest du Menschen, die die Physik geprägt haben.",
+  "fadenstrahl": "Und hier siehst du das <b>Fadenstrahlrohr</b>. Elektronen bringen das Gas darin zum Leuchten, und ein Magnetfeld biegt ihren Strahl zum Kreis.",
+  "em": "Aus dem Radius dieses Kreises lässt sich das Verhältnis von Ladung zu Masse des <b>Elektrons</b> bestimmen.",
+  "ende": "Nun bist du eingeladen, selbst zu experimentieren. Heute darfst du in alle Schränke schauen. Die meisten Exponate lassen sich herausnehmen und ausprobieren. Viel Freude beim <b>Entdecken</b>!"
+ },
+ "sprich": {
+  "wimshurst": "Das ist die Wimshörst-Maschine. Zwei Scheiben drehen sich gegeneinander und trennen dabei elektrische Ladungen. So entstehen Spannungen von vielen Tausend Volt."
+ },
+ "ton": {
+  "los": "los.mp3",
+  "vorbereitung": "vorbereitung.mp3",
+  "wimshurst": "wimshurst.mp3",
+  "funke": "funke.mp3",
+  "saal": "saal.mp3",
+  "koffer": "koffer.mp3",
+  "birne": "birne.mp3",
+  "bahn": "bahn.mp3",
+  "pult": "pult.mp3",
+  "lehrerzimmer": "lehrerzimmer.mp3",
+  "drehscheibe": "drehscheibe.mp3",
+  "hallwachs": "hallwachs.mp3",
+  "saal2": "saal2.mp3",
+  "kanal": "kanal.mp3",
+  "tafel": "tafel.mp3",
+  "steckbriefe": "steckbriefe.mp3",
+  "fadenstrahl": "fadenstrahl.mp3",
+  "em": "em.mp3",
+  "ende": "ende.mp3"
+ }
+}

@@ -8,7 +8,7 @@ import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 Q = sys.argv[1]; HIER = os.path.dirname(os.path.abspath(__file__)); Z = os.path.join(HIER, '..', 'assets', 'bilder')
 plan = open(os.path.join(HIER, '..', 'js', 'plan.js'), encoding='utf-8').read()
-nummern = sorted({int(n) for l in re.findall(r'A31\d: \[([\d, ]+)\]', plan[plan.index('STECKBRIEFE'):plan.index('STECKBRIEFE') + 500]) for n in l.split(',')})
+nummern = sorted({int(n) for l in re.findall(r'A31\d: \[([\d, ]+)\]', plan[plan.index('STECKBRIEFE'):plan.index('STECKBRIEFE') + 500]) for n in l.split(',')} | {11}) # 11: Cavendish hängt in A314 im Schrank 4 an der Rückwand (js/regalstuecke.js)
 
 def steckbrief(n):
     f = glob.glob(f'{Q}/Steckbriefe/{n:02d}_*.pdf')[0]

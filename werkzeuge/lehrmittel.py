@@ -11,7 +11,7 @@ for v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS'): os.environ[v] = '1'
 from multiprocessing import Pool
 import numpy as np, cv2
 from PIL import Image, ImageOps
-from lehrmittel_liste import L
+from lehrmittel_liste import L, U, DAVOR
 cv2.setNumThreads(1)
 HIER = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(HIER, '..')
 arg = [a for a in sys.argv[1:]]; PRUEF = arg.pop(arg.index('--pruefbild') + 1) if '--pruefbild' in arg else None
@@ -46,7 +46,7 @@ def fuelle(bild, maske, sigma=None):
     return voll
 
 # ------------------------------------------------------------------ Leeres Regal
-def leer(foto, K, d, teile, eigen):
+def leer(foto, K, d, teile, eigen, masken=()):
     """Schätzt, wie das Foto ohne Gegenstände aussähe: Jede Fläche (Boden, Rückwand,
     Seiten, Unterseite) bekommt einen glatten Farbverlauf aus ihren sichtbaren Stellen."""
     H, W = foto.shape[:2]; y, x = np.mgrid[0:H, 0:W]; uv = np.stack([(x + .5) / W, (y + .5) / H], -1); r = K.strahl(uv); C = K.C
@@ -63,6 +63,7 @@ def leer(foto, K, d, teile, eigen):
             wo = wo & da; teil[wo] = 10*i + art; s[wo] = P[..., ks[0]][wo] / ks[1]; q[wo] = P[..., kq[0]][wo] / kq[1]
     frei = np.ones((H, W), np.uint8)
     for x0, y0, x1, y1 in teile: cv2.rectangle(frei, (int(x0*W) - 3, int(y0*H) - 3), (int(x1*W) + 3, int(y1*H) + 5), 0, -1)
+    for m in masken: frei[m > 0] = 0
     lab = cv2.cvtColor(foto.astype(np.float32) / 255, cv2.COLOR_RGB2LAB); aus = lab.copy(); sicher = np.zeros((H, W), np.float32); ton = {}
     fl = [f for f in np.unique(teil) if f >= 0]
     fl.sort(key=lambda f: -((teil == f) & (frei > 0)).sum())
@@ -106,6 +107,14 @@ def umriss(foto, abst, R, form):
     if n > 1: v = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= max(12, .02 * st[1:, 4].max())]).astype(np.uint8)
     voll = np.zeros((H, W), np.uint8); voll[Y0:Y1, X0:X1] = (cv2.resize(v.astype(np.float32), (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_LINEAR) > .5); return voll
 
+def vonhand(angabe, W, H, f):
+    """Umriss aus Vielecken und Strichen (lehrmittel_liste.py, U); f: Bildpunkte je Originalpunkt"""
+    ox, oy, formen = angabe; M = np.zeros((H, W), np.uint8); q = lambda l: np.round((np.array(l, float) + [ox, oy]) * f * 16).astype(np.int32)
+    for form in formen:
+        if isinstance(form, tuple): cv2.polylines(M, [q(form[1])], False, 1, max(1, round(form[0] * f)), cv2.LINE_8, 4)
+        else: cv2.fillPoly(M, [q(form)], 1, cv2.LINE_8, 4)
+    return M
+
 def ecken(cx, B, y0, h, z, t, g):
     c, s = np.cos(g), np.sin(g); return np.array([[cx + x*c - w*s, y0 + y, z - x*s - w*c] for y in (0, h) for x, w in ((-B/2, 0), (B/2, 0), (B/2, t), (-B/2, t))])
 def quader(K, R, M, W, H, lo, hi, d, z0, steht, verdeckt):
@@ -137,7 +146,23 @@ def bearbeite(job):
         i = int(np.median(fach))
         if d['faecher'][i] != nr: print(f'  {name} {bild}: „{t[5]}“ liegt in Fach {i}, das ein anderes Foto zeigt'); continue
         liste.append(dict(n=t[5], f=t[4], R=(x0, y0, x1, y1), fach=i))
-    klein = cv2.resize(foto, (W // 2, H // 2), interpolation=cv2.INTER_AREA); platte, _ = leer(klein, K, d, [p['R'] for p in liste], nr)
+    hand = U.get(bild, {}); fo = W / orig.shape[1]; orig2 = orig; rein = foto; davor = [n for n in hand if n in DAVOR]
+    if davor: # was vor anderen Teilen liegt, aus dem Foto herausrechnen: jeden Gegenstand nur aus seinen eigenen Farben ergänzen
+        gross = {n: vonhand(hand[n], orig.shape[1], orig.shape[0], 1.) for n in hand}; D = cv2.dilate(np.maximum.reduce([gross[n] for n in davor]), np.ones((13, 13), np.uint8)); orig2 = orig.copy(); zu = np.maximum.reduce(list(gross.values()))
+        def ergaenze(M, fremd, radius):
+            ys, xs = np.where(M & D); r = 60
+            if not len(ys): return
+            a, b, c, e = max(0, ys.min() - r), ys.max() + r, max(0, xs.min() - r), xs.max() + r; m = ((D | fremd)[a:b, c:e] > 0).astype(np.uint8); neu = cv2.inpaint(orig[a:b, c:e].copy(), m, radius, cv2.INPAINT_TELEA); wo = (M & D)[a:b, c:e] > 0
+            if radius < 9: # Farbstich begrenzen: nur Töne, die der Gegenstand auch sonst hat
+                la, da = (cv2.cvtColor(v, cv2.COLOR_RGB2LAB) for v in (neu, orig[a:b, c:e])); echt = da[m == 0]
+                for k in (1, 2): u, o = np.percentile(echt[:, k], (25, 70)); la[..., k] = np.clip(la[..., k], u, o)
+                neu = cv2.cvtColor(la, cv2.COLOR_LAB2RGB)
+            orig2[a:b, c:e][wo] = neu[wo]
+        ergaenze(np.ones_like(D), cv2.dilate(zu, np.ones((9, 9), np.uint8)), 9)
+        for n in hand:
+            if n not in davor: andere = [gross[q] for q in hand if q != n and q not in davor]; ergaenze(gross[n], cv2.erode(1 - gross[n], np.ones((3, 3), np.uint8)) | np.maximum.reduce(andere), 5)
+        rein = foto.copy(); wo = cv2.resize(D, (W, H), interpolation=cv2.INTER_AREA) > 0; rein[wo] = cv2.resize(orig2, (W, H), interpolation=cv2.INTER_AREA)[wo]
+    klein = cv2.resize(rein, (W // 2, H // 2), interpolation=cv2.INTER_AREA); platte, _ = leer(klein, K, d, [p['R'] for p in liste if p['n'] not in hand], nr, [cv2.dilate(vonhand(hand[n], W // 2, H // 2, fo / 2), np.ones((5, 5), np.uint8)) for n in hand if n not in davor])
     Image.fromarray(platte.astype(np.uint8)).save(os.path.join(ZIEL, f'assets/teile/{bild}_leer.webp'), quality=72, method=5)
     grund = cv2.resize(platte, (W, H), interpolation=cv2.INTER_LINEAR); la, lb = (cv2.cvtColor(v.astype(np.float32) / 255, cv2.COLOR_RGB2LAB) for v in (foto, grund)); dl = la[..., 0] - lb[..., 0]; dc = np.hypot(la[..., 1] - lb[..., 1], la[..., 2] - lb[..., 2])
     abst = np.hypot(1.3 * dc, np.where(dl < 0, np.maximum(-dl - 7, 0) * .85, dl)).astype(np.float32); abst = cv2.GaussianBlur(abst, (0, 0), 1.2)
@@ -149,7 +174,7 @@ def bearbeite(job):
     ueberl = lambda a, b: max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
     umriss_roh = {}
     for p in liste:
-        x0, y0, x1, y1 = p['px']; p['M'] = umriss(foto, abst, p['px'], p['f']); umriss_roh[id(p)] = p['M'].copy(); u = p['R']; mitte = (u[0] + u[2]) / 2
+        x0, y0, x1, y1 = p['px']; p['M'] = vonhand(hand[p['n']], W, H, fo) if p['n'] in hand else umriss(foto, abst, p['px'], p['f']); p['schwach'] = p['n'] in hand; umriss_roh[id(p)] = p['M'].copy(); u = p['R']; mitte = (u[0] + u[2]) / 2
         # Tiefe im Schrank: Wo trifft der Blick auf die Unterkante den Regalboden?
         P, t = K.auf(np.array([[mitte, u[3]], [mitte, u[1]]]), 1, p['lo']); p['steht'] = p['ueber'] and t[0] > 0 and -d['t'] + .01 < P[0, 2] < .06; p['z'] = klemm(P[0, 2], -d['t'] + .06, 0) if p['ueber'] and t[0] > 0 else -.08
         unter = [q for q in liste if q is not p and q['fach'] == p['fach'] and q['px'][1] < y1 - 2 and q['px'][3] > y1 + .3 * (q['px'][3] - q['px'][1]) and min(q['px'][2], x1) - max(q['px'][0], x0) > .5 * (x1 - x0)]
@@ -158,6 +183,7 @@ def bearbeite(job):
     for p in reversed(liste):
         if p['unter'] is not None and p['f'] == 'k' and p['unter']['f'] == 'k': p['steht'] = False; p['z'] = p['unter'].get('zv', p['unter']['z'])
         x0, y0, x1, y1 = p['px']; M = p['M']; voll = M[y0:y1, x0:x1].mean()
+        if p['n'] in hand: continue
         if p['f'] == 'k':
             q = quader(K, p['px'], M, W, H, p['lo'], p['hi'], d, p['z'], p['steht'], not p['ueber']); p['q'] = q; p['zv'] = q[2][4]; hu = np.zeros((H, W), np.uint8); pt = cv2.convexHull((q[5] * [W, H]).astype(np.float32)).astype(np.int32); cv2.fillConvexPoly(hu, pt, 1); hu[:max(0, y0 - 2)] = 0; hu[y1 + 3:] = 0; hu[:, :max(0, x0 - 3)] = 0; hu[:, x1 + 3:] = 0
             p['huelle'] = hu; dehn = cv2.dilate(hu, np.ones((3, 3), np.uint8), iterations=max(1, (x1 - x0) // 14)); oben = M.copy(); oben[(y0 + y1) // 2:] = 0; p['M'] = np.maximum(hu, np.maximum(M * dehn, oben)) if voll > .1 else hu
@@ -183,7 +209,7 @@ def bearbeite(job):
     for i, p in enumerate(liste):
         vorn = np.zeros((H, W), np.uint8)
         for q in liste[i+1:]:
-            if ueberl(p['px'], q['px']): vorn |= q['M']
+            if ueberl(p['px'], q['px']) and not (q['n'] in hand and q['n'] in DAVOR): vorn |= q['M']
         V = p['M'] & (1 - vorn); 
         if V.sum() < 40: print(f'  {name} {bild}: „{p["n"]}“ nicht zu erkennen'); continue
         F_ = V.copy()
@@ -196,7 +222,7 @@ def bearbeite(job):
                 loch = np.isin(lab, weg); 
                 rest = abst[(V > 0) & ~loch]
                 if .04 < loch.sum() / max(1, p['huelle'].sum()) < .5 and rest.size and np.median(rest) > 22: F_[loch] = 0; offen = True
-        ys, xs = np.where(F_); r = 3; X0, X1, Y0, Y1 = max(0, xs.min() - r), min(W, xs.max() + r + 1), max(0, ys.min() - r), min(H, ys.max() + r + 1); e = dict(n=p['n'], f=p['f'], i=p['fach'], V=V[Y0:Y1, X0:X1], F=F_[Y0:Y1, X0:X1], r=[X0, Y0, X1 - X0, Y1 - Y0])
+        ys, xs = np.where(F_); r = 3; X0, X1, Y0, Y1 = max(0, xs.min() - r), min(W, xs.max() + r + 1), max(0, ys.min() - r), min(H, ys.max() + r + 1); e = dict(n=p['n'], f=p['f'], i=p['fach'], bild=orig if p['n'] in DAVOR else orig2, V=V[Y0:Y1, X0:X1], F=F_[Y0:Y1, X0:X1], r=[X0, Y0, X1 - X0, Y1 - Y0])
         if p['f'] == 'k': _, iou, q, t, g, _ = p['q']; e['g'] = [round(float(v), 3) for v in (*q, t, g)]; e['iou'] = iou; e['o'] = offen
         elif p['f'] == 'r':
             z = klemm(p['z'] - .02, -d['t'] + .06, -.03); zeilen = []; Q = F_
@@ -229,7 +255,7 @@ def bearbeite(job):
         skal *= .93
     breit = max(a + b for a, _, b, _ in lage.values()); breit += breit % 2; hoch += hoch % 2; bogen = np.zeros((hoch * 2, breit, 3), np.uint8); erg = []
     for i, e in enumerate(raus):
-        a, b, w, h = lage[i]; X, Y, bw, bh = e['r']; aus = cv2.resize(orig[round(Y*fx):round((Y+bh)*fx), round(X*fx):round((X+bw)*fx)], (w, h), interpolation=cv2.INTER_AREA)
+        a, b, w, h = lage[i]; X, Y, bw, bh = e['r']; aus = cv2.resize(e['bild'][round(Y*fx):round((Y+bh)*fx), round(X*fx):round((X+bw)*fx)], (w, h), interpolation=cv2.INTER_AREA)
         V = cv2.resize(cv2.erode(e['V'] & e['F'], np.ones((3, 3), np.uint8)) if min(bw, bh) > 24 else e['V'], (w, h), interpolation=cv2.INTER_LINEAR if w > bw else cv2.INTER_NEAREST)
         voll = fuelle(aus, (V > 0).astype(np.float32)); far = np.where((V > 0)[..., None], aus, np.clip(voll, 0, 255)); m = cv2.GaussianBlur(cv2.resize(e['F'].astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR), (0, 0), max(.8, .45 * w / bw)); m = np.clip((m - .5) * 2.2 + .5, 0, 1)
         bogen[b:b+h, a:a+w] = far; bogen[hoch+b:hoch+b+h, a:a+w] = (m * 255).astype(np.uint8)[..., None]

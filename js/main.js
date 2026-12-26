@@ -14,8 +14,10 @@ import { baueTerminals, terminalSchritt, saele } from './terminals.js';
 import { richteVersucheEin, versuchSchritt, belichteVersuche, loslassen as lasslos, haken as versuchshaken } from './versuch.js';
 import { platz, richtePlatzEin, verbinde } from './messplatz.js';
 import { baueTafeln, richteTafelEin, tafelSchritt, tafelGriff, tafelLos, tafelplatz } from './tafel.js';
+import { schalteMonitoreEin } from './schulbild.js';
 import { baueBeamer, beamer, beamerSchritt } from './beamer.js';
 import { baueTafelbilder, kreideSchritt } from './tafelbild.js';
+import { richteTafelfolgeEin, schritt as tafelfolgeSchritt } from './tafelfolge.js';
 import { baueWellenkanal, kanalSchritt } from './wellenkanal.js';
 import { baueDrehscheibe, drehscheibeSchritt } from './drehscheibe.js';
 import { baueVakuum, vakuumSchritt } from './vakuum.js';
@@ -24,18 +26,75 @@ import { baueMotor, motorSchritt } from './motor.js';
 import { baueKondensator, kondensatorSchritt } from './kondensator.js';
 import { baueFadenstrahl, fadenstrahlSchritt } from './fadenstrahl.js';
 import { baueHallwachs, hallwachsSchritt } from './hallwachs.js';
+import { baueEschke, eschkeSchritt } from './eschke.js';
+import { baueMillikan, millikanSchritt } from './millikan.js';
+import { baueWandteile } from './wand.js';
+import { FranckHertz } from './franckhertz.js';
+import { LEDVersuch } from './ledversuch.js';
+import { Ladungsmessung } from './ladungsmessung.js';
+import './sammlung.js';
+import './formelhefte.js';
+import { Prandtl } from './prandtl.js';
+import { stelleBecherAuf } from './arbeitsplatz.js';
+import { Kraefteplatz } from './kraefteplatz.js';
+import { stelleBahnAuf } from './luftkissenbahn.js';
+import { Impulsversuch } from './impulsversuch.js';
+import { Brachistochrone } from './brachistochrone.js';
+import { Tesla } from './teslaversuch.js';
+import { Schwingkreis } from './schwingkreis.js';
+import { Bandversuch } from './bandgenerator.js';
+import { baueWimshurst } from './wimshurst.js';
+import { baueCoulomb, coulombSchritt } from './coulomb.js';
 import { wellenplatz, richteWellenplatzEin } from './wellenplatz.js';
 import { drehplatz, richteDrehplatzEin } from './drehplatz.js';
 import { geraeteplatz, richteGeraeteplatzEin } from './geraeteplatz.js';
 import { richteEscapeEin, escapeSchritt } from './escape.js';
 import { tour, tourSchritt, richteTourEin } from './tour.js';
+import { stelleFreiBereit } from './grundzustand.js';
 import { influenzSchritt, richteInfluenzEin } from './influenz.js';
 import { nimmSondenAuf } from './sonden.js';
 import { baueDraussen, zeigeDraussen, teile } from './draussen.js';
 import { baueSchulansicht, blickVonAussen, verlasseAussen } from './schulansicht.js';
+import { richteBegruessungEin } from './begruessung.js';
 import { bodenspiegel, spiegelGroesse, zeichneSpiegel } from './spiegel.js';
 import { Steuerung, durchgang, begehbar, AUGE } from './steuerung.js';
 import { baueOberflaeche, losKnopf } from './ui.js';
+import { Kletterseil } from './kletterseil.js';
+import { Wasserwurf } from './wasserwurf.js';
+import { Riesenpendel } from './riesenpendel.js';
+import { Wurfversuch } from './wurfversuch.js';
+import { Hubschrauber } from './hubschrauber.js';
+import { Fallrad } from './fallrad.js';
+import { Segnerrad } from './segnerrad.js';
+import { Wasserrakete } from './wasserrakete.js';
+import { Hanlage } from './hanlage.js';
+import { Induktion } from './induktion.js';
+import { Feldspulen } from './feldspulen.js';
+import { Elektrikplatz } from './elektrikplatz.js';
+import { Optikplatz } from './optikplatz.js';
+import { Stromwaage } from './stromwaage.js';
+import { Luftkissentisch } from './luftkissentisch.js';
+import { Dampfmaschine } from './dampfmaschine.js';
+import { Springkugel } from './springkugel.js';
+import { richteErsteHilfeEin } from './erstehilfe.js';
+import { richteWasserEin } from './wasserhahn.js';
+import { richteAlarmkartenEin } from './alarmkarte.js';
+import { richteLeiternEin, aufLeiter } from './leiter.js';
+import { richteFensterEin } from './fensterfluegel.js';
+import { richteGewichteEin } from './gewichte.js';
+import { richteRegalstueckeEin } from './regalstuecke.js';
+import { richteContainerEin } from './rollcontainer.js';
+import { richteGarderobenEin } from './garderobe.js';
+import { Balkenwaage } from './balkenwaage.js';
+import { Bandschleifer } from './bandschleifer.js';
+import { Statik } from './statik.js';
+import { Gaerballon } from './gaerballon.js';
+import { Seilkraefte } from './seilkraefte.js';
+import { Grossflaschenzug } from './grossflaschenzug.js';
+import { SchiefeEbene } from './schiefeebene.js';
+import { Handybahn, Handypendel, Handyteller } from './handyversuche.js';
+import * as versuchsliste from './versuchsliste.js';
+import { ladeSprecher } from './sprecher.js';
 
 const flaeche = document.getElementById('bild'), grob = matchMedia('(pointer: coarse)').matches;
 const welt = new THREE.Scene(); welt.userData.welt = true; const TAG = new THREE.Color('#e4eaee'), NACHT = new THREE.Color(0); welt.background = TAG;
@@ -47,10 +106,11 @@ const app = {
   flaeche, steuerung, welt, kamera, schraenke, tueren, aufzug, gruppen, schalte, mehrFotos: {}, bilder: 0, begehbar, griffe, moebel, lichtraeume, saele, beamer,
   unruhe(ms = 400) { unruhigBis = Math.max(unruhigBis, performance.now() + ms); },
   springe(n) { if (app.escape?.laeuft || app.tour?.laeuft) return; const [x, z, g] = RAEUME[n].start; steuerung.setze(x, z, g); app.unruhe(1500); },
-  vor(s, auf = 1) { // vor einen Schrank stellen
+  vor(s, auf = 1) { // vor einen Schrank stellen, vor einen Oberschrank auf die Leiter
+    const oben = auf && s.plan.y > 1.9;
     const w = { S: 0, N: Math.PI, O: Math.PI / 2, W: -Math.PI / 2 }[s.plan.blick], nx = Math.sin(w), nz = Math.cos(w); let ort = null;
     for (let d = 1.55; d > .5 && !ort; d -= .1) for (const q of [0, .2, -.2, .4, -.4]) { const x = s.mitte.x + nx * d + nz * q, z = s.mitte.z + nz * d - nx * q; if (begehbar(x, z)) { ort = [x, z]; break; } }
-    if (ort) { const dx = s.mitte.x - ort[0], dz = s.mitte.z - ort[1]; steuerung.setze(...ort, Math.atan2(-dx, -dz), Math.atan2(s.mitte.y - AUGE - (auf && s.plan.y > 1.9 ? .75 : 0), Math.hypot(dx, dz)) * (s.mitte.y < .9 ? 1 : .7)); } if (auf) schalte(s, 1); app.unruhe(1500);
+    if (ort) { const dx = s.mitte.x - ort[0], dz = s.mitte.z - ort[1]; steuerung.setze(...ort, Math.atan2(-dx, -dz), Math.atan2(s.mitte.y - AUGE - (auf && s.plan.y > 1.9 ? .75 : 0), Math.hypot(dx, dz)) * (s.mitte.y < .9 ? 1 : .7)); } if (oben && app.aufDieLeiter?.(s)) return; if (auf) schalte(s, 1); app.unruhe(1500);
   },
   traege() { traege = 0; schonzeit = performance.now() + 2500; }, // nach Pausen erst einmal nicht messen
   zielAt, setzeGuete(g) { guete = g; ratio = g === 'spar' ? .75 : Math.min(devicePixelRatio || 1, g === 'hoch' ? 2 : 1.5); traege = flott = gesenkt = 0; groesse(); bodenspiegel.an.value = app.gebaut && !grob && g !== 'spar' ? 1 : 0; },
@@ -92,9 +152,12 @@ function schleife(t) {
   for (const u of tueren) if (!u.soll && !u.sperre && u.offen > .3 && durchgang(u, steuerung.x, steuerung.z)) u.soll = 1; // niemanden einklemmen
   for (const u of tueren) if (u.offen !== u.soll) { u.offen += Math.sign(u.soll - u.offen) * Math.min(dt / (u.eile || .9), Math.abs(u.soll - u.offen)); const e = u.offen * u.offen * (3 - 2 * u.offen); u.blatt.rotation.y = u.zu + (u.auf - u.zu) * e; bewegt = true; }
   if (aufzug.offen !== aufzug.soll) { aufzug.offen += Math.sign(aufzug.soll - aufzug.offen) * Math.min(dt / 1.6, Math.abs(aufzug.soll - aufzug.offen)); for (const [g, w] of aufzug.fluegel) g.position.x = w * aufzug.offen; bewegt = true; }
-  // vor einem geöffneten Oberschrank: Trittleiter
-  const oben = schraenke.some(s => s.soll && s.plan.y > 1.9 && s.plan.raum === steuerung.raum && Math.hypot(s.mitte.x - steuerung.x, s.mitte.z - steuerung.z) < 1.9); steuerung.stufe = oben ? .75 : 0; if (Math.abs(steuerung.auge - AUGE - steuerung.stufe) > .002) bewegt = true;
-  if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; if (vakuumSchritt(dt)) bewegt = true; if (roehreSchritt(dt)) bewegt = true; if (motorSchritt(dt)) bewegt = true; if (kondensatorSchritt(dt)) bewegt = true; if (fadenstrahlSchritt(dt)) bewegt = true; if (hallwachsSchritt(dt)) bewegt = true; wellenplatz.schritt(); drehplatz.schritt(dt); geraeteplatz.schritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
+  // vor einem geöffneten Oberschrank steht man auf der Leiter
+  steuerung.stufe = aufLeiter(app) ? .75 : 0; if (Math.abs(steuerung.auge - AUGE - steuerung.stufe) > .002) bewegt = true;
+  if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; if (vakuumSchritt(dt)) bewegt = true; if (roehreSchritt(dt)) bewegt = true; if (motorSchritt(dt)) bewegt = true; if (kondensatorSchritt(dt)) bewegt = true; if (fadenstrahlSchritt(dt)) bewegt = true; if (hallwachsSchritt(dt)) bewegt = true; if (eschkeSchritt(dt)) bewegt = true; if (millikanSchritt(dt)) bewegt = true; if (coulombSchritt(dt)) bewegt = true; if (app.wimshurst?.schritt(dt)) bewegt = true;
+  for(const v of app.messplaetze) if(v.schritt(dt)) bewegt=true;
+  wellenplatz.schritt(); drehplatz.schritt(dt); geraeteplatz.schritt(); versuchsliste.schritt(); tafelfolgeSchritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
+  if (laeuft && app.begruessung.schritt()) bewegt = true;
   const raum = steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
   if (bewegt || !lage.equals(kamera.matrixWorld)) { lage.copy(kamera.matrixWorld); app.unruhe(150); }
   if (t < unruhigBis || t - letztes > 1000) {
@@ -112,18 +175,89 @@ function ausAdresse() {
   const [raum, nr] = location.hash.replace(/^#\/?/, '').toUpperCase().split(/[/#]/); if (!RAEUME[raum]?.start) return false; app.springe(raum);
   const s = nr && schraenke.find(s => s.plan.raum === raum && (s.id === nr || s.id === `${raum}-${nr}`)); if (s) app.vor(s); return true;
 }
+function direktziel(){
+  const name=location.hash.replace(/^#\/?/,'').toLowerCase().replace('franck-hertz','franckhertz').replace(/^(impulserhaltung|luftkissenbahn)$/,'impuls');
+  return ['wimshurst','ladung','bandgenerator','led','franckhertz','tesla','schwingkreis','prandtl','vakuum','brachistochrone','kraefte','impuls'].includes(name)?name:null;
+}
 async function start() {
   try { renderer = new THREE.WebGLRenderer({ canvas: flaeche, antialias: true, powerPreference: 'high-performance' }); } catch { ui.fehler('Dieser Browser kann leider keine 3D-Grafik (WebGL) anzeigen.'); return; }
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .86; setzeAnisotropie(Math.min(8, renderer.capabilities.getMaxAnisotropy())); groesse(); app.renderer = renderer;
   flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
-  ui.laden(.05); [, , app.mehrFotos] = await Promise.all([ladeLicht(), ladeSchrankdaten(), fetch('daten/fotos.json').then(r => r.json()), ladeLehrmittel()]);
-  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueDraussen(welt); baueSchulansicht(teile.schule); baueNischen(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); baueDrehscheibe(app); baueVakuum(app); baueRoehre(app); richteEin(app); baueMotor(app); baueKondensator(app); baueFadenstrahl(app); baueHallwachs(app); richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteDrehplatzEin(app); richteGeraeteplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
+  ui.laden(.05); [, , app.mehrFotos] = await Promise.all([ladeLicht(), ladeSchrankdaten(), fetch('daten/fotos.json').then(r => r.json()), ladeLehrmittel(), ladeSprecher()]);
+  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueDraussen(welt); baueSchulansicht(teile.schule); baueNischen(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); baueDrehscheibe(app); baueVakuum(app); baueRoehre(app); richteEin(app); richteRegalstueckeEin(app); baueWandteile(app); baueMotor(app); baueKondensator(app); baueFadenstrahl(app); baueHallwachs(app); baueEschke(app); baueMillikan(app); baueCoulomb(app); baueWimshurst(app);
+  app.ladung=new Ladungsmessung(app);
+  app.bandgenerator=new Bandversuch(app);
+  app.led=new LEDVersuch(app);
+  app.franckhertz=new FranckHertz(app);
+  app.tesla=new Tesla(app);
+  app.schwingkreis=new Schwingkreis(app);
+  app.prandtl=new Prandtl(app);
+  stelleBecherAuf(app,[.4-.02,.75,12.25-.93]); // auf der Arbeitsplatte am Fenster
+  app.brachistochrone=new Brachistochrone(app);
+  app.kraefte=new Kraefteplatz(app);
+  stelleBahnAuf(app); // hochkant neben dem Hängeschrank in A315
+  app.impuls=new Impulsversuch(app);
+  app.kletterseil=new Kletterseil(app);
+  app.wasserwurf=new Wasserwurf(app);
+  app.riesenpendel=new Riesenpendel(app);
+  app.wurf=new Wurfversuch(app);
+  app.hubschrauber=new Hubschrauber(app);
+  app.fallrad=new Fallrad(app);
+  app.segnerrad=new Segnerrad(app);
+  richteGewichteEin(app); app.balkenwaage=new Balkenwaage(app);
+  app.wasserrakete=new Wasserrakete(app); app.raketepult=new Wasserrakete(app,true);
+  app.hanlage=new Hanlage(app);
+  app.dampfmaschine=new Dampfmaschine(app); app.luftkissentisch=new Luftkissentisch(app); app.induktion=new Induktion(app); app.feldspulen=new Feldspulen(app); app.stromwaage=new Stromwaage(app);
+  app.elektrik=new Elektrikplatz(app); app.optik=new Optikplatz(app);
+  app.springkugel=new Springkugel(app);
+  app.bandschleifer=new Bandschleifer(app);
+  app.statik=new Statik(app); app.gaerballon=new Gaerballon(app);
+  app.seil=new Seilkraefte(app); app.seilpult=new Seilkraefte(app,true); app.flaschenzugpult=new Grossflaschenzug(app);
+  app.schiefeebene=new SchiefeEbene(app);
+  app.handybahn=new Handybahn(app); app.handypendel=new Handypendel(app); app.handyteller=new Handyteller(app);
+  app.messplaetze=[...richteContainerEin(app),...richteGarderobenEin(app),...richteErsteHilfeEin(app),...richteWasserEin(app),...richteAlarmkartenEin(app),...richteFensterEin(app),...richteLeiternEin(app),app.balkenwaage,app.luftkissentisch,app.induktion,app.feldspulen,app.stromwaage,app.elektrik,app.optik,app.dampfmaschine,app.springkugel,app.bandschleifer,app.statik,app.schiefeebene,app.handybahn,app.handypendel,app.handyteller,app.kletterseil,app.wasserwurf,app.riesenpendel,app.wurf,app.hubschrauber,app.fallrad,app.segnerrad,app.wasserrakete,app.raketepult,app.seil,app.seilpult,app.flaschenzugpult,app.gaerballon,app.hanlage,app.impuls,app.brachistochrone,app.kraefte,app.prandtl,app.tesla,app.schwingkreis,app.ladung,app.bandgenerator,app.led,app.franckhertz];
+  richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteDrehplatzEin(app); richteGeraeteplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
+  richteBegruessungEin(app); versuchsliste.richteVersuchslisteEin(app); richteTafelfolgeEin(app);
   welt.traverse(o => { if (o.userData.aktion) griffe.push(o); });
-  let fertig = 0; for (const p of warten) p.then(() => ui.laden(.2 + .5 * ++fertig / warten.length, 'Oberflächen werden geladen …')); await Promise.all(warten);
+  let fertig = 0; for (const p of warten) p.then(() => ui.laden(.2 + .5 * ++fertig / warten.length, 'Oberflächen werden geladen …')); await Promise.all(warten); schalteMonitoreEin(welt);
   await nimmSondenAuf(renderer, welt, t => ui.laden(.7 + .3 * t, 'Licht und Spiegelungen …'));
   app.pano = welt.getObjectByName('Panorama').material; app.gebaut = true; app.setzeGuete(guete);
-if (!ausAdresse()) app.springe('FLUR'); addEventListener('hashchange', ausAdresse); ui.bereit(); requestAnimationFrame(schleife);
-  const los = () => { if (laeuft) return; ui.los(); laeuft = true; verlasseAussen(kamera, .06, 400); groesse(); app.traege(); app.weiter(); app.unruhe(1000); }; losKnopf().onclick = los; const fuehre = () => { los(); tour.starte(); }; document.querySelector('#tourstart').onclick = fuehre; if (/^#\/?tour$/i.test(location.hash)) fuehre();
+  app.vakuum.kenneHaelften();
+  if (!ausAdresse()) app.springe('FLUR'); addEventListener('hashchange', () => {
+    const v = versuchsliste.ausAdresse(); if (v && laeuft) { versuchsliste.starte(v); return; }
+    if(!ausAdresse() && (v || direktziel() || /^#\/?tour$/i.test(location.hash)))location.reload();
+  });
+  // Erst ein Bild fertig zeichnen, damit der Film beim Direktstart nicht
+  // schon läuft, während die Grafikkarte noch die Räume vorbereitet.
+  requestAnimationFrame(schleife);
+  await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  ui.bereit();
+  const los = (maus = true) => {
+    if (laeuft) return;
+    ui.los(); laeuft = true; verlasseAussen(kamera, .06, 400); groesse(); app.traege();
+    if (maus) app.weiter(); else steuerung.aktiv = true;
+    app.unruhe(1000); setTimeout(() => stelleFreiBereit(app), 900); // nicht bei der Führung
+  };
+  losKnopf().onclick = () => { los(); app.begruessung.starte(); };
+  const fuehre = () => { los(); tour.starte(true); };
+  document.querySelector('#tourstart').onclick = fuehre; if (/^#\/?tour$/i.test(location.hash)) fuehre();
+  // Direkte Vorschau des Experiments mit freier Maus für die Regler.
+  const direkt=direktziel();
+  if(direkt) {
+    los(false);
+    if(direkt==='led')steuerung.setze(1.54,23.27,0,-.8);
+    else if(direkt==='franckhertz')steuerung.setze(2.87,23.33,0,-.7);
+    else if(direkt==='prandtl')steuerung.setze(14.2,5.37,0,-.42);
+    else if(direkt==='kraefte')steuerung.setze(2.2,5.6,0,-.5);
+    else if(direkt==='impuls')steuerung.setze(3.95,2.75,1.14,-.35);
+    else if(direkt==='brachistochrone')steuerung.setze(9.75,2.1,0,-.1);
+    else if(direkt==='vakuum')steuerung.setze(13.93,5.62,Math.PI/2,-.63);
+    else steuerung.setze(11.35,4.44,.29,-.71);
+    if(['vakuum','brachistochrone'].includes(direkt))app.geraeteplatz.oeffne(app[direkt]);
+    else app[direkt].baueAuf();
+  }
+  // …/#/versuch/dunkelzeit baut diesen Versuch auf, …/#/versuche zeigt die Liste
+  const versuch = versuchsliste.ausAdresse(); if (versuch) { los(false); versuchsliste.starte(versuch); } else if (versuchsliste.listeAusAdresse()) { los(false); versuchsliste.zeige(); }
   for (const b of document.querySelectorAll('#escwahl button')) b.onclick = () => { app.springe(b.value); los(); setTimeout(() => app.escape.starte(b.value), 1800); };
 }
 ui = baueOberflaeche(app); start().catch(f => { console.error(f); ui.fehler('Beim Aufbau ist etwas schiefgegangen: ' + f.message); });
