@@ -22,6 +22,7 @@ import { kanal } from './wellenkanal.js';
 import { WK, tempo, wellenzahl, frequenzBei, spannungFuer } from './wellenphysik.js';
 import { beschrifte, merke, stelleHer } from './tafelbild.js';
 import { GERAEUSCH as Ton } from './ton.js';
+import { stelleFreiBereit } from './grundzustand.js';
 
 const $ = s => document.querySelector(s), PI = Math.PI, klemm = (x, a, b) => Math.min(b, Math.max(a, x)), sanft = t => t * t * (3 - 2 * t), zahl = (x, n = 2) => x.toFixed(n).replace('.', ','), wahl = l => l[Math.floor(Math.random() * l.length)];
 const UHR = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, RUHE = 300; // Sekunden ohne Eingabe
@@ -74,7 +75,7 @@ export const escape = { get laeuft() { return !!E && !E.vorbei; }, get spiel() {
 export let eingabe = 0; for (const n of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(n, () => { eingabe = performance.now(); }, { passive: true, capture: true });
 
 function starte(raum, ausNotaus = null) {
-  if (!escape.kann(raum) || !app.gebaut) return false; if (E) raeumeAuf(); app.tour?.raeumeAuf(); lass(); lehr.beendeAnsicht(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); app.kondensator?.abbauen(); app.impuls?.merke(); for (const v of app.aufbauten) v.abbauen(); app.tafelplatz.schliesse?.(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck();
+  if (!escape.kann(raum) || !app.gebaut) return false; if (E) raeumeAuf(); app.tour?.raeumeAuf(); lass(); lehr.beendeAnsicht(); if (raum === 'A314' && app.freiaufbau.bloecke) app.freiaufbau.ausgang(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); app.kondensator?.abbauen(); app.impuls?.merke(); for (const v of app.aufbauten) v.abbauen(); app.tafelplatz.schliesse?.(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck();
   const st = app.steuerung, S = saele[raum], R = licht[raum]; if (st.raum !== raum) { const [x, z, g] = RAEUME[raum].start; st.setze(x, z, g); }
   E = { raum, R: RAETSEL[raum], S, t: 0, uhr: 0, stufe: 0, stellung: [0, 0, 0], versuche: 0, tipps: 0, offen: false, hat: false, vorbei: false, notaus: ausNotaus, gemerkt: { lampen: R.lampen.map(l => l.soll), rollo: R.rollo.soll, dauer: R.rollo.dauer, beamer: beamer[raum].an, tafel: null } }; eingabe = performance.now(); if (lehr.siehtAn()) lehr.beendeAnsicht();
   // steht man in einer Tür, erst einmal hinein
@@ -159,7 +160,7 @@ function raeumeAuf() {
   if (!E) return; if (!E.vorbei) schliesseAb(); const e = E, g = e.gemerkt, r = e.raum; E = null; for (const l of e.leuchten || []) { l.setze(0); l.g.removeFromParent(); } for (const T of e.staender || []) moebel.splice(moebel.indexOf(T), 1); e.truhe?.removeFromParent(); for (const m of griffe) { const i = app.griffe.indexOf(m); if (i >= 0) app.griffe.splice(i, 1); } griffe.length = 0;
   if (e.v && e.vorrat.draussen) { app.messplatz.schliesse(e.v); if (e.vorrat.versuch) { e.v.timerteil = null; e.v.wegDamit(); } lehr.legeZurueck(e.vorrat); } if (e.tisch && g.tisch) setze(e.tisch, ...g.tisch);
   if (e.fertig) { if (r === 'A316' && kanal.steht) kanal.abbauen(true); kanal.stelleHer(g.kanal); }
-  for (const [T, x, z, w] of g.weg || []) setze(T, x, z, w); if (g.tafel) stelleHer(g.tafel); if (g.beamer) beamer[r].an = true; strahler[r].spPlatteY.value = -1; app.beiHand(); app.impuls?.stelleWiederHer(); app.unruhe(800);
+  for (const [T, x, z, w] of g.weg || []) setze(T, x, z, w); if (g.tafel) stelleHer(g.tafel); if (g.beamer) beamer[r].an = true; strahler[r].spPlatteY.value = -1; app.beiHand(); app.impuls?.stelleWiederHer(); stelleFreiBereit(app); /* A314, sobald niemand mehr im Saal ist */ app.unruhe(800);
 }
 
 // ---------------------------------------------------------------- Einrichten

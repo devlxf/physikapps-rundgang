@@ -1,0 +1,7 @@
+// Prüft die Vektorrechnung: node werkzeuge/pruefe_vektormodell.mjs
+import { readFileSync } from 'node:fs';
+const q = readFileSync(new URL('../js/vektormodell.js', import.meta.url), 'utf8'), t = q.slice(q.indexOf('// ---------------------------------------------------------------- Rechnung'), q.indexOf('// ---------------------------------------------------------------- Ende der Rechnung')), C = await import('data:text/javascript,' + encodeURIComponent('const { PI, sin, cos, acos, hypot, round } = Math;\n' + t)); let fehler = 0; const ok = (n, gut, w = '') => { if (!gut) fehler++; console.log(gut ? '  ok ' : 'FEHLER', n, w); };
+const a = [6, 2, 5], b = [2, 7, 4], kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; ok('Skalarprodukt', C.skalar(a, b) === 46); ok('von A nach B', C.minus(b, a).join() === '-4,5,-1'); ok('Punkt auf der Geraden', C.plus(a, C.mal(b, .5)).join() === '7,5.5,7'); ok('Länge', Math.abs(C.betrag(a) - Math.sqrt(65)) < 1e-12); ok('Winkel', Math.abs(C.winkelZwischen([1, 0, 0], [0, 3, 0]) - 90) < 1e-9);
+// Lage im Modell: x₁ nach links hinten (-x), x₂ nach vorn (+z), x₃ nach oben: muss ein Rechtssystem bleiben
+const lage = ([x, y, z]) => [-x, z, y], k = kreuz(lage([1, 0, 0]), lage([0, 1, 0])); ok('Modell bildet kein Spiegelbild ab', k.map(v => v + 0).join() === lage([0, 0, 1]).map(v => v + 0).join(), k.join(' '));
+console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

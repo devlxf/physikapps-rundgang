@@ -11,6 +11,7 @@
 // am Ende von vorn. Die Adresse …/#/tour startet sie sofort (Tag der offenen Tür).
 import * as THREE from 'three';
 import { tueren } from './bau.js';
+import { RAUMTUEREN } from './begruessung.js';
 import { schraenke, schalte } from './schrank.js';
 import { raeume as licht } from './licht.js';
 import { saele } from './terminals.js';
@@ -115,7 +116,7 @@ export const tour = { get laeuft() { return !!L; }, get stand() { return L; }, s
 function starte(mitGruss = false) {
   if (L || !app.gebaut || app.escape.laeuft) return false; stelleGrundzustand(app);
   const st = app.steuerung; st.setze(WEG[0].p[0], WEG[0].p[1], richtung(WEG[0].blick)[0], 0); st.halt = true; st.aktiv = false; st.taste = {}; st.setzePause(false); document.exitPointerLock?.();
-  L = { seit: performance.now(), s: 0, v: 0, i: 0, halt: mitGruss ? .35 : WEG[0].halt, wg: 0, wn: 0, sagt: WEG[0].sagt, pause: false, fertig: 0, tueren: tueren.map(t => ({ t, war: t.soll, s: naechste(t) })).filter(q => q.s !== null) };
+  L = { seit: performance.now(), s: 0, v: 0, i: 0, halt: mitGruss ? .35 : WEG[0].halt, wg: 0, wn: 0, sagt: WEG[0].sagt, pause: false, fertig: 0, tueren: tueren.map(t => ({ t, war: t.soll || RAUMTUEREN.includes(t.id), s: naechste(t) })).filter(q => q.s !== null) };
   if (mitGruss) app.begruessung.starte();
   document.body.classList.add('tour'); $('#fuehrung').classList.remove('oben'); $('#fuehrung').hidden = false; $('#endlich').hidden = true;
   $('#fuehrung p').textContent = ''; $('#tonregler').hidden = false; sprecher.schweige(); sprecher.bereite(Object.keys(rede.ton));
@@ -141,7 +142,7 @@ export function tourSchritt(dt) {
   const feder = (x, v, z, k) => { const a = k * k * (z - x) - 2 * k * v; v = klemm(v + a * dt, -1.25, 1.25); return [x + v * dt, v]; }, dg = Math.atan2(Math.sin(ziel[0] - st.gier), Math.cos(ziel[0] - st.gier)); [st.gier, L.wg] = feder(st.gier, L.wg, st.gier + dg, 2.3); [st.neig, L.wn] = feder(st.neig, L.wn, ziel[1], 2.3);
   // Bei kleinen Dingen beugt man sich vor: Das Bild wird größer
   const nah = L.halt > 0 && w.nah || 1; if (Math.abs(nah - st.kamera.zoom) > .002) { st.kamera.zoom += (nah - st.kamera.zoom) * (1 - Math.exp(-dt * 2.6)); st.kamera.updateProjectionMatrix(); }
-  // Türen gehen rechtzeitig auf und hinter uns wieder zu
+  // Türen gehen rechtzeitig auf und hinter uns wieder zu; die vier Türen vom Flur in die Räume bleiben nach der Begrüßung offen
   for (const q of L.tueren) { const d = q.s - L.s; if (d < 2.7 && d > -1.4) q.t.soll = 1; else if (d <= -1.4 && !q.war) q.t.soll = 0; }
   $('#fuehrung i').style.width = 100 * L.s / LANG + '%'; if (L.i === W.length - 1) { L.fertig = PAUSE; $('#endlich').hidden = false; male(); } return true;
 }
@@ -153,7 +154,7 @@ function raeumeAuf(ausser = null) { const l = danach.filter(d => d.raum !== auss
 // Lautstärke oben im Bild; ganz links ist der Ton aus. Der Lautsprecher schaltet stumm und wieder zurück
 function richteTonreglerEin() {
   const box = $('#tonregler'), regler = $('#tonregler input'), knopf = $('#tonregler button'); let vorher = 1, merkt = null;
-  const zeige = () => { const w = ton.wirkt; regler.value = w; regler.style.setProperty('--w', w * 100 + '%'); box.classList.toggle('stumm', !w); knopf.title = w ? 'Ton aus' : 'Ton an'; knopf.setAttribute('aria-label', knopf.title); $('#ton').checked = ton.an; };
+  const zeige = () => { const w = ton.wirkt; regler.value = w; regler.style.setProperty('--w', w * 100 + '%'); box.classList.toggle('stumm', !w); knopf.title = w ? 'Ton aus' : 'Ton an'; knopf.setAttribute('aria-label', knopf.title); $('#ton').checked = !!w; };
   const merke = (k, v) => { try { localStorage.setItem('rundgang.' + k, v); } catch { /* gesperrt */ } };
   const stelle = w => { if (w) { vorher = w; if (!ton.an) { ton.an = true; merke('ton', 'an'); } } ton.laut = w; clearTimeout(merkt); merkt = setTimeout(merke, 300, 'laut', w); };
   try { const w = parseFloat(localStorage.getItem('rundgang.laut')); if (w >= 0 && w <= 1) ton.laut = w; } catch { /* gesperrt */ } vorher = ton.laut || 1; ton.beiWechsel.push(zeige); zeige(); regler.oninput = () => stelle(+regler.value); knopf.onclick = () => stelle(ton.wirkt ? 0 : vorher);

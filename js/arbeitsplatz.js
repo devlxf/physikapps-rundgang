@@ -9,6 +9,7 @@ import { freistehend } from './freistehend.js';
 import { flaeche, schrift, bild, drehteil, quer, tief } from './nachbau.js';
 import { rundeck, laptop, stelle, SCHIRM } from './laborgeraete.js';
 import { maus, tastatur } from './moebel.js';
+import { telefon } from './telefon.js';
 
 const PI=Math.PI;
 neueMaterialien({
@@ -91,7 +92,7 @@ export function fensterplatz(s,y) {
   // Doppelsteckdose an der Wand, dort steckt der Drucker
   s.kasten('weiss',.16,.082,.012,.78,y+.1,-.392);for(const v of [-1,1])s.zyl('hellgrau',.021,.002,.78+v*.037,y+.1,-.3855,{...tief,n:28});s.zyl('schwarz',.019,.03,.743,y+.1,-.375,{...tief,n:24});
   // Telefon, Papiere, Schachteln
-  s.kasten('schwarz',.16,.05,.2,-1.06,y+.03,-.06,0,.3).kasten('schwarz',.05,.035,.2,-1.1,y+.07,-.06,0,.3).kasten('hellgrau',.06,.003,.08,-1.02,y+.057,-.05,0,.3);
+  stelle(s,-1.1,-.04,.3,telefon,y);
   for(const [px,pz,pw,h] of [[1.78,.03,.2,.004],[2.05,-.02,-.3,.009],[2.09,.0,-.12,.006],[1.12,.16,.1,.003],[-1.45,.1,.4,.004]])s.kasten('papier',.21,h,.297,px,y+h/2,pz,0,pw);
   s.kasten('karton',.34,.075,.24,-2.05,y+.038,.02,0,.08).kasten('papier',.3,.03,.22,-2.04,y+.09,.02,0,.05).kasten('karton',.31,.09,.22,-1.95,y+.046,-.24,0,-.06).kasten('rot',.28,.03,.2,-1.95,y+.107,-.24,0,-.1).kasten('karton',.3,.07,.22,-1.94,y+.157,-.24,0,.05);
   for(let i=0;i<3;i++)s.kasten('papier',.2,.002,.28,zw(-1.7,-1.5),y+.001+i*.002,zw(-.05,.1),0,zw(-.4,.4));

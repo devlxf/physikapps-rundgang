@@ -1,0 +1,9 @@
+// Prüft die Rechnung der Elektronenbeugung: node werkzeuge/pruefe_elektronenbeugung.mjs
+import { readFileSync } from 'node:fs';
+const q = readFileSync(new URL('../js/elektronenbeugung.js', import.meta.url), 'utf8'), t = q.slice(q.indexOf('// ---------------------------------------------------------------- Rechnung'), q.indexOf('// ---------------------------------------------------------------- Ende der Rechnung')), C = await import('data:text/javascript,' + encodeURIComponent(t));
+let fehler = 0; const ok = (n, b, w = '') => { console.log(b ? 'ok    ' : 'FEHLER', n, w); if (!b) fehler++; }, { EB, wellenlaenge, ringradius, helligkeit } = C, cm = x => (x * 100).toFixed(2);
+ok('Wellenlänge bei 5 kV rund 17,3 pm', Math.abs(wellenlaenge(5) * 1e12 - 17.3) < .1, (wellenlaenge(5) * 1e12).toFixed(2) + ' pm');
+{ const [a, b] = EB.d.map(d => ringradius(4, d)); ok('4 kV: Radien wie im Unterricht gemessen (1,2 cm und 2,1 cm)', Math.abs(a - .012) < .0005 && Math.abs(b - .021) < .0005, cm(a) + ' cm, ' + cm(b) + ' cm'); ok('Verhältnis nahe √3, nicht 2', Math.abs(b / a - 1.73) < .06, (b / a).toFixed(2)); }
+for (const U of [2, 3, 4, 5]) { const r = EB.d.map(d => ringradius(U, d)), l = r.map((x, i) => 2 * EB.d[i] * Math.sin(Math.atan(x / EB.L) / 2) * 1e12), s = wellenlaenge(U) * 1e12; ok(`${U} kV: Auswertung trifft de Broglie auf 8 %`, l.every(x => Math.abs(x / s - 1) < .08), `D = ${r.map(x => (2000 * x).toFixed(1)).join(' und ')} mm, λ = ${l.map(x => x.toFixed(1)).join(' und ')} statt ${s.toFixed(1)} pm`); }
+ok('Ringe bleiben ab 1,5 kV auf dem Schirm', ringradius(1.5, EB.d[1]) < EB.schirm, cm(ringradius(1.5, EB.d[1])) + ' cm'); ok('Ring heller als die Lücke daneben', EB.d.every(d => { const r = ringradius(4, d); return helligkeit(r, 4) > 1.6 * helligkeit(r - .0035, 4); })); ok('ohne Spannung dunkel', helligkeit(0, 0) === 0);
+console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

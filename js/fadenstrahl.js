@@ -16,6 +16,8 @@ import { flaeche, schrift, strich, lichtfleck, reihe, seiten, bild, tief, quer }
 import { sieben } from './roehre.js';
 import { Aufbau, stecker, leitung, buchse, drehknopf, leiste, netzstecker, front, leuchten, schein, klemm, zahl, weich } from './versuchsaufbau.js';
 import { GERAEUSCH as Ton } from './ton.js';
+import { moebel } from './beweglich.js';
+import * as lehr from './lehrmittel.js';
 
 const PI = Math.PI, GRAD = PI / 180, { sin, cos, exp, abs, sqrt, round, hypot } = Math;
 export const FADEN = { k: .692e-3, em: 1.7588e11, Rsp: 5.2, radius: (U, I) => sqrt(2 * U / 1.7588e11) / Math.max(1e-9, .692e-3 * abs(I)) }; // T/A, C/kg, Ohm
@@ -82,7 +84,15 @@ class Fadenstrahlversuch extends Aufbau {
       { art: 'knoepfe', liste: [{ text: () => 'Wert notieren', titel: 'Spannung, Stromstärke und Durchmesser notieren (M)', tun: () => this.notiere(), fest: () => !(this.sichtbar && this.bahn?.marke) }, { text: () => 'Tabelle leeren', tun: () => { this.werte = []; }, fest: () => !this.werte.length }] },
       { art: 'bild', name: 'Notierte Messwerte: Spannung über dem Quadrat der Stromstärke', b: 340, h: 190, zeichne: (g, b, h) => this.diagramm(g, b, h), wenn: () => this.werte.length > 0 },
     ];
+    this.paare = [[2.45, 0], [5.6, PI]].map(([z, g]) => ({ g, T: [10.93, 11.73].map(x => moebel.find(T => T.raum === 'A313' && T.plan.x === x && T.plan.z === z)) })); // Labortische in A313, von denen je zwei eine große Fläche bilden
     this.extra = { text: () => 'Abbauen', titel: 'Alles zurück in die Schränke', tun: () => this.abbauen() }; this.tasten = { KeyP: () => this.schalte(), KeyL: () => this.hell ? this.erhelle() : this.verdunkle(), KeyM: () => this.notiere() };
+  }
+  // In A313 steht der Versuch mitten auf den beiden zusammengestellten Labortischen und zeigt zum breiten Gang
+  baueAuf(q = null) {
+    const a = this.app, t = this.t; if (!this.frei || t.draussen || a.steuerung.raum !== 'A313') return super.baueAuf(q); const leer = T => T && T.raum === 'A313' && !T.oben.length && !lehr.draussen().some(k => k !== t && k !== q && k.ort?.rt === T);
+    const P = this.paare.find(({ T: [A, B] }) => leer(A) && leer(B) && abs(hypot(A.x - B.x, A.z - B.z) - .8) < .03 && abs(sin(A.w - B.w)) < .03); if (!P) return super.baueAuf(q);
+    if (q?.draussen) { lehr.legeZurueck(q); lehr.gibGriffFrei(q); } const [A, B] = P.T, g = P.g + A.w - A.plan.dreh * GRAD; this.beginne();
+    return this.stelleAuf({ raum: 'A313', x: (A.x + B.x) / 2, z: (A.z + B.z) / 2, y: A.y + A.flaechen[0].h1 + .002, g, rt: A }, .45, () => { this.verbinde(2.6); if (a.steuerung.aktiv && a.steuerung.raum === t.raum) a.geraeteplatz.oeffne(this); });
   }
   wissen = '<li><b>Geschwindigkeit:</b> Die Elektronen durchlaufen die Spannung <i>U</i>. Wie ändert sich der Kreis, wenn du nur <i>U</i> vergrößerst, und warum?</li><li><b>Magnetfeld:</b> Die Lorentzkraft wirkt als Zentripetalkraft. Verdopple den Spulenstrom: Was geschieht mit dem Radius?</li><li><b>Messen:</b> Stelle so ein, dass der Strahl genau eine Marke der Leiter trifft, dann leuchtet sie grün. Ihr Abstand zur Kanone ist der Durchmesser: 4, 6, 8 oder 10 cm.</li><li><b>Auswerten:</b> Für die Flussdichte dieser Spulen gilt <i>B</i> = 0,692 mT/A · <i>I</i>. Mit <i>e</i>/<i>m</i> = 2 <i>U</i> / (<i>B</i>² <i>r</i>²) liefert jeder Messwert die spezifische Ladung. Im Diagramm liegen Werte mit gleichem Durchmesser auf einer Geraden.</li><li><b>Schraubenbahn:</b> Drehe die Röhre. Welcher Teil der Geschwindigkeit wird jetzt nicht mehr abgelenkt?</li>';
   tipp() {

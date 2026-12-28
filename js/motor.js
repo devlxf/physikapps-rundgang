@@ -11,6 +11,8 @@ import { Sammler, gruppe } from './bau.js';
 import { mat, neueMaterialien } from './material.js';
 import { MODELLE } from './modelle.js';
 import * as lehr from './lehrmittel.js';
+import { moebel } from './beweglich.js';
+import { raeumeTisch } from './versuchsaufbau.js';
 import { ring, bild, schrift, strich, flaeche, lichtfleck, tief, quer, seiten, reihe } from './nachbau.js';
 import { GERAEUSCH as Ton, summen } from './ton.js';
 
@@ -61,6 +63,8 @@ class Motor {
     this.app = app; const platz = this.platz = new THREE.Group(); platz.position.set(...HEIM); gruppe(app.welt, 'A314').add(platz); this.schau = new THREE.Group(); platz.add(this.schau); { const s = new Sammler('A314'); fest(s); s.fertig(this.schau); bewegliches('A314', '', this.schau, false); }
     const K = new THREE.Box3().setFromObject(this.schau), ich = this, t = this.t = { n: 'Experimentiermotor mit Handkurbel', form: 'Motor', u: [], modell: 'motor', stufe: 0, platz: 0, draussen: false, geraet: this, mass: K.getSize(new THREE.Vector3()), dazu: (k, raum) => this.baueTeile(k, raum) }; t.bogen = { stand: true, s: { drin: platz }, teile: [t], laden: async () => {}, zeige: () => { this.schau.visible = !t.draussen; if (!t.draussen) this.halt(); app.unruhe(300); } }; lehr.teile.push(t);
     const k = new THREE.Mesh(new THREE.BoxGeometry(.72, .34, .3)); k.visible = false; k.position.set(.2, .17, .02); this.oben = k.userData.aktion = { raeume: ['A314'], reichweite: 3.2, get teil() { return lehr.hand === t ? null : t; }, get geraet() { return t.draussen ? null : ich; }, text: () => lehr.hand === t ? 'zurückstellen · ' + t.n : 'nehmen · ' + t.n, tun: () => lehr.hand === t ? lehr.legeZurueck() : t.draussen || lehr.nimm(t) }; platz.add(k);
+    // V am leeren Tisch auf der Fensterseite holt den Motor vom Schrank
+    const T = this.stamm = moebel.find(T => T.raum === 'A314' && T.plan.x === 2.86 && T.plan.z === 6.5); if (T) T.aktion.geraet = { get raum() { return app.steuerung.raum; }, get knopf() { return t.draussen && t.raum === app.steuerung.raum ? 'Zum Kurbelmotor' : 'Kurbelmotor vom Schrank holen'; }, hole: () => ich.hole(T) };
     this.felder = [
       { art: 'knoepfe', liste: [{ haupt: true, titel: 'Kurbel (K), oder Leertaste gedrückt halten', text: () => this.dreht ? 'Kurbel loslassen' : 'Kurbeln', tun: () => { this.dreht = !this.dreht; app.unruhe(); } }] },
       { art: 'regler', name: 'Umdrehungen der Kurbel je Sekunde', min: .2, max: 2.5, stufe: .05, sprung: .1, lies: () => this.tempo, stelle: v => { this.tempo = v; app.unruhe(); }, text: v => zahl(v, 2) },
@@ -88,9 +92,9 @@ class Motor {
   }
 
   // ------------------------------------------------------------ Auf- und Abbau
-  hole() {
+  hole(T = null) { // T: auf diesen Tisch, sonst auf den nächsten freien
     const t = this.t, a = this.app; if (a.escape?.laeuft || a.tour?.laeuft) return; if (t.draussen) { if (t.raum) a.geraeteplatz.oeffne(this); return; }
-    const o = lehr.freierPlatz(t); if (!o) { a.melde('Hier ist gerade kein Tisch frei. Räume einen Tisch ab oder nimm den Motor in die Hand (E).', 3600); return; } lehr.stelleHin(t, o, 1.1, () => { if (a.steuerung.aktiv && a.steuerung.raum === t.raum) a.geraeteplatz.oeffne(this); });
+    if (T) raeumeTisch(a, T, t); const o = lehr.freierPlatz(t, T ? { x: T.x, z: T.z, rt: T } : null); if (!o) { a.melde('Hier ist gerade kein Tisch frei. Räume einen Tisch ab oder nimm den Motor in die Hand (E).', 3600); return; } lehr.stelleHin(t, o, 1.1, () => { if (a.steuerung.aktiv && a.steuerung.raum === t.raum) a.geraeteplatz.oeffne(this); });
   }
   abbauen() { if (this.app.geraeteplatz.geraet === this) this.app.geraeteplatz.schliesse(); if (this.t.draussen) lehr.legeZurueck(this.t); }
   geoeffnet() { lehr.gibGriffFrei(this.t); for (const g of this.griffe) { g.userData.aktion.raeume = [this.raum]; this.app.griffe.push(g); } }

@@ -3,11 +3,18 @@
 // Gezeichnet wird auf einem Blatt von 2,55 m × 0,97 m, tafelbild.js vergrößert es auf die Tafel im Raum.
 import { Skizze } from './kreideskizze.js';
 import { MECHANIK } from './tafelmechanik.js';
+import { BAHNBILD } from './tafelbahnen.js';
+import { WURFBILD } from './tafelwurf.js';
+import { SCHRANKBILD } from './tafelschraenke.js';
+import { WELLENBILD } from './tafelwellen.js';
+import { SCHWINGBILD } from './tafelschwing.js';
+import { RESONANZBILD } from './tafelresonanz.js';
 import { FELDER } from './tafelfelder.js';
 import { ELEKTRO } from './tafelelektro.js';
 import { OPTIKBILD } from './tafeloptik.js';
+import { DREHBILD } from './tafeldreh.js';
 
-export const BLATT = [2.55, .97], TAFELN = { ...MECHANIK, ...FELDER, ...ELEKTRO, ...OPTIKBILD };
+export const BLATT = [2.55, .97], TAFELN = { ...MECHANIK, ...BAHNBILD, ...WURFBILD, ...SCHRANKBILD, ...WELLENBILD, ...SCHWINGBILD, ...RESONANZBILD, ...FELDER, ...ELEKTRO, ...OPTIKBILD, ...DREHBILD };
 const { min, max } = Math, passend = (K, t, h, b) => { const w = K.breite(t, h); return w > b ? h * b / w : h; };
 function kopf(K, titel, farbe = 'weiss') { const h = passend(K, titel, .078, 2.36), X = K.text(.08, .125, titel, h, farbe); K.unterstreiche(.07, X + .02, .163); }
 export function vorne(K, id, titel) {

@@ -17,7 +17,7 @@ import { GERAEUSCH as Ton } from './ton.js';
 
 const { PI, sin, cos, tan, abs, max, min, round, hypot, atan2 } = Math, GR = PI / 180, g0 = 9.81;
 // ---------------------------------------------------------------- Rechnung (auch von werkzeuge/pruefe_statik.mjs benutzt)
-export const ST = { schiene: .56, wand: -.3, strasse: .13, stab: .33, strebe: .38, aus: .3, kp: 6 };      // Höhen und Längen auf der Tafel in m; Vollausschlag der Kraftmesser in kp
+export const ST = { schiene: .56, wand: -.3, strasse: .13, stab: .33, strebe: .38, aus: .3, voll: 60 };   // Höhen und Längen auf der Tafel in m; Vollausschlag der Kraftmesser in N
 export const BAU = ['Stäbe an der Schiene', 'Ausleger', 'Brücke', 'Werbetafel'], [SCHIENE, AUSLEGER, BRUECKE, TAFEL] = [0, 1, 2, 3];
 // Knoten K und die beiden Lager; w, u: Winkel in Grad
 export function form(art, w, u) {
@@ -29,15 +29,14 @@ export function form(art, w, u) {
   const r = P.map(([x, y]) => atan2(y - K[1], x - K[0])); return { K, P, winkel: r, lang: P.map(([x, y]) => hypot(x - K[0], y - K[1])) };
 }
 export const kraefte = (art, m, w, u) => zerlege(m * g0, ...form(art, w, u).winkel);        // in N; Zug positiv, Druck negativ
-export const kp = F => F / g0;
 
 // ---------------------------------------------------------------- Zeichnungen
-const JE = 140 / ST.kp * GR, RU = .052;                             // Zeigerwinkel je kp, Halbmesser eines Kraftmessers
+const JE = 140 / ST.voll * GR, RU = .052;                           // Zeigerwinkel je Newton, Halbmesser eines Kraftmessers
 function zifferblatt(g, x, y, R, wert = null) {
-  g.fillStyle = '#5b7f98'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = '#f4f3ec'; g.beginPath(); g.arc(x, y, R * .9, 0, 7); g.fill(); g.strokeStyle = g.fillStyle = '#1b1e22'; g.lineWidth = R * .014; g.beginPath(); g.arc(x, y, R * .66, -PI / 2 - 6 * JE, -PI / 2 + 6 * JE); g.stroke();
-  for (let i = -12; i <= 12; i++) { const a = i / 2 * JE, l = i % 4 ? i % 2 ? .07 : .11 : .15; g.lineWidth = R * (i % 4 ? .016 : .026); strich(g, x + sin(a) * R * .66, y - cos(a) * R * .66, x + sin(a) * R * (.66 - l), y - cos(a) * R * (.66 - l)); if (!(i % 4)) schrift(g, abs(i / 2), x + sin(a) * R * .785, y - cos(a) * R * .785, R * .17, '#1b1e22', 600); }
+  g.fillStyle = '#5b7f98'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = '#f4f3ec'; g.beginPath(); g.arc(x, y, R * .9, 0, 7); g.fill(); g.strokeStyle = g.fillStyle = '#1b1e22'; g.lineWidth = R * .014; g.beginPath(); g.arc(x, y, R * .66, -PI / 2 - ST.voll * JE, -PI / 2 + ST.voll * JE); g.stroke();
+  for (let i = -12; i <= 12; i++) { const a = i * 5 * JE, l = i % 4 ? i % 2 ? .07 : .11 : .15; g.lineWidth = R * (i % 4 ? .016 : .026); strich(g, x + sin(a) * R * .66, y - cos(a) * R * .66, x + sin(a) * R * (.66 - l), y - cos(a) * R * (.66 - l)); if (!(i % 4)) schrift(g, abs(i * 5), x + sin(a) * R * .785, y - cos(a) * R * .785, R * .17, '#1b1e22', 600); }
   const zeichen = (X, zug) => { const l = R * .075; g.lineWidth = R * .018; strich(g, X - R * .02, y + R * .08, X - R * .02 + .001, y + R * .24); for (const v of [-1, 1]) { const a = zug ? .03 : .19, e = zug ? .19 : .03; strich(g, X + v * a * R, y + R * .16, X + v * e * R, y + R * .16); g.beginPath(); g.moveTo(X + v * e * R + (zug ? v : -v) * l * .7, y + R * .16); for (const q of [-1, 1]) g.lineTo(X + v * e * R, y + R * .16 + q * l * .55); g.fill(); } }; zeichen(x + R * .34, true); zeichen(x - R * .34, false);
-  schrift(g, 'kp', x, y + R * .5, R * .15, '#1b1e22', 500); if (wert === null) return; const a = klemm(wert, -6.3, 6.3) * JE; g.lineWidth = R * .03; strich(g, x - sin(a) * R * .18, y + cos(a) * R * .18, x + sin(a) * R * .6, y - cos(a) * R * .6); g.beginPath(); g.arc(x, y, R * .06, 0, 7); g.fill();
+  schrift(g, 'N', x, y + R * .5, R * .17, '#1b1e22', 500); if (wert === null) return; const a = klemm(wert, -63, 63) * JE; g.lineWidth = R * .03; strich(g, x - sin(a) * R * .18, y + cos(a) * R * .18, x + sin(a) * R * .6, y - cos(a) * R * .6); g.beginPath(); g.arc(x, y, R * .06, 0, 7); g.fill();
 }
 const schild = (b, h, grund, rand, text, farbe, zeichne) => ({ map: () => leinwand(b, h, g => { g.fillStyle = rand; g.fillRect(0, 0, b, h); g.fillStyle = grund; g.beginPath(); g.roundRect(14, 14, b - 28, h - 28, 20); g.fill(); zeichne(g); schrift(g, text, b * .62, h * .7, 44, farbe, 700); }), roughness: .5 });
 neueMaterialien({
@@ -92,7 +91,7 @@ MODELLE.statikplatz = { baue: s => { stelle(s, XT, 0, 0, tafel); stelle(s, XK, Z
 
 export class Statik extends Messplatz {
   titel = 'Kräfte in Konstruktionen';
-  wissen = '<li><b>Zug oder Druck?</b> · Überlege vor dem Ablesen: Würde ein Seil anstelle des Stabs die Konstruktion auch halten? Dann ist es Zug. Rechts von der Null zeigt der Kraftmesser Zug an, links Druck.</li><li><b>Kräfteplan</b> · Trage die Gewichtskraft nach unten ab und stelle beide Pfeile so ein, dass die Diagonale genau in den roten Ring zeigt. Ein negativer Wert dreht den Pfeil um: Der Stab drückt.</li><li><b>Einheit</b> · Die alten Kraftmesser zeigen Kilopond. 1 kp ist die Gewichtskraft von 1 kg, also 9,81 N.</li><li><b>Winkel</b> · Beobachte, wie die Kräfte wachsen, wenn die Stäbe flacher stehen. Warum haben Brücken und Ausleger möglichst steile Streben?</li><li>Das Eigengewicht der Stäbe ist hier abgeglichen: Ohne Last stehen beide Zeiger auf null.</li>';
+  wissen = '<li><b>Zug oder Druck?</b> · Überlege vor dem Ablesen: Würde ein Seil anstelle des Stabs die Konstruktion auch halten? Dann ist es Zug. Rechts von der Null zeigt der Kraftmesser Zug an, links Druck.</li><li><b>Kräfteplan</b> · Trage die Gewichtskraft nach unten ab und stelle beide Pfeile so ein, dass die Diagonale genau in den roten Ring zeigt. Ein negativer Wert dreht den Pfeil um: Der Stab drückt.</li><li><b>Selbst ziehen</b> · Fasse die Last mit der Maus und ziehe nach unten oder hebe sie an. Beide Zeiger folgen deiner Hand. Welcher ändert sich stärker?</li><li><b>Ablesen</b> · Die Skalen reichen bis 60 N, ein Teilstrich sind 5 N. Zum Vergleich: Eine Last von 1 kg wiegt 9,81 N.</li><li><b>Winkel</b> · Beobachte, wie die Kräfte wachsen, wenn die Stäbe flacher stehen. Warum haben Brücken und Ausleger möglichst steile Streben?</li><li>Das Eigengewicht der Stäbe ist hier abgeglichen: Ohne Last stehen beide Zeiger auf null.</li>';
   constructor(app) {
     freistehend(app, { modell: 'dynamometer', name: 'Tafelgerät mit zwei Kraftmessern zum Statikbaukasten', raum: 'A313', ort: [13.34, 2.055, .33], u: ['statik'] });
     super(); const koffer = t => /^Statikbaukasten/.test(t.n) && !t.geraet, brett = t => t.modell === 'dynamometer', einer = lehr.teile.find(koffer);
@@ -103,21 +102,21 @@ export class Statik extends Messplatz {
       { art: 'bild', name: 'Die beiden Kraftmesser', b: 340, h: 176, zeichne: (g, b, h) => { g.fillStyle = '#16222c'; g.fillRect(0, 0, b, h); [0, 1].forEach(i => { zifferblatt(g, 86 + i * 168, 78, 74, this.z[i]); schrift(g, this.namen[i], 86 + i * 168, 164, 12.5, ['#8db8f2', '#8fd6ab'][i], 700); }); } },
       { art: 'bild', name: 'Dein Kräfteplan', b: 340, h: 280, zeichne: (g, b, h) => kraefteplan(g, b, h, { G: this.m * g0, winkel: this.F_.winkel, F: [this.p1, this.p2], gross: max(this.m * g0, ...this.F.map(abs)), hin: this.namen }) },
       { ...this.regler('Pfeil F₁', 'p1', -80, 80, .5, 'N', 1), sprung: 1 }, { ...this.regler('Pfeil F₂', 'p2', -80, 80, .5, 'N', 1), sprung: 1 },
-      tasten(knopf('Messwert eintragen', () => { const [a, b] = this.F.map(f => kp(f)); this.liste.push([['Schiene', 'Ausleger', 'Brücke', 'Tafel'][this.art], zahl(this.m, 1), this.art === TAFEL ? this.w3 + '/' + this.u3 : '' + this['w' + this.art], ...[a, b].map(f => (abs(f) < .05 ? '0' : zahl(abs(f), 1) + (f > 0 ? ' Zug' : ' Druck')))]); if (this.liste.length > 8) this.liste.shift(); Ton.riegel(); }, true, () => !this.m || this.zuviel), knopf('Tabelle leeren', () => { this.liste = []; }, false, () => !this.liste.length)),
-      { art: 'bild', name: 'Messwerttabelle', b: 340, h: 196, zeichne: (g, b, h) => tabelle(g, b, h, [['Bau', 38], ['m / kg', 98], ['Winkel / °', 158], ['F₁ / kp', 228], ['F₂ / kp', 300]], this.liste), wenn: () => this.liste.length > 0 },
+      tasten(knopf('Messwert eintragen', () => { const [a, b] = this.F; this.liste.push([['Schiene', 'Ausleger', 'Brücke', 'Tafel'][this.art], zahl(this.m, 1), this.art === TAFEL ? this.w3 + '/' + this.u3 : '' + this['w' + this.art], ...[a, b].map(f => (abs(f) < .5 ? '0' : zahl(abs(f)) + (f > 0 ? ' Zug' : ' Druck')))]); if (this.liste.length > 8) this.liste.shift(); Ton.riegel(); }, true, () => !this.m || this.zuviel), knopf('Tabelle leeren', () => { this.liste = []; }, false, () => !this.liste.length)),
+      { art: 'bild', name: 'Messwerttabelle', b: 340, h: 196, zeichne: (g, b, h) => tabelle(g, b, h, [['Bau', 38], ['m / kg', 98], ['Winkel / °', 158], ['F₁ / N', 228], ['F₂ / N', 300]], this.liste), wenn: () => this.liste.length > 0 },
     ];
   }
   verbinde() {} zieheKabel() { return false; }                     // braucht keinen Strom
-  beginne() { Object.assign(this, { art: AUSLEGER, m: 2, w0: 40, w1: 45, w2: 45, w3: 15, u3: 30, p1: 0, p2: 0, z: [0, 0], liste: [] }); }
+  beginne() { Object.assign(this, { art: AUSLEGER, m: 2, w0: 40, w1: 45, w2: 45, w3: 15, u3: 30, p1: 0, p2: 0, hand: 0, z: [0, 0], liste: [] }); }
   wechsle(i) { this.art = i; this.p1 = this.p2 = 0; Ton.plopp(.4); if (this.offen) this.app.geraeteplatz.passe(true); this.app.unruhe(1200); }
   get offen() { return this.app.geraeteplatz?.geraet === this; }
   get F_() { return form(this.art, this['w' + this.art], this.u3); }
-  get F() { return kraefte(this.art, this.m, this['w' + this.art], this.u3); }
-  get zuviel() { return this.F.some(f => abs(kp(f)) > ST.kp + .02); }
+  get F() { return kraefte(this.art, this.m + this.hand / g0, this['w' + this.art], this.u3); } // hand: So stark zieht man gerade zusätzlich nach unten, in N
+  get zuviel() { return this.F.some(f => abs(f) > ST.voll + .2); }
   get namen() { return [['Stab links', 'Stab rechts'], ['Ausleger', 'Strebe'], ['Strebe links', 'Strebe rechts'], ['Strebe 1 (oben)', 'Strebe 2 (unten)']][this.art]; }
   tipp() {
     if (this.zuviel) return 'Ein Kraftmesser ist am Anschlag. Nimm weniger Last oder stelle die Stäbe steiler.'; if (!this.m) return 'Hänge eine Last an und beobachte, in welche Richtung die Zeiger ausschlagen.';
-    const G = this.m * g0, d = abweichung(G, [this.p1, this.p2], ...this.F_.winkel); return !this.p1 && !this.p2 ? 'Konstruiere zuerst: Stelle die Pfeile F₁ und F₂ so ein, dass die Diagonale im roten Ring endet.' : d < .04 ? 'Dein Parallelogramm passt. Lies jetzt die Kraftmesser ab und rechne um: 1 kp sind 9,81 N.' : 'Noch zeigt die Diagonale nicht in den roten Ring. Ändere die Pfeile, auch negative Werte sind erlaubt.';
+    const G = this.m * g0, d = abweichung(G, [this.p1, this.p2], ...this.F_.winkel); return !this.p1 && !this.p2 ? 'Konstruiere zuerst: Stelle die Pfeile F₁ und F₂ so ein, dass die Diagonale im roten Ring endet.' : d < .04 ? 'Dein Parallelogramm passt. Lies jetzt die Kraftmesser ab und vergleiche sie mit deinen Pfeilen.' : 'Noch zeigt die Diagonale nicht in den roten Ring. Ändere die Pfeile, auch negative Werte sind erlaubt.';
   }
   blick() { return { mitte: this.welt(-.2, .3, ZT + .04), w: this.t.ort.g, a: .12, b: .16, breite: .95, hoch: .74, von: .5, bis: 2 }; }
 
@@ -129,12 +128,12 @@ export class Statik extends Messplatz {
     T.strasse = W.gruppe(s => { s.kasten('strassengrau', .68, .016, .06, 0, ST.strasse - .034, 0); for (const i of reihe(9)) s.kasten('weiss', .04, .0008, .005, (i - 4) * .074, ST.strasse - .0258, .012); for (const v of seiten) s.kasten('statikblau', .02, ST.strasse - .04, .05, v * .33, (ST.strasse - .04) / 2, 0); }, 0, 0, 0, T.alles); T.fuss = [0, 1].map(() => W.gruppe(s => s.kasten('statikblau', .034, .012, .036, 0, -.02, 0).kasten('statikblau', .012, .02, .03, 0, -.008, 0).zyl('metall', .004, .036, 0, 0, 0, { ...tief, n: 14 }), 0, 0, 0, T.alles));
     const haken = (s, l) => { s.zyl('schnurweiss', .0012, l, 0, -l / 2, 0, { n: 8 }); }, brett = (s, m) => { for (const v of seiten) s.rohr('schnurweiss', [[0, -.02, .012], [v * .05, -.052, .014]], .0009, 5, false); s.kasten('statikholz', .15, .084, .008, 0, -.094, .014); bild(s, m, .144, .08, 0, -.094, .0184); };
     T.last = [s => { haken(s, .06); ring(s, 'metall', .006, .0014, 0, -.062, 0); s.zyl('metall', .003, .012, 0, -.072, 0, { n: 12 }); }, s => brett(s, 'schildeck'), s => { haken(s, .07); kugel(s, 'statikkugel', .036, 0, -.106, 0, 44); s.zyl('metall', .006, .006, 0, -.071, 0, { n: 16 }); }, s => brett(s, 'schildmeer')].map(f => W.gruppe(f, 0, 0, .012, T.alles)); T.scheiben = reihe(10).map(i => W.gruppe(s => s.zyl('messing', .026, .0105, 0, -.083 - i * .0112, 0, { n: 40 }).kasten('schwarz', .004, .0106, .026, 0, -.083 - i * .0112, .014), 0, 0, .012, T.alles));
-    this.griff(T.alles, [.62, .34, .05], [0, .33, 0], () => 'halbes Kilogramm mehr anhängen', () => { this.m = this.m >= 5 ? 0 : this.m + .5; Ton.riegel(); }); this.griff(g, [KB, .12, KT], [XK, .06, ZK], () => 'andere Konstruktion bauen', () => this.wechsle((this.art + 1) % 4)); this.zeige();
+    this.ziehgriff(T.alles, [.62, .34, .05], [0, .33, 0], () => 'an der Last ziehen · Klick: halbes Kilogramm mehr', { entlang: [0, -1, 0], zieh: d => { this.hand = klemm(d * 400, -this.m * g0, 45); }, lass: () => { this.hand = 0; } }, () => { this.m = this.m >= 5 ? 0 : this.m + .5; Ton.riegel(); }); this.griff(g, [KB, .12, KT], [XK, .06, ZK], () => 'andere Konstruktion bauen', () => this.wechsle((this.art + 1) % 4)); this.zeige();
   }
   zeige() {
     const T = this.T; if (!T) return; const { K, P, winkel, lang } = this.F_, a = this.art, an = (n, ja) => { n.visible = !!ja; };
-    T.stab.forEach((q, i) => { const d = DOSE[a][i], ab = d + RU; q.G.position.set(K[0], K[1], 0); q.G.rotation.z = winkel[i]; q.A.position.x = d; q.innen.scale.x = d - RU; q.M.rotation.z = -winkel[i]; q.Z.rotation.z = -klemm(this.z[i], -6.3, 6.3) * JE; q.aussen.position.x = ab; q.aussen.scale.x = max(.001, lang[i] - ab); q.huelse.position.x = ab + .02; }); T.knoten.position.set(K[0], K[1], 0);
+    T.stab.forEach((q, i) => { const d = DOSE[a][i], ab = d + RU; q.G.position.set(K[0], K[1], 0); q.G.rotation.z = winkel[i]; q.A.position.x = d; q.innen.scale.x = d - RU; q.M.rotation.z = -winkel[i]; q.Z.rotation.z = -klemm(this.z[i], -63, 63) * JE; q.aussen.position.x = ab; q.aussen.scale.x = max(.001, lang[i] - ab); q.huelse.position.x = ab + .02; }); T.knoten.position.set(K[0], K[1], 0);
     P.forEach(([x, y], i) => { T.lager[i].position.set(x, y, 0); an(T.lager[i], a === AUSLEGER || a === TAFEL); T.reiter[i].position.set(x, y, 0); an(T.reiter[i], a === SCHIENE); T.fuss[i].position.set(x, y, 0); an(T.fuss[i], a === BRUECKE); }); an(T.strasse, a === BRUECKE); T.last.forEach((q, i) => { an(q, i === a && this.m > 0); q.position.set(K[0], K[1], .012); }); T.scheiben.forEach((q, i) => { an(q, a === SCHIENE && i < this.m * 2); q.position.set(K[0], K[1], .012); });
   }
-  aktualisiere(dt) { let regt = false; this.F.forEach((f, i) => { const d = klemm(kp(f), -6.25, 6.25) - this.z[i]; this.z[i] += d * min(1, dt * 7); if (abs(d) > .004) regt = true; else this.z[i] += d; }); this.zeige(); return regt; }
+  aktualisiere(dt) { let regt = false; this.F.forEach((f, i) => { const d = klemm(f, -62.5, 62.5) - this.z[i]; this.z[i] += d * min(1, dt * 7); if (abs(d) > .04) regt = true; else this.z[i] += d; }); this.zeige(); return regt; }
 }

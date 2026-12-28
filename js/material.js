@@ -92,7 +92,7 @@ export async function ladeLicht() {
   for (const n in lage.gitter.raeume) {
     const [ab, a, b, c, k] = lage.gitter.raeume[n], N = a * b * c, t = new THREE.Data3DTexture(new Uint8Array(N * 4), a, b, c); t.minFilter = t.magFilter = THREE.LinearFilter;
     gitter[n] = { bild: t, anz: new THREE.Vector3(a, b, c), N, roh: Array.from({ length: k }, (_, i) => new Uint8Array(roh, (ab + i * N) * 4, N * 4)), werte: null, auge: 1, augeSoll: 1,
-      a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, max: { value: 4 }, max0: 4, mitte: { value: 1 }, dunkel: { value: 1 }, glimm: { value: GLIMM }, not: { value: new THREE.Vector4(...(NOTLICHT[n]?.slice(0, 3) || [0, -9, 0]), 0) }, notRichtung: { value: new THREE.Vector3(NOTLICHT[n]?.[3] || 0, 0, NOTLICHT[n]?.[4] || 0) },
+      a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, max: { value: 4 }, max0: 4, mitte: { value: 1 }, dunkel: { value: 1 }, glimm: { value: GLIMM }, not: { value: new THREE.Vector4(...(NOTLICHT[n]?.slice(0, 3) || [0, -9, 0]), 0) }, notRichtung: { value: new THREE.Vector3(NOTLICHT[n]?.[3] || 0, 0, NOTLICHT[n]?.[4] || 0) }, blitz: { value: new THREE.Vector4() }, blitzRichtung: { value: new THREE.Vector3() }, blitzGrund: { value: 0 },
       i0: Math.round((a - 1) / 2) + a * (Math.round((b - 1) / 2) + b * Math.round((c - 1) / 2)) }; // i0: Raummitte, Bezug für die Spiegelungen
     gitter[n].voll = helligkeit(gitter[n], gitter[n].i0, null); setzeLicht(n, new Array(KANALZAHL).fill(1)); merkeSondenlicht(n);
   }
@@ -122,6 +122,9 @@ export function gewoehne(dt) {
   let bewegt = false; for (const n in KANAELE) { const g = gitter[n], d = g.augeSoll - g.auge; if (!d || (d > 0 && starr.has(n))) continue; g.auge = Math.abs(d) < .004 ? g.augeSoll : g.auge + d * Math.min(1, dt * (d > 0 ? 1.1 : 4)); mische(g); bewegt = true; } return bewegt;
 }
 export const auge = raum => gitter[raum].auge;
+// Licht einer Blitzlampe am Ort p (Vector3) in Richtung r: grund ist der Nachklang im Auge, pegel der einzelne Blitz, beide 0 bis 1; ohne p ist sie aus.
+// Ein Blitz hebt auch eine weiße Fläche um weniger als ein Zehntel der größten Helligkeit an, siehe blitzlicht.js
+export function blitzlicht(raum, p = null, r, grund = 1, pegel = 0) { const g = gitter[raum]; if (!g) return; g.blitzGrund.value = p ? grund : 0; if (p) { g.blitz.value.set(p.x, p.y, p.z, pegel); g.blitzRichtung.value.copy(r); } }
 // Die Sonde zeigt den Raum so hell, wie er bei der Aufnahme war
 export function merkeSondenlicht(raum) { const g = gitter[raum]; g.mitte.value = helligkeit(g, g.i0, g.werte) * g.auge; mische(g); }
 // Wie hell ist es an dieser Stelle, verglichen mit vollem Licht? (für Fotos, die schon belichtet sind)
@@ -140,7 +143,7 @@ function raumspiegel(m, raum, wand, boden = false) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, extra, {
       rMin: { value: new THREE.Vector3(r.x0, 0, r.z0) }, rMax: { value: new THREE.Vector3(r.x1, r.h, r.z1) }, rMitte: { value: sondenOrt(raum) },
-      gBild: { value: g.bild }, gAnz: { value: g.anz }, gMitte: g.mitte, gMax: g.max, gDunkel: g.dunkel, gHell: { value: HELL[raum] || 1 }, gNot: g.not, gNotRichtung: g.notRichtung,
+      gBild: { value: g.bild }, gAnz: { value: g.anz }, gMitte: g.mitte, gMax: g.max, gDunkel: g.dunkel, gHell: { value: HELL[raum] || 1 }, gNot: g.not, gNotRichtung: g.notRichtung, gBlitz: g.blitz, gBlitzRichtung: g.blitzRichtung, gBlitzGrund: g.blitzGrund,
     });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrt;').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvOrt = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#else\nvOrt = (modelMatrix * vec4(transformed, 1.)).xyz;\n#endif');
     let k = THREE.ShaderChunk.envmap_physical_pars_fragment;
@@ -162,17 +165,17 @@ function raumspiegel(m, raum, wand, boden = false) {
       Object.assign(s.uniforms, { anteilA: anteil.a, anteilB: anteil.b, mischA: g.a, mischB: g.b, gGlimm: g.glimm }); const l = THREE.ShaderChunk.lights_fragment_maps, c = 'lightMapTexel.rgb * lightMapIntensity;'; if (!l.includes(c)) console.warn('Lichtkarte: three.js hat sich geändert');
       s.fragmentShader = 'uniform sampler2D anteilA, anteilB; uniform vec3 mischA, mischB; uniform float gGlimm;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', l.replace(c, `lightMapTexel.rgb * lightMapIntensity;
         vec3 kA = texture2D( anteilA, vLightMapUv ).rgb, kB = texture2D( anteilB, vLightMapUv ).rgb; kA *= kA; kB *= kB; // Anteile der Lichtkanäle
-        lightMapIrradiance = lightMapIrradiance * ( dot( kA, mischA ) + dot( kB, mischB ) ) / max( dot( kA + kB, vec3( 1. ) ), .01 ) + PI * gGlimm; { vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); lightMapIrradiance += PI * ( gNotlicht( vOrt, N )${dazu} ); }`));
+        lightMapIrradiance = lightMapIrradiance * ( dot( kA, mischA ) + dot( kB, mischB ) ) / max( dot( kA + kB, vec3( 1. ) ), .01 ) + PI * gGlimm; { vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); lightMapIrradiance += PI * ( gNotlicht( vOrt, N ) + gBlitzlicht( vOrt, N )${dazu} ); }`));
     }
     if (m.userData.glasrand) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `diffuseColor.a = mix( diffuseColor.a, ${m.userData.glasrand.toFixed(2)}, pow( 1. - abs( dot( normalize( vViewPosition ), normal ) ), 3. ) ); // Glas ist am streifend gesehenen Rand dichter\n#include <opaque_fragment>`);
-    if (!wand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{ vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); irradiance += PI * ( gHell * gLicht( vOrt, N ) + gNotlicht( vOrt, N )${dazu} ); }`);
+    if (!wand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{ vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); irradiance += PI * ( gHell * gLicht( vOrt, N ) + gNotlicht( vOrt, N ) + gBlitzlicht( vOrt, N )${dazu} ); }`);
   };
   m.customProgramCacheKey = () => 'raumspiegel' + wand + boden + !!extra + (m.userData.glasrand || '');
   return m;
 }
 // Raumgitter lesen: r = Wurzel der mittleren Helligkeit, gba = Richtung (R1 / R0).
 // Auswertung nach Geomerics: aus vier Zahlen eine glatte, nie negative Verteilung.
-const GITTER = `varying vec3 vOrt; uniform vec3 rMin, rMax, rMitte, gAnz; uniform highp sampler3D gBild; uniform float gMitte, gMax, gDunkel, gHell; uniform vec4 gNot; uniform vec3 gNotRichtung;
+const GITTER = `varying vec3 vOrt; uniform vec3 rMin, rMax, rMitte, gAnz; uniform highp sampler3D gBild; uniform float gMitte, gMax, gDunkel, gHell; uniform vec4 gNot, gBlitz; uniform vec3 gNotRichtung, gBlitzRichtung; uniform float gBlitzGrund;
 vec4 gLies( vec3 p ) { return texture( gBild, ( clamp( ( p - rMin ) / ( rMax - rMin ), 0., 1. ) * ( gAnz - 1. ) + .5 ) / gAnz ); }
 float gHelligkeit( vec4 v ) { return v.r * v.r * gMax; }
 vec3 gLicht( vec3 p, vec3 n ) {
@@ -186,6 +189,13 @@ vec3 gNotlicht( vec3 p, vec3 n ) {
   vec3 l = gNot.xyz + gNotRichtung * .16 - p; float d = length( l ); l /= d;
   float vorn = .45 + .55 * max( 0., - dot( l, gNotRichtung ) );
   return vec3( .3, 1., .5 ) * gNot.w * vorn * ( .36 + .64 * max( 0., dot( n, l ) ) ) / ( d * d + .3 );
+}
+// Blitzlampe: kaltes Licht vor allem nach vorn; in der Nähe begrenzt, damit das Bild nie grell flackert
+vec3 gBlitzlicht( vec3 p, vec3 n ) {
+  if ( gBlitzGrund <= 0. ) return vec3( 0. );
+  vec3 l = gBlitz.xyz - p; float d = length( l ); l /= d;
+  float x = .17 * ( .05 + .95 * pow( max( 0., - dot( l, gBlitzRichtung ) ), .7 ) ) * ( .12 + .88 * max( 0., dot( n, l ) ) ) / ( d * d + .012 );
+  return vec3( .86, .94, 1. ) * ( 1. - exp( - x / .12 ) ) * ( .035 * gBlitzGrund + .15 * gBlitz.w );
 }`;
 export const sondenOrt = raum => { const r = RAEUME[raum]; return new THREE.Vector3((r.x0 + r.x1) / 2, 1.6, (r.z0 + r.z1) / 2); };
 

@@ -51,6 +51,10 @@ import { geraeteplatz, richteGeraeteplatzEin } from './geraeteplatz.js';
 import { richteEscapeEin, escapeSchritt } from './escape.js';
 import { tour, tourSchritt, richteTourEin } from './tour.js';
 import { stelleFreiBereit } from './grundzustand.js';
+import { richteWegstellenEin } from './wegstellen.js';
+import { richteLoopingbahnenEin } from './loopingbahnen.js';
+import { richteSchrankdachEin } from './schrankdach.js';
+import { freiaufbau, richteFreiaufbauEin } from './freiaufbau.js';
 import { influenzSchritt, richteInfluenzEin } from './influenz.js';
 import { nimmSondenAuf } from './sonden.js';
 import { baueDraussen, zeigeDraussen, teile } from './draussen.js';
@@ -83,6 +87,70 @@ import { richteLeiternEin, aufLeiter } from './leiter.js';
 import { richteFensterEin } from './fensterfluegel.js';
 import { richteGewichteEin } from './gewichte.js';
 import { richteRegalstueckeEin } from './regalstuecke.js';
+import { richteFachinhaltEin } from './fachinhalt.js';
+import { richteRechnerEin } from './taschenrechner.js';
+import { richteZahlenschlossEin } from './zahlenschloss.js';
+import { fachSchritt, zeigeRahmen } from './fachkoerper.js';
+import { Cavendish } from './cavendish.js';
+import { Kugelwagen } from './kugelwagen.js';
+import { Gartenbahn } from './gartenbahn.js';
+import { Radmotor } from './radmotor.js';
+import { Riesenrad } from './riesenrad.js';
+import { Dardabahn } from './dardabahn.js';
+import { Weissebahn } from './weissebahn.js';
+import { Vektormodell } from './vektormodell.js';
+import { Newtonwiege } from './newtonwiege.js';
+import { Atwood } from './atwood.js';
+import { Energiependel } from './energiependel.js';
+import { Elektronenbeugung } from './elektronenbeugung.js';
+import { Funkenzaehler } from './funkenzaehler.js';
+import { Kugelwurf } from './kugelwurf.js';
+import { Bolzenwurf } from './bolzenwurf.js';
+import { Pohlrad } from './pohlrad.js';
+import { Luftsaeule } from './luftsaeule.js';
+import { Stimmgabeln } from './stimmgabeln.js';
+import { Loopingversuch } from './loopingversuch.js';
+import { Resonanzmodell } from './resonanzmodell.js';
+import { Federerreger } from './federerreger.js';
+import { Pendelstange } from './pendelstange.js';
+import { Messmikrofon } from './messmikrofon.js';
+import { Gummipfeil } from './gummipfeil.js';
+import { Affenschuss } from './affenschuss.js';
+import { Bohrmaschine } from './bohrmaschine.js';
+import { URohr } from './urohr.js';
+import { Magnetrollen } from './magnetrollen.js';
+import { Kundt } from './kundt.js';
+import { Wellenmaschine } from './wellenmaschine.js';
+import { Federwellen } from './federwellen.js';
+import { Seilwellen } from './seilwellen.js';
+import { Drahtwellen, Wellenkette } from './wellenmodelle.js';
+import { Wellenwanne } from './wellenwanne.js';
+import { Monochord } from './monochord.js';
+import { Quincke } from './quincke.js';
+import { Zahnradsirene } from './zahnradsirene.js';
+import { Wassereimer } from './wassereimer.js';
+import { Sternhimmel } from './himmelsversuche.js';
+import { Jahreszeiten } from './himmelsversuche.js';
+import { Planetenlauf } from './planetenlauf.js';
+import { Hohlspiegelversuch } from './hohlspiegelversuch.js';
+import { Traegheitsversuch } from './traegheitsversuch.js';
+import { Nutrollenseil } from './nutrollenseil.js';
+import { Rotorversuch } from './rotorversuch.js';
+import { Kuevette } from './fliehversuche.js';
+import { Kerzen } from './fliehversuche.js';
+import { Zentralkraft } from './fliehversuche.js';
+import { Rotpendel } from './kreisversuche.js';
+import { Kugelpaar } from './kreisversuche.js';
+import { Metallreifen } from './kreisversuche.js';
+import { Fliehkraftregler } from './kreisversuche.js';
+import { Kugelschwebe } from './kreisversuche.js';
+import { Wilberforce } from './wilberforce.js';
+import { Kohlebogen } from './kohlebogen.js';
+import { Oelfleck } from './oelfleck.js';
+import { Springfrosch } from './springfrosch.js';
+import { Galilei } from './galilei.js';
+import { Messbruecke } from './messbruecke.js';
+import { Winkelschleifer } from './winkelschleifer.js';
 import { richteContainerEin } from './rollcontainer.js';
 import { richteGarderobenEin } from './garderobe.js';
 import { Balkenwaage } from './balkenwaage.js';
@@ -95,6 +163,7 @@ import { SchiefeEbene } from './schiefeebene.js';
 import { Handybahn, Handypendel, Handyteller } from './handyversuche.js';
 import * as versuchsliste from './versuchsliste.js';
 import { ladeSprecher } from './sprecher.js';
+import { schulgongSchritt } from './schulgong.js';
 
 const flaeche = document.getElementById('bild'), grob = matchMedia('(pointer: coarse)').matches;
 const welt = new THREE.Scene(); welt.userData.welt = true; const TAG = new THREE.Color('#e4eaee'), NACHT = new THREE.Color(0); welt.background = TAG;
@@ -135,10 +204,14 @@ function zielAt(px, py) {
 
 // ---------------------------------------------------------------- Nur sichtbare Räume zeichnen
 const OFFEN = [['FLUR', 'GANGS'], ['FLUR', 'GANGO'], ['FLUR', 'TREPPE'], ['GANGO', 'TREPPE'], ['GANGS', 'WC']];
+// Hinter einer offenen Tür wird nur gezeichnet, wenn die Tür im Bild ist. Nach unten reicht der Kasten so weit, dass auch ihr Spiegelbild im Fußboden zählt
+const kegel = new THREE.Frustum(), blickMatrix = new THREE.Matrix4(), tuerkasten = new THREE.Box3();
+const imBild = t => { const n = [t.von - .1, t.bis + .1], q = [t.a, t.b], [x, z] = t.wand === 'x' ? [n, q] : [q, n]; tuerkasten.min.set(x[0], -t.y1, z[0]); tuerkasten.max.set(x[1], t.y1, z[1]); return kegel.intersectsBox(tuerkasten); };
 function sichtbarkeit(raum) {
   if (!laeuft) { for (const n in gruppen) gruppen[n].visible = false; zeigeDraussen(null); welt.background = TAG; return false; } // Startbild
   if (!raum) raum = 'FLUR'; const sicht = new Set([raum]), offen = [raum]; if (raum === 'TREPPE' || raum === 'GANGO') { sicht.add('A313'); offen.push('A313'); } // über den Lichthof hinweg durch die Fenster der Sammlung
-  const kanten = [...OFFEN, ...tueren.filter(t => t.offen > 0 || t.soll).map(t => t.raeume)];
+  kegel.setFromProjectionMatrix(blickMatrix.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
+  const kanten = [...OFFEN, ...tueren.filter(t => (t.offen > 0 || t.soll) && imBild(t)).map(t => t.raeume)];
   while (offen.length) { const r = offen.pop(); for (const [a, b] of kanten) for (const [p, q] of [[a, b], [b, a]]) if (p === r && !sicht.has(q)) { sicht.add(q); offen.push(q); } }
   if (raum === 'A313') sicht.add('TREPPE'); for (const n in gruppen) gruppen[n].visible = sicht.has(n); zeigeDraussen(raum, sicht);
   // Alle Fenster verdeckt? Dann darf der helle Himmel nicht durch Türfugen und unter den Wänden durchscheinen
@@ -157,7 +230,7 @@ function schleife(t) {
   if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; if (vakuumSchritt(dt)) bewegt = true; if (roehreSchritt(dt)) bewegt = true; if (motorSchritt(dt)) bewegt = true; if (kondensatorSchritt(dt)) bewegt = true; if (fadenstrahlSchritt(dt)) bewegt = true; if (hallwachsSchritt(dt)) bewegt = true; if (eschkeSchritt(dt)) bewegt = true; if (millikanSchritt(dt)) bewegt = true; if (coulombSchritt(dt)) bewegt = true; if (app.wimshurst?.schritt(dt)) bewegt = true;
   for(const v of app.messplaetze) if(v.schritt(dt)) bewegt=true;
   wellenplatz.schritt(); drehplatz.schritt(dt); geraeteplatz.schritt(); versuchsliste.schritt(); tafelfolgeSchritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
-  if (laeuft && app.begruessung.schritt()) bewegt = true;
+  if (fachSchritt()) bewegt = true; if (laeuft) { schulgongSchritt(dt); freiaufbau.schritt(dt); } if (laeuft && app.begruessung.schritt()) bewegt = true;
   const raum = steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
   if (bewegt || !lage.equals(kamera.matrixWorld)) { lage.copy(kamera.matrixWorld); app.unruhe(150); }
   if (t < unruhigBis || t - letztes > 1000) {
@@ -184,7 +257,7 @@ async function start() {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .86; setzeAnisotropie(Math.min(8, renderer.capabilities.getMaxAnisotropy())); groesse(); app.renderer = renderer;
   flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
   ui.laden(.05); [, , app.mehrFotos] = await Promise.all([ladeLicht(), ladeSchrankdaten(), fetch('daten/fotos.json').then(r => r.json()), ladeLehrmittel(), ladeSprecher()]);
-  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueDraussen(welt); baueSchulansicht(teile.schule); baueNischen(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); baueDrehscheibe(app); baueVakuum(app); baueRoehre(app); richteEin(app); richteRegalstueckeEin(app); baueWandteile(app); baueMotor(app); baueKondensator(app); baueFadenstrahl(app); baueHallwachs(app); baueEschke(app); baueMillikan(app); baueCoulomb(app); baueWimshurst(app);
+  ui.laden(.15, 'Wände, Türen und Möbel …'); await new Promise(ok => setTimeout(ok)); baueGebaeude(welt); baueDraussen(welt); baueSchulansicht(teile.schule); baueNischen(welt); baueMoebel(welt); baueLicht(welt); baueMoebelstuecke(app); bauePulte(welt); baueTerminals(welt); baueTafeln(welt); baueBeamer(welt); baueTafelbilder(); beiLicht.push(belichteSchraenke, belichteTeile, belichteVersuche); baueSchraenke(welt); baueWellenkanal(app); baueDrehscheibe(app); baueVakuum(app); baueRoehre(app); richteEin(app); richteRegalstueckeEin(app); richteFachinhaltEin(app); app.rahmen = z => zeigeRahmen(app, z); baueWandteile(app); baueMotor(app); baueKondensator(app); baueFadenstrahl(app); baueHallwachs(app); baueEschke(app); baueMillikan(app); baueCoulomb(app); baueWimshurst(app);
   app.ladung=new Ladungsmessung(app);
   app.bandgenerator=new Bandversuch(app);
   app.led=new LEDVersuch(app);
@@ -195,7 +268,8 @@ async function start() {
   stelleBecherAuf(app,[.4-.02,.75,12.25-.93]); // auf der Arbeitsplatte am Fenster
   app.brachistochrone=new Brachistochrone(app);
   app.kraefte=new Kraefteplatz(app);
-  stelleBahnAuf(app); // hochkant neben dem Hängeschrank in A315
+  richteSchrankdachEin(app); richteLoopingbahnenEin(app); // was oben auf den Schränken nur dasteht
+  richteRechnerEin(app); stelleBahnAuf(app); // hochkant neben dem Hängeschrank in A315
   app.impuls=new Impulsversuch(app);
   app.kletterseil=new Kletterseil(app);
   app.wasserwurf=new Wasserwurf(app);
@@ -213,16 +287,19 @@ async function start() {
   app.bandschleifer=new Bandschleifer(app);
   app.statik=new Statik(app); app.gaerballon=new Gaerballon(app);
   app.seil=new Seilkraefte(app); app.seilpult=new Seilkraefte(app,true); app.flaschenzugpult=new Grossflaschenzug(app);
+  app.cavendish=new Cavendish(app);app.kugelwagen=new Kugelwagen(app);app.gartenbahn=new Gartenbahn(app);app.radmotor=new Radmotor(app);app.riesenrad=new Riesenrad(app);app.dardabahn=new Dardabahn(app);app.weissebahn=new Weissebahn(app);app.vektormodell=new Vektormodell(app);app.newtonwiege=new Newtonwiege(app);
+  app.kugelwurf=new Kugelwurf(app);app.bolzenwurf=new Bolzenwurf(app);app.pohlrad=new Pohlrad(app);app.luftsaeule=new Luftsaeule(app);app.stimmgabeln=new Stimmgabeln(app);app.loopingversuch=new Loopingversuch(app);app.resonanzmodell=new Resonanzmodell(app);app.federerreger=new Federerreger(app);app.pendelstange=new Pendelstange(app);app.messmikrofon=new Messmikrofon(app);app.gummipfeil=new Gummipfeil(app);app.affenschuss=new Affenschuss(app);app.wirkungsgrad=new Bohrmaschine(app);app.urohr=new URohr(app);app.magnetrollen=new Magnetrollen(app);app.kundt=new Kundt(app);app.wellenmaschine=new Wellenmaschine(app);app.federwellen=new Federwellen(app);app.seilwellen=new Seilwellen(app);app.drahtwellen=new Drahtwellen(app);app.wellenkette=new Wellenkette(app);app.wellenwanne=new Wellenwanne(app);app.monochord=new Monochord(app);app.quincke=new Quincke(app);app.zahnradsirene=new Zahnradsirene(app);app.oelfleck=new Oelfleck(app);app.springfrosch=new Springfrosch(app);app.galilei=new Galilei(app);app.messbruecke=new Messbruecke(app);app.winkelschleifer=new Winkelschleifer(app);app.wassereimer=new Wassereimer(app);app.sternhimmel=new Sternhimmel(app);app.jahreszeiten=new Jahreszeiten(app);app.planetenlauf=new Planetenlauf(app);app.hohlspiegelversuch=new Hohlspiegelversuch(app);app.traegheitsversuch=new Traegheitsversuch(app);app.nutrollenseil=new Nutrollenseil(app);app.rotorversuch=new Rotorversuch(app);app.kuevette=new Kuevette(app);app.kerzen=new Kerzen(app);app.zentralkraft=new Zentralkraft(app);app.rotpendel=new Rotpendel(app);app.kugelpaar=new Kugelpaar(app);app.metallreifen=new Metallreifen(app);app.fliehkraftregler=new Fliehkraftregler(app);app.kugelschwebe=new Kugelschwebe(app);app.wilberforce=new Wilberforce(app);app.kohlebogen=new Kohlebogen(app);
   app.schiefeebene=new SchiefeEbene(app);
+  app.atwood=new Atwood(app);app.energiependel=new Energiependel(app);if(app.roehre)app.elektronenbeugung=new Elektronenbeugung(app);app.funkenzaehler=new Funkenzaehler(app);
   app.handybahn=new Handybahn(app); app.handypendel=new Handypendel(app); app.handyteller=new Handyteller(app);
-  app.messplaetze=[...richteContainerEin(app),...richteGarderobenEin(app),...richteErsteHilfeEin(app),...richteWasserEin(app),...richteAlarmkartenEin(app),...richteFensterEin(app),...richteLeiternEin(app),app.balkenwaage,app.luftkissentisch,app.induktion,app.feldspulen,app.stromwaage,app.elektrik,app.optik,app.dampfmaschine,app.springkugel,app.bandschleifer,app.statik,app.schiefeebene,app.handybahn,app.handypendel,app.handyteller,app.kletterseil,app.wasserwurf,app.riesenpendel,app.wurf,app.hubschrauber,app.fallrad,app.segnerrad,app.wasserrakete,app.raketepult,app.seil,app.seilpult,app.flaschenzugpult,app.gaerballon,app.hanlage,app.impuls,app.brachistochrone,app.kraefte,app.prandtl,app.tesla,app.schwingkreis,app.ladung,app.bandgenerator,app.led,app.franckhertz];
+  app.messplaetze=[...richteContainerEin(app),...richteGarderobenEin(app),...richteErsteHilfeEin(app),...richteWasserEin(app),...richteAlarmkartenEin(app),...richteFensterEin(app),...richteLeiternEin(app),app.cavendish,app.kugelwagen,app.gartenbahn,app.radmotor,app.riesenrad,app.dardabahn,app.weissebahn,app.vektormodell,app.newtonwiege,app.atwood,app.energiependel,app.funkenzaehler,...(app.elektronenbeugung?[app.elektronenbeugung]:[]),app.kugelwurf,app.bolzenwurf,app.pohlrad,app.luftsaeule,app.stimmgabeln,app.loopingversuch,app.resonanzmodell,app.federerreger,app.pendelstange,app.messmikrofon,app.gummipfeil,app.affenschuss,app.wirkungsgrad,app.urohr,app.magnetrollen,app.kundt,app.wellenmaschine,app.federwellen,app.seilwellen,app.drahtwellen,app.wellenkette,app.wellenwanne,app.monochord,app.quincke,app.zahnradsirene,app.oelfleck,app.springfrosch,app.galilei,app.messbruecke,app.winkelschleifer,app.kohlebogen,app.wilberforce,app.kugelschwebe,app.fliehkraftregler,app.metallreifen,app.kugelpaar,app.rotpendel,app.zentralkraft,app.kerzen,app.kuevette,app.rotorversuch,app.nutrollenseil,app.traegheitsversuch,app.hohlspiegelversuch,app.jahreszeiten,app.planetenlauf,app.sternhimmel,app.wassereimer,app.balkenwaage,app.luftkissentisch,app.induktion,app.feldspulen,app.stromwaage,app.elektrik,app.optik,app.dampfmaschine,app.springkugel,app.bandschleifer,app.statik,app.schiefeebene,app.handybahn,app.handypendel,app.handyteller,app.kletterseil,app.wasserwurf,app.riesenpendel,app.wurf,app.hubschrauber,app.fallrad,app.segnerrad,app.wasserrakete,app.raketepult,app.seil,app.seilpult,app.flaschenzugpult,app.gaerballon,app.hanlage,app.impuls,app.brachistochrone,app.kraefte,app.prandtl,app.tesla,app.schwingkreis,app.ladung,app.bandgenerator,app.led,app.franckhertz];
   richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteDrehplatzEin(app); richteGeraeteplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
-  richteBegruessungEin(app); versuchsliste.richteVersuchslisteEin(app); richteTafelfolgeEin(app);
+  richteBegruessungEin(app); richteZahlenschlossEin(app); versuchsliste.richteVersuchslisteEin(app); richteTafelfolgeEin(app); richteFreiaufbauEin(app);
   welt.traverse(o => { if (o.userData.aktion) griffe.push(o); });
   let fertig = 0; for (const p of warten) p.then(() => ui.laden(.2 + .5 * ++fertig / warten.length, 'Oberflächen werden geladen …')); await Promise.all(warten); schalteMonitoreEin(welt);
   await nimmSondenAuf(renderer, welt, t => ui.laden(.7 + .3 * t, 'Licht und Spiegelungen …'));
   app.pano = welt.getObjectByName('Panorama').material; app.gebaut = true; app.setzeGuete(guete);
-  app.vakuum.kenneHaelften();
+  app.vakuum.kenneHaelften(); richteWegstellenEin(app);
   if (!ausAdresse()) app.springe('FLUR'); addEventListener('hashchange', () => {
     const v = versuchsliste.ausAdresse(); if (v && laeuft) { versuchsliste.starte(v); return; }
     if(!ausAdresse() && (v || direktziel() || /^#\/?tour$/i.test(location.hash)))location.reload();
@@ -236,7 +313,7 @@ async function start() {
     if (laeuft) return;
     ui.los(); laeuft = true; verlasseAussen(kamera, .06, 400); groesse(); app.traege();
     if (maus) app.weiter(); else steuerung.aktiv = true;
-    app.unruhe(1000); setTimeout(() => stelleFreiBereit(app), 900); // nicht bei der Führung
+    app.unruhe(1000); freiaufbau.stelleUm(true); setTimeout(() => stelleFreiBereit(app), 900); // die Versuche folgen, wenn der Raum steht; nicht bei der Führung
   };
   losKnopf().onclick = () => { los(); app.begruessung.starte(); };
   const fuehre = () => { los(); tour.starte(true); };

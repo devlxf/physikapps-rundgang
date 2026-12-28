@@ -1,4 +1,5 @@
-// Drehscheibe mit Stellmotor auf dem Rolltisch in A315 (Fotos 120528, 120535, 120543).
+// Drehscheibe mit Stellmotor auf dem Rolltisch in A315 (Fotos 120528, 120535, 120543). Beim freien Begehen ist der
+// Rolltisch leer; aufgebaut wird sie für die Führung und über die Versuchsliste (stelleHin).
 // Am Netzgerät lässt sich nur die Spannung stellen. Wie schnell sich die Scheibe
 // dreht, zeigt nichts an: Dafür klebt ein blauer Punkt auf ihr. Drei rote
 // Gummistopfen stehen auf der Scheibe: Reicht die Haftreibung nicht mehr, rutschen
@@ -9,7 +10,7 @@ import { Sammler, gruppe, gruppen } from './bau.js';
 import { mat, texturMat } from './material.js';
 import { RAEUME, koerper } from './plan.js';
 import { moebel, beiFahrt, drehe } from './beweglich.js';
-import { DREHTISCH, drehplatte, drehstopfen } from './nachbau.js';
+import { DREHTISCH, drehtisch, drehplatte, drehstopfen } from './nachbau.js';
 import { DS, omegaBei, grenze, gleite } from './drehphysik.js';
 import { GERAEUSCH as Ton, summen } from './ton.js';
 
@@ -20,7 +21,7 @@ export let drehscheibe = null; let feste = null; // feste: unbewegliche Dinge je
 class Drehscheibe {
   U = 4; an = false; rampe = 0; pause = 0; w = 0; phi = 0; holt = false; text = '';
   constructor(app, T) {
-    this.app = app; this.T = T; const r = T.raum, y = .752; this.scheibe = this.teil(drehplatte, T.g); this.scheibe.position.set(DREHTISCH.x, OBEN, 0);
+    this.app = app; this.T = T; const r = T.raum, y = .752, vorher = new Set(T.g.children); this.teil(s => drehtisch(s, y), T.g); this.scheibe = this.teil(drehplatte, T.g); this.scheibe.position.set(DREHTISCH.x, OBEN, 0);
     this.stopfen = DS.radien.map((r0, i) => { const g = new THREE.Group(), m = this.teil(drehstopfen, g); return { i, g, m, r0, r: r0, art: 'haftet', x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, auf: null }; });
     // Frontplatte: vier Zeigerinstrumente wie am Gerät, darunter die Bedienung
     const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const t = this.bild = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const [fx, fy, fz] = DREHTISCH.feld;
@@ -32,9 +33,14 @@ class Drehscheibe {
     const P = app, frei = 'Spannung einstellen und experimentieren'; kiste(T.g, .3, .075, .03, fx, y + fy + .04, fz + .008, () => P.drehplatz.offen ? 'Motor ' + (this.an ? 'ausschalten' : 'einschalten') : frei, () => P.drehplatz.offen ? this.schalte() : P.drehplatz.oeffne());
     kiste(T.g, .4, .075, .4, DREHTISCH.x, OBEN + .012, 0, () => !P.drehplatz.offen ? frei : this.fehlt() ? 'Motor anhalten und Stopfen wieder aufsetzen' : 'Motor ' + (this.an ? 'ausschalten' : 'einschalten'), () => !P.drehplatz.offen ? P.drehplatz.oeffne() : this.fehlt() ? this.setzeAuf() : this.schalte());
     for (const s of this.stopfen) { s.griff = kiste(s.g, .09, .08, .09, 0, .018, 0, () => 'Stopfen wieder aufsetzen', () => this.setzeAuf(), 2.8); Object.assign(s.griff.userData.aktion, { raeume: s.raeume = [], dreh: null, stopfen: s }); a.pop(); this.sitzt(s); }
-    beiFahrt.push(t => { if (t === T) for (const k of this.aktionen) k.raeume.splice(0, 9, ...T.aktion.raeume); else for (const s of this.stopfen) if (s.auf === t && s.art === 'liegt') { s.art = 'fliegt'; s.auf = null; s.vx = s.vy = s.vz = s.dreh = 0; } }); this.male();
+    beiFahrt.push(t => { if (t === T) for (const k of this.aktionen) k.raeume.splice(0, 9, ...(this.da ? T.aktion.raeume : [])); else for (const s of this.stopfen) if (s.auf === t && s.art === 'liegt') { s.art = 'fliegt'; s.auf = null; s.vx = s.vy = s.vz = s.dreh = 0; } }); this.male(); this.da = true; this.dinge = T.g.children.filter(n => !vorher.has(n)); // alles, was auf dem Rolltisch steht
   }
   teil(baue, ziel) { const s = new Sammler(this.T.raum), g = new THREE.Group(); baue(s); s.fertig(g); ziel.add(g); return g; }
+  // Beim freien Rundgang bleibt der Rolltisch leer. Aufgebaut wird die Drehscheibe für die Führung und aus der Versuchsliste
+  stelleHin(da) {
+    if (this.da === da) return; this.da = da; this.T.plan.belegt = da ? 'drehteller' : undefined; for (const n of this.dinge) if (!n.userData.aktion) n.visible = da; for (const k of this.aktionen) k.raeume.splice(0, 9, ...(da ? this.T.aktion.raeume : []));
+    if (!da) { this.setzeAuf(true); this.an = false; this.w = 0; this.rampe = 0; summen(0, 34); this.brummt = false; } this.app.beiHand?.(); this.app.unruhe?.(600);
+  }
   stand = () => `${zahl(this.U, 1)} V`;
   fehlt = () => this.stopfen.some(s => s.art !== 'haftet' || s.r !== s.r0);
 
@@ -98,7 +104,7 @@ class Drehscheibe {
     s.t = Math.min(1, s.t + dt / .8); const e = sanft(Math.max(0, s.t)); s.g.position.lerpVectors(s.von, V.set(s.r0, 0, 0), e); s.g.position.y += .16 * Math.sin(PI * e); s.g.quaternion.slerpQuaternions(s.dv, Q.identity(), e); s.m.position.y = s.mv * (1 - e); if (s.t === 1) { this.sitzt(s); if (this.nah(5)) Ton.plopp(.3); }
   }
   schritt(dt) {
-    const ziel = this.an ? omegaBei(this.U) : 0; let bewegt = false;
+    if (!this.da) return false; const ziel = this.an ? omegaBei(this.U) : 0; let bewegt = false;
     if (this.rampe && (this.pause -= dt) < 0) { this.pause = .42; this.U = Math.min(this.rampe, this.U + DS.stufe); if (this.U === this.rampe) this.rampe = 0; }
     if (this.w !== ziel) { this.w += (ziel - this.w) * (1 - Math.exp(-dt / (this.holt ? .45 : DS.traege))); if (Math.abs(this.w - ziel) < .012) this.w = ziel; }
     if (this.w) { this.phi = (this.phi + this.w * dt) % (2 * PI); this.scheibe.rotation.y = this.phi; bewegt = true; }
@@ -110,5 +116,5 @@ class Drehscheibe {
 }
 const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Q3 = new THREE.Quaternion(), V = new THREE.Vector3(), ACHSE = new THREE.Vector3(1, 0, 0), LAENGS = new THREE.Vector3(0, 0, 1);
 
-export function baueDrehscheibe(app) { const T = moebel.find(t => t.plan.belegt === 'drehteller'); if (T) app.drehscheibe = drehscheibe = new Drehscheibe(app, T); }
+export function baueDrehscheibe(app) { const T = moebel.find(t => t.plan.belegt === 'drehteller'); if (T) { T.plan = { ...T.plan }; app.drehscheibe = drehscheibe = new Drehscheibe(app, T); drehscheibe.stelleHin(false); } }
 export const drehscheibeSchritt = dt => drehscheibe?.schritt(dt) || false;

@@ -19,6 +19,9 @@ export const auskunft = { sperrt: () => '', belegt: () => false }; // füllt leh
 export let schiebt = null;
 let app = null;
 
+// Wo ein Möbel hingehört: nach dem Plan, beim freien Experimentieren in A314 nach freiaufbau.js (T.heim)
+export const heimat = T => T.heim || [T.plan.x, T.plan.z, T.plan.dreh * Math.PI / 180], stapelraeume = new Set(); // stapelraeume: Hier gehören die Stühle auf den Stapel
+
 // ---------------------------------------------------------------- gedrehte Rechtecke
 export const rechteck = (x, z, b, t, w = 0) => ({ x, z, b: b / 2, t: t / 2, c: Math.cos(w), s: Math.sin(w) });
 export function tiefe(A, B) { // wie weit stecken sie ineinander? negativ: Abstand (Trennachsen)
@@ -171,7 +174,7 @@ export function herunterstellen(S, warte = 0) {
   S.y = y; hoehe(S); if (!ort) return false; T.oben.splice(T.oben.indexOf(S), 1); S.auf = null; fliege(S, { x: ort[0], y: 0, z: ort[1], w: ort[2] }, warte); return true;
 }
 // ---------------------------------------------------------------- Stühle vorn stapeln, Sitz auf Sitz
-const STAPEL = { A314: [[5.74, 9.36], [6.21, 9.36], [5.74, 8.76], [6.21, 8.76]].map(p => [...p, Math.PI]), A316: [[5.62, 15.14], [6.09, 15.14], [6.56, 15.14]].map(p => [...p, 0]) }, SITZ = .05, VERSATZ = .012; // je Stuhl höher und weiter vorn: So liegen die Gestelle aufeinander
+const STAPEL = { A314: [[5.68, 9.36], [6.15, 9.36], [6.62, 9.36]].map(p => [...p, Math.PI]), A316: [[5.62, 15.14], [6.09, 15.14], [6.56, 15.14]].map(p => [...p, 0]) }, SITZ = .05, VERSATZ = .012; // je Stuhl höher und weiter vorn: So liegen die Gestelle aufeinander
 export const gestapelt = raum => STAPEL[raum] && stuehle(raum).length ? stuehle(raum).some(S => S.stapel) : null;
 const loese = S => { const T = S.auf?.T; if (T) T.oben.splice(T.oben.indexOf(S), 1); S.auf = null; };
 function vomStapel(S) { loese(S); const o = S.vorher = S.stapel.vorher; S.stapel = null; return o; } // S.vorher: da stand er zuletzt
@@ -186,17 +189,21 @@ export function stapleAlle(raum) {
   const P = STAPEL[raum], unten = [], vorher = new Map(); for (const S of l) { const T = S.auf?.T, k = S.unten; if (T) { const [a, c] = drehe(k.u, k.v, T.w); vorher.set(S, { x: T.x + a, z: T.z + c, w: T.w + k.dw }); } else vorher.set(S, { x: S.x, z: S.z, w: S.w }); loese(S); S.roll = null; }
   l.sort((a, b) => Math.hypot(a.x - P[0][0], a.z - P[0][1]) - Math.hypot(b.x - P[0][0], b.z - P[0][1])).forEach((S, n) => { const i = n % P.length, k = Math.floor(n / P.length), [x, z, w] = P[i], [a, c] = drehe(0, k * VERSATZ, w); S.stapel = { raum, i, k, vorher: vorher.get(S) }; if (k) { S.auf = { T: unten[i], i: 'stapel', u: 0, v: k * VERSATZ, dw: 0 }; unten[i].oben.push(S); } else unten[i] = S; fliege(S, { x: x + a, y: k * SITZ, z: z + c, w }, n * .06, null, true); });
 }
+// Ohne Flug, für den Beginn des freien Rundgangs
+function stapleSofort(raum) {
+  const P = STAPEL[raum], unten = []; stuehle(raum).sort((a, b) => Math.hypot(a.x - P[0][0], a.z - P[0][1]) - Math.hypot(b.x - P[0][0], b.z - P[0][1])).forEach((S, n) => { const i = n % P.length, k = Math.floor(n / P.length), [x, z, w] = P[i], [a, c] = drehe(0, k * VERSATZ, w), h = heimat(S); S.stapel = { raum, i, k, vorher: { x: h[0], z: h[1], w: h[2] } }; if (k) { S.auf = { T: unten[i], i: 'stapel', u: 0, v: k * VERSATZ, dw: 0 }; unten[i].oben.push(S); } else unten[i] = S; setze(S, x + a, z + c, w, k * SITZ); });
+}
 export const alleHoch = raum => { const l = stuehle(raum), n = l.filter(S => S.auf && !S.stapel).length; return !l.length ? null : n === 0 ? true : n === l.length ? false : !sollOben[raum]; }; // was der nächste Druck tut: true = hochstellen
 export function stelleAlle(raum) {
   const hoch = alleHoch(raum); if (hoch === null) return; sollOben[raum] = hoch; const st = app.steuerung, vom = stuehle(raum).filter(S => S.stapel && !S.fliegt).sort((a, b) => b.stapel.k - a.stapel.k || a.stapel.i - b.stapel.i); if (vom.length) { vom.forEach((S, i) => { const o = S.stapel.vorher; vomStapel(S); const wo = platzFuer({ ...o, raum }, 12); if (wo) hochstellen(S, i * .06, wo); else { S.stapel = { vorher: o }; verteile(S, i * .06); } }); return; } const l = stuehle(raum).filter(S => !S.fliegt && !!S.auf !== hoch).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z)); let n = 0;
   if (hoch) for (const weit of [.45, 12]) { for (const S of l) if (!S.auf && schiebt !== S) { const wo = platzFuer(S, weit); if (wo) hochstellen(S, n++ * .045, wo); } } else for (const S of l) if (herunterstellen(S, n * .045)) n++;
 }
 // Alles wieder an seinen Platz
-const verstellt = T => !T.hub && (T.auf || Math.hypot(T.x - T.plan.x, T.z - T.plan.z) > .25 || Math.abs(kippe(T.w - T.plan.dreh * Math.PI / 180)) > .4);
+const verstellt = T => { if (T.hub) return false; if (T.art.hochstellbar && stapelraeume.has(T.plan.raum)) return !T.stapel; const [x, z, w] = heimat(T); return T.auf || Math.hypot(T.x - x, T.z - z) > .25 || Math.abs(kippe(T.w - w)) > .4; };
 export const unordnung = () => moebel.some(verstellt);
-export function ordne() {
-  lass(); rollend.clear(); for (const f of fluege) f.S.fliegt = false; fluege.length = 0; for (const T of moebel) { T.oben.length = 0; T.auf = T.roll = T.stapel = T.vorher = null; }
-  for (const T of moebel) if (!T.hub) setze(T, T.plan.x, T.plan.z, T.plan.dreh * Math.PI / 180, 0); for (const r in sollOben) delete sollOben[r];
+export function ordne(raum = null) { // raum: nur, was in diesen Saal gehört oder gerade dort steht
+  lass(); const l = moebel.filter(T => !raum || T.plan.raum === raum || T.raum === raum); rollend.clear(); for (const f of fluege) f.S.fliegt = false; fluege.length = 0; for (const T of l) { T.oben.length = 0; T.auf = T.roll = T.stapel = T.vorher = null; }
+  for (const T of l) if (!T.hub) setze(T, ...heimat(T), 0); for (const r in sollOben) if (!raum || r === raum) delete sollOben[r]; for (const r of stapelraeume) if (!raum || r === raum) stapleSofort(r);
 }
 export function moebelSchritt(dt) {
   let bewegt = false;

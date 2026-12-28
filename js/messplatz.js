@@ -87,6 +87,7 @@ function rand() { const p = $('#platz').getBoundingClientRect(); return seitlich
 function passe() { const [r, u] = rand(), h = Math.tan(app.kamera.fov * Math.PI / 360), b = h * app.kamera.aspect * (innerWidth - r) / innerWidth; sicht.d = klemm(.9 / b, .85, 2.7); if (u) sicht.b = .8; }
 const hebe = () => { sicht.w = V.fahrt.winkel; sicht.z.y = .1 + .5 * Math.sin(sicht.w); }; // schräge Bahn: Blick etwas höher
 function oeffne(v) {
+  if (v?.t) v.t.anfang = null;
   if (V === v) return; if (V) schliesse(); const g = platz.greifend(); g?.lass(); V = v; Object.assign(sicht, { a: 0, b: .66 }); hebe(); sicht.z.x = .02; sicht.z.z = .06; app.steuerung.aktiv = false; app.steuerung.taste = {}; app.steuerung.knueppel = null; document.exitPointerLock?.(); $('#platz').hidden = false; document.body.classList.add('platz'); if (v.protokoll) { $('#bildwahl').value = v.protokoll.bild; $('#gerade').checked = v.protokoll.gerade; } else { $('#bildwahl').value = 's-t'; $('#gerade').checked = false; } passe(); zeiger = null; maleUhr(); maleProtokoll(); app.unruhe(1200);
 }
 function schliesse(v = V) { if (!V || v !== V) return; if (V.greift !== null) V.lass(); V = null; zieht = null; finger.clear(); $('#platz').hidden = true; document.body.classList.remove('platz'); app.flaeche.style.cursor = ''; app.unruhe(1200); app.weiter(); }

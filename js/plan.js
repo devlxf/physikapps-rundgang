@@ -144,7 +144,7 @@ export const MOEBEL = [
   M('rolltisch', 'A315', 3.8, 12.3, { b: 1.3, t: .65, dreh: 88 }),
   M('rolltisch', 'A315', 4.95, 12.45, { b: 1.3, t: .75, dreh: 90, belegt: 'drehteller' }),
   M('rolltisch', 'A315', 5.42, 13.74, { b: 1.5, t: .7 }),
-  M('rolltisch', 'A315', 2.65, 12.17, { b: 1.25, t: .75, dreh: 180, belegt: 'kisten' }), M('papierkorb', 'A315', 1.72, 12.2), M('koffer', 'A315', 6.4, 14.27, { b: .5, t: .38 }),
+  M('rolltisch', 'A315', 2.65, 12.17, { b: 1.25, t: .75, dreh: 180, belegt: 'kisten' }), M('papierkorb', 'A315', 1.72, 12.2),
   M('regal', 'A315', 4.0, 14.34, { b: 1.2, t: .4 }),
   M('waschbecken', 'A315', 1.1, 9.95, { dreh: 0 }),
   M('kabelstaender', 'A315', 6.62, 13.5, { farbe: 'rotblau', dreh: 80 }),
@@ -239,7 +239,6 @@ export function koerper() {
       case 'medienzelle': q(m.raum, m.x, m.z, b, t, 0, .92, .6); break;
       case 'medien': { const v = m.dreh ? 1 : -1; q(m.raum, m.x, m.z + v * .3, b, .6, .72, .92, .7); q(m.raum, m.x - (b / 2 + .2), m.z + v * .27, .32, .32, .01, .56, .15); break; }
       case 'regal': q(m.raum, m.x, m.z, b, t, 0, 2.08, .4); k.at(-1).hohl = true; break;   // offen: Licht fällt hinein
-      case 'koffer': q(m.raum, m.x, m.z, b, t, .02, .36, .05); break;
       case 'abfall': q(m.raum, m.x, m.z, .4, .4, 0, .8, .3); break;
       case 'holzplatte': q(m.raum, m.x, m.z, .95, .16, 0, 1.75, .3); break;
       case 'gaerballon': q(m.raum, m.x, m.z, .52, .48, .44, .46, .4); q(m.raum, m.x, m.z, .58, .52, .78, .8, .4); break;

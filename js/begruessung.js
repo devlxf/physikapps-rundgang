@@ -3,8 +3,12 @@
 import * as THREE from 'three';
 import { schatten } from './beweglich.js';
 import { ton } from './ton.js';
+import { tueren } from './bau.js';
 
 const ABSTAND = 2.15, MASS = 1.82 / 562; // Meter pro Bildpunkt vom Scheitel bis zur Sohle
+// Nach „Schau dich ruhig um“ gehen die Türen zu den vier Räumen auf, eine nach der anderen, und bleiben offen
+export const RAUMTUEREN = ['A313-Flur', 'A314-Flur', 'A315-Flur', 'A316-Flur'];
+const AB = 3.5, TAKT = .22; // Sekunden im Film: Beginn und Abstand
 const satz = ['Herzlich willkommen in der Physik.', 'Schau dich ruhig um.'];
 const weich = THREE.MathUtils.smoothstep;
 
@@ -58,9 +62,16 @@ export function richteBegruessungEin(app) {
   const st = app.steuerung, kamera = app.kamera;
   let aktiv = false, pause = false, stumm = false, seit = 0, letzterStand = 0, weg = 0, x, z;
 
+  // Die nächste Tür zuerst. Was der Escape-Room gesperrt hat, bleibt zu
+  function oeffne(n = 4) {
+    const weit = t => { const m = t.blatt.position; return Math.hypot(m.x - x, m.z - z); };
+    for (const t of tueren.filter(t => RAUMTUEREN.includes(t.id)).sort((a, b) => weit(a) - weit(b)).slice(0, n)) if (!t.sperre) t.soll = 1;
+  }
+
   function beende() {
     if (!aktiv) return;
     aktiv = gruppe.visible = false;
+    oeffne();
     document.removeEventListener('visibilitychange', pruefePause);
     video.pause();
     gruppe.removeFromParent();
@@ -125,6 +136,7 @@ export function richteBegruessungEin(app) {
     if (t !== letzterStand) { letzterStand = t; seit = performance.now(); }
     else if (performance.now() - seit > 3000) { beende(); app.melde(satz.join(' '), 4200); return true; }
     if (video.readyState < 2) return true;
+    if (t > AB) oeffne(Math.ceil((t - AB) / TAKT));
     // Bildausschnitt bis zu den Füßen verschieben, ohne die Blickrichtung
     // der Steuerung zu verändern. Beim Losgehen Platz machen, den Satz
     // im Flur aber noch zu Ende sprechen lassen.

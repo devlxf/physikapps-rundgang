@@ -18,6 +18,7 @@ import { neueMaterialien } from './material.js';
 import { MODELLE } from './modelle.js';
 import { flaeche, schrift, strich, seiten, reihe, tief, quer } from './nachbau.js';
 import { ps2403, psAnzeige, psBuchse, flachbatterie, stelle } from './laborgeraete.js';
+import { lage } from './mechanikteile.js';
 import { Aufbau, werkbank, stecker, leitung, leiste, netzstecker, klemm, zahl } from './versuchsaufbau.js';
 import { GERAEUSCH as Ton, summen } from './ton.js';
 
@@ -60,6 +61,17 @@ function laeufer(s) { // dreht sich um x, Ursprung auf der Achse
   s.zyl('kernweiss', .003, .024, KX, 0, 0, { ...quer, n: 20 }); for (const x of [KX - .012, KX + .012]) s.zyl('kernweiss', .0088, .0014, x, 0, 0, { ...quer, n: 34 }); for (const v of seiten) s.dazu('kupfer', new THREE.CylinderGeometry(.0036, .0036, .021, 14, 1, true, v > 0 ? .3 : PI + .3, PI - .6), KX, 0, 0, 0, 0, PI / 2).rohr('kupfergruen', [[KX + .009, 0, v * .0036], [KX + .015, v * .002, v * .0046], [AX - .013, v * .006, v * .003], [AX - .009, v * .009, v * .004]], .0006, 5, 5);
   for (const [x, r, l] of [[-.0705, .0098, .003], [-.0665, .0078, .006], [-.0625, .0098, .003]]) s.zyl('eschkegelb', r, l, x, 0, 0, { ...quer, n: 40 }); s.zyl('schwarz', .0016, .0004, -.0722, 0, 0, { ...quer, n: 14 }).kasten('schwarz', .0004, .0055, .0011, -.0722, .0058, 0); // Strich zum Zählen
 }
+// Bausatz, noch nicht zusammengebaut: bedruckte Platte, darauf die losen Teile in Tütchen; ein Stapel Platten ist die kleine Klassenreserve
+const TEILE = s => { // liegen auf der Platte
+  const y = PL.h + .0012; for (const [x, z, w] of [[-.062, .03, .3], [-.05, .042, -.2]]) s.kasten('blech', .05, .0011, .014, x, y, z, 0, w).kasten('blech', .0011, .026, .014, x - .025 * cos(w), y + .012, z + .025 * sin(w), 0, w); for (const [x, z, w] of [[.012, -.035, .1], [.03, -.02, .5]]) s.dazu('blech', new THREE.CylinderGeometry(.02, .02, .018, 24, 1, true, 0, 2.2).rotateZ(PI / 2), x, y + .001, z, 0, w, 0);
+  s.kasten('eisen', .034, .009, .016, .03, y + .0045, .02, 0, .4).kasten('eisen', .034, .006, .009, .062, y + .003, .034, 0, -.5).zyl('metall', .0014, .137, 0, y + .0014, .05, { ...quer, n: 12 }); for (const [x, z] of [[-.01, .02], [.055, -.03]]) { s.dazu('kupfergruen', new THREE.TorusGeometry(.014, .0045, 10, 34).rotateX(PI / 2), x, y + .0045, z); s.dazu('kernweiss', new THREE.TorusGeometry(.014, .0052, 8, 12, .5).rotateX(PI / 2), x, y + .0045, z); }
+  for (const [r, l] of [[.0098, .003], [.0078, .006], [.0098, .009]]) s.zyl('eschkegelb', r, .003, -.068, y + l - .0015, -.012, { n: 34 }); s.zyl('kernweiss', .0032, .024, -.035, y + .0034, -.03, { ...quer, n: 18 }).zyl('kupfer', .0036, .02, -.036, y + .0037, -.018, { ...quer, n: 16 }); for (const i of reihe(11)) { const a = i * 2.4, r = .004 + .0011 * i; s.zyl('metall', .0011, .008, -.066 + r * cos(a), y + .0012, .002 + r * sin(a), { ...quer, ry: a, n: 8 }).zyl('metall', .0026, .0014, -.066 + r * cos(a) + .004, y + .0024, .002 + r * sin(a), { n: 12 }); }
+};
+const huelle = s => { s.dazu('eschketuete', new THREE.SphereGeometry(1, 30, 16).scale(.093, .0145, .066), 0, PL.h * .9, 0).kasten('eschketuete', .03, .0006, .13, .1, PL.h * .9, 0).kasten('eschkegelb', .0016, .0022, .1, .087, PL.h, 0); };
+const platte = s => s.dazu('bauplatte', new THREE.BoxGeometry(PL.b, PL.h, PL.t), 0, PL.h / 2, 0).dazu('bauplan', new THREE.PlaneGeometry(PL.b - .001, PL.t - .001), 0, PL.h + .0003, 0, -PI / 2);
+neueMaterialien({ eschketuete: { color: '#eef3f5', roughness: .08, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 2 } });
+MODELLE.eschkebausatz = { baue: s => { platte(s); TEILE(s); huelle(s); }, schatten: [.4], blick: 1 };
+MODELLE.eschkeplatten = { baue: s => { for (const i of reihe(5)) lage(s, [.003 * sin(i * 3), i * (PL.h + .0004), .002 * cos(i * 5)], [0, .02 * sin(i * 7), 0], platte); }, schatten: [.45], blick: 1 };
 MODELLE.eschke = { baue: s => { festes(s); const A = s.basis; s.basis = A.clone().multiply(new THREE.Matrix4().makeRotationX(.7).setPosition(0, H0, 0)); laeufer(s); s.basis = A; }, schatten: [.4] };
 function aufbau(s) {
   stelle(s, ...MO, 0, festes); ps2403(s, ...NG, { ohne: [0] }); stelle(s, ...BA, .25, flachbatterie); leiste(s, LEISTE[0], LEISTE[2], .18); leitung(s, 'schwarz', [[NG[0] + .147, .035, NG[1] - .258], [NG[0] + .15, .02, NG[1] - .285]], [[.16, .02, -.36], [.195, .06, -.33]], netzstecker(s, .2, LEISTE[2]), .0032);

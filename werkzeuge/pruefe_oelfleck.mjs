@@ -1,0 +1,10 @@
+// Prüft die Rechnung zum Ölfleckversuch (js/oelfleck.js) und zum Modell mit Erbsen, Nudeln, Gummibärchen (STOFF in js/schranksieben.js).
+// Aufruf: node werkzeuge/pruefe_oelfleck.mjs
+import { readFileSync } from 'node:fs';
+const lies = n => readFileSync(new URL('../js/' + n, import.meta.url), 'utf8'), q = lies('oelfleck.js'), a = q.indexOf('export const OEL'), b = q.indexOf('// ---------------------------------------------------------------- Teile');
+const { OEL, MISCH, fleck, schicht, stueck, lage } = await import('data:text/javascript,' + encodeURIComponent('const { PI, sqrt, round } = Math;' + q.slice(a, b))), S = [...lies('schranksieben.js').matchAll(/\{ n: '([^']+)', d: ([.\d]+), jeMl: ([.\d]+), platz: ([.\de-]+)/g)].map(m => ({ n: m[1], d: +m[2], jeMl: +m[3], platz: +m[4] }));
+let fehler = 0; const pruefe = (n, ist, soll, d) => { const ok = Math.abs(ist - soll) <= d; if (!ok) fehler++; console.log((ok ? 'ok     ' : 'FEHLER ') + n.padEnd(60), ist.toFixed(3), 'erwartet', soll.toFixed(3)); };
+const jeMl = 1e-6 / OEL.tropfen; pruefe('Tropfen je Milliliter', jeMl, 51, 1); for (const m of MISCH.slice(0, 4)) for (const n of [1, 2]) { const d = 2 * fleck(n * OEL.tropfen / m); pruefe(`1 : ${m}, ${n} Tropfen: Dicke aus d = ${(d * 100).toFixed(1)} cm in nm`, schicht(m, jeMl, n, d).dicke * 1e9, 1.25, 1e-6); }
+pruefe('zwei Tropfen: doppelte Fläche', (fleck(2e-11) / fleck(1e-11)) ** 2, 2, 1e-9); pruefe('1 : 500, ein Tropfen passt in die Schale (cm)', 200 * fleck(OEL.tropfen / 500), 20, 2); pruefe('reines Leichtbenzin: kein Fleck', fleck(OEL.tropfen / Infinity), 0, 0);
+pruefe('Stoffe gefunden', S.length, 3, 0); S.forEach((s, i) => { for (const ml of [50, 150]) { const R = lage(i, ml, S), d = ml * 1e-6 / (Math.PI * R * R); pruefe(`${s.n}, ${ml} ml (${stueck(i, ml, S)} Stück, Ø ${(200 * R).toFixed(1)} cm): V/A in mm`, d * 1000, s.d * 1000, s.d * 1000 * .15); if (R > .145) { fehler++; console.log('FEHLER  Schicht größer als das Papier'); } } });
+console.log(fehler ? fehler + ' Abweichungen' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

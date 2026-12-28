@@ -45,17 +45,17 @@ neueMaterialien({
 
 // ---------------------------------------------------------------- Was stillsteht
 const knopf = (s, x, y, z, r = .0085, m = 'schwarz') => { s.zyl(m, r, .013, x, y, z + .0065, { ...tief, n: 28 }).zyl('weiss', r * .72, .0012, x, y, z + .0136, { ...tief, n: 24 }).kasten('weiss', .0014, r * .9, .0014, x, y + r * .55, z + .0132); }, stecker = (s, m, x, y, z) => s.zyl(m, .0062, .009, x, y, z + .0045, { ...tief, n: 18 }).zyl(m, .0048, .03, x, y - .004, z + .021, { rx: PI / 2 + .3, n: 16 });
-function netzgeraet(s) { // Röhrennetzgerät mit roten Seitenteilen
-  s.ort(ORT.netz[0], Y, ORT.netz[1], -90); const T = .24; s.kasten('netzgrau', .276, .118, T - .01, 0, .073, -T / 2).kasten('schwarz', .27, .006, T - .02, 0, .011, -T / 2); bild(s, 'roehrennetz', .274, .1, 0, .066, .0006); s.kasten('netzgrau', .276, .014, .006, 0, .125, -.002);
+export function netzgeraet(s, wo = [ORT.netz[0], Y, ORT.netz[1], -90], stecken = true) { // Röhrennetzgerät mit roten Seitenteilen; stecken: Leitungen der Elektronenstrahlröhre
+  s.ort(...wo); const T = .24; s.kasten('netzgrau', .276, .118, T - .01, 0, .073, -T / 2).kasten('schwarz', .27, .006, T - .02, 0, .011, -T / 2); bild(s, 'roehrennetz', .274, .1, 0, .066, .0006); s.kasten('netzgrau', .276, .014, .006, 0, .125, -.002);
   for (const v of seiten) { const f = new THREE.Shape(); f.moveTo(.012, .004); f.lineTo(-T - .006, .004); f.quadraticCurveTo(-T - .014, .07, -T - .002, .138); f.lineTo(-.002, .138); f.quadraticCurveTo(.02, .07, .012, .004); s.dazu('netzrot', new THREE.ExtrudeGeometry(f, { depth: .012, bevelEnabled: true, bevelSize: .002, bevelThickness: .002, bevelSegments: 2, curveSegments: 12 }).rotateY(-PI / 2), v * .1435 + .006, 0, 0); s.kasten('schwarzrot', .001, .03, .12, v * .1522, .076, -T / 2); }
   for (const i of reihe(20)) s.kasten('schwarz', .0032, .001, .016, -.105 + i * .011, .1322, -.17); s.kasten('papier', .034, .0006, .017, -.09, .1323, -.055);
-  for (const [x, m] of [[75, 'blau'], [290, 'schwarz'], [500, 'rot']]) stecker(s, m, (x / 1096 - .5) * .274, .036, 0); stecker(s, 'gelb', (290 / 1096 - .5) * .274, .036, .022); knopf(s, (165 / 1096 - .5) * .274, .065, 0); knopf(s, (385 / 1096 - .5) * .274, .065, 0); knopf(s, (752 / 1096 - .5) * .274, .073, 0); for (const x of [706, 798]) s.zyl('schwarz', .0052, .004, (x / 1096 - .5) * .274, .044, .002, { ...tief, n: 18 }); s.kasten('schwarz', .02, .032, .003, .102, .09, .0015);
+  if (stecken) { for (const [x, m] of [[75, 'blau'], [290, 'schwarz'], [500, 'rot']]) stecker(s, m, (x / 1096 - .5) * .274, .036, 0); stecker(s, 'gelb', (290 / 1096 - .5) * .274, .036, .022); } knopf(s, (165 / 1096 - .5) * .274, .065, 0); knopf(s, (385 / 1096 - .5) * .274, .065, 0); knopf(s, (752 / 1096 - .5) * .274, .073, 0); for (const x of [706, 798]) s.zyl('schwarz', .0052, .004, (x / 1096 - .5) * .274, .044, .002, { ...tief, n: 18 }); s.kasten('schwarz', .02, .032, .003, .102, .09, .0015);
 }
 function heizgeraet(s) { // Netzgerät für die Heizung
   s.ort(ORT.heizung[0], Y, ORT.heizung[1], -86); s.kasten('heizgrau', .2, .1, .26, 0, .058, -.134); bild(s, 'heiznetz', .196, .098, 0, .058, .0056); s.kasten('beige', .2, .104, .007, 0, .058, .0018); for (const a of seiten) for (const b of seiten) s.zyl('schwarz', .008, .008, a * .08, .004, -.13 + b * .11, { n: 14 }); s.kasten('papier', .07, .0006, .035, .035, .1085, -.075).kasten('schwarz', .073, .0005, .038, .035, .1083, -.075).zyl('rot', .0065, .0008, -.055, .1085, -.045, { n: 18 }); for (const a of seiten) for (const b of seiten) s.zyl('metall', .003, .001, a * .088, .1086, -.13 + b * .115, { n: 10 });
   s.zyl('weiss', .0125, .016, .073, .078, .0135, { ...tief, n: 30 }).kasten('schwarz', .014, .018, .004, -.0765, .038, .007); for (const [x, m] of [[-.005, 'schwarz'], [.0395, 'rot']]) { s.zyl(m, .0075, .014, x, .03, .012, { ...tief, n: 8 }); s.zyl('grau', .0052, .034, x, .022, .034, { rx: PI / 2 + .35, n: 14 }); }
 }
-function geraet(s) { // Gehäuse, Gestell, Ring und Röhre
+export function geraet(s) { // Gehäuse, Gestell, Ring und Röhre
   s.ort(ORT.roehre[0], Y, ORT.roehre[1], -90); const A = ER.achse; s.kasten('lehrgrau', .17, .2, .044, 0, .112, -.0225); bild(s, 'lehrfront', .168, .198, 0, .112, .0002); s.kasten('papier', .06, .0006, .02, -.005, .2124, -.022); for (const v of seiten) s.kasten('schwarz', .008, .006, .046, v * .078, .211, -.0225);
   // Eingänge an der linken Seite, die Stecker übereinander
   ['rot', 'schwarz', 'gruen', 'gruen', 'blau', 'gelb'].forEach((m, i) => { const y = hoehe(i); s.zyl('schwarz', .0068, .006, -.088, y, -.022, { ...quer, n: 18 }).zyl(['rot', 'schwarz', 'grau', 'grau', 'blau', 'gelb'][i], .0056, .044, -.111, y, -.022, { ...quer, n: 18 }).zyl(m, .0061, .012, -.098, y, -.022, { ...quer, n: 18 }); });
@@ -88,7 +88,7 @@ export const spulenweg = (i, ua) => { const l = ER.spule[1] - ER.spule[0]; retur
 class Roehre {
   titel = 'Elektronenstrahlröhre'; knopf = 'Experimentieren'; an = false; uH = 6; uA = 250; uW = 0; uP = 40; iS = 80; f = 50; art = 0; waerme = 0; phase = 0; zeit = 0; mitte = [.0015, -.001]; spur = []; hell = 0; dunkelWar = null;
   constructor(app, T) {
-    this.app = app; this.T = T; const g = T.g, frei = (x, z, w) => { const G = new THREE.Group(); G.position.set(x, Y, z); G.rotation.y = w * PI / 180; g.add(G); return G; }, G = this.G = frei(...ORT.roehre, -90), leuchten = (o = {}) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, ...o });
+    this.app = app; this.T = T; const g = this.g = new THREE.Group(); T.g.add(g); this.teil(roehrentisch, g); const frei = (x, z, w) => { const G = new THREE.Group(); G.position.set(x, Y, z); G.rotation.y = w * PI / 180; g.add(G); return G; }, G = this.G = frei(...ORT.roehre, -90), leuchten = (o = {}) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, ...o });
     const tafel = (ziel, b, h, x, y, z, px) => { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / b); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), leuchten({ map: t })); m.position.set(x, y, z); m.renderOrder = 1; ziel.add(m); return { c, t, g: c.getContext('2d'), m }; };
     this.anzeige = tafel(frei(...ORT.netz, -90), .274, .1, 0, .066, .0012, 1096); this.anzeige2 = tafel(frei(...ORT.heizung, -86), .196, .098, 0, .058, .0062, 800);
     // Schirm: Leuchtbild auf der gewölbten Innenseite, von beiden Seiten sichtbar
@@ -109,8 +109,10 @@ class Roehre {
     // Griffe
     this.aktionen = []; const kiste = (ziel, b, h, t, x, y, z, o) => { const k = new THREE.Mesh(new THREE.BoxGeometry(b, h, t)); k.visible = false; k.position.set(x, y, z); k.userData.aktion = { raeume: [T.raum], reichweite: 2.4, geraet: this, ...o }; this.aktionen.push(k.userData.aktion); ziel.add(k); }, P = () => app.geraeteplatz.offen, schalter = { text: () => P() ? 'Netzgeräte ' + (this.an ? 'ausschalten' : 'einschalten') : 'Mit der Elektronenstrahlröhre experimentieren', tun: () => P() ? this.schalte() : app.geraeteplatz.oeffne(this) };
     kiste(G, .24, .25, .37, 0, .13, .13, { text: () => P() ? 'Raum ' + (this.dunkelWar ? 'wieder erhellen' : 'abdunkeln') : 'Mit der Elektronenstrahlröhre experimentieren', tun: () => P() ? this.verdunkle() : app.geraeteplatz.oeffne(this) }); kiste(g, .26, .14, .3, ORT.netz[0] + .12, Y + .07, ORT.netz[1], schalter); kiste(g, .27, .12, .21, ORT.heizung[0] + .13, Y + .06, ORT.heizung[1], schalter);
-    beiFahrt.push(t => { if (t === T) for (const k of this.aktionen) k.raeume.splice(0, 9, ...T.aktion.raeume); }); this.felder = this.baueFelder(); this.tasten = { KeyP: () => this.schalte(), KeyL: () => this.verdunkle() }; this.male();
+    beiFahrt.push(t => { if (t === T) for (const k of this.aktionen) k.raeume.splice(0, 9, ...(this.da === false ? [] : T.aktion.raeume)); }); this.felder = this.baueFelder(); this.tasten = { KeyP: () => this.schalte(), KeyL: () => this.verdunkle() }; this.male();
   }
+  teil(baue, ziel) { const s = new Sammler(this.T.raum), g = new THREE.Group(); baue(s); s.fertig(g); ziel.add(g); return g; }
+  raeumeAuf() { if (this.dunkelWar) this.verdunkle(false); this.an = false; this.waerme = 0; this.spur.length = 0; this.male(); }
   get raum() { return this.T.raum; }
   blick() { return { mitte: this.T.g.localToWorld(new THREE.Vector3(.1, Y + .13, .02)), w: this.T.w, a: -PI / 2 + .62, b: .42, breite: .78, hoch: .5 }; }
   baueFelder() {

@@ -56,7 +56,7 @@ export class Hubschrauber extends Messplatz {
   titel = 'Ferngesteuerter Hubschrauber';
   wissen = '<li><b>Warum zwei Rotoren?</b> · Sie drehen gegeneinander. Einer allein würde den Rumpf in die andere Richtung drehen.</li><li><b>Schweben</b> · Der Auftrieb ist genauso groß wie die Gewichtskraft. Zum Steigen müssen die Rotoren nur kurz mehr leisten, danach genügt wieder dieselbe Kraft.</li><li><b>Trägheit</b> · Lass den Knüppel los und beobachte, wie weit er noch fliegt.</li><li>Tasten: Pfeile fliegen und lenken, W steigt, S sinkt, Leertaste schaltet die Rotoren ein und aus.</li>';
   constructor(app) {
-    super(); const mein = t => /^Modellhubschrauber/.test(t.n); this.richteEin(app, { name: 'Startplatz für den Hubschrauber', kurz: 'Hubschrauber', modell: 'hubflug', mass: [.7, .06, .32], stamm: ['A314', 2.86, 6.5], teile: mein, einzeln: mein, leiste: [0, 0, 0] }); this.t.u = ['hubschrauber']; this.beginne();
+    super(); const mein = t => /^Modellhubschrauber/.test(t.n); this.richteEin(app, { name: 'Startplatz für den Hubschrauber', kurz: 'Hubschrauber', modell: 'hubflug', mass: [.7, .06, .32], stamm: null, teile: mein, einzeln: mein, leiste: [0, 0, 0] }); this.stamm = moebel.find(T => T.raum === 'A314' && T.plan.x === 2.86 && T.plan.z === 6.5); /* V am leeren Tisch holt den Kurbelmotor (motor.js) */ this.t.u = ['hubschrauber']; this.beginne();
     this.felder = [
       tasten(knopf(() => this.H.an ? 'Rotoren aus' : 'Rotoren starten', () => this.schalte(), true), knopf('Zum Startplatz', () => { this.setze(); Ton.riegel(); }, false, () => !this.geflogen)),
       { art: 'knueppel', name: 'Fernsteuerung', text: ['steigen, sinken', 'fliegen, drehen'], lies: () => [[0, this.K.hoch], [this.K.dreh, this.K.vor]], stelle: (i, x, y) => { if (i) Object.assign(this.finger, { dreh: abs(x) < .12 ? 0 : x, vor: abs(y) < .12 ? 0 : y }); else this.finger.hoch = abs(y) < .1 ? 0 : y; } },
@@ -70,7 +70,7 @@ export class Hubschrauber extends Messplatz {
   leer(an) { if (an) this.schalte(); }
   taste(code, an) { if (!code) { this.gedrueckt = {}; return false; } const [k, v] = { ArrowUp: ['vor', 1], ArrowDown: ['vor', -1], ArrowLeft: ['dreh', -1], ArrowRight: ['dreh', 1], KeyA: ['dreh', -1], KeyD: ['dreh', 1], KeyW: ['hoch', 1], KeyS: ['hoch', -1] }[code] || []; if (!k) return false; this.gedrueckt[code] = an ? [k, v] : null; return true; }
   tipp() { const H = this.H; if (H.steht && !H.an) return this.meldung || 'Starte die Rotoren. Danach mit dem linken Knüppel steigen, mit dem rechten fliegen und drehen.'; if (H.steht) return this.meldung || 'Die Rotoren laufen. Steige mit dem linken Knüppel oder mit W.'; return this.stossUhr > 0 ? 'Angestoßen! Lass dem Hubschrauber etwas mehr Abstand.' : !H.an ? 'Ohne Antrieb sinkt er schnell. Die Rotoren bremsen den Fall nur ein wenig.' : 'Auf einem anderen Tisch liegt ein Blatt mit einem H. Schaffst du es, darauf zu landen?'; }
-  geheHin() { const T = this.stamm; this.app.steuerung.setze(T.x + 1.25, T.z + .1, PI / 2, -.3); this.app.unruhe(1500); }
+  geheHin() { const T = this.stamm, w = T.heim ? T.w : PI / 2; this.app.steuerung.setze(T.x + 1.25 * Math.sin(w), T.z + 1.25 * Math.cos(w) + .1, w, -.3); this.app.unruhe(1500); }
   geoeffnet() { super.geoeffnet(); const s = this.app.steuerung; this.platz.set(s.x, 1.6, s.z); }
   geschlossen() { super.geschlossen(); this.H.an = false; summen(0, 60, 'hub'); this.app.unruhe(); } // ohne Pilot sinkt er zu Boden
   raeumeEin() { super.raeumeEin(); this.blatt?.removeFromParent(); this.blatt = null; summen(0, 60, 'hub'); }

@@ -7,14 +7,15 @@ import { hand } from './lehrmittel.js';
 import { MOEBEL, RAEUME } from './plan.js';
 import { Sammler, gruppe } from './bau.js';
 import { leinwand, texturMat, tafelgrund, neueMaterialien, mat, zufall } from './material.js';
+import { rundkasten } from './moebel.js';
 
 const $ = s => document.querySelector(s), klemm = (x, a, b) => Math.min(b, Math.max(a, x)), grob = matchMedia('(pointer: coarse)').matches;
 export const KREIDE = { weiss: ['Weiße Kreide', '#ffffff'], gelb: ['Gelbe Kreide', '#ffe964'], rot: ['Rote Kreide', '#ff7d78'], blau: ['Blaue Kreide', '#82c4ff'], gruen: ['Grüne Kreide', '#93f58a'] };
 export const STIFTE = { schwarz: ['Schwarzer Stift', '#1d2126'], rot: ['Roter Stift', '#d2312c'], blau: ['Blauer Stift', '#2350b8'] };
-const OBEN = 3.0, UNTEN = .3, SCHWAMM = [.16, .07, .045]; // Meter
+const OBEN = 3.0, UNTEN = .3, SCHWAMM = [.155, .072, .055]; // Meter
 export const STRICH = .009;
 const TINTE = .0042, WISCHER = [.105, .05, .03], STIFTLANG = .124; // Strichbreite, Schwamm und Stifte am Whiteboard
-neueMaterialien({ schwamm: { color: '#d9ae45', roughness: 1 }, ...Object.fromEntries(Object.entries(KREIDE).map(([k, [, f]]) => ['kreide_' + k, { color: f, roughness: .95 }])), ...Object.fromEntries(Object.entries(STIFTE).map(([k, [, f]]) => ['stift_' + k, { color: f, roughness: .4 }])), stiftweiss: { color: '#f1f2f0', roughness: .35 }, wischfilz: { color: '#5b6066', roughness: 1 }, weisstafel: { map: () => leinwand(512, 704, g => g.drawImage(weissgrund(), 0, 0)), roughness: .28 } });
+neueMaterialien({ ...Object.fromEntries(Object.entries(KREIDE).map(([k, [, f]]) => ['kreide_' + k, { color: f, roughness: .95 }])), ...Object.fromEntries(Object.entries(STIFTE).map(([k, [, f]]) => ['stift_' + k, { color: f, roughness: .4 }])), stiftweiss: { color: '#f1f2f0', roughness: .35 }, wischfilz: { color: '#5b6066', roughness: 1 }, weisstafel: { map: () => leinwand(512, 704, g => g.drawImage(weissgrund(), 0, 0)), roughness: .28 } });
 export const tafeln = [], weisstafeln = [];
 let weisserGrund = null; const weissgrund = () => weisserGrund ||= (() => { const c = document.createElement('canvas'), z = zufall(12); c.width = 512; c.height = 704; const g = c.getContext('2d'); g.fillStyle = '#f4f5f4'; g.fillRect(0, 0, 512, 704); for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(120,130,150,${.012 + z() * .02})`; g.lineWidth = 18 + z() * 40; const x = z() * 512, y = z() * 704; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + z() * 200, y - 60 + z() * 120, x + 120 + z() * 260, y + z() * 60); g.stroke(); } return c; })(); // Schlieren vom letzten Wischen
 let app = null;
@@ -73,7 +74,7 @@ class Tafel extends Brett {
     const V = this.blaetter[0]; this.dinge = {}; let i = 0; const stab = new THREE.CylinderGeometry(.0055, .005, .08, 12);
     const lege = (name, netz, x, y, quer, text) => { netz.position.set(x, y, -.06); netz.rotation.set(...quer); V.g.add(netz); this.dinge[name] = { netz, p: netz.position.clone(), q: netz.quaternion.clone() }; T1.griff(V.g, name === 'schwamm' ? [.2, .1, .1] : [.088, .06, .09], [x, .012, -.06], { text: () => text, tun: () => tafelplatz.oeffne(this, name), tafel: this }); }, T1 = this;
     for (const [k, [text]] of Object.entries(KREIDE)) lege(k, new THREE.Mesh(stab, mat('kreide_' + k, r)), -b / 2 + .47 - i * .093, -.0035, [.3 * i, 0, Math.PI / 2 + (i++ % 2 ? .05 : -.03)], text + ' nehmen');
-    lege('schwamm', new THREE.Mesh(new THREE.BoxGeometry(...SCHWAMM), mat('schwamm', r)), b / 2 - .3, .014, [Math.PI / 2, 0, .06], 'Schwamm nehmen'); tafeln.push(this);
+    lege('schwamm', new THREE.Mesh(rundkasten(...SCHWAMM, .012), mat(r === 'A314' ? 'schwammbraun' : 'schwammorange', r)), b / 2 - .3, .019, /* derselbe Schwamm wie am Waschbecken (moebel.js) */ [Math.PI / 2, 0, .015], 'Schwamm nehmen'); tafeln.push(this);
   }
 }
 const O = new THREE.Vector3(), D = new THREE.Vector3(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), M = new THREE.Matrix4(), HOCH = new THREE.Vector3(0, 1, 0), strahl = new THREE.Raycaster();

@@ -19,7 +19,7 @@ export function stelleGrundzustand(app) {
   lass(); lehr.beendeAnsicht(); if (kanal.fahrt) kanal.flug(9); schliessePlaetze(app); app.begruessung?.beende(); app.escape?.raeumeAuf(); app.tour?.raeumeAuf();
   // Versuche abbauen, Lehrmittel in die Schränke
   app.motor?.abbauen(); app.kondensator?.abbauen(); for (const v of app.aufbauten) v.abbauen(); kanal.abbauen(true); if (lehr.draussen().length) lehr.alleZurueck();
-  app.vakuum?.raeumeAuf(); app.drehscheibe?.stelleHer({ U: 4, an: false }); ordne();
+  app.aufgeraeumt = false; for (const V of app.rollplaetze || []) { V.raeumeAuf(); V.stelleHin(true); } app.drehscheibe?.stelleHer({ U: 4, an: false }); app.drehscheibe?.stelleHin(true); app.freiaufbau.stelleUm(false, null); // Tische in Reihen, alle Möbel an ihren Platz
   // Leitern an den Haken, Schränke, Türen, Fenster und Hähne zu
   for (const L of app.leitern || []) { L.s = L.platz = L.fahrt = L.mensch = null; L.drauf = false; L.lege(L.haken); }
   for (const s of schraenke) { s.soll = s.offen = 0; s.wartet = null; for (const b of s.blaetter) b.g.rotation.y = 0; }
@@ -36,9 +36,21 @@ export function stelleGrundzustand(app) {
   for (const T of tafeln) for (const B of T.blaetter) if (!B.fest) B.ziel = B.heim; app.tafelfolge?.setzeZurueck(); for (const n in pulte) { const P = pulte[n]; P.ist = P.soll = 0; P.stelle(); }
   app.beiHand?.(); app.unruhe(2500);
 }
-// Beim freien Begehen wartet am Fenstertisch in A313 schon ein Versuch: der Leiterrahmen im Magnetfeld. Für die Führung ist der Tisch leer
-export function stelleFreiBereit(app) {
-  const V = app.stromwaage, T = V.stamm; if (!T || V.t.draussen || app.tour?.laeuft || app.escape?.laeuft || lehr.teile.some(t => t.draussen && t.ort?.rt === T)) return;
+// Knopf „Aufräumen“: Alles, was irgendwo aufgebaut ist oder herumsteht, kommt in seinen Schrank, auch was schon beim Betreten da war.
+// A314 steht danach wieder in Reihen, die Rolltische in A313 sind leer. Türen, Licht und Tafeln bleiben, wie sie sind.
+export function raeumeAlles(app) {
+  app.aufgeraeumt = true; app.escape?.raeumeAuf(); app.tour?.raeumeAuf(); if (kanal.fahrt) kanal.flug(9); schliessePlaetze(app);
+  app.motor?.abbauen(); app.kondensator?.abbauen(); for (const v of app.aufbauten) v.abbauen(); if (kanal.steht) kanal.abbauen(); app.drehscheibe?.stelleHin(false);
+  if (lehr.draussen().length) lehr.alleZurueck(); for (const V of app.rollplaetze || []) V.stelleHin(false); app.freiaufbau.ausgang(); ordne(); app.beiHand?.();
+}
+// und wieder zurück: A314 in Längsblöcken, die vorbereiteten Versuche stehen wie am Anfang da
+export function stelleVersucheBereit(app) { app.aufgeraeumt = false; app.freiaufbau.ausgang(); for (const V of app.rollplaetze || []) V.stelleHin(true); stelleFreiBereit(app, true); }
+
+// Beim freien Begehen ist A314 zum Ausprobieren hergerichtet (freiaufbau.js), und am Fenstertisch in A313 wartet schon ein Versuch:
+// der Leiterrahmen im Magnetfeld. Für die Führung ist der Tisch leer. gleich: auch A314 sofort, obwohl jemand darin steht
+export function stelleFreiBereit(app, gleich = false) {
+  if (app.aufgeraeumt || app.tour?.laeuft || app.escape?.laeuft) return; app.freiaufbau.bereit(gleich); if (app.drehscheibe?.da && !app.drehplatz.offen && app.steuerung.raum !== app.drehscheibe.T.raum) app.drehscheibe.stelleHin(false);
+  const V = app.stromwaage, T = V.stamm; if (!T || V.t.draussen || lehr.teile.some(t => t.draussen && t.ort?.rt === T)) return;
   V.beginne(); V.vonAnfang = true; app.tafelfolge?.zeige('stromwaage', T.raum, V); V.stelleAuf({ raum: T.raum, x: T.x, z: T.z, y: T.y + T.flaechen[0].h1 + .002, g: T.w + Math.PI, rt: T }, 0, () => { V.verbinde(.5); app.beiHand?.(); }).catch(console.error);
 }
 // Antrieb sofort in die Ausgangslage, ohne Fahrt

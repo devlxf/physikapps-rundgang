@@ -36,6 +36,15 @@ export function fliessen(laut, name = 'hahn') {
   let w = wasser[name]; if (!laut || !an) { if (w) { w.g.gain.setTargetAtTime(0, K.currentTime, .05); w.s.stop(K.currentTime + .4); delete wasser[name]; } return; } if (!bereit()) return;
   if (!w) { const s = K.createBufferSource(), F = K.createBiquadFilter(), g = K.createGain(); s.buffer = rausch; s.loop = true; F.type = 'bandpass'; F.frequency.value = 1900; F.Q.value = .45; g.gain.value = 0; s.connect(F); F.connect(g); g.connect(aus); s.start(0, Math.random()); w = wasser[name] = { s, g }; } w.g.gain.setTargetAtTime(laut, K.currentTime, .08);
 }
+// Reiner Dauerton (Tongenerator, Zahnradsirene): laut = 0 schaltet ihn ab. art: Wellenform oder Liste der Obertonstärken
+const toene = {}, wellen = {};
+const form = art => wellen[art] ||= K.createPeriodicWave(new Float32Array(art.length + 1), new Float32Array([0, ...art]));
+export function dauerton(laut, f, name = 'ton', art = 'sine') {
+  let m = toene[name]; if (!laut || !an) { if (m) { m.g.gain.setTargetAtTime(0, K.currentTime, .03); m.o.stop(K.currentTime + .3); delete toene[name]; } return; } if (!bereit()) return;
+  if (!m) { const o = K.createOscillator(), g = K.createGain(); if (Array.isArray(art)) o.setPeriodicWave(form(art)); else o.type = art; o.frequency.value = f; g.gain.value = 0; o.connect(g); g.connect(aus); o.start(); m = toene[name] = { o, g }; } m.o.frequency.setTargetAtTime(f, K.currentTime, .015); m.g.gain.setTargetAtTime(laut, K.currentTime, .03);
+}
+// Gezupfte Saite: Obertöne nach der Zupfstelle (Anteil der Länge), hohe klingen schneller ab
+export function zupfe(f, laut = .3, stelle = .2, dauer = 3.2) { if (!bereit()) return; for (let n = 1; n < 11 && f * n < 9000; n++) { const a = Math.abs(Math.sin(n * Math.PI * stelle)) / n ** 1.25; if (a > .012) klang(0, dauer / (1 + .28 * (n - 1)), laut * a, f * n, f * n, 'sine', .002); } rauschen(0, .02, laut * .15, 2400); }
 export const GERAEUSCH = {
   tuer(w = 0) { klang(w, .32, .9, 95, 38); rauschen(w, .2, .5, 420, { nach: 120 }); rauschen(w + .03, .08, .22, 2400); },
   riegel(w = 0) { rauschen(w, .05, .3, 2800, { q: 3 }); klang(w + .02, .09, .3, 210, 120, 'triangle'); },
@@ -47,10 +56,16 @@ export const GERAEUSCH = {
   truhe() { GERAEUSCH.riegel(); for (let i = 0; i < 9; i++) klang(.18 + i * .055, .06, .07, 260 + 34 * i + Math.random() * 60, 300 + 30 * i, 'sawtooth'); },
   schluessel() { for (const [w, f] of [[0, 3100], [.05, 4200], [.12, 3600], [.2, 4700]]) klang(w, .16, .07, f, f * .97, 'triangle'); },
   geschafft() { [523, 659, 784, 1047].forEach((f, i) => klang(i * .11, .5, .16, f, f, 'triangle')); },
+  // Harter Körper schlägt auf Boden, Tisch oder Brett; f: Klanghöhe
+  aufprall(laut = 1, f = 900) { rauschen(0, .014, .7 * laut, 2400, { q: 1.4, an: .001 }); klang(0, .085, .55 * laut, f * .42, f * .24, 'triangle', .001); klang(0, .045, .32 * laut, f, f * .82, 'triangle', .001); klang(0, .02, .16 * laut, f * 2.7, f * 2.3, 'sine', .001); },
+  tick(laut = 1) { rauschen(0, .016, .3 * laut, 3900, { q: 5 }); klang(0, .03, .05 * laut, 2100, 1700, 'triangle', .001); },
   plopp(laut = 1) { klang(0, .07, .3 * laut, 260, 120); rauschen(0, .03, .12 * laut, 900); },
   rutscht() { rauschen(0, .16, .1, 1500, { nach: 700, q: 2 }); },
   zischt(dauer = 1.5, laut = .4) { rauschen(0, dauer, laut, 4200, { nach: 1700, q: .6, an: .03 }); },
   glocke(laut = .1) { klang(0, .34, laut, 2350, 2340, 'triangle', .002); klang(0, .2, laut * .4, 5120, 5100, 'sine', .002); rauschen(0, .012, laut * .5, 4200); },
+  gong(laut = .34) { // Pausengong „ding, dang, dong“: der übliche Dreiklang 660, 550 und 440 Hz (e, cis, a), jeder Ton genau einmal, der tiefste am lautesten und am längsten
+    [[660, .67, 2.2], [550, .89, 2.6], [440, 1, 4.6]].forEach(([f, s, lang], i) => { for (const [n, a, d] of [[1, 1, 1], [2, .16, .5], [3, .06, .28]]) klang(i * .72, lang * d, laut * s * a, f * n, f * n, 'sine', n > 1 ? .004 : .01); });
+  },
   funke(w=0,laut=1) {
     if(!knack||!bereit()||K.state!=='running')return;
     const s=K.createBufferSource(),g=K.createGain();s.buffer=knack;g.gain.value=laut;

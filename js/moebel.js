@@ -6,14 +6,14 @@ import { MOEBEL, BEWEGLICH, RAEUME, SPIEGEL, TERMINALS } from './plan.js';
 import { Sammler, haengen } from './bau.js';
 import { bildmat, zufall, leinwand, texturMat, neueMaterialien } from './material.js';
 import { feuerloescher } from './feuerloescher.js';
-import { vakuumtisch } from './vakuum.js';
-import { roehrentisch } from './roehre.js';
+import { pumpenrolltisch } from './vakuum.js';
 import { fensterplatz } from './arbeitsplatz.js';
 import { gaerballon } from './gaerglas.js';
 import { hakenleiste } from './anorak.js';
 import { korpus, blende, ipadtisch } from './rollcontainer.js';
 import { stelle } from './laborgeraete.js';
-import { bild, satschuessel, drehtisch, dokumentenkamera, ELMO, schrift } from './nachbau.js';
+import { kehrblech } from './kehrblech.js';
+import { bild, satschuessel, dokumentenkamera, ELMO, schrift } from './nachbau.js';
 
 export const stangen = [], netzkabel = []; // Einbau als einzelne Lehrmittel in wand.js
 export const DECKENHAKEN = { x: 3.95, z: 4.8 };            // Haken für Seilrollen in A314, Weltkoordinaten (A316 spiegelbildlich)
@@ -72,20 +72,44 @@ const tastenfeld = () => leinwand(1720, 520, (g, B, H) => { // Tasten mit heller
   t(0, 0, 1); for (let i = 0; i < 12; i++) t(2 + i + Math.floor(i / 4) * .5, 0, 1); for (let i = 0; i < 3; i++) t(15.4 + i, 0, 1); zeile(1, 0, '^1234567890ß´'); t(13, 1, 2); t(0, 2, 1.5); zeile(2, 1.5, 'QWERTZUIOPÜ+'); t(13.75, 2, 1.25, 2); t(0, 3, 1.75); zeile(3, 1.75, 'ASDFGHJKLÖÄ#'); t(0, 4, 1.25); zeile(4, 1.25, '<YXCVBNM,.-'); t(12.25, 4, 2.75); let x = 0; for (const b of [1.4, 1.2, 1.2, 6, 1.2, 1.2, 1.2, 1.6]) { t(x, 5, b); x += b; }
   for (const y of [1, 2]) for (let i = 0; i < 3; i++) t(15.4 + i, y, 1); t(16.4, 4, 1); for (let i = 0; i < 3; i++) t(15.4 + i, 5, 1); zeile(1, 18.8, 'N/*-'); zeile(2, 18.8, '789'); zeile(3, 18.8, '456'); zeile(4, 18.8, '123'); t(21.8, 2, 1, 2); t(21.8, 4, 1, 2); t(18.8, 5, 2); t(20.8, 5, 1);
 });
-// Papierkorb nach Foto 120554: schwarzer Eimer, darüber ein klarer Beutel, der außen bis zur halben Höhe herunterhängt
+// Papierkorb nach Foto 120554: schwarzer, kaum kegeliger Eimer mit klarem Beutel. Der Beutel liegt innen in langen Falten an, ist über
+// den Rand geschlagen und hängt außen bauschig bis unter die halbe Höhe, unten ungleich lang. Darin liegt nur ein gefalteter Zettel
 function papierkorb(s) {
-  const H = .34, R = y => .122 + .034 * y / H, zu = zufall(21), F = Array.from({ length: 26 }, () => [zu() * 6.28, zu(), zu()]);
-  s.dazu('korbschwarz', new THREE.LatheGeometry([[0, .004], [R(0) - .004, .004], [R(0), .008], [R(0), .03], [R(H) - .001, H - .008], [R(H) + .003, H - .006], [R(H) + .004, H], [R(H) + .001, H + .003], [R(H) - .003, H], [R(H) - .004, H - .01], [R(0) - .003, .012], [0, .012]].map(p => new THREE.Vector2(...p)), 56));
-  const falte = (a, t) => { let v = 0; for (const [p, q, b] of F) { let d = Math.abs(((a - p + 3 * PI) % (2 * PI)) - PI); v += Math.exp(-((d / (.05 + .07 * b)) ** 2)) * (q - .35); } return v * t; };
-  const tuch = (n, m, fn) => { const p = [], uv = [], ix = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { p.push(...fn(i / n, j / m * 2 * PI)); uv.push(j / m * 3, i / n); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
-  s.dazu('beutelklar', tuch(16, 150, (t, a) => { const y = H + .006 - t * (.17 + .022 * Math.sin(2 * a + 1) + .012 * Math.sin(5 * a)), r = R(Math.max(0, y)) + .007 + .013 * Math.sin(Math.min(1, t * 1.6) * PI * .5) + falte(a, .011 * (.25 + t)); return [r * Math.sin(a), y, r * Math.cos(a)]; })); // außen
-  s.dazu('beutelklar', tuch(14, 150, (t, a) => { const y = H + .006 - t * .25, r = R(Math.max(0, y)) - .008 - .035 * t * t + falte(a, -.012 * (.3 + t)); return [r * Math.sin(a), y, r * Math.cos(a)]; })).dazu('beutelrand', new THREE.TorusGeometry(R(H) + .003, .0045, 8, 90), 0, H + .004, 0, PI / 2); // innen und über dem Rand
-  for (let i = 0; i < 7; i++) { const a = zu() * 6.28, d = .015 + zu() * .06, r = .032 + zu() * .014, g = new THREE.IcosahedronGeometry(r, 3), p = g.attributes.position, k = zu() * 50; for (let j = 0; j < p.count; j++) { const x = p.getX(j), y = p.getY(j), z = p.getZ(j), f = 1 + .2 * Math.sin(170 * x + k) * Math.sin(150 * y + 2 * k) + .13 * Math.sin(260 * z + k + 120 * x); p.setXYZ(j, x * f, y * f, z * f); } g.computeVertexNormals(); s.dazu(i % 3 ? 'knuell' : 'knuellgelb', g, d * Math.sin(a), .055 + i * .022, d * Math.cos(a), zu() * 3, zu() * 3); }
+  const H = .36, R = y => .121 + .025 * y / H, zu = zufall(21), reihe = (n, a, b) => Array.from({ length: n }, () => [zu() * 2 * PI, a + (b - a) * zu(), zu(), zu()]), lang = reihe(24, .05, .13), kurz = reihe(60, .05, .14);
+  s.dazu('korbschwarz', new THREE.LatheGeometry([[0, .004], [R(0) - .004, .004], [R(0), .008], [R(0), .02], [R(H) - .001, H - .008], [R(H) + .003, H - .006], [R(H) + .004, H], [R(H) + .001, H + .003], [R(H) - .003, H], [R(H) - .004, H - .01], [R(0) - .003, .012], [0, .012]].map(p => new THREE.Vector2(...p)), 72));
+  const ab = (a, p) => Math.abs(((a - p + 3 * PI) % (2 * PI)) - PI), grat = (d, w) => { const q = 1 - d / w; return q > 0 ? q * q * (3 - 2 * q) : 0; };
+  const innen = (a, t) => lang.reduce((v, [p, w, q, r]) => v + grat(ab(a + .25 * t * (r - .5), p), w * (1 - .45 * t)) * (.35 + q), 0); // lange Falten laufen nach unten zusammen
+  const aussen = (a, t) => kurz.reduce((v, [p, w, q, r]) => { const y = (t - r) / (.16 + .2 * q); return Math.abs(y) < 1 ? v + grat(ab(a + (t - r) * (q - .5) * 1.6, p), w) * (1 - y * y) * (q > .3 ? 1 : -.7) : v; }, 0);
+  const tuch = (n, m, U, V, fn) => { const p = [], uv = [], ix = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { p.push(...fn(i / n, j / m * 2 * PI)); uv.push(j / m * U, 1 - i / n * V); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  const saum = a => .2 + .026 * Math.sin(a + 2.2) + .012 * Math.sin(3 * a) + .005 * Math.sin(11 * a + 1); // wie weit der Beutel außen herunterhängt
+  s.dazu('beutelklar', tuch(30, 220, 1, .8, (t, a) => { const y = H + .005 - t * saum(a), r = R(Math.max(0, y)) + .0055 + .012 * Math.sin(Math.min(1, t * 1.3) * PI * .62) + .0085 * Math.min(1, t * 4) * Math.max(-.8, Math.min(1.15, aussen(a, t))); return [r * Math.sin(a), y, r * Math.cos(a)]; }));
+  s.dazu('beutelinnen', tuch(18, 200, 1, .5, (t, a) => { const y = H + .005 - t * (H - .035), r = R(Math.max(0, y)) - .006 - .02 * t * t * t - .009 * Math.min(1, .25 + t * 2) * innen(a, t); return [r * Math.sin(a), y, r * Math.cos(a)]; }));
+  { const n = 180, p = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, w = .0005 * (Math.sin(17 * a) + Math.sin(29 * a + 1)); p.push([(R(H) + .001 + w) * Math.sin(a), H + .0045 + w * .8, (R(H) + .001 + w) * Math.cos(a)]); } s.rohr('beutelrand', [...p, p[0]], .0036, 6); }
+  const zettel = (m, b, l, knick, x, y, z, ...dreh) => { const g = new THREE.PlaneGeometry(b, l, 1, 8), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const v = q.getY(i) / l + .5; q.setZ(i, knick * (v > .55 ? (v - .55) * 1.6 : .12 * Math.sin(v * 5))); } g.computeVertexNormals(); s.dazu(m, g, x, y, z, ...dreh); };
+  zettel('korbzettel', .085, .12, .05, .03, .15, .035, -1.05, .35, .3); zettel('korbzettel', .07, .07, .02, .035, .032, .025, -PI / 2 + .12, 0, .8);
+}
+// Klare Folie: Zellen mit eigener Neigung, die das Licht verschieden spiegeln, dazwischen helle Knicke. lang streckt die Zellen nach unten
+function folie(lang) {
+  return () => leinwand(768, 384, (g, B, H) => {
+    const z = zufall(lang ? 47 : 31), D = g.createImageData(B, H), lagen = (lang ? [[17, 2], [38, 5]] : [[9, 5], [26, 13]]).map(([n, m]) => ({ n, m, k: Array.from({ length: n * m }, () => [z(), z(), z() * 2 - 1, z() * 2 - 1, z()]) }));
+    for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) {
+      let hell = 0, dunkel = 0;
+      for (const [i, { n, m, k }] of lagen.entries()) {
+        const u = x / B * n, v = y / H * m, U = Math.floor(u), V = Math.floor(v); let a = 9, b = 9, q = null, du = 0, dv = 0;
+        for (let r = -1; r < 2; r++) for (let c = -1; c < 2; c++) { const e = k[Math.min(m - 1, Math.max(0, V + r)) * n + (U + c + n) % n], p = U + c + e[0] - u, o = V + r + e[1] - v, d = p * p + o * o; if (d < a) { b = a; a = d; q = e; du = p; dv = o; } else if (d < b) b = d; }
+        const kante = Math.max(0, 1 - (Math.sqrt(b) - Math.sqrt(a)) / (i ? .16 : .07)), nx = q[2] * .75 + du * .8, ny = q[3] * .55 + dv * .5, glanz = Math.exp(-((nx - .32) ** 2 + (ny + .28) ** 2) / .035);
+        hell += (i ? .42 : .75) * glanz * (.3 + q[4]) + (i ? .1 : .34) * kante * kante * q[4] * q[4]; dunkel += (i ? .05 : .1) * Math.max(0, -nx);
+      }
+      const j = (y * B + x) * 4, w = Math.min(1, hell), t = 150 + 105 * w; D.data[j] = t - 6 + 6 * w; D.data[j + 1] = t - 3 + 3 * w; D.data[j + 2] = t + 3 * (1 - w); D.data[j + 3] = 255 * Math.min(.95, (lang ? .13 : .36) + dunkel + .8 * w);
+    }
+    g.putImageData(D, 0, 0);
+  }, { wiederholen: true });
 }
 neueMaterialien({
   tastgehaeuse: { color: '#1b1c1f', roughness: .55 }, tastfeld: { map: tastenfeld, roughness: .5 }, mausschwarz: { color: '#212327', roughness: .5 }, mausgrau: { color: '#34373c', roughness: .6 }, mausfuge: { color: '#08090a', roughness: .8 }, radgrau: { color: '#4b4f55', roughness: .7 },
   hahngrau: { color: '#d4d6d4', roughness: .42 }, hahngriff: { color: '#a5a89f', roughness: .55, flatShading: true }, hahnkappe: { color: '#d6d2bd', roughness: .5 }, gashahn: { color: '#ecd566', roughness: .5, flatShading: true },
-  korbschwarz: { color: '#17181a', roughness: .45, side: THREE.DoubleSide }, beutelklar: { map: () => leinwand(1024, 512, (g, b, h) => { g.clearRect(0, 0, b, h); g.fillStyle = 'rgba(214,222,228,.2)'; g.fillRect(0, 0, b, h); const z = zufall(31); /* geknitterte Folie: helle und dunkle Knicke, meist von oben nach unten */ for (let i = 0; i < 230; i++) { let x = z() * b, y = z() * h * .8 - 30; const dx = (z() - .5) * 26, l = 3 + z() * 6; g.strokeStyle = i % 3 ? `rgba(255,255,255,${.14 + z() * .4})` : `rgba(60,68,76,${.08 + z() * .16})`; g.lineWidth = .8 + z() * z() * 5; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < l; j++) g.lineTo(x += dx + (z() - .5) * 34, y += 12 + z() * 34); g.stroke(); } }, { wiederholen: true }), transparent: true, roughness: .16, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 1.7, glasrand: .55 }, beutelrand: { color: '#e4eaee', transparent: true, opacity: .32, roughness: .2, depthWrite: false }, knuell: { color: '#e6e4de', roughness: .95, flatShading: true }, knuellgelb: { color: '#d9c58a', roughness: .95, flatShading: true }
+  korbschwarz: { color: '#17181a', roughness: .45, side: THREE.DoubleSide }, beutelklar: { map: folie(false), transparent: true, roughness: .24, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 1.3, glasrand: .3 }, beutelinnen: { map: folie(true), transparent: true, roughness: .22, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 1.2 },
+  beutelrand: { color: '#dfe6ea', transparent: true, opacity: .26, roughness: .15, depthWrite: false, spiegelstaerke: 1.6 }, korbzettel: { color: '#efeee9', roughness: .9, side: THREE.DoubleSide }
 });
 const linse = (l, h, n = 14) => { const o = [], u = []; for (let i = 0; i <= n; i++) { const t = i / n * 2 - 1, y = h * (1 - t * t) + .018; o.push([t * l, y]); u.push([-t * l, -y]); } return [...o, ...u]; };
 const tropfen = (() => { const p = []; for (let i = 0; i <= 14; i++) { const w = -1.9 + i / 14 * 3.8; p.push([Math.cos(w) * .095, Math.sin(w) * .095]); } for (let i = 0; i <= 8; i++) { const w = 1.85 + i / 8 * 2.58; p.push([-.17 + Math.cos(w) * .035, Math.sin(w) * .035]); } return p; })();
@@ -124,7 +148,7 @@ const ART = {
 // z zeigt hier zur Klasse; die Lehrkraft sitzt auf der Tafelseite (Fotos 115946, 120000)
     const S = dreh ? -1 : 1, K = (m, b, h, t, x, y, z, rx = 0, ry = 0, rz = 0) => s.kasten(m, b, h, t, S * x, y, -z, -rx, -S * ry, S * rz), Z = (m, r, h, x, y, z, o) => s.zyl(m, r, h, S * x, y, -z, o), R = (m, p, r, n) => s.rohr(m, p.map(([x, y, z]) => [S * x, y, -z]), r, n);
     const y = .77; K('schwarz', .56, .34, .022, -.3, y + .3, -.05, -.08);K('bildschirm', .545, .32, .004, -.3, y + .302, -.063, -.08);K('schwarz', .05, .2, .03, -.3, y + .1, -.02);K('schwarz', .24, .012, .18, -.3, y + .006, -.03);
-    K('schwarz', .44, .016, .14, -.3, y + .009, -.27); for (let i = 0; i < 4; i++) K('anthrazit', .42, .006, .02, -.3, y + .019, -.315 + i * .028); maus(s, S < 0 ? .62 : .02, y, .26, PI);
+    K('schwarz', .44, .016, .14, -.3, y + .009, -.27); for (let i = 0; i < 4; i++) K('anthrazit', .42, .006, .02, -.3, y + .019, -.315 + i * .028); maus(s, S < 0 ? .62 : .02, y, .26, -.06);
     // Dokumentenkamera, unter dem Objektiv ein Blatt; das Kabel führt zum Terminal
     dokumentenkamera(s, S * .44, y, -.17); s.kasten('papier', .21, .001, .297, S * .44 + ELMO.linse, y + .001, -.055, 0, .04);
     Z('schwarz', .045, .17, .06, y + .085, .24, { n: 20 });
@@ -213,9 +237,7 @@ const ART = {
     for (const z of [-1, 1]) s.kasten('rahmen', b - .07, .035, .025, 0, .7, z * (t / 2 - .035)); for (const x of [-1, 1]) s.kasten('rahmen', .025, .035, t - .07, x * (b / 2 - .035), .7, 0);
     const y = .752;
     if (belegt === 'kisten') ipadtisch(s); // iPads, siehe rollcontainer.js
-    if (belegt === 'drehteller') drehtisch(s, y); // alles, was sich dort bewegt, steht in drehscheibe.js
-    if (belegt === 'vakuum') vakuumtisch(s); // was sich bewegt, steht in vakuum.js
-    if (belegt === 'netzteil') roehrentisch(s); // Elektronenstrahlröhre, siehe roehre.js
+    if (belegt === 'vakuum') pumpenrolltisch(s); // Schiene und Steckdosenleiste; die Pumpe steht in vakuum.js
   },
   regal(s, { b, t }) {
     for (const v of [-1, 1]) s.kasten('weiss', .022, 2.08, t, v * (b / 2 - .011), 1.04, -t / 2 + .21); const h = [.06, .42, .78, 1.13, 1.48]; for (const y of h) s.kasten('weiss', b - .04, .022, t - .02, 0, y, 0); s.kasten('weiss', b, 2.05, .01, 0, 1.03, t / 2 - .005); s.kasten('weiss', b, .3, .02, 0, .2, -t / 2 + .02);
@@ -239,8 +261,9 @@ const ART = {
     s.zyl(c,.023,.084,0,.907,.054,{n}).rohr(c,[[0,.93,.054],[0,1.08,.054],[0,1.114,.105],[0,1.11,.183],[0,1.095,.203],[0,1.06,.207]],.011,14)
       .zyl(c,.014,.022,0,1.064,.207,{n}); // der Griff gehört zu wasserhahn.js
     s.kasten('alu',.505,.612,.018,-.015,1.53,.022).kasten('spiegelblank',.492,.599,.005,-.015,1.53,.033);
-    s.kasten('beige',.225,.315,.13,-.32,1.52,.092).kasten('anthrazit',.219,.02,.12,-.32,1.357,.095)
-      .kasten('papier',.16,.088,.004,-.32,1.32,.128,.21);
+    const HX=raum==='A315'?.37:-.32; // Handtuchspender: in A315 rechts neben dem Spiegel
+    s.kasten('beige',.225,.315,.13,HX,1.52,.092).kasten('anthrazit',.219,.02,.12,HX,1.357,.095)
+      .kasten('papier',.16,.088,.004,HX,1.32,.128,.21);
     s.kasten(w,.117,.19,.09,.19,1.165,.079).kasten('hellgrau',.068,.119,.008,.19,1.165,.125)
       .kasten('petrol',.054,.078,.009,.19,1.15,.126).kasten(w,.105,.018,.16,.19,1.27,.12)
       .zyl('alu',.012,.025,.19,1.06,.108);
@@ -263,7 +286,6 @@ const ART = {
       s.kasten('metall',.01,.006,.064,x,1.626,v*.054).kasten('alu',.01,.015,.007,x,1.633,v*.084);
     }
   },
-  koffer(s, { b, t }) { s.kasten('schwarz', b, .2, t, 0, .13, 0).kasten('schwarz', b + .01, .03, t + .01, 0, .24, 0).kasten('schwarz', b, .1, t, 0, .31, 0).kasten('anthrazit', .14, .02, .03, 0, .24, -t / 2 - .02); for (const v of [-1, 1]) s.kasten('anthrazit', .06, .07, .02, v * .15, .24, -t / 2 - .006); },
   leiter(s) { // nur die Halterung; die Leiter selbst bewegt leiter.js
     const [a, l] = LEITER.haken; s.zyl('hellgrau', .012, .52, -a, l + .05, 0, { rx: PI / 2, n: 18 }); for (const z of [-.24, .24]) s.kasten('hellgrau', .05, .03, .02, -a - .014, l + .05, z);
   },
@@ -306,21 +328,18 @@ const ART = {
     for (const [r, n, u] of [[1.09, 4, .72], [1.175, 3, .78]]) for (let i = 0; i < n; i++) kabel(i % 2 ? 'hellgrau' : 'weiss', r + (i - n / 2) * .01, u + zw(-.05, .1), u + zw(0, .28), .0042);
   },
   verbandkasten() {},                                                // erstehilfe.js
-  kehrblech(s) { // Kehrblech mit Handfeger unter dem Feuerlöscher (Foto 121406)
-    s.kasten('gruen', .24, .004, .22, 0, .022, .02, .1).kasten('gruen', .24, .07, .006, 0, .05, -.088, -.2); for (const v of [-1, 1]) s.kasten('gruen', .005, .05, .21, v * .12, .04, .015, .1); s.kasten('gruen', .13, .018, .03, .18, .062, -.07, 0, .12); s.kasten('holz', .035, .016, .32, .03, .075, .06, -.12, .75, 0).kasten('stoff', .045, .045, .17, -.045, .05, -.02, -.12, .75, 0);
-  },
+  kehrblech(s) { kehrblech(s); },
   papierkorb(s) { papierkorb(s); },
   aufschrank313(s) { // Die beiden herausnehmbaren Geräte stehen in prandtl.js.
-    const y = 2.06; // Der schwarze Kasten zur h-Bestimmung steht in hanlage.js, das Tafelgerät mit den zwei Kraftmessern in statik.js, weil beide für Versuche herunterkommen
-    s.kasten('holzhell', 1.0, .075, .012, .98, y + .06, .06, -.5); bild(s, 'meterstab', .99, .07, .98, y + .06 + .0035, .06 + .0062, -.5); s.kasten('holzhell', 1.0, .012, .05, .98, y + .012, .03); // Meterstab aus Holz
+    // Der schwarze Kasten zur h-Bestimmung steht in hanlage.js, das Tafelgerät mit den zwei Kraftmessern in statik.js, weil beide für Versuche herunterkommen
+    // Vorn auf der Schrankkante liegt die Schleifdraht-Messbrücke (messbruecke.js)
   },
   aufschrank314(s) { // Fotos 121426, 121448, 121452, von links nach rechts; der Nullpunkt liegt bei x = 5,4
     const y = 2.06, B = s.basis.clone(), bei = (x, Y, z, f, w = 0, kipp = 0) => { s.basis = B.clone().multiply(new THREE.Matrix4().makeRotationY(w).setPosition(x, y + Y, z)).multiply(new THREE.Matrix4().makeRotationX(kipp)); f(); s.basis = B; };
     s.zyl('metall', .0024, .05, -1.3, y + .5, -.24, { rx: PI / 2, n: 10 }).zyl('metall', .005, .002, -1.3, y + .5, -.215, { rx: PI / 2, n: 12 }); // Nagel für den Faden der Wasserrakete; Startvorrichtung und Pistole stehen in wasserrakete.js
-    s.kasten('schwarz', 1.1, .012, .1, -2.95, y + .006, .12, 0, .03).kasten('dunkelblech', 1.0, .01, .05, -2.9, y + .017, .1, 0, -.02).kasten('schwarz', .05, .03, .05, -3.2, y + .03, .1);
+    s.kasten('schwarz', 1.1, .012, .1, -2.95, y + .0225, .12, 0, .03).kasten('dunkelblech', 1.0, .01, .05, -2.9, y + .0335, .1, 0, -.02).kasten('schwarz', .05, .03, .05, -3.2, y + .0465, .1); // liegen auf der Sperrholzplatte des Affenschusses (affenschuss.js)
     // Die Plastikwanne bei x = -1,75 steht in wasserwurf.js, weil sie für den Versuch herunterkommt
-    // zwei schwarze Zylinder auf ihrer Leiste; links davon steht der Experimentiermotor (motor.js)
-    s.kasten('schwarz', .22, .016, .09, .045, y + .008, .13); for (const x of [0, .085]) s.zyl('schwarz', .023, .085, x, y + .06, .13, { n: 28 }).zyl('schwarz', .03, .004, x, y + .018, .13, { n: 28 });
+    // Bei x = -.7 steht der Experimentiermotor (motor.js)
     // Die Balkenwaage bei x = .74 steht in balkenwaage.js, weil sie für den Versuch herunterkommt
     s.kasten('schwarz', .035, .13, .13, 1.27, y + .066, .1).kasten('papier', .05, .12, .12, 1.225, y + .06, .1).kasten('schwarz', .16, .008, .16, 1.28, y + .138, .1, 0, 0, .1);
     // Satellitenschüssel an der Wand, davor zwei Vierkantständer und die lange Papierrolle im Karton
@@ -356,7 +375,7 @@ export function baueMoebel(ziel) {
   const q = s.A315; q.ort(1.9, 0, RAEUME.A315.z1, 180); q.kasten('metall', .55, .05, .012, 0, 1.85, .006).kasten('metall', .5, .04, .012, .65, 1.6, .006);
   q.rohr('schwarz', [[.55, 1.5, .03], [.7, 1.58, .03], [.85, 1.5, .03]], .012, 6).kasten('schwarz', .32, .012, .012, .7, 1.49, .03);
   q.ort(2.099, 1.72, 10.215, -90); hakenleiste(q); // Seitenwand des ersten Schranks: sechs Haken, zwei Jacken
-  q.ort(6.2, 0, 14.36, 180).kasten('schwarz', .62, .34, .3, 0, .18, .02).kasten('hellgrau', .1, .02, .02, 0, .3, .18); 
+  
   // Oben auf den Hängeschränken liegen Luftkissentisch (luftkissentisch.js) und Wellenkanal (wellenkanal.js), dahinter lehnt eine dunkle Platte; links daneben die Luftkissenbahn (luftkissenbahn.js)
   q.ort(0, 2.12, 14.35, 0);
   q.kasten('schwarz', .69, .19, .008, 5.44, .1, .125, .1, 0, 0);

@@ -41,8 +41,8 @@ export function werkbank(g, k, raum) {
     punkt(r, farbe, x, y, z, ziel = g) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: lichtfleck(), color: farbe, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); m.scale.set(r, r, 1); m.position.set(x, y, z); m.raycast = () => {}; ziel.add(m); return m; } };
 }
 
-// Den Lehrer gibt es nur einmal: Wer ihn in einem Versuch braucht (Drehstuhl in A313, Kletterseil in A314), holt ihn aus dem anderen
-const MIT_FIGUR = ['prandtl', 'kletterseil'];
+// Den Lehrer gibt es nur einmal: Wer ihn in einem Versuch braucht (Drehstuhl in A313, Kletterseil in A314, Winkelschleifer in A316), holt ihn aus dem anderen
+const MIT_FIGUR = ['prandtl', 'kletterseil', 'winkelschleifer', 'wassereimer'];
 export function holeFigur(app, ich) {
   app.begruessung?.beende(); for (const v of MIT_FIGUR.map(n => app[n])) if (v && v !== ich && v.t.draussen) { v.abbauen(); app.melde(`${v.kurz}: abgebaut, denn die Versuchsperson wird jetzt hier gebraucht.`, 5000); }
 }
@@ -62,7 +62,7 @@ export class Aufbau {
     const t = this.t = { n: name, form: 'Aufbau', u: [], modell, stufe: 0, platz: 0, draussen: false, fest: true, geraet: this, hoch: mass[1], mass: new THREE.Vector3(...mass), // hoch: Bewegte Teile zählen beim festen Modell nicht mit
       dazu: (k, raum) => { const [x, z] = t.mitte, g = this.innen = new THREE.Group(); g.position.set(-x, 0, -z); k.add(g); this.griffe = []; this.kabel = null; this.baueTeile(g, k, raum); } };
     t.bogen = { stand: true, s: { drin: heim }, teile: [t], laden: async () => {}, zeige: () => app.unruhe(300) }; this.einzeln = lehr.teile.filter(einzeln);
-    const ich = this, knopf = wo => t.draussen && t.raum === wo() ? 'Zum ' + kurz : kurz + ' aufbauen', hier = () => app.steuerung.raum; for (const q of lehr.teile) if (teile(q)) q.geraet = { get raum() { return hier(); }, get knopf() { return knopf(hier); }, hole: () => ich.baueAuf(q) };
+    const ich = this, knopf = wo => t.draussen && t.raum === wo() ? 'Zum ' + kurz : kurz + ' aufbauen', hier = () => app.steuerung.raum; for (const q of lehr.teile) if (teile(q)) q.geraet = { von: this, get raum() { return hier(); }, get knopf() { return knopf(hier); }, hole: () => ich.baueAuf(q) };
     const T = this.stamm = stamm && moebel.find(T => T.raum === stamm[0] && T.plan.x === stamm[1] && T.plan.z === stamm[2]); if (T) T.aktion.geraet = { get raum() { return hier(); }, get knopf() { return knopf(hier); }, hole: () => ich.baueAuf() };
     lehr.teile.push(t); (app.aufbauten ||= []).push(this);
   }
@@ -79,11 +79,22 @@ export class Aufbau {
   hole() { if (this.frei && this.t.raum) this.app.geraeteplatz.oeffne(this); }
   abbauen() { if (this.app.geraeteplatz.geraet === this) this.app.geraeteplatz.schliesse(); this.film = null; this.erhelle(); this.loese(1.6); if (this.t.draussen) lehr.legeZurueck(this.t); this.raeumeEin(); }
   raeumeEin() { if (!this.steht) return; this.steht = this.vonAnfang = false; // vonAnfang: stand schon beim Betreten da (grundzustand.js), zählt nicht beim Aufräumen
-    const noch = this.app.aufbauten.filter(v => v !== this && v.steht).flatMap(v => v.einzeln); lehr.verwende(this.einzeln.filter(t => !noch.includes(t)), false); }
+    const noch = [...this.app.aufbauten, ...this.app.rollplaetze || []].filter(v => v !== this && v.steht).flatMap(v => v.einzeln); lehr.verwende(this.einzeln.filter(t => !noch.includes(t)), false); }
   geoeffnet() { this.vonAnfang = false; lehr.gibGriffFrei(this.t); this.meldeGriffe(true); }
   geschlossen() { this.meldeGriffe(false); this.erhelle(); if (this.t.draussen) lehr.gibGriffZurueck(this.t); }
   meldeGriffe(an) { const G = this.app.griffe; for (const g of this.griffe) { const i = G.indexOf(g); if (an) { g.userData.aktion.raeume = [this.raum]; if (i < 0) G.push(g); } else if (i >= 0) G.splice(i, 1); } }
-  griff(g, [b, h, t], [x, y, z], text, tun) { const m = new THREE.Mesh(new THREE.BoxGeometry(b, h, t)); m.visible = false; m.position.set(x, y, z); m.userData.aktion = { raeume: [], reichweite: 9, geraet: this, text, tun }; g.add(m); this.griffe.push(m); }
+  griff(g, [b, h, t], [x, y, z], text, tun) { const m = new THREE.Mesh(new THREE.BoxGeometry(b, h, t)); m.visible = false; m.position.set(x, y, z); m.userData.aktion = { raeume: [], reichweite: 9, geraet: this, text, tun }; g.add(m); this.griffe.push(m); return m; }
+  // Griff, den man mit gedrückter Maustaste oder dem Finger zieht. entlang: Richtung im Versuch, dann zieh(Weg in m, Anfang); ohne entlang gilt
+  // zieh([x, y], [dx, dy], Anfang) in der Ebene quer zur Blickrichtung des Versuchs. beginn() liefert den Anfang, lass() folgt beim Loslassen;
+  // wenn(): nur dann ist der Griff da; tun: kurzer Klick ohne Ziehen
+  ziehgriff(g, masse, ort, text, { entlang, beginn, zieh, lass, wenn }, tun = () => {}) {
+    const m = this.griff(g, masse, ort, text, tun), A = m.userData.aktion; let wo = []; if (wenn) Object.defineProperty(A, 'raeume', { get: () => wenn() ? wo : [], set: v => { wo = v; } });
+    A.fasse = strahl => {
+      const P = m.getWorldPosition(new THREE.Vector3()), o = this.welt(0, 0, 0), dir = (...r) => this.welt(...r).sub(o).normalize(), R = entlang && dir(...typeof entlang === 'function' ? entlang() : entlang), E = R ? null : new THREE.Plane().setFromNormalAndCoplanarPoint(dir(0, 0, 1), P);
+      const bei = s => { if (R) { const b = R.dot(s.direction), w = P.clone().sub(s.origin); return 1 - b * b < .03 ? null : (b * s.direction.dot(w) - R.dot(w)) / (1 - b * b); } const q = s.intersectPlane(E, new THREE.Vector3()); return q && this.innen.worldToLocal(q); };
+      const a = bei(strahl); if (a === null) return null; const w = beginn?.(); return { zieh: s => { const b = bei(s); if (b === null) return; if (R) zieh(b - a, w); else zieh([b.x, b.y], [b.x - a.x, b.y - a.y], w); this.app.unruhe(500); }, lass: () => { lass?.(w); this.app.unruhe(900); } };
+    }; return m;
+  }
   welt(x, y, z) { return this.innen.localToWorld(new THREE.Vector3(x, y, z)); }
   verdunkle() {} erhelle() {} bereite() { this.beginne(); }
 

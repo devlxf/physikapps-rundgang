@@ -65,8 +65,8 @@ function feld(netz, P, ort, quelle, n, m, hell) {
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const c = a + i * (m + 1) + j, d = c + m + 1; netz.ix.push(c, d, c + 1, d, d + 1, c + 1); }
 }
 const BD = .02; // Dicke der Regalböden
-const NEUBAU = { 'A313-5': [0, 1, 2] }; // Fächer ganz ohne Foto: Böden und Inhalt sind eigene Körper (regalstuecke.js)
-const AUSGERAEUMT = { 'A315-3': [1] }; // Fächer, deren Inhalt aus echten Körpern besteht (gewichte.js): Das leere Foto liegt ganz hinten
+const NEUBAU = { 'A316-1': [0, 1, 2, 3, 4, 5, 6], 'A316-2': [0, 1, 2, 3, 4, 5], 'A314-1': [0, 1, 2, 3, 4, 5], 'A314-2': [0, 1, 2, 3, 4], 'A314-3': [0, 1, 2, 3, 4, 5, 6], 'A313-5': [0, 1, 2], 'A314-4': [0, 1, 2, 3, 4, 5, 6, 7], 'A314-5': [0, 1, 2, 3, 4, 5, 6, 7], 'A314-6': [0, 1, 2, 3, 4], 'A314-7': [0, 1, 2, 3, 4, 5], 'A316-3': [0, 1, 2, 3, 4, 5, 6], 'A315-3': [0, 1, 2, 3, 4, 5, 6], 'A315-4': [0, 1, 2, 3, 4, 5], 'A313-N2': [5], 'A315-H1': [0, 1], 'A315-H2': [1], 'A315-R': [0, 1], 'A315-S': [0, 1] }; // Fächer ganz ohne Foto: Böden und Inhalt sind eigene Körper (regalstuecke.js, fachinhalt.js)
+const MITTELWAND = .581; // Hängeschränke in A315: senkrechte Trennwand zwischen linker und rechter Hälfte
 function inhalt(d, s) {
   const netze = {}, n = d.boeden.length, neu = NEUBAU[s.id] || [];
   for (let i = 0; i <= n; i++) {
@@ -75,7 +75,7 @@ function inhalt(d, s) {
     const lo = i < n ? d.boeden[i] : 0, hi = i ? d.boeden[i - 1] - BD : d.h, H = hi - lo;
     // Tiefe der Gegenstandsebene: so weit hinten wie möglich, ohne dass zu viel
     // davon auf dem Foto vom Regalboden darüber oder darunter verdeckt war
-    let zi = Math.min(.3, d.t * .7); if (Cy > hi) zi = Math.min(zi, .16 * H * Cz / (Cy - hi)); if (Cy < lo) zi = Math.min(zi, .16 * H * Cz / (lo - Cy)); zi = Math.max(.04, zi); if (AUSGERAEUMT[s.id]?.includes(i)) zi = d.t - .04;
+    let zi = Math.min(.3, d.t * .7); if (Cy > hi) zi = Math.min(zi, .16 * H * Cz / (Cy - hi)); if (Cy < lo) zi = Math.min(zi, .16 * H * Cz / (lo - Cy)); zi = Math.max(.04, zi);
     const oben = Cy > hi ? hi - (Cy - hi) * zi / Cz : hi, unten = Cy < lo ? lo + (lo - Cy) * zi / Cz : lo;
     const spiegeln = ([x, y, z]) => [x, y > oben ? 2 * oben - y : y < unten ? 2 * unten - y : y, z], b = d.b;
     feld(netz, P, (u, v) => [u * b, lo + v * H, -zi], spiegeln, 12, 10);
@@ -91,12 +91,12 @@ function inhalt(d, s) {
     const q = netze[bild], geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(q.uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 3)); geo.setIndex(q.ix);
     const e = fotomaterial(bild); e.nutzer.add(s); s.fotos.push(bild); const m = new THREE.Mesh(geo, e.m); m.userData.bild = bild; g.add(m);
   }
-  if (neu.length) { const k = new Sammler(s.plan.raum); for (const i of neu) k.kasten('weiss', d.b, BD, d.t - .012, d.b / 2, d.boeden[i] - BD / 2, -d.t / 2 - .004); k.fertig(g); }
+  if (neu.length) { const k = new Sammler(s.plan.raum); for (const i of neu) if (i < n) k.kasten('weiss', d.b, BD, d.t - .012, d.b / 2, d.boeden[i] - BD / 2, -d.t / 2 - .004); for (const i of neu) if (i && !neu.includes(i - 1)) k.kasten('weiss', d.b, .004, d.t - .012, d.b / 2, d.boeden[i - 1] - BD - .001, -d.t / 2 - .004); /* Unterseite des Fotobodens darüber */ if (/^A315-[HR]/.test(s.id)) for (const i of neu) { const u = i < n ? d.boeden[i] : 0, o = i ? d.boeden[i - 1] - BD : d.h; k.kasten('weiss', .018, o - u, d.t - .014, MITTELWAND, (u + o) / 2, -d.t / 2 - .004); } k.fertig(g); }
   return g;
 }
 
 // ---------------------------------------------------------------- Bauteile
-const INNEN = { 'A314-4': 'tuer_314_4L', 'A314-2': 'tuer_314_2R', 'A314-5': 'tuer_314_5L' };
+const INNEN = { 'A314-4': 'tuer_314_4L', 'A314-5': 'tuer_314_5L' };
 function buegel(q, x, y, hoch) { hoch ? q.rohr('metall', [[x, y - .055, .02], [x, y - .055, .045], [x, y + .055, .045], [x, y + .055, .02]], .0045, 6) : q.rohr('metall', [[x - .055, y, .02], [x - .055, y, .045], [x + .055, y, .045], [x + .055, y, .02]], .0045, 6); }
 function schrank(p, welt) {
   const d = daten[p.id], { h, t } = schrankMass(p), b = p.b, ziel = gruppe(welt, p.raum), g = new THREE.Group(); g.position.set(p.x, p.y, p.z); g.rotation.y = DREH[p.blick]; ziel.add(g);
@@ -132,14 +132,14 @@ function schrank(p, welt) {
   g.updateMatrixWorld(true); s.mitte = new THREE.Vector3(b / 2, h / 2, 0).applyMatrix4(g.matrixWorld);
 }
 const aktion = s => s.aktion ||= { raeume: [s.plan.raum], reichweite: 3.2, schrank: s, text: () => (s.soll ? 'schließen' : 'öffnen') + ' · ' + s.titel, tun: () => { if (!(s.plan.y > 1.9 && obenauf.tun?.(s))) schalte(s); } };
-export function schalte(s, soll = s.soll ? 0 : 1) { s.soll = soll; if (soll) for (const o of schraenke) if (o !== s) o.soll = 0; /* geht einer auf, gehen alle anderen zu */ if (soll) { s.braucht = true; s.fotos.forEach(fotoHolen); s.drin.visible = true; } }
+export function schalte(s, soll = s.soll ? 0 : 1) { if (soll && !s.soll && s.schloss && !s.schloss.auf) { s.schloss.frage(); return; } /* zahlenschloss.js */ s.soll = soll; if (soll) for (const o of schraenke) if (o !== s) o.soll = 0; /* geht einer auf, gehen alle anderen zu */ if (soll) { s.braucht = true; s.fotos.forEach(fotoHolen); s.drin.visible = true; } }
 export function baueSchraenke(welt) { for (const p of SCHRAENKE) { if (!daten[p.id]) { console.warn('Schrankdaten fehlen', p.id); continue; } schrank(p, welt); } }
 
 // je Bild: Türen bewegen, Inhalte nach Bedarf laden und ausblenden
 let naechste = 0;
 export function schraenkeSchritt(dt, ort, raum) {
   let bewegt = false;
-  for (const s of schraenke) if (s.offen !== s.soll && !(s.soll > s.offen && s.wartet?.())) { s.offen += Math.sign(s.soll - s.offen) * Math.min(dt / .8, Math.abs(s.soll - s.offen)); const e = s.offen * s.offen * (3 - 2 * s.offen); for (const b of s.blaetter) b.g.rotation.y = b.v * e * 1.95; bewegt = true; }
+  for (const s of schraenke) if (s.offen !== s.soll && !(s.soll > s.offen && s.wartet?.())) { s.offen += Math.sign(s.soll - s.offen) * Math.min(dt / .8, Math.abs(s.soll - s.offen)); const e = s.offen * s.offen * (3 - 2 * s.offen); for (const b of s.blaetter) b.g.rotation.y = b.v * e * 1.95; if (!s.offen) s.schloss?.zu(); bewegt = true; }
   const jetzt = performance.now(); if (jetzt < naechste) return bewegt; naechste = jetzt + 250;
   for (const s of schraenke) {
     const w = s.mitte.distanceTo(ort), hier = s.plan.raum === raum;

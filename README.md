@@ -16,7 +16,7 @@ Deckenterminals am Bedienfeld neben dem Waschbecken. Auf der Rollenfahrbahn kann
 man einen Versuch zur beschleunigten Bewegung aufbauen, messen und auswerten, im
 Wasserwellenkanal die Geschwindigkeit von Wellen bestimmen, und von der Drehscheibe
 fliegen nacheinander die Stopfen, wenn man die Spannung erhöht. Vakuumpumpe,
-Elektronenstrahlröhre und ein Motor mit Handkurbel laufen ebenfalls. Eine Liste mit 189
+Elektronenstrahlröhre und ein Motor mit Handkurbel laufen ebenfalls. Eine Liste mit 286
 Versuchen, darunter viele Schülerversuche zu Mechanik, Elektronik und Optik, baut jeden davon mit einem Klick auf. Dazu gibt es eine
 geführte Tour mit Sprecher durch alle Räume und in A314 und A316 je einen Escape-Room.
 
@@ -28,7 +28,7 @@ Dann <http://localhost:8317> öffnen. Ein Doppelklick auf `index.html` genügt
 nicht, weil Browser Module nur über http laden.
 
 Mit „Rundgang beginnen“ oder „Geführte Tour“ begrüßt dich der Lehrer im Flur.
-Du kannst sofort losgehen. Die Begrüßung hat Untertitel und lässt sich wie die
+Du kannst sofort losgehen. Bei „Schau dich ruhig um“ öffnen sich die Türen zu den vier Räumen. Die Begrüßung hat Untertitel und lässt sich wie die
 Geräusche in der Hilfe stummschalten, während der Tour auch am Tonregler oben. Beim Direktstart über `#/tour` kann der
 Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockiert.
 
@@ -42,7 +42,8 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | Lehrmittel nehmen, abstellen | E oder Klick | antippen, dann Tisch oder Boden antippen |
 | Lehrmittel ansehen | F, dann Maus und Mausrad | Knopf „Ansehen“, dann wischen |
 | Lehrmittel drehen, zurücklegen | R oder Mausrad, Q | Knöpfe „Drehen“, „Zurücklegen“ |
-| alles zurücklegen, Möbel ordnen | Knopf „Aufräumen“ oder „Möbel ordnen“ | Knopf mit dem Haus |
+| alles in die Schränke, Tische in Reihen, danach „Versuche bereitstellen“ | Knopf „Aufräumen“ oder „Möbel ordnen“ | Knopf mit dem Haus |
+| Teile eines Versuchs ziehen (Kugel, Gewicht, Kraftmesser, Zeiger) | Maustaste gedrückt halten, die Hand zeigt, was sich greifen lässt | mit dem Finger ziehen |
 | Gerät umbauen (z. B. Fahrbahn schräg stellen) | T | Knopf mit der nächsten Stufe |
 | Geräteblatt lesen, von dort den Versuch aufbauen | U | Knopf „Geräteblatt“ |
 | Liste aller Versuche | L | Knopf „Versuche“ |
@@ -54,9 +55,22 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | Gewichte aus dem Glasschrank 3 in A315 nehmen, auf eine Waagschale stellen | E | antippen |
 | Verbandkasten in A315, Augenduschen in A314 und A316 | V oder E auf das Gerät | antippen |
 | Schwarzer Kasten auf dem Schrank in A313, Gärballon daneben | V oder E auf das Gerät | antippen |
+| Abschusswagen, Gartenbahn, Riesenrad, Darda-Bahn, Fahrradreifen, weiße Fahrbahn, Newtonsche Wiege, Vektormodell (Schrank 2 in A314) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
+| Wurfgerät LEYBOLD 336 55, älteres Wurfgerät mit Bolzen und Ring, Bälle, Holzkiste mit Spielzeugpistole und Springfröschen (Schrank 1 in A314) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
+| Fallröhren an der Tür von Schrank 2 in A314 (kommen an die Vakuumpumpe in A313) | E oder Klick auf die Röhren | antippen |
+| Schleifdraht-Messbrücke auf den Schränken in A313 | V oder E auf das Gerät | antippen |
+| Kiste „Ölfleck-Versuch“, U-Rohr und Wasserschale (Schrank 7 in A314), Bohrmaschine und Klemmblock (Schrank 3), Sperrholzplatte auf den Schränken | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
+| Magnetrollen, Kundtsches Rohr, Wellenmaschine, lange Feder, Wellenkette, Kasten mit zwei Drahtwellen, Quincke-Rohr, Zahnradsirene, Wellenwanne (Schrank 3 in A316), Monochord (oberstes Fach), Drehpendel nach Pohl, Standzylinder, Stimmgabeln, Seilwellengenerator, Resonanzmodell, Schwingungserreger, vier Pendel und Messmikrofon (Schrank 2 in A316), Loopingbahnen (auf den Schränken in A316) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
+| Winkelschleifer im Karton (Schrank 1 in A316) | V, auch mit dem Karton in der Hand | Knopf „Versuch aufbauen“ |
+| Elektronikkoffer, Optikkästen und Setzkästen in A314: Versuch aussuchen | E oder Klick auf den Kasten | antippen |
+| Drehwaage nach Cavendish (Schrank 4 in A314) | V oder E auf das Gerät | antippen |
+| Schulgong ein- und ausschalten, Stundenzeiten | H, „Schulgong und Stundenzeiten“ | Knopf „Hilfe“ |
 | Holzkoffer mit dem Statikbaukasten (Schrank 5 in A314), Dynamometer auf dem Schrank in A313 | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
 | Großversuche vorn am Pult in A314: Schnur mit Kräfteparallelogramm, Flaschenzug, Wasserrakete | L, Gruppe „Großversuche vorn am Pult“ | Knopf „Versuche“ |
 | Feldspulen und Spulen mit Schlitz (Schrank 4 in A313) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
+| Taschenrechner TI-30X Plus (Hängeschrank 2 in A315, einzeln im Stapel und in zwei Kartons) | V, auch mit dem Rechner in der Hand; danach Tastatur oder Maus | Knopf „Rechnen“ |
+| Strahlenschutzschrank in A315 aufschließen | E: Zahlenschloss, vier Ziffern eingeben. Den Code kennt die Lehrkraft | antippen |
+| Americium-Präparat im Schraubglas (Strahlenschutzschrank in A315) | V: Funkenzähler in A313; T öffnet das Glas | Knopf „Versuch aufbauen“ |
 | Luftkissentisch auf dem Hängeschrank in A315 (Versuch steht in A316) | L, „Ein Gas zum Zuschauen“ | Knopf „Versuche“ |
 | Wasserhähne in allen vier Räumen auf- und zudrehen | E auf den Griff | antippen |
 | Schmale Fenster: oben kippen, unten ganz öffnen | E auf den Flügel | antippen |
@@ -149,8 +163,8 @@ Maus oder dem Finger verschieben. Angezeigt werden nur die Dunkelzeiten Δt der 
 Blende; Geschwindigkeit und Impuls rechnet man selbst aus. Bei zu schwachem Gebläse liegen
 die Schlitten auf und bleiben stehen.
 
-In A315 lehnt die Bahn hochkant neben dem Hängeschrank. Darin stehen Gebläse, Schlauch und
-der Kasten mit Schlitten, Blenden, Steckern und Gewichten.
+In A315 lehnt die Bahn hochkant neben dem Hängeschrank. Darin stehen links Gebläse, Schlauch und
+der Kasten mit Schlitten, Blenden, Steckern und Gewichten, rechts Bechergläser, Kolben und Messzylinder.
 
 ## Kräfte und Hebel
 
@@ -220,12 +234,37 @@ Spulenstrom so einstellen, dass der Strahl eine der Leitersprossen trifft. Dort 
 er auf, und M notiert das Wertepaar; das Diagramm trägt U über I² auf. Die Röhre lässt
 sich drehen (Schraubenbahn), die Spulen lassen sich umpolen.
 
+## Funkenzähler für Alpha-Teilchen
+
+Das Americium-Präparat hängt in A313 über einem dünnen Draht, der dicht über einer Metallscheibe
+gespannt ist. Bei etwa 7 kV löst jedes Alpha-Teilchen, das den Draht erreicht, einen Funken aus.
+Du hebst und senkst das Präparat, zählst je 10 Sekunden lang und findest die Reichweite in Luft.
+Im zweiten Versuch hältst du Papier, Alufolie oder Frischhaltefolie dazwischen. Der Aufbau steht auf dem
+Experimentiertisch am Fenster. Das Präparat liegt in A315 hinter einem Zahlenschloss.
+
+## Taschenrechner
+
+Der TI-30X Plus aus Hängeschrank 2 rechnet mit Brüchen, Wurzeln und π genau, kennt Winkel in DEG,
+RAD und GRAD, Speicher, Verlauf und 20 Naturkonstanten. Statistik, Wertetabellen, komplexe Zahlen
+und Zahlensysteme kann nur die vollständige App, auf die das Fenster verweist.
+
+## Elektronenbeugung an Graphit
+
+Röhre, Halter und Netzgeräte liegen in den Schränken 2 und 5 in A313. Der Versuch steht auf dem
+Rolltisch der Elektronenstrahlröhre, sie kommt so lange in den Schrank.
+
+1. Heizung einschalten und warten, dann den Raum abdunkeln.
+2. Die Hochspannung langsam bis 5 kV hochdrehen: Zwei Ringe werden kleiner und heller.
+3. Den Messschieber an den Schirm halten, mit der Maus auf den Ringdurchmesser ziehen und
+   beide Ringe eintragen.
+4. Mit 13,5 cm Abstand zum Schirm und den Netzebenen 213 pm und 123 pm folgt die Wellenlänge.
+   Sie stimmt auf wenige Prozent mit der aus der Spannung überein.
+
 ## Hallwachs-Versuch
 
 V am Tisch neben dem Drehteller in A315 oder an einem der Teile (Quecksilberdampflampe,
-Spannungsquelle, Zinkplatte in A316, Holzklötze in A315, Isolatoren und Plexiglasscheiben
-in A313) baut den Versuch auf. Platte schmirgeln (R), aufladen (Leertaste), Lampe
-einschalten (L), Plexiglas einsetzen oder wegnehmen (P), Ausschlag des Elektroskops
+Spannungsquelle, Zinkplatte in A316, Isolatoren und Plexiglasscheiben in A313)
+baut den Versuch auf. Platte schmirgeln (R), aufladen (Leertaste), Lampe einschalten (L), Plexiglas einsetzen oder wegnehmen (P), Ausschlag des Elektroskops
 notieren (M). Vorzeichen und Hochspannung sind wählbar, das Diagramm unterscheidet die
 Bedingungen nach Farben.
 
@@ -383,7 +422,9 @@ der Figur ist im Projekt enthalten. Zum Spielen sind keine Fotos erforderlich.
 
 Mit L oder dem Knopf „Versuche“ öffnet sich die [Liste](./#/versuche). Ein Klick genügt: Du
 kommst in den richtigen Raum, der Versuch steht fertig aufgebaut da, und oben im
-Bedienfeld steht ein Auftrag in zwei oder drei Schritten. An Schrank 4 in A314 zeigt V die
+Bedienfeld steht ein Auftrag in zwei oder drei Schritten. Der erste Reiter zeigt nur die Versuche
+des Raums, in dem du gerade stehst. Vor einem Schrank zeigt V die Versuche, die mit seinem Inhalt gehen.
+Ein Klick auf einen Optikkasten oder den Elektronikkoffer öffnet gleich die passende Auswahl. An Schrank 4 in A314 zeigt V die
 Schülerversuche zur Mechanik, zum Beispiel:
 
 - [Geschwindigkeit aus der Dunkelzeit](./#/versuch/dunkelzeit) und
@@ -424,6 +465,12 @@ Blick „vor deiner Nase“, loslassen und stehen bleiben.
 die Geschwindigkeit. Stelle dann das Rohr senkrecht und den Höhenschieber oder die Platte am Stativ auf
 die berechnete Höhe. Stimmt alles, bleibt die Kugel kurz unter der Platte stehen.
 
+### Gleichzeitig unten? Zwei Wurfgeräte aus Schrank 1
+
+Das [Wurfgerät LEYBOLD 336 55](./#/versuch/kugelwurf) wirft eine Kugel waagerecht und lässt die andere im selben
+Moment fallen. Du hörst nur einen Schlag. Das ältere Gerät schießt eine Kugel vom Bolzen: Einmal zeichnest du auf
+dem Zielbrett die [Wurfparabel](./#/versuch/wurfparabel), einmal fällt [ein Ring zugleich mit der Kugel](./#/versuch/ringfall).
+
 ### Hubschrauber, Maxwellsches Rad, Wasserrad
 
 Der [Hubschrauber](./#/versuch/hubschrauber) fliegt mit W A S D und den Pfeiltasten oder mit zwei Knüppeln
@@ -443,6 +490,15 @@ an und hebe mit dem Schwungrad eine Last: Wie viel Leistung hat die Maschine? Be
 Klicks, und aus ihren Abständen folgt der Ortsfaktor. Der [Bandschleifer](./#/versuch/bandschleifer) liegt
 verkehrt herum auf dem Tisch: Ändert sich die Reibungskraft, wenn das Band schneller läuft?
 
+### Atwoodsche Fallmaschine und Energie-Pendel
+
+An der Fallmaschine in A314 ziehst du die Gewichte mit der Maus hoch oder hältst eine Seite fest.
+Im ersten Teil liest du den Weg am Meterstab ab und stoppst die Zeit mit der Handstoppuhr, im
+zweiten hängt die Rolle am Kraftmesser. Das Energie-Pendel steht auf dem Rolltisch vorn in A314: Kugel zur Seite ziehen und
+loslassen, die Lichtschranke misst im tiefsten Punkt, wie lange die Kugel den Strahl verdunkelt.
+Mit der Rasierklinge wird daraus ein waagerechter Wurf vom Tisch. Schiebe den Zeiger am Maßband auf den
+Abdruck und lies die Wurfweite ab.
+
 ### Schiefe Ebene und Reibung
 
 [Kräfteparallelogramm](./#/versuch/kraefteebene), [Haftreibungszahl aus dem Winkel](./#/versuch/haftwinkel) und
@@ -455,12 +511,88 @@ beim [Stoß](./#/versuch/handystoss), zwischen [Federn](./#/versuch/handyfeder),
 [Reihe von Magneten](./#/versuch/handymagnet), als [Pendel](./#/versuch/handypendel) und auf dem
 [Drehteller](./#/versuch/handyteller).
 
+### Affenschuss, Bohrmaschine, U-Rohr und Ölfleck
+
+Beim [Affenschuss](./#/versuch/affenschuss) fällt der Affe in dem Moment, in dem der Pfeil losfliegt. Die Bremse an der
+[Bohrmaschine](./#/versuch/wirkungsgrad) zeigt im Kleinen, wie ein Leistungsprüfstand für Autos arbeitet. Im
+[U-Rohr](./#/versuch/urohr) schwingt eine Wassersäule. Beim [Ölfleckversuch](./#/versuch/oelfleck) verrät ein Tropfen
+verdünnter Ölsäure, wie groß ein Molekül ist. Dieselbe Rechnung geht dort auch mit Erbsen, Nudeln und Gummibärchen.
+
+### Kreisbewegung, Erde und Himmel aus Schrank 1 in A316
+
+Beim [Wassereimer](./#/versuch/wassereimer) misst man den Radius von der Schulter bis zum Wasser und rechnet mit
+F_Z = F_G: erst v = √(r · g), dann f = v / (2π · r). Der Lehrer schleudert den Eimer genau gleichförmig mit dieser
+Frequenz. Stimmt die Rechnung nicht, wird er nass. Alle anderen Drehversuche treibt der Experimentiermotor mit Getriebe am
+regelbaren Netzgerät an: Mit der Spannung steigt die Drehfrequenz langsam, gezählt wird mit einer Gabellichtschranke. Im
+[Rotor](./#/versuch/rotor) hält die Reibung ein Radiergummi an der Wand; die Drehfrequenz misst das Stroboskop
+MOVISTROB MS 600. Vorher erscheint eine Warnung vor Lichtblitzen. Die Lampe blitzt sichtbar, der übrige Raum wird dabei nur wenig heller;
+wer es ruhig braucht, wählt „ruhiges Bild“. Dazu kommen [Kugelschwebe](./#/versuch/kugelschwebe),
+[Zentralkraftgerät](./#/versuch/zentralkraft), [Kerzen auf dem Drehteller](./#/versuch/kerzen),
+[Zentrifugalküvette](./#/versuch/kuevette), [Fliehkraftregler](./#/versuch/fliehkraftregler),
+[zwei Kugeln auf einer Stange](./#/versuch/kugelpaar), die [Abplattung der Erde](./#/versuch/abplattung), das
+[Pendel nach Foucault](./#/versuch/rotpendel) und das [Trägheitsmoment](./#/versuch/traegheitsstab). Die
+[Nutrolle](./#/versuch/nutrolle) erzeugt stehende und polarisierte Seilwellen, ein Paar
+[Hohlspiegel](./#/versuch/hohlspiegelwaerme) entzündet ein Streichholz aus mehr als anderthalb Metern; Lötkolben, heißes Wasser und Eis lassen sich vergleichen. Der Globus im Licht einer
+Experimentierleuchte zeigt, wie die [Jahreszeiten](./#/versuch/jahreszeiten) entstehen. Im
+[Modellplanetarium](./#/versuch/planetenlauf) kreisen die Planeten um die Sonne, und der
+[Himmelsglobus](./#/versuch/sternhimmel) zeigt den Sternhimmel über jedem Ort der Erde. Aus Schrank 3 kommt das [Pendel nach Wilberforce](./#/versuch/wilberforce) hinzu.
+
+### Schränke 3 und 5 bis 7 in A314
+
+Alles darin steht als Körper im Fach. Jedes Multimeter und jedes Mobile-CASSY lässt sich einzeln herausnehmen, der
+Stapel rutscht nach. Die [Kohlebogenlampe](./#/versuch/kohlebogen) lässt sich zünden, ihr [Licht](./#/versuch/kohlespektrum)
+in Farben zerlegen. Die Kästen „PHYCON Starter Kit“ und „MEC 2“ und die Ölfleck-Kiste zeigen beim Anklicken ihren Inhalt.
+
+### Wellen und Töne aus den Schränken 2 und 3 in A316
+
+Mit [Magnetrollen](./#/versuch/magnetwelle) und der [Wellenmaschine](./#/versuch/wellenlauf) läuft eine Welle so langsam,
+dass man ihr zusehen kann. Auf der [langen Feder](./#/versuch/federpuls) läuft ein
+einzelner Berg hin und her, an der [Wellenkette](./#/versuch/wellenkette) zählt man die Kugeln einer Wellenlänge, und der
+[Kasten mit zwei Drahtwellen](./#/versuch/drahtwellen) ist ein Modell der elektromagnetischen Welle. Der
+[Seilwellengenerator](./#/versuch/seilwellen) aus Schrank 2 lässt eine Schnur schwingen: Ein Gleichstrommotor wippt am
+Funktionsgenerator S 12, ein Kraftmesser [spannt die Schnur](./#/versuch/seilkraft). In der
+[Wellenwanne](./#/versuch/wannewelle) wird das Wasser wirklich gerechnet: Beugung, Interferenz und Brechung stellen sich
+von selbst ein. Das [Kundtsche Rohr](./#/versuch/kundt) und das [Quincke-Rohr](./#/versuch/quincke) liefern die
+Schallgeschwindigkeit, [Monochord](./#/versuch/monochord) und [Zahnradsirene](./#/versuch/zahnradsirene) zeigen, woher
+Tonhöhe und Dreiklang kommen. Die Töne sind zu hören.
+
+### Drehpendel, Luftsäule und Stimmgabeln (Schrank 2 in A316)
+
+Beim [Drehpendel nach Pohl](./#/versuch/pohlresonanz) stellst du die Drehzahl des Motors ein und suchst die
+Resonanz. Die [Wirbelstrombremse](./#/versuch/wirbelbremse) dämpft das Rad bis zum Kriechfall. Im
+[Standzylinder](./#/versuch/luftsaeule) sinkt das Wasser, bis der Ton aus dem Lautsprecher laut wird. Aus zwei
+solchen Stellen folgt die Schallgeschwindigkeit. Mit den Stimmgabeln hörst du [Resonanz](./#/versuch/gabelresonanz),
+[Schwebung](./#/versuch/schwebung) und den [Dopplereffekt](./#/versuch/gabeldoppler).
+
+### Resonanzmodell, Schwingungserreger, Pendel und Messmikrofon (Schrank 2 in A316)
+
+Beim [Resonanzmodell](./#/versuch/resonanzmodell) drehst du die Spannung am Motor hoch, und nacheinander geraten
+Fahrgestell, Kotflügel und Antenne ins Schwingen. Im [Licht des Stroboskops](./#/versuch/resonanzstrobo) läuft die
+Bewegung wie in Zeitlupe, und die Bleche lassen sich nach ihrer Beanspruchung einfärben. Der
+[Schwingungserreger](./#/versuch/federresonanz) bewegt eine Feder mit Gewicht nur um wenige Millimeter; du nimmst die
+Resonanzkurve auf und treibst es bis zur [Resonanzkatastrophe](./#/versuch/resonanzkatastrophe). An der Leiste mit
+vier Pendeln vergleichst du [Längen](./#/versuch/pendellaenge) und [Holz mit Stahl](./#/versuch/pendelmasse). Das
+[Messmikrofon](./#/versuch/mikrofonton) zeigt Töne auf dem Oszilloskop aus A315. Mit ihm bestimmst du auch
+[Wellenlänge und Schallgeschwindigkeit](./#/versuch/mikrofonwelle) und den [Schalldruck im Abstand](./#/versuch/mikrofonabstand).
+
+### Kugel im Looping (A316)
+
+Auf den Schränken stehen zwei Loopingbahnen. Auf der [dunklen Bahn](./#/versuch/loopingkugel) suchst du die kleinste
+Starthöhe, bei der die Kugel oben nicht abhebt. Auf der [steilen Bahn](./#/versuch/loopingsteil) rutscht sie zuerst,
+statt zu rollen, und braucht deshalb viel mehr Höhe als berechnet.
+
 ### Balkenwaage und Gewichte
 
 Die [Balkenwaage](./#/versuch/balkenwaage) kommt mit einem Klick vom Schrank in A314. Stelle sie auf null, wiege
 einen Körper aus und bestimme aus der Dichte sein Material. Was tut man, wenn die [Arme verschieden lang
 sind](./#/versuch/doppelwaegung)? Im Glasschrank 3 von A315 stehen Hakengewichte und Wägesätze. Du kannst sie
 einzeln herausnehmen und auf eine Waagschale stellen.
+
+### Schränke 3 und 4 in A315
+
+Auch hier steht der Inhalt als Körper im Fach: Waagen für Schülerversuche, Gabellichtschranken mit Zähler, Zollstöcke
+und Pendelkugeln in Schrank 3, Laborboys, Rollen für den Flaschenzug, Holzklötze, Muffen, Stativfüße und
+Federkraftmesser in Schrank 4. V an einem Teil baut den passenden Versuch auf, wenn es einen gibt.
 
 ### Photoeffekt im schwarzen Kasten
 

@@ -38,12 +38,29 @@ G['121608'] = """
 19 | Maxwellsches Rad | fallrad | fallrad
 20 | Segnersches Wasserrad mit Auffangschale | segnerrad | segnerrad
 """
+# Schrank 2 steht seit Dezember 2026 als Körper im Fach (js/fachinhalt.js), „–“ ist aussortiert
+G['121639'] = """
+0 | Vektormodell aus Holz | vektormodell | vektorecke
+1 | Grüner Karton | | gruenkarton
+"""
 G['121642'] = """
-0 | Rennbahnteile
-12 | Karton fischertechnik
-13 | fischertechnik-Modell
-17 | „Die Wahrscheinlichkeits-Box“, mehrere
-20 | Riesenrad aus Metallbaukasten
+0 | Teile der Darda-Bahn | dardabahn | bahnstuecke
+1 | Karton der Darda-Bahn | dardabahn | bahnkarton
+2 | Looping, grün-rot | dardabahn | loopingRot
+3 | Looping, grün-blau | dardabahn | loopingBlau
+4 | Kleine Glaskuppel mit Elektrode | | glaskuppel
+5 | Modellauto, silbern | dardabahn | autosilber
+6 | Blockbatterie 9 V | | blockbatterie
+7 | Orange Schale mit Rollen | | rollenschale
+8 | Gleise der LGB-Gartenbahn | gartenbahn | lgbgleise
+9 | Lochplatte mit bunten Schnüren | | fadenplatte
+10 | Karton „Space Wheel“ | | spacewheel
+11 | Silberner Laborwagen | weissebahn | silberwagen
+12,13,17-19 | –
+14 | Wagen mit Abschussvorrichtung im Karton | kugelwagen gartenbahn | kugelwagenkarton
+15 | Kranwagen der LGB-Gartenbahn | gartenbahn | lgbkran
+16 | Niederbordwagen der LGB-Gartenbahn | gartenbahn | lgborange
+20 | Riesenrad aus Metallbaukasten | riesenrad | riesenrad
 """
 # Nach der Beschriftung von Alexander Ferling; „–“ nimmt ein Teil für immer aus dem Schrank
 G['121703'] = """
@@ -176,7 +193,7 @@ G['120208'] = """
 5 | Schachtel mit Zeichengerät
 6 | Gerät mit Schwungscheibe, rot
 7 | Gerät mit Schwungscheibe, grau
-8 | Schwarze Tafel
+8 | Seilwellengenerator 3B U8431776 | seilwellen | seilwellengenerator
 9 | Kleines Zeigerinstrument
 12 | Kleiner Motor
 14 | Mikrofon-Etui SENNHEISER
@@ -194,7 +211,7 @@ G['120245'] = """
 7 | Drahtgestell
 8 | Geigenbögen
 9 | Heulschlauch
-10 | Lippenpfeife | schall4
+10 | Lippenpfeife | lippenpfeife
 11 | Schalltrichter aus Metall
 12 | Kleiner Lautsprecher | schall1
 13 | Hui-Maschine (Propellerstab)
@@ -223,7 +240,7 @@ G['120321'] = """
 24 | Schülerkasten Optik MEKRUPHY OP 5
 25 | Haftoptik PHYWE
 27 | Kasten mit Farbscheiben und Blenden
-30 | Hochleistungs-Stroboskop MOVISTROB MS 600 | movistrob
+30 | Hochleistungs-Stroboskop MOVISTROB MS 600 | movistrob | movistrob
 """
 G['120353'] = """
 0 | Sonnenbrillen und Waschmittel (Fluoreszenz)
@@ -305,7 +322,7 @@ G['120616'] = """
 """
 G['120638'] = """
 0,1 | Funktionsgenerator
-2 | Verteiler
+2 | Funktionsgenerator S 12 LEYBOLD 522 621 | s12 | s12
 3 | Tongenerator HONOR
 4 | Tonfrequenzgenerator PHYWE | tonfrequenz schall1
 5 | CASSY-Netzteile und Kabel
@@ -320,7 +337,7 @@ G['120638'] = """
 19 | Karton PicoScope
 20 | Oszilloskop HAMEG HM205-3 | hm205
 23,24 | Stabmagnet und Stahlstab mit rotem Griff
-28 | Kiste mit Experimentiermotoren | motor motorneva
+28 | Kiste mit Experimentiermotoren | getriebemotor
 """
 # 0 bis 14: Die Gewichte stehen als eigene Körper im Fach (js/gewichte.js)
 G['120703'] = """

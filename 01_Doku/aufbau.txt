@@ -8,10 +8,13 @@ Ordner
   js/bau.js               Wände, Türen, Fenster, Aufzug, Treppe
   js/draussen.js          Aussicht aus den Fenstern, Lichthof mit Wendeltreppe, Glasbrücke
   js/schulansicht.js      die Schule von außen, nur für das Startbild (Bild mit Tiefe)
-  js/begruessung.js       Begrüßung im Flur mit Originalton und Untertiteln
+  js/begruessung.js       Begrüßung im Flur mit Originalton und Untertiteln, öffnet dabei die vier Raumtüren
   js/moebel.js            Bauanleitungen der Möbel
   js/schrank.js           Schränke und ihr Inhalt; je Raum steht immer nur eine Schranktür offen
   js/regalstuecke.js      Was in Fächern ohne Foto als Körper steht: Millikan, Fadenstrahlrohr, Schwingkreis, Cavendish
+  js/fachkoerper.js       stellt Teile, die bisher zum Schrankfoto gehörten, als eigene Körper ins Fach
+  js/fachinhalt.js        was in den Schränken von A314, in Schrank 3 und 4 von A315 und in Schrank 1, 2 und 3 von A316 wo steht
+  js/kehrblech.js         Kehrblech und Handfeger in A315
   js/rollcontainer.js     Rollcontainer in A315 mit Schubladen, Schreibtisch, iPads auf dem Rolltisch
   js/garderobe.js         fahrbare Garderoben in A314 und A316: Jacken aufhängen, Ständer rollen
   js/lehrmittel.js        Lehrmittel nehmen, ansehen, abstellen, zurücklegen, umbauen
@@ -79,7 +82,7 @@ Ordner
   js/elektrikversuche.js, elektrikversuche2.js   die 69 Versuche als Daten; elektrikteile.js: Kurzschreibweisen
   js/schaltung.js         rechnet jeden Stromkreis durch (Knotenpotentiale, Kennlinien, kleine Zeitschritte)
   js/bausteine.js         Steckbausteine als 3D-Teile; elektrikzubehoer.js, elektrikbilder.js: Trog, Motor, Klingel …
-  js/vc272.js, netz671.js Multimeter VC272 und Netzgerät Nr. 671
+  js/vc272.js, vc150.js   Multimeter VC272 und VC150; netz671.js: Netzgerät Nr. 671
   js/optikplatz.js        Versuche mit den Optikkästen: Tisch, Bedienfeld, Messwerte, Verdunkeln
   js/optikversuche.js     die 43 Versuche als Daten
   js/optik.js             Strahlenoptik in der Ebene mit Farben; optiklicht.js: macht daraus sichtbares Licht
@@ -89,6 +92,93 @@ Ordner
   js/bandschleifer.js     Umgedrehter Bandschleifer: Gleitreibung bei verschiedenem Tempo
   js/schiefeebene.js      Holzbretter und schiefe Ebene: Kräfteparallelogramm, Haftwinkel, Zugkraft
   js/handyversuche.js     Handy als Messgerät: Messwagen, Stoß, Federn, Magnetlineal, Pendel, Drehteller
+  js/cavendish.js         Gravitations-Drehwaage mit Laser und Skala an der Tafel in A314, drei Methoden
+  js/bahnteile.js         Modelle aus Schrank 2 in A314: Abschusswagen, Gartenbahn, Darda-Bahn, Riesenrad, Reifen, Wiege
+  js/kugelwagen.js        Wagen mit Abschussvorrichtung in der Ebene und auf der schiefen Ebene; Flug der Kugel
+  js/gartenbahn.js        Gartenbahn auf dem Fußboden: Tempo messen, Kugel vom Wagen schießen
+  js/radmotor.js          Fahrradreifen im Motor, Handy zwischen den Speichen
+  js/riesenrad.js         Riesenrad und sein Schatten: vom Kreis zum Sinus
+  js/doppeltisch.js       Gemeinsames der Versuche über zwei Schülertische in A314 oder A316 (saal)
+  js/dardabahn.js         Darda-Bahn: Bremsweg, Lichtschranke, Looping, Stoß
+  js/weissebahn.js        Weiße Fahrbahn mit silbernem Laborwagen, Maßband und Stoppuhr
+  js/newtonwiege.js       Newtonsche Wiege, auch mit Knete zwischen den Kugeln
+  js/vektormodell.js      Holzmodell der drei Koordinatenebenen mit Pfeilen
+  js/schrankeins.js       Modelle aus Schrank 1 in A314: Holzkiste, Bälle, Karton, Zielscheibe, Rakete
+  js/kugelwurf.js         Wurfgerät 336 55: eine Kugel geworfen, eine fallen gelassen, Tonaufnahme der Schläge
+  js/bolzenwurf.js        Älteres Wurfgerät mit Bolzen: Wurfparabel auf dem Zielbrett, Ring und Kugel
+  js/pohlrad.js           Drehpendel nach Pohl: Resonanz und Wirbelstrombremse
+  js/luftsaeule.js        Stehende Wellen im Standzylinder mit Wasser und Lautsprecher
+  js/stimmgabeln.js       Zwei Sätze Stimmgabeln und ein Paar mit 1700 Hz: Resonanz, Schwebung, Dopplereffekt
+  js/resonanzmodell.js    Mechanisches Resonanzmodell 346 55, rot und grau, auch im Blitzlicht mit gefärbten Blechen
+  js/federerreger.js      Schwingungserreger 587 09 mit Feder und Gewicht: Resonanzkurve, Resonanzkatastrophe
+  js/pendelstange.js      Leiste mit vier Pendeln: Länge und Schwingungsdauer, Holz gegen Stahl
+  js/messmikrofon.js      Messmikrofon im Etui mit Übertrager: Töne, Wellenlänge, Abstand
+  js/hm205.js             Oszilloskop HAMEG HM 205-3 aus A315: Modell und Schirmbild
+  js/schrankschwing.js    übrige Modelle aus Schrank 2 in A316 (Pendeluhr, Lautsprecher, Doppelpendel, Stäbe …)
+  js/gummipfeil.js        Spielzeugpistole mit Gummipfeilen vor der Zielscheibe
+  js/affenschuss.js       Sperrholzplatte mit Gummiband: Pfeil trifft den fallenden Affen
+  js/schrankdrei.js       Modelle aus Schrank 3: Klotzkasten, Kugelkasten, Lagerkästen
+  js/schrankfuenf.js      Modelle aus Schrank 5: Mobile-CASSY 2, PHYCON-Kasten mit Inhalt, Setzkästen, Batterien
+  js/schranksechs.js      Modelle aus Schrank 6: Kästen MEC 2 mit Inhalt, zwei Lautsprecher
+  js/schranksieben.js     Modelle aus Schrank 7: Stickstoffbehälter, Ölfleck-Kiste, U-Rohr, Glas, Kohlebogenlampe
+  js/bohrmaschine.js      Wirkungsgrad einer Bohrmaschine mit Bremse, Kraftsensor und Energiemesser
+  js/urohr.js             Schwingende Flüssigkeitssäule im U-Rohr
+  js/oelfleck.js          Ölfleckversuch und Modellversuch mit Erbsen, Nudeln, Gummibärchen
+  js/springfrosch.js      Springfrösche: Wurf nach oben, Höhe aus der Flugzeit
+  js/galilei.js           Galileische Kanone und Stoß mit blauem, rotem und weißem Ball
+  js/fallroehren.js       Zwei Fallröhren an der Vakuumpumpe (Ablauf in vakuum.js)
+  js/messbruecke.js       Schleifdraht-Messbrücke auf den Schränken in A313
+  js/atwood.js            Atwoodsche Fallmaschine: Meterstab und Handstoppuhr, Kraft an der Rolle
+  js/energiependel.js     Pendel mit Gabellichtschranke, mit Rasierklinge als waagerechter Wurf vom Tisch
+  js/beugungsroehre.js    Modelle zur Elektronenbeugung: Röhre 555 17, Halter, Styroporblock, Hochspannungsnetzgerät
+  js/elektronenbeugung.js Elektronenbeugung an Graphit auf dem Rolltisch in A313
+  js/funkenzaehler.js     Funkenzähler für Alpha-Teilchen in A313: Reichweite und Abschirmung
+  js/strahlenschrank.js   Modelle aus dem Strahlenschutzschrank in A315: Schraubglas mit Americium, Wecker, Bleiklotz
+  js/zahlenschloss.js     Zahlenschloss am Strahlenschutzschrank in A315 mit Eingabefenster
+  js/schrankordner.js     Inhalt des Schranks über dem Bücherregal in A315
+  js/haengeschrank.js     Modelle aus Hängeschrank 1 in A315: Glasgeräte und Kleinteile zur Luftkissenbahn
+  js/taschenrechner.js    TI-30X Plus: Modell, Kartons und Heftstapel aus Hängeschrank 2, Fenster zum Rechnen
+  js/rechenwerk.js        Rechenwerk dazu: Eingabe als Baum, exakte Ergebnisse, Tasten (ohne three.js)
+  js/wegstellen.js        Vakuumpumpe und Elektronenstrahlröhre: Rolltisch oder Schrank, wechselt beim Aufräumen
+  js/loopingbahnen.js     Zwei Loopingbahnen aus Metall auf den Schränken in A316
+  js/loopingversuch.js    Kugel im Looping: hochziehen, loslassen, abheben (beide Bahnen)
+  js/schrankdach.js       Beschriftung für Satellitenschüssel und Papierrolle auf den Schränken in A314
+  js/freiaufbau.js        was beim freien Begehen schon steht: Längsblocks und Versuche in A314, Zettel „experimentiere hier“
+  js/schrankwellen.js     Modelle aus Schrank 3 in A316: Magnetrollen bis Wellenwanne, dazu das Monochord
+  js/tongeraete.js        Tongenerator, Schallkopf, Stative und das Handy mit Tonanalyse für alle Schallversuche
+  js/magnetrollen.js      Längswelle und berührungsfreie Stöße mit Magnetrollen
+  js/wellenmaschine.js    Wellenmaschine nach Weller: Laufzeit, Reflexion, stehende Wellen
+  js/federwellen.js       Ein Berg läuft durch die lange, weiche Feder
+  js/wellenmodelle.js     Wellenkette mit weißen Kugeln, Kasten mit zwei Drahtwellen
+  js/seilwellen.js        Seilwellengenerator aus Schrank 2 in A316 mit Funktionsgenerator S 12 aus A315
+  js/wellenwanne.js       Wellenwanne mit gerechnetem Wasser (Beugung, Interferenz, Brechung)
+  js/kundt.js             Kundtsches Rohr mit Korkmehl
+  js/quincke.js           Interferenzrohr nach Quincke
+  js/monochord.js         Monochord mit Steg und Kraftmesser
+  js/zahnradsirene.js     Zahnradsirene am Motor
+  js/winkelschleifer.js   Funken am Winkelschleifer, vorgeführt von der Figur in A316
+  js/kohlebogen.js        Kohlebogenlampe in A314: zünden, nachstellen, Spektrum
+  js/wilberforce.js       Pendel nach Wilberforce
+  js/schrankwaagen.js     Modelle aus Schrank 3 in A315: Waagen, Setzkästen, Messzeug, Schaumstoffkästen, Laborboy
+  js/schrankstativ.js     Modelle aus Schrank 4 in A315: Rollen, Klötze, Stativstangen, Muffen, Stativfüße, Kraftmesser
+  js/schrankdreh.js       Modelle aus Schrank 1 in A316 (Globen bis Eimer), auch für die Versuche darunter
+  js/weltkarte.js         Umrisse der Erdteile und Sternbilder für Globen und Planetarium
+  js/rotationsphysik.js   Rechnung zu allen Versuchen aus Schrank 1 in A316 (js/drehphysik.js gehört zur Drehscheibe in A315)
+  js/drehmotor.js         Experimentiermotor mit Getriebe und Gabellichtschranke mit Zähler: Modelle und Kennlinie
+  js/drehantrieb.js       Aufbau und Bedienfelder, die sich die Drehversuche teilen: Motor, Netzgerät, Gabellichtschranke
+  js/movistrob.js         Stroboskop MOVISTROB MS 600 mit Handlampe
+  js/kreisversuche.js     Kugelschwebe, Fliehkraftregler, Metallreifen, Kugelpaar, rotierendes Pendel
+  js/fliehversuche.js     Zentralkraftgerät, Kerzen auf dem Drehteller, Zentrifugalküvette
+  js/rotorversuch.js      Rotor mit Radiergummi und Stroboskop
+  js/blitzlicht.js        Warnung, Takt und Licht der Blitze für alle Versuche mit dem Stroboskop
+  js/nutrollenseil.js     Nutrolle nach Hoffmann: stehende und polarisierte Seilwellen
+  js/traegheitsversuch.js Trägheitsmoment von Drehstab und Scheiben mit fallendem Gewicht
+  js/hohlspiegelversuch.js Paar Hohlspiegel im Abstand von 2 m: Wärmestrahlung und Schall
+  js/himmelsversuche.js   Jahreszeiten mit Globus und Experimentierleuchte, Sternhimmel am Himmelsglobus
+  js/planetenlauf.js      Modellplanetarium: Planeten kreisen um die Sonne
+  js/zuordnung.js         welcher Versuch zu welchem Teil im Schrank gehört (Taste V)
+  js/wassereimer.js       Wassereimer im senkrechten Kreis, geschleudert von der Figur in A316
+  js/telefon.js           Telefon am Arbeitsplatz in A315
   js/anorak.js            Kleiderhaken und zwei Jacken am ersten Schrank in A315
   js/wasserhahn.js        Vier Wasserhähne zum Aufdrehen (Spülen und Waschbecken)
   js/alarmkarte.js        Grün-rote Karte für den Feueralarm an den Spülen in A314 und A316, mit kleiner Übung
@@ -131,7 +221,7 @@ Ordner
   js/tafelbild.js         bringt Anschriebe auf die Tafel; feste Bilder für Alltag, Tour und Escape-Room
   js/tafelfolge.js        merkt, welcher Versuch zuletzt aufgebaut wurde, und schreibt sein Tafelbild an
   js/tafelversuche.js     setzt das Tafelbild zu einem Versuch zusammen (vorderes und hinteres Blatt)
-  js/tafelmechanik.js, tafelfelder.js, tafelelektro.js, tafeloptik.js   Inhalt der 189 Tafelbilder
+  js/tafelmechanik.js, tafelfelder.js, tafelelektro.js, tafeloptik.js, tafelbahnen.js, tafelwurf.js, tafelschraenke.js, tafelwellen.js, tafelschwing.js, tafelresonanz.js   Inhalt der 286 Tafelbilder
   js/kreideskizze.js      Zeichenbausteine für die Skizzen, Schaltpläne und Strahlengänge
   js/escape.js            Escape-Room: Ablauf, Truhe, Zahlenschloss, Tipps
   js/tour.js              geführte Tour: Weg, was unterwegs passiert, Tonregler
@@ -139,6 +229,7 @@ Ordner
   js/grundzustand.js      Ausgangszustand vor der Tour: alles abbauen, schließen, zurückstellen
   js/wassermodell.js      Wassermodell des Stromkreises als Bild für den Beamer in A314
   js/ton.js               Geräusche und Funkenknall aus assets/ton/funke.wav, Lautstärke für alles
+  js/schulgong.js         Schulgong nach der Uhr des Rechners, Stundenzeiten in der Hilfe
   js/planeten.js          Planeten in A314 und ihre Infotafeln
   js/material.js          Oberflächen
   js/sonden.js            nimmt beim Start das Licht jedes Raums auf
@@ -186,8 +277,7 @@ die Tiefe sind geschätzt, denn auf den Fotos sieht man sie nicht.
 Namen und Rechtecke stehen in werkzeuge/lehrmittel_liste.py, eine Zeile je Teil
 (links oben rechts unten in Prozent des Fotos, Form, Name). Die Namen wurden aus
 den Fotos abgelesen. Falsche Namen dort ändern und neu rechnen (siehe unten).
-Nicht herausnehmen kann man den Inhalt von Strahlenschutzschrank, Spülenschrank
-und Verteilerkasten. Nach dem Neuladen der Seite liegt alles wieder im Schrank.
+Nicht herausnehmen kann man den Inhalt von Spülenschrank und Verteilerkasten. Nach dem Neuladen der Seite liegt alles wieder im Schrank.
 
 Geräte und Geräteblätter
 ------------------------
@@ -430,6 +520,8 @@ Mit FFmpeg (libx264), OpenCV und NumPy aus der Originalaufnahme neu erzeugen
 Das Werkzeug gleicht die Kamerabewegung an den Schuhen aus und trennt den Lehrer
 von Wand und Boden. Die Umrisse der Schuhe sind für diesen Clip eingezeichnet.
 In assets/video/begruessung.mp4 liegen Farbe und Deckkraft nebeneinander.
+Nach „Schau dich ruhig um“ (AB = 3,5 s) gehen die vier Raumtüren auf, die nächste zuerst (RAUMTUEREN, TAKT).
+Die Tour lässt sie offen. Räume hinter einer offenen Tür zeichnet js/main.js nur, wenn die Tür im Bild ist (imBild).
 js/begruessung.js setzt sie auf einer senkrechten Fläche zusammen. Angenommene
 Körpergröße 1,82 m, Abstand beim Start 2,15 m. Der Originalton ist um etwa
 11 Bilder vorgezogen und um 15 dB angehoben.
@@ -561,10 +653,153 @@ js/stromwaage.js   Vorlage: Neva 6534 mit 2660 Windungen in zwei Lagen auf 1 m u
 js/fensterfluegel.js  Die Lamellen hängen außen und fahren immer. Der Sichtschutz läuft innen: Solange ein Flügel
     offen ist, bleibt er gesperrt, und bei heruntergelassenem Sichtschutz geht kein Flügel auf. Verdunkelt ein
     Versuch den Raum, schließen sich die Flügel vorher von selbst. Fensterbänke bleiben frei (keine Möbel, js/plan.js).
+Ziehen statt klicken  ziehgriff() in js/versuchsaufbau.js macht ein Teil greifbar: entlang gibt eine Richtung vor, ohne
+    entlang gilt die Ebene des Versuchs. beginn, zieh und lass melden Anfang, Weg und Loslassen, wenn sagt, wann der Griff
+    da ist. Ein Klick ohne Ziehen ruft tun auf. js/geraeteplatz.js zeigt darüber die Hand als Mauszeiger.
+Aufräumen          raeumeAlles() in js/grundzustand.js bringt auch A314 in den Ausgangszustand und stellt Pumpe und Röhre in die
+    Schränke. Danach steht an derselben Stelle der Knopf „Versuche bereitstellen“ (stelleVersucheBereit).
+js/atwood.js       Kein Haltemagnet, keine Lichtschranke: Man hält das rechte Gewicht fest, liest die Strecke am
+    Meterstab ab (Null = Schaumstoff) und stoppt von Hand. Träge Masse der Rolle 8 g, Lagerreibung 3 mN: angenommen, darum kommt g einige Prozent zu klein heraus.
+    Test: pruefe_atwood.mjs
+js/energiependel.js  Vorlage: Foto 124136 und die Aufgabenskizze. Der tiefste Punkt liegt genau über der Tischkante, dort beginnt
+    das Maßband. Pendellänge 75 cm, Kugel 25 mm, 1,5 % Tempoverlust beim Schnitt und die Streuung sind angenommen. Die Uhr
+    der Lichtschranke zeigt ganze Millisekunden und zählt weitere Durchgänge dazu, wie das Gerät. Test: pruefe_energiependel.mjs
+js/elektronenbeugung.js  Vorlage: Fotos vom Januar 2025 und die Gebrauchsanleitung 555 17. Ringradien aus de Broglie und Bragg,
+    geschnitten mit dem gewölbten Schirm: bei 4 kV 12,2 und 20,9 mm, im Unterricht gemessen 12 und 21 mm. Die Anheizzeit ist
+    verkürzt, die Helligkeit angenommen. V am leeren Rolltisch bietet den Versuch nur an, wenn die Elektronenstrahlröhre im
+    Schrank steht. Test: pruefe_elektronenbeugung.mjs
+js/funkenzaehler.js  Vorlage: Foto der Lehrkraft vom Dezember 2019 und das Datenblatt 559 82. Reichweite in Luft 4,06 cm, die 3 µm
+    Gold auf dem Präparat zählen wie 1,31 cm Luft: Über 27,5 mm Höhe kommt nichts mehr an. Papier, Alufolie und Frischhaltefolie
+    sind in mm Luft umgerechnet. Angenommen sind Funken je Teilchen, Erholzeit und die Spannungen (ab 5,4 kV, von allein ab 8 kV).
+    Den Halter mit Skala zeigt das Foto nicht. Er steht auf dem Fenstertisch in A313, V am leeren Tisch
+    bleibt beim Millikan-Versuch. Test: pruefe_funkenzaehler.mjs
+js/taschenrechner.js  Verhalten, Farben und die Schrift assets/schrift/LcdDot.ttf stammen aus der eigenen Taschenrechner-App der
+    Lehrkraft. Alle Rechner teilen sich einen Verlauf. Neue Tasten in TASTEN (rechenwerk.js) und PLAN. Test: pruefe_rechner.mjs
+js/haengeschrank.js  Maße aus Foto 120736 geschätzt. Behälter mit Altöl und grauer Karton fehlen auf Wunsch der Lehrkraft.
+js/strahlenschrank.js  Vorlage: Foto 121008. Etikett mit eigenem Text, ohne Seriennummer. Radium in den Weckern ist eine Vermutung.
 js/bodenplatz.js   nachbarn wirkt in beide Richtungen: Nennt Versuch A den Versuch B, baut auch B den Versuch A ab.
 js/statik.js       Vorlage: Fotos des geöffneten Holzkoffers und des Dynamometers in A313, Beispiele aus den
-    eigenen Arbeitsblättern (Wilhelms-Eck, Brücke, Werbetafel). Die runden Kraftmesser zeigen Kilopond
-    für Zug und Druck. Stablängen und Messbereich sind geschätzt. Test: pruefe_statik.mjs
+    eigenen Arbeitsblättern (Wilhelms-Eck, Brücke, Werbetafel). Die runden Kraftmesser zeigen Newton
+    für Zug und Druck (auf Wunsch, die alten Geräte haben eine Kilopond-Skala). Stablängen und Messbereich sind geschätzt. Test: pruefe_statik.mjs
+js/fachkoerper.js  Name, Geräteblatt und Modell eines Lehrmittels bleiben, nur der Fotobogen wird durch einen festen
+    Stellplatz ersetzt. Gebaut wird erst, wenn jemand vor dem Schrank steht, je Bild ein Teil. Kästen mit vielen
+    Versuchen bieten beim Anklicken gleich deren Liste an, darin auch „Nur den Kasten herausnehmen“. NEUBAU in
+    js/schrank.js nennt die Fächer ganz ohne Foto.
+js/schulgong.js    Dreiklang abwärts (e, cis, a: 660, 550, 440 Hz), jeder Ton einmal, wie üblicher Gong-Baustein (js/ton.js, gong). STUNDEN enthält die elf Stunden. Es läutet zu Beginn und am Ende, auch am Wochenende, nach der
+    Uhr des Rechners. Abschalten und Probehören gehen in der Hilfe. Der Ton ist gerechnet. Test: pruefe_schulgong.mjs
+js/cavendish.js    Vorlage: Foto 121730. Die Waage bleibt an der Schrankwand. Kugelmassen, Abstände, Schwingungsdauer
+    (zehn Minuten) und Lichtweg stehen in CW und folgen einer üblichen Bauart, am eigenen Gerät ist nichts
+    nachgemessen. Der Schwenkarm wirkt auch auf die entfernten Kugeln, G kommt deshalb 7 bis 8 % zu klein heraus.
+    Die Wartezeit lässt sich raffen. Test: pruefe_cavendish.mjs
+js/kugelwagen.js   Feder, Fahrzeit und Trichterweite sind angenommen. Die Kugel fliegt frei ohne Luftwiderstand;
+    ob sie trifft, folgt aus der Rechnung. Test: pruefe_kugelwagen.mjs
+js/gartenbahn.js   Kreis oder Oval mit gut zwei Metern Gerade, Radius und Tempo des Zuges sind angenommen. In der Kurve
+    fliegt die Kugel tangential weiter. Bei kleinem Tempo reicht die Weite des Trichters noch aus.
+    Test: pruefe_gartenbahn.mjs
+js/radmotor.js, js/riesenrad.js   Motor und Handyhalterung sind frei nachgebaut. Beim Riesenrad fällt
+    das Licht genau von der Seite ein, der Schatten zeigt nur die Höhe. Test: pruefe_kreisbewegung.mjs
+js/dardabahn.js    Vorlage: zwei Fotos der Lehrkraft (Rampe mit Lichtschranke, drei Bahnen mit Bremsklötzen). Masse der
+    Autos, Roll- und Gleitreibung sind angenommen und streuen etwas. Der Bremsweg erscheint erst nach dem
+    Ablesen, auf halbe Zentimeter gerundet. Der Looping braucht deshalb mehr als 2,5 r. Test: pruefe_dardabahn.mjs
+js/weissebahn.js   Maße und Reibung sind angenommen. Test: pruefe_weissebahn.mjs
+js/newtonwiege.js  Fünf Pendel, jeder Stoß zweier Nachbarn wird einzeln gerechnet. Test: pruefe_newtonwiege.mjs
+js/vektormodell.js Ortsvektoren, Verbindungsvektor, Summe und Gerade. Das Kreuzprodukt fehlt, es zeigte meist hinter
+    die Platten. Test: pruefe_vektormodell.mjs
+js/kugelwurf.js    Vorlage: Foto 121608 und Beschreibung der Lehrkraft. Hersteller unbekannt, ein baugleiches Gerät heißt an
+    Hochschulen „Kugelwurfgerät“. Federkraft, Maße und Kugeln (25 mm) sind angenommen.
+js/bolzenwurf.js   Vorlage: Anleitung aus dem Ordner der Lehrkraft. Abschusstempo der Rasten angenommen (2,5 bis 4,4 m/s).
+    Das große Gerät 336 56 (wurfversuch.js) bleibt als eigener Versuch. Test: pruefe_fallwurf.mjs
+js/pohlrad.js      Schwingungsdauer 1,9 s, Dämpfung und Wirkung der Bremse angenommen, Bremse wächst mit dem Quadrat
+    des Stroms. Netzgerät und Messgeräte teilen sich den Code mit stromwaage.js. Test: pruefe_wellen.mjs
+js/luftsaeule.js   Zylinder nach Foto geschätzt (innen 47 mm, 40 cm hoch). Der Hals wird in der Rechnung nicht enger.
+    Laut wird es, wenn Luftsäule plus Mündungskorrektur 1/4, 3/4 … der Wellenlänge misst. Test: pruefe_wellen.mjs
+js/stimmgabeln.js  Zwei gekoppelte Schwingungen, jede mit eigenem Tongeber, die Schwebung entsteht wirklich im
+    Lautsprecher. Dunkler Satz mit 440 Hz angenommen, ebenso Ausklingen, Kopplung und Wirkung der Gewichte.
+js/loopingversuch.js Vorlage: Fotos der Bahnen, Maße geschätzt. Kugeln 25 mm und 19 mm, Haftreibung Stahl auf Stahl 0,18 angenommen.
+    Die Kugel rollt, rutscht, hebt ab und prallt; die kleinste Starthöhe ist rund 24 cm (dunkle Bahn) und 40 cm (steile Bahn).
+js/resonanzmodell.js Vorlage: Anleitung und Fotos. Drehzahl über der Spannung nach der Anleitung, Lage und Breite der
+    Resonanzen geschätzt (14 bis 34 Hz). Reihenfolge der Teile wie beim echten Modell.
+js/federerreger.js Hub der Membran 2,5 mm bei 12 V, Federn (5, 10, 20 N/m), Massen und Dämpfung angenommen. Maßstab,
+    Schaumstoff und Pappscheibe sind ergänzt. Bei mehr Ausschlag als Ruhedehnung springt das Gewicht vom Haken.
+js/pendelstange.js Welches der beiden langen Pendel aus Stahl ist, ist auf dem Foto nicht zu erkennen: angenommen ist das zweite.
+js/messmikrofon.js Lautstärke 94 dB in 10 cm und leichtes Rauschen angenommen, keine Echos im Raum. Tongenerator, Schallkopf
+    und HM 205 kommen aus A315. Test für alle fünf: pruefe_resonanz.mjs
+js/schrankschwing.js Einige Teile sind auf dem Foto nur zu erahnen und tragen deshalb neutrale Namen.
+js/zahlenschloss.js  Im Code steht nur eine Prüfzahl. Vier Ziffern lassen sich trotzdem durchprobieren: Das Schloss
+    ist Teil des Spiels und schützt nichts. Offen bleibt es bis zum Neuladen der Seite.
+js/gummipfeil.js   Tempo des Pfeils angenommen (8,2 m/s), er trifft auf 2 m etwa 29 cm zu tief.
+js/springfrosch.js Drei Frösche mit angenommenem Absprungtempo (3,1 bis 4,3 m/s).
+js/galilei.js      Ballmassen (3 kg, 0,5 kg, 0,06 kg) und Stoßzahlen angenommen. Jeder Stoß wird einzeln gerechnet.
+js/fallroehren.js  Die Röhren hängen an der Tür von Schrank 2 in A314. Der drehbare Rahmen ist dazuerfunden, in echt dreht
+    man die Röhre von Hand. Luftwiderstand sinkt mit dem Druck. Test für diese fünf: pruefe_fallwurf.mjs
+js/messbruecke.js  Vorlage: Foto 122021. Draht 4 Ω, Flachbatterie, Instrument ±100 µA, Vergleichswiderstände und die vier
+    unbekannten Widerstände sind angenommen. Die Knotengleichungen werden bei jeder Stellung gelöst, der Zeiger
+    schwingt gedämpft ein. Eintragen geht erst beim Abgleich, R_x rechnet man selbst aus. Test: pruefe_messbruecke.mjs
+js/winkelschleifer.js Vorlage: Video der Lehrkraft zur Kreisbewegung (nur zum Ansehen, nicht enthalten). Die Figur steht auf
+    eigenen Beinen (stehbeine in prandtlperson.js) und trägt eine Schutzbrille. Späne fliegen mit dem Tempo des
+    Scheibenrands los, die Luft bremst sie mit v². Zeitlupe 400-fach. Spangröße und Glühdauer sind angenommen.
+    Test: pruefe_winkelschleifer.mjs
+js/schrankwellen.js Vorlagen: Fotos der Lehrkraft und die Geräteblätter der Hersteller (nur zum Nachmessen, nicht enthalten).
+    Das Monochord liegt im obersten Fach. Mit Saiten von 120 cm ist es 131 cm lang, das Fach nur 116 cm breit: Im Fach steht
+    darum ein auf 114 cm gekürztes Modell (monochordfach), in der Hand und im Versuch das echte.
+js/magnetrollen.js Abstoßung wie zwischen Dipolen (1/d⁴), Stärke, Rollreibung und Dämpfung sind angenommen.
+js/kundt.js        Resonanz bei (2k+1)·λ/4 minus Mündungskorrektur, c = 343,4 m/s. Die Rippen im Mehl sind gezeichnet, nicht gerechnet.
+js/wellenmaschine.js Laufzeiten nach dem Geräteblatt: außen 4,0 s, innen 1,8 s. 29 gekoppelte Drehpendel, Motor und Bügel dazuerfunden.
+js/federwellen.js  Masse und Spannkraft der Feder angenommen, Längs- und Querwelle laufen gleich schnell.
+js/seilwellen.js   Vorlage: Anleitung 3B U8431776 und zwei Fotos der Lehrkraft (Motor, S 12). Der Motor dreht sich nicht, er wippt an
+    der Wechselspannung. Stehende Welle als geschlossene Formel mit Dämpfung. Angenommen: Schnur 5 g je Meter, Dämpfung, Hub des
+    Hebels (1,8 mm bei 12 V, wird über 40 Hz kleiner), Frequenzbereiche des S 12 (× 0,1 bis × 100).
+js/wellenmodelle.js Wellenkette: 27 gekoppelte Drehpendel, Masse und Trägheit der Kugeln angenommen, Abstand 2,32 cm aus dem Foto. Das
+    Glas Wasser am unteren Ende schluckt die Welle. Drahtwellen: welcher Draht für E und welcher für B steht, ist angenommen.
+js/wellenwanne.js  Wellengleichung auf einem Gitter mit 1,2 mm Weite. Wellenlänge aus Schwere und Oberflächenspannung bei 6 mm Tiefe,
+    über der Glasplatte 1,2 mm. Vergrößerung 1,5 auf der Mattscheibe. Dämpfung des Wassers vernachlässigt.
+js/monochord.js    Stahlsaite 0,35 mm, 0,755 g je Meter, 71 N für 128 Hz. js/quincke.js: 7 % Verlust auf dem längeren Weg angenommen.
+    Test für alle acht: pruefe_wellen.mjs
+js/kohlebogen.js   Kennlinie des Bogens nach Ayrton, 230 V mit 33 oder 66 Ω davor. Anordnung der Kohlen, Abbrand und Temperaturen
+    sind angenommen, die Banden im Spektrum (Cyan und C₂) liegen an den bekannten Stellen.
+js/wilberforce.js  Zwei gekoppelte Schwingungen, gerechnet mit D = 3 cm, 1 mm Stahldraht, 145 Windungen, 300 g. Alles angenommen.
+js/schrankdreh.js  Vorlage: Foto der Lehrkraft von Schrank 1. Weggelassen, weil nicht erkannt: orangefarbener Becher, braunes und
+    dunkelblaues Zylinderpaar, ein Teil hinter dem Eimer, ein weißes Kästchen. Der Koffer bleibt zu, sein Inhalt ist unbekannt.
+    Alle Maße sind aus dem Foto geschätzt. „Stange mit zwei Kugeln“ gedeutet als Fliehkraftrahmen: zwei verschieden schwere
+    Kugeln an einem Faden. Die Holzplatte mit Gummistopfen liegt hier, die Motoren dazu in A315.
+js/schrankwaagen.js Vorlage: Foto 120703 und Angaben der Lehrkraft. Schülerwaagen nach dem Aussehen gedeutet als OHAUS CS und KERN EMB,
+    die genaue Typenbezeichnung ist nicht zu lesen. Beide Schaumstoffkästen enthalten eine Gabellichtschranke; auf dem Foto ist
+    der rechte leer. Wozu das Plexiglasgefäß mit schwarzem Boden dient, ist nicht geklärt, einen Versuch dazu gibt es nicht.
+js/schrankstativ.js Vorlage: Foto 120720 und Angaben der Lehrkraft. Angenommen: Im hellblauen Kasten „Fe“ liegen die gelben Rollen, im
+    zweiten die Holzklötze. Seilversuche nehmen nur einen Satz Rollen und Tischklemmen (Platz 8 und 10), der Rest bleibt im Schrank.
+js/drehmotor.js    Vorlage: Anleitungen 3B 1021806 und PHYWE 11207.08. Etwa 36 Umdrehungen je Minute und Volt nach dem Hersteller, unter
+    0,3 V bleibt er stehen (angenommen). Es gibt keine Drehzahlanzeige: Man zählt mit der Gabellichtschranke.
+    Die Schranken mit Zähler liegen in Schrank 3 von A315.
+js/movistrob.js    Vorlage: Anleitung und Schrankfoto (A316, Schrank 4).
+js/planetenlauf.js Umlaufdauern und Abstände sind echt, die Bahnen Kreise. Größe der Kugeln und Abstände im Modell nicht maßstäblich,
+    Aussehen der Grundplatte aus dem Foto geschätzt.
+js/zuordnung.js    Früher startete V den Versuch aus dem Geräteblatt. Teilten sich mehrere Teile ein Blatt, kam der falsche Aufbau.
+    Neue Teile mit eigenem Versuch hier eintragen.
+js/rotationsphysik.js Angenommen: Haftreibung des Radiergummis 0,72 bis 0,78 (streut bei jedem Einlegen), Kerzen erlöschen bei
+    1 m/s, Kugeln 25 g und 58 g, Seil 12,5 g je Meter, Scheiben 1,02 kg, 0,72 kg und 0,21 kg.
+js/hohlspiegelversuch.js Vorlage: Geräteblatt der Lehrkraft. Spiegel 39 cm Durchmesser, Brennweite 16 cm, Abstand 2 m über zwei Tische.
+    Kugel, Lötkolben, heißes Wasser oder Eis als Quelle; Temperaturen und Entzündung sind vereinfacht gerechnet.
+js/blitzlicht.js   Seit dem 27.12.2026 blitzt es wirklich, aber gedämpft: Große Flächen werden je Blitz um weniger als ein Zehntel
+    der größten Helligkeit heller (Grenze der WCAG 2.3.1), hell leuchtet nur die kleine Lampe. „Ruhiges Bild“ schaltet das
+    Flackern ab und ist bei „weniger Bewegung“ schon gewählt. Vor dem Einschalten muss die Warnung zur Epilepsie bestätigt
+    werden. Grenze, Schalter und Warnung so lassen. Was der Blitz trifft, rechnet jeder Versuch aus der Blitzzeit.
+js/wassereimer.js  Arm 62,7 cm nach der Figur, Eimer aus dem Foto, zusammen 96 cm bei 2 Litern. Der Eimer kreist genau gleichförmig,
+    gerechnet wird mit F_Z = F_G am höchsten Punkt.
+    Das Wasser schwappt wie ein Pendel von 5,8 cm Länge; 30 % der Querkraft kommen bei ihm an, weil sich der Eimer am Henkel
+    mit einstellt (geschätzt). So schwappt es knapp über der berechneten Mindestfrequenz und fällt darunter heraus.
+js/himmelsversuche.js Kreisbahn, wahre Ortszeit, ohne Lichtbrechung der Luft. Helle Sterne nach Rektaszension und Deklination, die
+    schwachen im Hintergrund sind gewürfelt.
+    Test für alle aus Schrank 1: pruefe_dreh.mjs
+js/bohrmaschine.js Vorlage: Foto des Aufbaus. Motorkennwerte, Bremsmoment je Umdrehung (0,28 Nm) und der optische
+    Drehzahlmesser sind angenommen. Test: pruefe_bohrmaschine.mjs
+js/urohr.js        Vorlage: Foto des U-Rohrs auf der Acrylplatte, Maße aus der Zentimeterskala, Innenradius 6 mm angenommen.
+    Dämpfung und mitgezogene Flüssigkeit aus der Reibungsschicht an der Wand, T wird dadurch etwa 4 % länger als
+    2π√(l/2g). Test: pruefe_urohr.mjs
+js/oelfleck.js     Tropfen 0,0196 ml (51 je ml), Schichtdicke 1,25 nm angenommen (Literatur 1 bis 2 nm). „viel“ Sporen
+    halten den Fleck kleiner. Stückgrößen im Modell geschätzt. Test: pruefe_oelfleck.mjs
+js/schrankfuenf.js, schranksechs.js, schranksieben.js   Vorlage: Fotos 1217… bis 1218… und die Einzelfotos der Lehrkraft.
+    PHYCON: Interface nach dem baugleichen Go!Link (74 × 35 × 23 mm), Sensoren angenommen. MEC 2: Inhalt nach der
+    Zeichnung auf dem Etikett. Die Fotoansicht von Schrank 5 zeigt das aufgeräumte Foto von 2020 (ansicht in schraenke.json).
 js/seilkraefte.js  Schnur vom Tisch hinten links zum Tisch vorn rechts (jeweils am Gang, vom Pult aus gesehen).
     Das Papier verdeckt die Kraftmesser, bis man es lüftet. Der Winkelmesser mit Faden muss an die Schnur
     gedreht werden, sonst stimmt die Ablesung nicht. Rollen ohne Reibung. Test: pruefe_seilkraefte.mjs
@@ -592,8 +827,7 @@ js/erstehilfe.js   Der Verbandkasten hängt an der Wand (this.oben) und steht na
     bleiben an ihrer Spüle: herausnehmen, Hebel drücken, zehn Minuten spülen, auf Wunsch gerafft.
 js/gewichte.js     Vorlage: Foto 120703, zweites Fach. Die Größe folgt aus Masse und Dichte (Gusseisen,
     Messing). Die Massen sind angenommen, die Prägung ist auf dem Foto nicht zu lesen. REGAL legt fest,
-    was wo steht. AUSGERAEUMT in js/schrank.js und LEER in js/lehrmittel.js nehmen die alten Gewichte
-    aus dem Foto. Ein Klick in den offenen Schrank prüft zuerst die Körper in s.stehend.
+    was wo steht. Ein Klick in den offenen Schrank prüft zuerst die Körper in s.stehend.
 js/balkenwaage.js  Stellmutter, Schneide und Zeiger mit Skala sind ergänzt, auf dem Foto sind sie nicht zu
     erkennen. 1 g Unterschied bewegt den Zeiger um etwa einen Teilstrich (angenommen). Wer ein
     Gewicht aus A315 in der Hand hält, kann es auf eine Schale stellen: nimmt() wird aus
@@ -699,7 +933,12 @@ Ausblick
      Maxwellsches Rad, Wasserrad, Wasserrakete, die h-Anordnung, Dampfmaschine, Springkugel,
      Bandschleifer, schiefe Ebene, Handyversuche, Balkenwaage, Statikbaukasten, Gärballon,
      Elektronikkoffer, Optikkästen, Luftkissentisch, Induktion mit CASSY, die langen Feldspulen, der Leiterrahmen im Magnetfeld und
-     die Großversuche am Pult sind bedienbar.
+     die Großversuche am Pult sind bedienbar, dazu die Drehwaage nach Cavendish, der Abschusswagen, die Gartenbahn,
+     Darda-Bahn, Riesenrad, Reifen im Motor, weiße Fahrbahn, Newtonsche Wiege und das Vektormodell. Aus Schrank 1
+     kommen zwei Wurfgeräte, Gummipfeile, Springfrösche und Bälle hinzu, dazu Fallröhren, Messbrücke und Winkelschleifer.
+     Aus Schrank 1 in A316 stammen vierzehn Geräte zu Kreisbewegung, Trägheit, Hohlspiegeln, Erde und Himmel.
+     Aus Schrank 2 in A316 sind Drehpendel, Standzylinder, Stimmgabeln, Resonanzmodell, Schwingungserreger, vier Pendel und
+     das Messmikrofon bedienbar, dazu die beiden Loopingbahnen von den Schränken. Das Doppelpendel wartet noch auf einen Versuch.
      Die Deckenterminals liefern Strom.
   2. Weitere Rätsel im Escape-Room, etwa ein Weg durch mehrere Räume.
 

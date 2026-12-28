@@ -24,15 +24,13 @@ const klemm = (x, a, b) => Math.min(b, Math.max(a, x));
 const FLACH = /Anleitung|Aushang|Glasplatte|heft|platte|Prospekt|Tuch|Winkelskala|Papier|Etiketten|Drahtnetz|scheibe|Folie/i, KUGEL = /[Bb]all$|[Gg]lobus$|Metallkugel/, GLAS = /[Gg]las(?!platte)|[Kk]olben|zylinder|Plexiglas/;
 
 // ---------------------------------------------------------------- Bögen: alle ausgeschnittenen Teile eines Fotos
-// Fächer, deren Inhalt aus eigenen Körpern besteht (gewichte.js): Vieleck im Foto, das ganz aus dem leeren Regal kommt
-const LEER = { 120703: [[.025, .284], [.5, .289], [.975, .284], [.921, .4245], [.5, .4245], [.077, .4275]] };
 const boegen = new Map(), weg = t => t.draussen || t.fort; // Fotonummer -> Bogen; fort: steckt gerade in einem aufgebauten Versuch
 class Bogen {
   constructor(s, nr, d) {
     Object.assign(this, { s, bild: s.daten.fotos[nr].bild, breit: d.m[0], hoch: d.m[1], P: projektor(s.daten.fotos[nr]), stauch: s.daten.fotos[nr].s || 1 });
     // Name „–“: gehört nicht (mehr) in den Schrank und fehlt dort für immer, etwa ein Papierknäuel
     // n = Name, wie er angezeigt wird; form = was auf dem Foto zu sehen ist, danach richtet sich der Körper
-    this.teile = d.teile.map((t, i) => { const [name, u, m] = geraete.teile[this.bild]?.[i] || []; return { ...t, form: t.n, n: name || t.n, u: (u || []).filter(k => unterlagen[k]), modell: m, stufe: 0, bogen: this, platz: i, draussen: false, fort: name === '–' }; }); teile.push(...this.teile); boegen.set(this.bild, this); const L = LEER[this.bild]; if (L) { const x = L.map(p => p[0]), y = L.map(p => p[1]), u = Math.min(...x), v = Math.min(...y); this.feld = { vieleck: L, r: [u, v, Math.max(...x) - u, Math.max(...y) - v] }; }
+    this.teile = d.teile.map((t, i) => { const [name, u, m] = geraete.teile[this.bild]?.[i] || []; return { ...t, form: t.n, n: name || t.n, u: (u || []).filter(k => unterlagen[k]), modell: m, stufe: 0, bogen: this, platz: i, draussen: false, fort: name === '–' }; }); teile.push(...this.teile); boegen.set(this.bild, this);
   }
   // Masken in halber Auflösung genügen, um zu erkennen, worauf man zeigt
   laden() {
@@ -65,7 +63,7 @@ function weich(m, w, h, r) { // Umriss verbreitern und auslaufen lassen (zweimal
 let schlange = Promise.resolve(); // nacheinander, damit sich zwei Änderungen nicht überholen
 export const erneuere = (bg, welche) => bg.stand ? (bg.zeige(), Promise.resolve()) : schlange = schlange.then(() => setzeZusammen(bg, welche)).catch(f => console.warn(f));
 async function setzeZusammen(bg, welche) {
-  const e = fotomaterial(bg.bild); if (!e.orig) return; const W = e.orig.width, H = e.orig.height, fehlt = [...bg.teile.filter(weg), ...bg.feld ? [bg.feld] : []];
+  const e = fotomaterial(bg.bild); if (!e.orig) return; const W = e.orig.width, H = e.orig.height, fehlt = bg.teile.filter(weg);
   await bg.laden(); if (!bg.maske) return; bg.leer ||= await (await fetch(`assets/teile/${bg.bild}_leer.webp`, FRISCH)).blob(); const [leer, alle] = await Promise.all([createImageBitmap(bg.leer), createImageBitmap(bg.datei)]);
   if (!e.orig) return; if (!e.blatt) { e.blatt = zettel(W, H); e.blatt.drawImage(e.orig, 0, 0); }
   const R = Math.max(3, Math.round(W * .006));
@@ -73,7 +71,7 @@ async function setzeZusammen(bg, welche) {
     const x0 = Math.max(0, Math.floor(t.r[0] * W) - 3 * R), y0 = Math.max(0, Math.floor(t.r[1] * H) - 3 * R), w = Math.min(W, Math.ceil((t.r[0] + t.r[2]) * W) + 3 * R) - x0, h = Math.min(H, Math.ceil((t.r[1] + t.r[3]) * H) + 3 * R) - y0, feld = [x0 / W, y0 / H, w / W, h / H];
     e.blatt.drawImage(e.orig, x0, y0, w, h, x0, y0, w, h); const loch = new Float32Array(w * h); let offen = false;
     // Umriss eines Teils auf die Bildpunkte dieses Ausschnitts bringen
-    const umriss = q => { const c = zettel(w, h), m = new Float32Array(w * h); if (q.vieleck) { c.fillStyle = '#fff'; q.vieleck.forEach(([u, v], i) => c[i ? 'lineTo' : 'moveTo'](u * W - x0, v * H - y0)); c.fill(); } else c.drawImage(alle, q.a[0], bg.hoch + q.a[1], q.a[2], q.a[3], q.r[0] * W - x0, q.r[1] * H - y0, q.r[2] * W, q.r[3] * H); const d = c.getImageData(0, 0, w, h).data; for (let i = 0; i < m.length; i++) m[i] = d[i * 4] / 255; return m; };
+    const umriss = q => { const c = zettel(w, h), m = new Float32Array(w * h); c.drawImage(alle, q.a[0], bg.hoch + q.a[1], q.a[2], q.a[3], q.r[0] * W - x0, q.r[1] * H - y0, q.r[2] * W, q.r[3] * H); const d = c.getImageData(0, 0, w, h).data; for (let i = 0; i < m.length; i++) m[i] = d[i * 4] / 255; return m; };
     for (const q of fehlt) if (ueberlappt([q.r[0] - .02, q.r[1] - .02, q.r[2] + .04, q.r[3] + .04], feld)) { const m = weich(umriss(q), w, h, R); for (let i = 0; i < m.length; i++) if (m[i] > loch[i]) loch[i] = m[i]; offen = true; }
     if (!offen) continue;
     const bild = e.blatt.getImageData(x0, y0, w, h), d = bild.data, c = zettel(w, h); c.imageSmoothingQuality = 'high'; c.drawImage(leer, feld[0] * leer.width, feld[1] * leer.height, feld[2] * leer.width, feld[3] * leer.height, 0, 0, w, h); const l = c.getImageData(0, 0, w, h).data;
@@ -84,7 +82,7 @@ async function setzeZusammen(bg, welche) {
   }
   leer.close(); alle.close(); let k = e.m.map; if (!e.eigen) { k?.dispose(); k = e.eigen = new THREE.CanvasTexture(e.blatt.canvas); k.flipY = false; k.colorSpace = THREE.SRGBColorSpace; k.anisotropy = 8; e.m.map = k; } k.needsUpdate = true; app.unruhe(300);
 }
-beiFoto.geladen = nr => { const b = boegen.get(nr); if (b?.teile.some(weg)) erneuere(b, b.feld ? [b.feld, ...b.teile.filter(weg)] : b.teile.filter(weg)); };
+beiFoto.geladen = nr => { const b = boegen.get(nr); if (b?.teile.some(weg)) erneuere(b, b.teile.filter(weg)); };
 
 // ---------------------------------------------------------------- Hervorheben, worauf man zeigt
 let hell = null;
@@ -227,6 +225,8 @@ export function legeZurueck(t = hand) {
 // Teile, die in einem aufgebauten Versuch stecken, fehlen so lange im Schrank
 export function verwende(l, an, sofort = false) { for (const t of l) if (!!t.fort !== an) { if (an && t.draussen) { legeZurueck(t); if (sofort) lande(); } t.fort = an; if (!t.draussen) erneuere(t.bogen, [t]); } }
 export const draussen = () => teile.filter(t => t.draussen);
+// Stand das schon beim Betreten da (freiaufbau.js, grundzustand.js) und hat es noch niemand benutzt? anfang: der Ort von damals
+export const vonAnfang = t => !!(t.geraet?.t === t && t.geraet.vonAnfang || t.anfang && t.anfang === t.ort);
 export function alleZurueck() { beende(); flug = null; hand = null; ring.visible = false; const l = draussen(); for (const t of l) if (t.versuch) { t.versuch.timerteil = null; t.versuch.wegDamit(); } const jeBogen = new Map(); for (const t of l) { ohne(t); t.draussen = false; t.raum = null; t.ort = 'heim'; t.koerper.removeFromParent(); t.koerper = null; jeBogen.set(t.bogen, [...(jeBogen.get(t.bogen) || []), t]); } for (const [b, l2] of jeBogen) erneuere(b, l2); app.beiHand?.(); app.unruhe(800); }
 export function drehe(w = Math.PI / 4) { if (hand) { dreh += w; if (sicht) sicht.b += w; app.unruhe(); } }
 
@@ -326,7 +326,7 @@ export function deute(strahl, treffer) {
 export const zurueck = { text: () => 'zurücklegen · ' + hand?.n, tun: () => legeZurueck() };
 // Anzeige zum Ziel in der Bildmitte
 export function zeigeZiel(z) {
-  hebeHervor(!hand && z?.imSchrank ? z.teil : null); const o = hand && z?.ablage && !sicht ? z : null;
+  hebeHervor(!hand && z?.imSchrank ? z.teil : null); app.rahmen?.(z); const o = hand && z?.ablage && !sicht ? z : null;
   if (o) { ring.position.set(o.x, o.y + .004, o.z); ring.rotation.set(-Math.PI / 2, o.g, 0); const b = Math.max(.07, hand.mass.x + .03), h = Math.max(.07, hand.mass.z + .03); ring.scale.set(b, h, 1); ring.material.uniforms.mass.value.set(b, h); ring.material.uniforms.ton.value.set(o.frei ? '#ffffff' : '#d0301c'); } if (ring.visible !== !!o) { ring.visible = !!o; app.unruhe(); }
 }
 

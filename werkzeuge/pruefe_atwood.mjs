@@ -1,0 +1,9 @@
+// Prüft die Rechnung der Atwoodschen Fallmaschine: node werkzeuge/pruefe_atwood.mjs
+import { readFileSync } from 'node:fs';
+const q = readFileSync(new URL('../js/atwood.js', import.meta.url), 'utf8'), t = q.slice(q.indexOf('// ---------------------------------------------------------------- Rechnung'), q.indexOf('// ---------------------------------------------------------------- Ende der Rechnung')), C = await import('data:text/javascript,' + encodeURIComponent(t));
+let fehler = 0; const ok = (n, b, w = '') => { console.log(b ? 'ok    ' : 'FEHLER', n, w); if (!b) fehler++; }, { AT, beschleunigung, faden, rollenkraft, laufe } = C, g = 9.81;
+{ const a = beschleunigung(.1, .11), ideal = g * .01 / .21; ok('100 g gegen 110 g: a liegt knapp unter dem Idealwert', a < ideal && a > .9 * ideal, `${a.toFixed(3)} statt ${ideal.toFixed(3)} m/s²`); }
+{ const z = { x: 0, v: 0 }; let t = 0; while (z.x < .5) { laufe(z, .001, .1, .11); t += .001; } const s = .5 * beschleunigung(.1, .11, 1) * t * t; ok('Weg wächst mit t²', Math.abs(s / z.x - 1) < .01, `t = ${t.toFixed(3)} s`); }
+ok('Gleich viel auf beiden Seiten: bleibt stehen', beschleunigung(.1, .1) === 0); { const z = { x: 0, v: .3 }; laufe(z, 1.5, .1, .1); ok('angestoßen läuft es fast gleichförmig weiter', z.v > .27 && z.v < .3, z.v.toFixed(3) + ' m/s'); }
+{ const a = beschleunigung(.06, .16, 1), [l, r] = faden(.06, .16, a), dreh = AT.rolle * a + AT.reib; ok('Fadenkräfte: rechts etwas mehr, der Rest dreht die Rolle', Math.abs(r - l - dreh) < 1e-9, `${l.toFixed(3)} N, ${r.toFixed(3)} N`); const F = rollenkraft(.06, .16, a), L = rollenkraft(.06, .16, 0, 'L'), R = rollenkraft(.06, .16, 0, 'R'); ok('Kraft an der Rolle: rechts gehalten < läuft < links gehalten', R < F && F < L, [R, F, L].map(x => x.toFixed(2)).join(' < ') + ' N'); }
+console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);

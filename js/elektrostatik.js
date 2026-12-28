@@ -159,6 +159,7 @@ export function datenblatt(t, eintrag = daten[t.modell]) {
 }
 // Lage auf der Ebene der Schrankfront aus der Mitte des Ausschnitts
 export function fach(t) {
+  if (t.bogen.stand) return t.bogen.s.drin.getWorldPosition(new THREE.Vector3()); // steht als Körper im Fach (fachkoerper.js)
   const {P,s} = t.bogen, [x,y,b,h] = t.r, d = P.strahl(x+b/2,y+h/2);
   return s.drin.localToWorld(new THREE.Vector3(...P.C.map((c,i)=>c - P.C[2]*d[i]/d[2])));
 }
@@ -192,7 +193,7 @@ MODELLE.elektrokiste={
   }
 };
 // Ein einzelnes Teil in eine Kiste legen. Es wird wie jedes andere Lehrmittel genommen und zurückgelegt.
-const KISTEN = ['elektrokiste','mechanikkasten'];
+const KISTEN = ['elektrokiste','mechanikkasten','holzkiste','phycon','mec2','oelkiste','tikarton'];
 export function einlage(app, kiste, n, modell, extra) {
   const drin = new THREE.Group();
   app.welt.add(drin);
@@ -201,6 +202,7 @@ export function einlage(app, kiste, n, modell, extra) {
     drin.position.copy(kiste.draussen && kiste.koerper ? kiste.koerper.position : fach(kiste));
   },zeige:()=>{
     if(KISTEN.includes(kiste.modell) && kiste.koerper && (kiste.ort?.rt||kiste.ort?.x!==undefined||lehr.hand===kiste)) lehr.stelleUm(kiste,0);
+    else kiste.bogen.neu?.();
     app.unruhe();
   }};
   lehr.teile.push(t); (kiste.inhalt ||= []).push(t);

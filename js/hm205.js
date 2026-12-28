@@ -1,0 +1,61 @@
+// Oszilloskop HM 205-3 (Schrank A315-2, auch im Bogen 122256): Frontplatte nach der Zeichnung in der Anleitung und den eigenen Fotos,
+// aufgestellt auf dem nach vorn geklappten Griff. Der Bildschirm ist 10 Kästchen breit und 8 hoch, ein Kästchen misst 1 cm.
+// Benutzt vom Versuch mit dem Messmikrofon (messmikrofon.js); maleSchirm zeichnet, was das Gerät bei den eingestellten Bereichen zeigt.
+import * as THREE from 'three';
+import { neueMaterialien, leinwand } from './material.js';
+import { MODELLE } from './modelle.js';
+import { schrift, strich, reihe, seiten, quer, tief } from './nachbau.js';
+import { lage } from './mechanikteile.js';
+import { rundkasten } from './moebel.js';
+
+const { PI, sin, cos, abs, max, min, floor } = Math;
+export const HM = { b: .285, h: .145, t: .36, neig: .13, volt: [20, 10, 5, 2, 1, .5, .2, .1, .05, .02, .01, .005], zeit: [.2, .1, .05, .02, .01, .005, .002, .001, 5e-4, 2e-4, 1e-4, 5e-5, 2e-5, 1e-5, 5e-6, 2e-6, 1e-6, 5e-7] }; // V und s je Kästchen, im Uhrzeigersinn
+const P = (x, y) => [(x - 528) / 968 * HM.b, (345.5 - y) / 493 * HM.h]; // Punkt der Zeichnung → Ort auf der Front, Mitte 0/0
+const TIME = [844, 211], VOLT = [[668, 433], [853, 433]], KNOEPFE = [[574, 215], [659, 215], [951, 214], [574, 376], [949, 376], [115, 533], [200, 533]], TASTEN = [[660, 157], [950, 155], [574, 273], [574, 308], [616, 275], [616, 308], [658, 273], [658, 308], [700, 273], [700, 308], [784, 308], [819, 308], [887, 308], [249, 533], [434, 533], [558, 459], [590, 459], [931, 459], [964, 459], [719, 533], [762, 533], [804, 533], [898, 533]];
+export const BNC = { I: [574, 529], II: [949, 529], T: [951, 293] };
+const WT = i => (i - 8.5) * 17.5 * PI / 180, WV = i => (i - 5.5) * 25 * PI / 180;
+const GITTER = { x: 295, y: 305.5, b: .1, h: .08 };                     // Mitte des Schirms in der Zeichnung, Größe in m
+export const text = { volt: v => v >= .1 ? v + ' V' : Math.round(v * 1000) + ' mV', zeit: t => t >= 1 ? t + ' s' : t >= .9e-4 ? +(t * 1000).toFixed(1) + ' ms' : +(t * 1e6).toFixed(1) + ' µs' };
+neueMaterialien({
+  hmkasten: { color: '#2b2d30', roughness: .6 }, hmrahmen: { color: '#cfcdc2', roughness: .5 }, hmknopf: { color: '#77756f', roughness: .5 }, hmtaste: { color: '#a9a592', roughness: .5 }, hmgriff: { color: '#a8a6a2', roughness: .42, metalness: .35 },
+  hmfront: { map: () => leinwand(1936, 986, (g, B, H) => {
+    g.fillStyle = '#d9d7cc'; g.fillRect(0, 0, B, H); const X = x => (x - 44) * 2, Y = y => (y - 99) * 2, T = (t, x, y, h = 9, wo = 'center', f = '#26282a') => schrift(g, t, X(x), Y(y), h * 2, f, 600, wo), R = (x, y, x2, y2, f, r = 10, dick = 0) => { g.beginPath(); g.roundRect(X(x), Y(y), (x2 - x) * 2, (y2 - y) * 2, r); if (dick) { g.strokeStyle = f; g.lineWidth = dick; g.stroke(); } else { g.fillStyle = f; g.fill(); } };
+    R(533, 118, 994, 330, '#4a4d50', 14, 4); R(533, 341, 994, 572, '#4a4d50', 14, 4); R(66, 497, 527, 572, '#4a4d50', 12, 4); R(778, 145, 910, 277, '#5d5f60', 14); for (const [x, y] of VOLT) R(x - 52, y - 52, x + 52, y + 51, '#5d5f60', 12); R(545, 121, 622, 172, '#8d8c86', 6); R(552, 254, 724, 330, '#4a4d50', 6, 3); R(695, 512, 826, 571, '#4a4d50', 6, 3); R(544, 425, 604, 478, '#4a4d50', 8, 3); R(917, 425, 977, 478, '#4a4d50', 8, 3);
+    for (const [x, u] of [[707, ['OFF', 'H+', 'V+', 'V−', 'H−']], [750, ['AC', 'DC', 'HF', 'LF', '~']]]) { R(x - 7, 142, x + 7, 205, '#3a3c3e', 4); u.forEach((t, i) => T(t, x - 11, 155 + i * 10.4, 7, 'right')); }
+    const kreis = ([x, y], w, r, liste) => liste.forEach((t, i) => { const a = w(i) - PI / 2; T(t, x + r * cos(a), y + r * sin(a), 7.6, 'center', '#f3f2ea'); }); kreis(TIME, WT, 58, ['.2', '.1', '50', '20', '10', '5', '2', '1', '.5', '.2', '.1', '50', '20', '10', '5', '2', '1', '.5']); for (const v of VOLT) kreis(v, WV, 45, ['20', '10', '5', '2', '1', '.5', '.2', '.1', '50', '20', '10', '5']); for (const [x, y] of VOLT) { T('V', x - 38, y + 44, 8, 'center', '#f3f2ea'); T('mV', x + 38, y + 44, 8, 'center', '#f3f2ea'); } T('s', 800, 268, 8, 'center', '#f3f2ea'); T('ms', 790, 156, 8, 'center', '#f3f2ea'); T('µs', 898, 268, 8, 'center', '#f3f2ea');
+    for (const [t, x, y, h] of [['X-Y', 660, 134], ['TV', 707, 134], ['TIME/DIV.', 842, 134, 10], ['AT/NORM.', 953, 134], ['X-POS.', 577, 191], ['HOLD OFF', 659, 190, 8], ['LEVEL', 951, 188], ['TRIG. INP.', 951, 251], ['STOR.', 574, 254, 8], ['DOT J.', 616, 254, 8], ['SINGLE', 658, 254, 8], ['HOLD', 700, 254, 8], ['TRIG.', 750, 243, 8], ['ALT.', 784, 289], ['+/−', 819, 289], ['EXT.', 887, 289], ['Y-POS. I', 574, 352], ['Y-POS. II', 949, 352], ['CH. I', 668, 359, 10], ['CH. II', 853, 359, 10], ['VOLTS/DIV.', 668, 373], ['VOLTS/DIV.', 853, 373], ['20 MHz', 761, 378], ['Digital Storage', 761, 391, 8], ['Oscilloscope', 761, 402, 8], ['HM 205-3', 761, 416, 11], ['GD  DC', 574, 437, 8], ['DC  GD', 947, 437, 8], ['INPUT', 574, 490], ['INPUT', 949, 490], ['1 MΩ ‖ 25 pF', 574, 500, 7], ['1 MΩ ‖ 25 pF', 949, 500, 7], ['VERT. MODE', 761, 496], ['CH I/II', 719, 513, 8], ['DUAL', 762, 513, 8], ['ADD', 804, 513, 8], ['INV.', 898, 513, 8], ['CH. II', 898, 554, 8], ['TRIG. I/II', 719, 554, 8], ['CHOP.', 784, 558, 8], ['GD', 626, 511, 8], ['INTENS.', 115, 508, 8], ['FOCUS', 200, 508, 8], ['X MAG.', 249, 512, 8], ['×10', 249, 553, 8], ['COMPONENT', 460, 507, 8], ['TESTER', 460, 558, 8], ['POWER', 584, 128, 8]]) T(t, x, y, h);
+    for (const [x, y] of KNOEPFE) { g.strokeStyle = '#26282a'; g.lineWidth = 3; for (const i of reihe(7)) { const a = (-120 + i * 40) * PI / 180 - PI / 2; strich(g, X(x) + 38 * cos(a), Y(y) + 38 * sin(a), X(x) + 44 * cos(a), Y(y) + 44 * sin(a)); } }
+  }), roughness: .5 },
+  hmschirm: { map: () => leinwand(500, 400, (g, b, h) => maleSchirm(g, b, h, { an: false })), roughness: .25 },
+});
+const auf = (s, bau) => lage(s, [0, HM.t * sin(HM.neig) / 2 + HM.h / 2 + .006, 0], [-HM.neig, 0, 0], bau); // steht vorn auf dem Griff
+const dreh = (s, r, h) => s.zyl('hmknopf', r, h, 0, 0, h / 2, { ...tief, n: 26 }).kasten('weiss', .0008, r * .8, .0004, 0, r * .55, h + .0002);
+const grosser = (s, r) => { s.zyl('hmknopf', r, .008, 0, 0, .004, { ...tief, n: 40 }).zyl('hmknopf', r * .76, .018, 0, 0, .013, { ...tief, n: 12 }).zyl('rot', r * .3, .005, 0, 0, .0243, { ...tief, n: 20 }).kasten('weiss', .001, r * .5, .0004, 0, r * .7, .0083).kasten('weiss', .001, r * .34, .0004, 0, r * .55, .0223); };
+export function hm205(s, bereiche = true) { // bereiche: die drei großen Knöpfe und der Bildschirm gehören dazu
+  auf(s, s => {
+    const { b, h, t } = HM, v = t / 2; s.dazu('hmkasten', rundkasten(b - .004, h - .004, t - .012, .006), 0, 0, -.004).dazu('hmrahmen', rundkasten(b, h, .012, .003), 0, 0, v - .006).dazu('hmfront', new THREE.PlaneGeometry(b - .003, h - .003), 0, 0, v + .0003); for (const u of seiten) for (const z of reihe(9)) s.kasten('schwarz', .0006, .07, .004, u * (b / 2 - .0018), .005, -v * .7 + z * .018); for (const u of seiten) s.zyl('schwarz', .011, .006, u * (b / 2 - .03), -h / 2 - .001, -v + .04, { n: 16 });
+    const [sx, sy] = P(GITTER.x, GITTER.y), innen = [.052, .0415], aussen = [.0625, .054], H = .009, ecke = ([x, y], z) => [[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]], A = ecke(aussen, H), I = ecke(innen, .001), U = ecke([aussen[0] + .003, aussen[1] + .003], 0), p = [], quad = (a, b, c, d) => p.push(...a, ...b, ...c, ...a, ...c, ...d); for (const i of reihe(4)) { const j = (i + 1) % 4; quad(A[i], A[j], I[j], I[i]); quad(U[i], U[j], A[j], A[i]); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(reihe(p.length / 3 * 2).map(() => .5), 2)); G.computeVertexNormals(); s.dazu('hmrahmen', G, sx, sy, v); if (bereiche) s.dazu('hmschirm', new THREE.PlaneGeometry(innen[0] * 2, innen[1] * 2), sx, sy, v + .0012);
+    for (const q of KNOEPFE) lage(s, [...P(...q), v], [0, 0, (q[0] * 7 % 5 - 2) * .4], s => dreh(s, .0056, .013)); for (const q of TASTEN) s.kasten('hmtaste', .0068, .0068, .006, ...P(...q), v + .003); s.kasten('rot', .0095, .0068, .007, ...P(576, 157), v + .0035).zyl('metall', .0036, .004, ...P(485, 533), v + .002, { ...tief, n: 16 }).zyl('metall', .0036, .004, ...P(626, 533), v + .002, { ...tief, n: 16 }); for (const q of Object.values(BNC)) { const [x, y] = P(...q); s.zyl('metall', .0068, .003, x, y, v + .0015, { ...tief, n: 26 }).zyl('chrom', .0048, .011, x, y, v + .0055, { ...tief, n: 22 }).zyl('schwarz', .0034, .0004, x, y, v + .0112, { ...tief, n: 18 }).zyl('chrom', .0009, .0116, x, y + .005, v + .007, { rx: 0, n: 8 }); }
+    if (bereiche) { lage(s, [...P(...TIME), v], [0, 0, -WT(7)], s => grosser(s, .0125)); VOLT.forEach((q, i) => lage(s, [...P(...q), v], [0, 0, -WV(5 + i * 3)], s => grosser(s, .0105))); }
+    for (const u of seiten) s.zyl('schwarz', .014, .012, u * (b / 2 + .004), -.005, .04, { ...quer, n: 26 });
+  });
+  const { b, t } = HM, y0 = HM.h / 2 + HM.t * sin(HM.neig) / 2, z = t / 2 + .012; for (const u of seiten) s.rohr('hmgriff', [[u * (b / 2 + .012), y0 + .003, .04], [u * (b / 2 + .012), y0 * .6, .04 + (z - .04) * .45], [u * (b / 2 + .012), .012, z]], .006, 8, 16); s.zyl('hmgriff', .0095, b + .03, 0, .0095, z, { ...quer, n: 24 });
+}
+MODELLE.hm205 = { baue: s => hm205(s), schatten: [.45], blick: .3 };
+// Ort einer Buchse oder eines Knopfes auf der Front, z: Abstand vor der Front; für Kabel und Griffe
+export const hmort = ([px, py], z = 0) => { const [x, y] = P(px, py), Z = HM.t / 2 + z, c = cos(HM.neig), d = sin(HM.neig); return [x, HM.t * d / 2 + HM.h / 2 + .006 + y * c + Z * d, Z * c - y * d]; };
+export const hmmitte = hmort([GITTER.x, GITTER.y]);
+// Bewegliche Teile am aufgebauten Gerät: Bildschirm und die drei Bereichsknöpfe; zurück kommt stelle({ an, zeit, volt, … })
+export function hmteile(W, x, z, w = 0) {
+  const O = new THREE.Group(), N = new THREE.Group(); O.position.set(x, HM.t * sin(HM.neig) / 2 + HM.h / 2 + .006, z); O.rotation.y = w; N.rotation.x = -HM.neig; O.add(N); W.g.add(O); const v = HM.t / 2, tex = leinwand(1000, 798, () => {}), g = tex.image.getContext('2d'), [sx, sy] = P(GITTER.x, GITTER.y); W.eben(new THREE.PlaneGeometry(.104, .083), new THREE.MeshBasicMaterial({ map: tex }), sx, sy, v + .0012, N);
+  const zeit = W.gruppe(s => grosser(s, .0125), ...P(...TIME), v, N), volt = VOLT.map(q => W.gruppe(s => grosser(s, .0105), ...P(...q), v, N)); return o => { zeit.rotation.z = -WT(o.zeit); volt.forEach((n, i) => { n.rotation.z = -WV(o.volt[i]); }); maleSchirm(g, 1000, 798, o); tex.needsUpdate = true; };
+}
+// o: { an, zeit, volt: [i, i], kurven: [{ y: t → V, volt: Bereich, lage: Kästchen nach oben, f }], start: Zeitpunkt am linken Rand }
+export function maleSchirm(g, b, h, o) {
+  const rand = b * .02, K = (b - 2 * rand) / 10, X = q => rand + q * K, Y = q => h / 2 - q * K, d = b / 1000; g.globalAlpha = 1; g.fillStyle = o.an ? '#1f5f8c' : '#3f86b8'; g.fillRect(0, 0, b, h); const v = g.createRadialGradient(b * .4, h * .35, 0, b / 2, h / 2, b * .7); v.addColorStop(0, 'rgba(255,255,255,.1)'); v.addColorStop(1, 'rgba(0,20,40,.22)'); g.fillStyle = v; g.fillRect(0, 0, b, h);
+  g.strokeStyle = 'rgba(10,30,48,.75)'; g.lineWidth = 2 * d; for (const i of reihe(11)) strich(g, X(i), Y(4), X(i), Y(-4)); for (const i of reihe(9)) strich(g, X(0), Y(i - 4), X(10), Y(i - 4)); for (const i of reihe(51)) strich(g, X(i / 5), Y(.08), X(i / 5), Y(-.08)); for (const i of reihe(41)) strich(g, X(4.92), Y(i / 5 - 4), X(5.08), Y(i / 5 - 4)); if (!o.an) return;
+  g.save(); g.beginPath(); g.rect(X(0) - 4 * d, 0, 10 * K + 8 * d, h); g.clip(); g.lineJoin = 'round'; for (const k of o.kurven || []) {
+    const T = HM.zeit[o.zeit], per = (k.f || 0) * T * 10, y = q => k.lage + k.y((o.start || 0) + q * T) / HM.volt[k.volt]; g.beginPath(); if (per > 90) { let a = 0; for (const i of reihe(40)) a = max(a, abs(k.y((o.start || 0) + i / 40 / k.f))); a /= HM.volt[k.volt]; g.fillStyle = 'rgba(150,255,226,.5)'; g.fillRect(X(0), Y(k.lage + a), 10 * K, max(3 * d, 2 * a * K)); continue; }
+    const n = max(200, min(1400, floor(per * 24))); for (let i = 0; i <= n; i++) { const q = i / n * 10, u = max(-9, min(9, y(q))); i ? g.lineTo(X(q), Y(u)) : g.moveTo(X(q), Y(u)); } g.strokeStyle = 'rgba(120,255,220,.28)'; g.lineWidth = 13 * d; g.stroke(); g.strokeStyle = '#c9fff0'; g.lineWidth = 4.2 * d; g.stroke();
+  } g.restore();
+}

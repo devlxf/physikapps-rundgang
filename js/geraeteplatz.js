@@ -13,6 +13,7 @@
 //   tasten            { KeyM: { tun, text } }; leer(an): Leertaste gedrückt oder losgelassen
 //   taste(code, an)   Taste gedrückt oder losgelassen; true: war gemeint, sonst gilt die übliche Belegung ('' beim Verlassen)
 //   greift(strahl)    beginnt das Ziehen an einem Teil: gibt { zieh(strahl), lass() } zurück
+//                     Einzelne Griffe bringen das als aktion.fasse(strahl) selbst mit (ziehgriff in versuchsaufbau.js); ein kurzer Klick tut dort das Übliche
 //   geoeffnet(), geschlossen()   beim Betreten und Verlassen
 // Griffe am Gerät tragen userData.aktion.geraet = G.
 import * as THREE from 'three';
@@ -67,7 +68,7 @@ const seitlich = () => innerWidth >= 760 || innerWidth > innerHeight * 1.2;
 function rand() { const p = $('#geraet').getBoundingClientRect(); return seitlich() ? [p.width, 0] : [0, p.height]; }
 function passe(winkel = false) { if (!offen) return; const [r, u] = rand(), B = G.blick(); if (winkel) Object.assign(sicht, { a: B.a, b: B.b }); const h = Math.tan(app.kamera.fov * Math.PI / 360), b = h * app.kamera.aspect * (innerWidth - r) / innerWidth, v = h * (innerHeight - u) / innerHeight; sicht.d = klemm(Math.max(B.breite / 2 / b, (B.hoch || B.breite * .55) / 2 / v), B.von || .6, B.bis || 2.6); }
 function oeffne(g) {
-  if (offen || !g || app.escape?.laeuft || app.tour?.laeuft || app.steuerung.raum !== g.raum) return; for (const p of ['messplatz', 'wellenplatz', 'drehplatz']) app[p]?.offen && app[p].schliesse(); G = g; offen = true; const s = app.steuerung, B = G.blick(); Object.assign(sicht, { a: B.a, b: B.b }); s.last?.lass(); s.aktiv = false; s.taste = {}; s.knueppel = null; document.exitPointerLock?.();
+  if (offen || !g || app.escape?.laeuft || app.tour?.laeuft || app.steuerung.raum !== g.raum) return; if (g.stelleHin && g.da === false) g.stelleHin(true); /* kommt aus dem Schrank (wegstellen.js) */ for (const p of ['messplatz', 'wellenplatz', 'drehplatz']) app[p]?.offen && app[p].schliesse(); G = g; offen = true; const s = app.steuerung, B = G.blick(); Object.assign(sicht, { a: B.a, b: B.b }); s.last?.lass(); s.aktiv = false; s.taste = {}; s.knueppel = null; document.exitPointerLock?.();
   $('#geraet').hidden = false; baue(); $('#geraet').scrollTop = 0; document.body.classList.add('platz'); G.geoeffnet?.(); passe(); zeiger = null; schritt(); app.unruhe(1200);
 }
 function schliesse() { if (!offen) return; offen = false; lass(); zieht = null; finger.clear(); G.leer?.(false); G.taste?.('', false); G.geschlossen?.(); $('#geraet').hidden = true; document.body.classList.remove('platz'); app.flaeche.style.cursor = ''; app.unruhe(1200); app.weiter(); }
@@ -84,17 +85,17 @@ function kamera(dt) { // überblendet zwischen Rundgang und Versuchsplatz
 }
 const treffer = (x, y) => { const z = app.zielAt(x, y); return z?.geraet === G ? z : null; }, strahl = new THREE.Raycaster(), P2 = new THREE.Vector2();
 const strahlBei = (x, y) => { P2.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); strahl.setFromCamera(P2, app.kamera); return strahl.ray; }, lass = () => { griff?.lass?.(); griff = null; };
-function ziel() { if (!offen || !zeiger || zieht) return null; const z = treffer(...zeiger); app.flaeche.style.cursor = z ? (z.zieht ? 'grab' : 'pointer') : ''; return z; }
+function ziel() { if (!offen || !zeiger || zieht) return null; const z = treffer(...zeiger); app.flaeche.style.cursor = z ? (z.zieht || z.fasse ? 'grab' : 'pointer') : ''; return z; }
 function zoome(f) { sicht.d = klemm(sicht.d * f, .3, Math.max(2.8, G.blick(sicht.d).bis || 0)); app.unruhe(); }
 
 export function richteGeraeteplatzEin(a) {
   app = a; app.geraeteplatz = geraeteplatz; const F = app.flaeche; $('#geraet .zu').onclick = () => schliesse(); $('#geraet').addEventListener('click', e => { if (e.detail && e.target.tagName === 'BUTTON') e.target.blur(); });
-  F.addEventListener('pointerdown', e => { if (!offen) return; F.setPointerCapture?.(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size > 1) { zieht = null; lass(); return; } const z = treffer(e.clientX, e.clientY); zieht = { x: e.clientX, y: e.clientY, t: performance.now(), weg: 0, z }; if (z?.zieht) { griff = G.greift?.(strahlBei(e.clientX, e.clientY)) || null; if (griff) F.style.cursor = 'grabbing'; } });
+  F.addEventListener('pointerdown', e => { if (!offen) return; F.setPointerCapture?.(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size > 1) { zieht = null; lass(); return; } const z = treffer(e.clientX, e.clientY); zieht = { x: e.clientX, y: e.clientY, t: performance.now(), weg: 0, z }; if (z?.zieht || z?.fasse) { const q = strahlBei(e.clientX, e.clientY); griff = (z.fasse ? z.fasse(q) : G.greift?.(q, z)) || null; if (griff) F.style.cursor = 'grabbing'; } });
   F.addEventListener('pointermove', e => {
     if (!offen) return; if (e.pointerType !== 'touch') zeiger = [e.clientX, e.clientY]; app.unruhe(); if (!finger.has(e.pointerId)) return; const weite = () => { const [p, q] = [...finger.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]); }, d0 = finger.size > 1 ? weite() : 0; finger.set(e.pointerId, [e.clientX, e.clientY]); if (d0) { const d1 = weite(); if (d0 > 5 && d1 > 5) zoome(d0 / d1); return; }
-    if (!zieht) return; if (griff) { griff.zieh(strahlBei(e.clientX, e.clientY)); return; } const dx = e.clientX - zieht.x, dy = e.clientY - zieht.y; zieht.x = e.clientX; zieht.y = e.clientY; zieht.weg += Math.abs(dx) + Math.abs(dy); if (zieht.weg > 6) { sicht.a -= dx * .005; sicht.b = klemm(sicht.b + dy * .005, G.blick(sicht.d).auge ? -1.3 : .04, 1.5); }
+    if (!zieht) return; const dx = e.clientX - zieht.x, dy = e.clientY - zieht.y; if (griff) { if (zieht.z.fasse && !zieht.los) { if (Math.hypot(dx, dy) < 4) return; zieht.los = true; } griff.zieh(strahlBei(e.clientX, e.clientY)); return; } zieht.x = e.clientX; zieht.y = e.clientY; zieht.weg += Math.abs(dx) + Math.abs(dy); if (zieht.weg > 6) { sicht.a -= dx * .005; sicht.b = klemm(sicht.b + dy * .005, G.blick(sicht.d).auge ? -1.3 : .04, 1.5); }
   });
-  const ende = e => { finger.delete(e.pointerId); if (!offen) return; const z = zieht, g = griff; zieht = null; lass(); if (!g && z && e.type === 'pointerup' && z.weg < 8 && performance.now() - z.t < 500) z.z?.tun(); app.unruhe(); }; F.addEventListener('pointerup', ende); F.addEventListener('pointercancel', ende); F.addEventListener('pointerleave', () => { zeiger = null; });
+  const ende = e => { finger.delete(e.pointerId); if (!offen) return; const z = zieht, g = griff && !(zieht?.z?.fasse && !zieht.los); if (griff && !g) griff = null; zieht = null; lass(); if (!g && z && e.type === 'pointerup' && z.weg < 8 && performance.now() - z.t < 500) z.z?.tun(); app.unruhe(); }; F.addEventListener('pointerup', ende); F.addEventListener('pointercancel', ende); F.addEventListener('pointerleave', () => { zeiger = null; });
   F.addEventListener('wheel', e => { if (offen) zoome(Math.exp(klemm(e.deltaY, -120, 120) * .0014)); }, { passive: true }); addEventListener('resize', () => { if (offen) passe(); });
   addEventListener('keydown', e => {
     if (!offen || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; const feld = /^(SELECT|INPUT|BUTTON|SUMMARY)$/.test(e.target.tagName), pfeil = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];

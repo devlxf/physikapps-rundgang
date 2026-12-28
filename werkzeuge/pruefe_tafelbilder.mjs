@@ -10,6 +10,7 @@ let fehler = 0; const melde = t => { fehler++; console.log('FEHLER', t); }, fehl
 const { Anschrieb } = await import('../js/kreideschrift.js'), { vorne, hinten, TAFELN, BLATT } = await import('../js/tafelversuche.js');
 // Kennungen und Texte stehen als Klartext in der Versuchsliste; Elektronik und Optik kommen aus ihren eigenen Listen
 const text = fs.readFileSync(new URL('js/versuchsliste.js', ORT), 'utf8'), liste = [...text.matchAll(/\{ id: '([a-z0-9-]+)', gruppe: '([a-z0-9]+)'.*?titel: '([^']+)', frage: '([^']+)'/g)].map(m => ({ id: m[1], titel: m[3], frage: m[4] }));
+for (const m of text.matchAll(/\['((?:cavendish|darda)[a-z]*)', '([^']+)', '([^']+)', \[/g)) liste.push({ id: m[1], titel: m[2], frage: m[3] }); // Reihen, die als kurze Liste dastehen
 const { ELEKTRIK } = await import('../js/elektrikversuche.js'), { OPTIK } = await import('../js/optikversuche.js'); liste.push(...ELEKTRIK, ...OPTIK);
 const farben = new Set(['weiss', 'gelb', 'rot', 'blau', 'gruen']); let blaetter = 0, enger = 0;
 for (const { id, titel, frage } of liste) {

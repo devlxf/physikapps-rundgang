@@ -1,14 +1,15 @@
 // Rollcontainer in A315 (Foto 120602): zwei unter der Arbeitsplatte am Fenster, ganz rechts und ganz links an der Wand,
 // einer unter dem Schreibtisch. Fünf Schubladen, oben eine flache mit Einsatz für Stifte. Wie beim echten Möbel hält die
 // Auszugssperre immer alle anderen Schubladen zu. Der Container am Schreibtisch ist abgeschlossen.
-// Außerdem die iPads auf dem Rolltisch daneben (Foto 120554): gestapelt und in der Ladeschale, eines lässt sich nehmen.
+// Außerdem die iPads auf dem Rolltisch daneben (Foto 120554): gestapelt und in der Ladeschale; das jeweils oberste und das vorderste lassen sich nehmen.
 import * as THREE from 'three';
 import { Sammler, gruppe } from './bau.js';
-import { leinwand, neueMaterialien, zufall } from './material.js';
+import { leinwand, mat, neueMaterialien, zufall } from './material.js';
 import { MODELLE } from './modelle.js';
 import { schrift, bild, drehteil, quer, tief } from './nachbau.js';
 import { rundeck, stelle } from './laborgeraete.js';
 import { freistehend } from './freistehend.js';
+import * as lehr from './lehrmittel.js';
 import { malSchulseite } from './schulbild.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
@@ -131,9 +132,10 @@ MODELLE.ipad = { baue: (s, stufe) => ipad(s, stufe === 1), stufen: ['ausschalten
 export const RECHTSAUSSEN = 1.64; // so weit rechts, wie die Schubladen am Waschbecken vorbeikommen
 export const SCHALE = { x: .4, z: -.12, n: 7, neig: 1.02, takt: .043 }; // Ladeschale auf dem Rolltisch, in Tischkoordinaten
 const platz = i => [SCHALE.x, .752 + .096, SCHALE.z - .012 + (i - (SCHALE.n - 1) / 2) * SCHALE.takt];
-export function ipadtisch(s) { // Rolltisch neben dem Schreibtisch: hinten die Stapel, vorn Schachtel und Ladeschale, unten Karton und Ordner
-  const y = .752, z = zufall(6), lage = (x, yy, zz, rx, w = 0) => { const A = s.basis; s.basis = A.clone().multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, w, 0, 'YXZ')).setPosition(x, yy, zz)); ipad(s); s.basis = A; };
-  for (const [x, zz, n] of [[.02, .235, 5], [.0, .03, 8], [.005, -.175, 7], [-.3, .22, 9], [-.29, .02, 9], [-.3, -.18, 8]]) for (const i of reihe(n)) i === n - 1 ? lage(x, y + i * .0118, zz, 0, (z() - .5) * .08) : s.kasten('ipadhuelle', .2525, .0098, .1785, x + (z() - .5) * .006, y + i * .0118 + .0052, zz + (z() - .5) * .006, 0, (z() - .5) * (n === 5 ? .16 : .05));
+// Stapel auf dem Rolltisch: x, z (Tischkoordinaten) und Anzahl; das oberste iPad jedes Stapels lässt sich nehmen
+const STAPEL = [[.02, .235, 5], [.0, .03, 8], [.005, -.175, 7], [-.3, .22, 9], [-.29, .02, 9], [-.3, -.18, 8]], LAGE = .0122;
+export function ipadtisch(s) { // Rolltisch neben dem Schreibtisch: hinten die Stapel (stelleStapelAuf), vorn Schachtel und Ladeschale, unten Karton und Ordner
+  const y = .752, lage = (x, yy, zz, rx, w = 0) => { const A = s.basis; s.basis = A.clone().multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, w, 0, 'YXZ')).setPosition(x, yy, zz)); ipad(s); s.basis = A; };
   const { x, z: m, n, takt } = SCHALE, t = n * takt + .05; s.kasten('anthrazit', .285, .014, t, x, y + .007, m).kasten('schwarz', .285, .05, .012, x, y + .025, m - t / 2 + .006).kasten('schwarz', .285, .03, .012, x, y + .015, m + t / 2 - .006); for (const v of seiten) s.kasten('schwarz', .01, .05, t, x + v * .1375, y + .025, m); for (const i of reihe(n + 1)) s.kasten('hellgrau', .262, .034, .003, x, y + .03, m + (i - n / 2) * takt - .02, -.52); // Fächer
   for (const i of reihe(n)) { if (i === 5) continue; if (i !== n - 1) lage(...platz(i), SCHALE.neig); s.zyl('ledgruen', .0022, .002, x + .128, y + .051, m + (i - (n - 1) / 2) * takt, { n: 12 }); } // Platz 5 ist leer, das vorderste iPad lässt sich herausnehmen (richteContainerEin)
   s.rohr('schwarz', [[x - .12, y + .02, m - t / 2], [x - .13, y + .006, m - t / 2 - .02], [x - .2, y + .004, m - t / 2 - .04], [x - .25, y + .004, -.36], [x - .26, y - .08, -.385], [x - .26, .3, -.39], [x - .27, .02, -.4], [x - .32, .006, -.42]], .0035, 8);
@@ -147,6 +149,23 @@ MODELLE.weltformel = { blick: 1.25, gerade: true, stufen: ['zuklappen', 'aufschl
   else for (const v of seiten) { s.kasten('buchblau', b + .003, .0018, t, v * b / 2, .0009, 0).kasten('papier', b - .003, .0075, t - .006, v * (b / 2 - .001), .0055, 0); bild(s, v < 0 ? 'weltformel1' : 'weltformel2', b - .003, t - .006, v * (b / 2 - .001), .0096, 0, -PI / 2); }
 } };
 
+// Die gestapelten iPads: unten liegen einfache Hüllen (ein Netz je Stapel), oben das greifbare Gerät. Wer es nimmt, legt
+// das nächste frei; kommt es zurück, liegt es wieder zuoberst. So wird erst gebaut, was jemand wirklich anfasst.
+function stelleStapelAuf(app, R) {
+  const z = zufall(6), Y = .752, q = new THREE.Matrix4(), hull = new THREE.BoxGeometry(.2525, .0098, .1785), dreh = new THREE.Quaternion(), hoch = new THREE.Vector3(0, 1, 0), eins = new THREE.Vector3(1, 1, 1);
+  for (const [x, zz, n] of STAPEL) {
+    const lage = reihe(n).map(() => [x + (z() - .5) * .006, zz + (z() - .5) * .006, (z() - .5) * (n === 5 ? .16 : .06)]), netz = new THREE.InstancedMesh(hull, mat('ipadhuelle', 'A315'), n), da = []; netz.castShadow = netz.receiveShadow = true; netz.raycast = () => {}; R.g.add(netz);
+    const ordne = () => { // da: greifbare iPads von oben nach unten; was draußen ist, zählt nicht mit
+      if (da.every(t => t.draussen || t.fort) && da.length < n) { greifbar(); return; }
+      const unten = n - da.length; netz.count = unten; let h = unten; for (const t of [...da].reverse()) { t.bogen.s.drin.position.y = Y + h * LAGE; if (!t.draussen && !t.fort) h++; }
+      const frei = da.filter(t => !t.draussen && !t.fort); da.forEach(t => { t.obenauf = t === frei[0]; }); app.unruhe(300);
+    }, greifbar = () => {
+      const i = n - 1 - da.length, t = freistehend(app, { modell: 'ipad', name: 'iPad', raum: 'A315', ort: [0, 0, 0], reichweite: 3 }), g = t.bogen.s.drin, a = g.children.at(-1).userData.aktion, zeige = t.bogen.zeige, weg = [];
+      g.position.set(lage[i][0], Y, lage[i][1]); g.rotation.y = lage[i][2]; R.g.add(g); Object.defineProperty(a, 'raeume', { get: () => t.obenauf || lehr.hand === t ? R.aktion.raeume : weg }); t.bogen.zeige = () => { zeige(); ordne(); }; da.push(t); ordne();
+    };
+    lage.forEach(([a, b, w], i) => netz.setMatrixAt(i, q.compose(new THREE.Vector3(a, Y + i * LAGE + .0052, b), dreh.setFromAxisAngle(hoch, w), eins))); greifbar();
+  }
+}
 export function richteContainerEin(app) {
   const g = gruppe(app.welt, 'A315'), X = .4 + .012; // Arbeitsplatte: Mitte (0,40 | 12,25), 4,60 m lang, Vorderkante zum Raum
   const rechts = new Container(app, { raum: 'A315', ziel: g, x: X, z: 12.25 - RECHTSAUSSEN, w: PI / 2, inhalt: RECHTS }), links = new Container(app, { raum: 'A315', ziel: g, x: X, z: 12.25 + 2.02, w: PI / 2, inhalt: LINKS });
@@ -156,7 +175,7 @@ export function richteContainerEin(app) {
   // Schreibtisch: Der Container steht rechts unter der Platte und fährt beim Verschieben mit
   const auf = art => app.moebel.find(T => T.plan.art === art && T.plan.raum === 'A315' && (art !== 'rolltisch' || T.plan.belegt === 'kisten')), S = auf('schreibtisch'); if (S) { const k = new THREE.Mesh(new THREE.BoxGeometry(B, .6, .06)); k.visible = false; k.position.set(-S.plan.b / 2 + .32, .36, -.27); k.userData.aktion = { raeume: S.aktion.raeume, reichweite: 2.9, text: () => 'Schublade öffnen', tun: () => { Ton.riegel(); app.melde('Abgeschlossen.', 2200); } }; S.g.add(k); }
   // Das vorderste iPad in der Ladeschale
-  const R = auf('rolltisch'); if (R) { const t = freistehend(app, { modell: 'ipad', name: 'iPad', raum: 'A315', ort: [0, 0, 0], reichweite: 3 }), q = t.bogen.s.drin, p = platz(SCHALE.n - 1); q.position.set(...p); q.rotation.set(SCHALE.neig, 0, 0); R.g.add(q); const a = q.children.at(-1).userData.aktion; Object.defineProperty(a, 'raeume', { get: () => R.aktion.raeume }); app.ipad = t; }
+  const R = auf('rolltisch'); if (R) { const t = freistehend(app, { modell: 'ipad', name: 'iPad', raum: 'A315', ort: [0, 0, 0], reichweite: 3 }), q = t.bogen.s.drin, p = platz(SCHALE.n - 1); q.position.set(...p); q.rotation.set(SCHALE.neig, 0, 0); R.g.add(q); const a = q.children.at(-1).userData.aktion; Object.defineProperty(a, 'raeume', { get: () => R.aktion.raeume }); app.ipad = t; stelleStapelAuf(app, R); }
   app.container = { rechts, links, zu() { rechts.zu(); links.zu(); } }; return [rechts, links];
 }
 

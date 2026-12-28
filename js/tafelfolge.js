@@ -12,7 +12,9 @@ const PLAETZE = [['geraeteplatz', '#geraet'], ['messplatz', '#platz'], ['wellenp
 const REIHE = {
   kraefte: ['hebel', 'einseitig', 'rollen', 'rollen', 'flaschenzug', 'feder', 'ebene', 'reibung', 'kraefteparallelogramm', 'fadenpendel', 'auftrieb'],
   impuls: ['kraftfrei', 'impuls', 'unelastisch', 'abstoss'], handybahn: ['handyebene', 'handystoss', 'handyfeder', 'handymagnet'],
-  schiefeebene: ['kraefteebene', 'haftwinkel', 'zugkraft'], balkenwaage: ['balkenwaage', 'doppelwaegung'], feldspulen: ['zylinderspulen', 'zylinderspulen', 'windungsdichte'],
+  schiefeebene: ['kraefteebene', 'haftwinkel', 'zugkraft'], balkenwaage: ['balkenwaage', 'doppelwaegung'], atwood: ['atwood', 'rollenkraft'], energiependel: ['energiependel', 'pendelwurf'], bolzenwurf: ['wurfparabel', 'ringfall'], pohlrad: ['pohlresonanz', 'wirbelbremse'], stimmgabeln: ['gabelresonanz', 'schwebung', 'gabeldoppler'], loopingversuch: ['loopingkugel', 'loopingsteil'], resonanzmodell: ['resonanzmodell', 'resonanzstrobo'], federerreger: ['federresonanz', 'resonanzkatastrophe'], pendelstange: ['pendellaenge', 'pendelmasse'], messmikrofon: ['mikrofonton', 'mikrofonwelle', 'mikrofonabstand'], funkenzaehler: ['funkenreichweite', 'funkenschirm'],
+  vakuum: ['vakuum', 'fallroehren'], galilei: ['galileikanone', 'ballstoss'], cavendish: ['cavendish', 'cavendishende', 'cavendishschwing'], kugelwagen: ['kugelwagen', 'kugelwagenschief'], gartenbahn: ['bahntempo', 'bahnkugel'], radmotor: ['radtempo', 'radkraft'], dardabahn: ['dardabremsweg', 'dardaenergie', 'dardalooping', 'dardastoss'], magnetrollen: ['magnetwelle', 'magnetstoss', 'magnetstoss', 'magnetstoss'], wellenmaschine: ['wellenlauf', 'wellenreflexion', 'wellenstehend'], federwellen: ['federpuls', 'federpuls'], seilwellen: ['seilwellen', 'seilkraft'], wellenwanne: ['wannewelle', 'wannebeugung', 'wanneinterferenz', 'wannebrechung'], feldspulen: ['zylinderspulen', 'zylinderspulen', 'windungsdichte'],
+  kohlebogen: ['kohlebogen', 'kohlespektrum'], wilberforce: ['wilberforce', 'wilberabgleich'], nutrollenseil: ['nutrolle', 'polarisation'], traegheitsversuch: ['traegheitsstab', 'traegheitsscheibe'], hohlspiegelversuch: ['hohlspiegelwaerme', 'hohlspiegelschall'],
 };
 const stand = {}, gesehen = new Map(), namen = new Map(); // je Raum { id, G, neu }; je Gerät { id, art }
 let app = null, wieder = null, wartet = null;
@@ -48,7 +50,7 @@ export function schritt() {
   wartet = null; gesehen.set(G, v); const s = stand[raum]; if (s && s.id === v.id && !s.neu) { s.G = G; return; } zeige(v.id, raum, G);
 }
 export function richteTafelfolgeEin(a) {
-  app = a; for (const { id } of VERSUCHE) if (app[id]) namen.set(app[id], id); for (const n in REIHE) if (app[n]) namen.set(app[n], n);
+  app = a; for (const { id } of VERSUCHE) if (app[id]) namen.set(app[id], id); for (const n in REIHE) if (app[n]) namen.set(app[n], n); namen.set(app.metallreifen, 'abplattung'); namen.set(app.rotorversuch, 'rotor');
   for (const [, feld] of PLAETZE) { const zu = document.querySelector(feld + ' header .zu'); if (zu) zu.before(Object.assign(document.createElement('button'), { className: 'zurtafel', textContent: 'Tafelbild', title: 'Tafelbild zum Versuch ansehen', hidden: true, onclick: zurTafel })); }
-  app.tafelfolge = { schritt, zeige, setzeZurueck, stand };
+  app.tafelfolge = { schritt, zeige, setzeZurueck, stand, bleib() { wieder = null; } }; // bleib: nach der Tafel nicht zum alten Versuch zurückkehren
 }

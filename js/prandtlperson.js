@@ -113,11 +113,12 @@ function oberkoerper(s,teil){
   for(let i=0;i<3;i++)s.dazu('alexGummi',new THREE.TorusGeometry(.0125,.003,10,24),0,1.4855+i*.0016,-.0135-i*.0042,-.36,0,0);
 }
 
-function schuhe(s) {
+const amStuhl=v=>new THREE.Matrix4().makeRotationY(.09*v).setPosition(.112*v,.202,.234)
+  .multiply(new THREE.Matrix4().makeRotationX(.17));
+function schuhe(s,lage=amStuhl) {
   const alt=s.basis.clone();
   for(const v of seiten) {
-    s.basis.copy(alt).multiply(new THREE.Matrix4().makeRotationY(.09*v).setPosition(.112*v,.202,.234))
-      .multiply(new THREE.Matrix4().makeRotationX(.17));
+    s.basis.copy(alt).multiply(lage(v));
     const schale=(m,x,y,z,b,h,t)=>s.dazu(m,new THREE.SphereGeometry(1,24,16).scale(b,h,t),x,y,z);
     schale('alexSohle',0,-.013,.018,.058,.022,.136);
     schale('alexSenkel',0,-.024,.018,.057,.013,.132);
@@ -160,6 +161,24 @@ export function person(s,teil=''){
   }
   s.basis.copy(alt);
   schuhe(s);
+}
+
+// Beine im Stehen (winkelschleifer.js): Becken in Höhe hoch, füße: [x, z, Drehung] für links (v=1) und rechts
+export function stehbeine(s,hoch,fuesse){
+  const becken=new THREE.SphereGeometry(1,40,24).scale(.18,.125,.142),lage=becken.attributes.uv;
+  for(let i=0;i<lage.count;i++)lage.setXY(i,(jeans[0]+20+216*lage.getX(i))/ATLAS,1-(jeans[1]+120+90*lage.getY(i))/ATLAS);
+  s.dazu('alexKopf',becken,0,hoch,0);
+  const alt=s.basis.clone(),fuss=v=>fuesse[v<0?1:0];
+  for(const v of seiten){
+    const [x,z,w]=fuss(v),von=new THREE.Vector3(.088*v,hoch-.01,0),bis=new THREE.Vector3(x-.03*sin(w),.118,z-.03*cos(w)),d=bis.clone().sub(von),l=d.length()/.86;
+    const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,-1,0),d.normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),w));
+    s.basis.copy(alt).multiply(new THREE.Matrix4().compose(von,q,new THREE.Vector3(1,1,1)));
+    form(s,jeans,[[.03,.07,.08,0,0],[0,.09,.098,0,.03],[-.09,.097,.103,0,.1],[-.18,.09,.095,0,.19],[-.3,.081,.086,.003,.31],
+      [-.4,.073,.077,.008,.42],[-.45,.07,.075,.011,.48],[-.5,.067,.071,.006,.55],[-.58,.066,.073,-.005,.65],[-.68,.058,.066,-.005,.77],
+      [-.76,.054,.061,0,.87],[-.81,.056,.062,.002,.93],[-.84,.06,.066,.004,.97],[-.862,.056,.062,.004,1]].map(([y,...r])=>[y*l,...r]));
+  }
+  s.basis.copy(alt);
+  schuhe(s,v=>{const [x,z,w]=fuss(v);return new THREE.Matrix4().makeRotationY(w).setPosition(x,.037,z);});
 }
 
 // Greifende Hand um eine Stange entlang x, der Unterarm kommt von -z.

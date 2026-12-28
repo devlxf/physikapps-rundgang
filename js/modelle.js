@@ -49,32 +49,6 @@ function fahrbahn(s, stufe, { links = -.56, rechts = .66, hub = 0 } = {}) {
   }
 }
 
-// ---------------------------------------------------------------- Gravitations-Drehwaage nach Cavendish (LEYBOLD)
-function drehwaage(s, stufe) {
-  const Y = .235, R = .076;
-  // V-Stativfuß mit Stellschrauben, davor die Muffe
-  for (const v of [-1, 1]) s.dazu('geraet', ziehe(abgerundet(.25, .022, .008), .026, .003), v * .052, .026, .015, 0, -v * 1.12, 0).zyl('schwarz', .014, .02, v * .102, .01, .122, { n: 20 }).zyl('schwarz', .012, .012, v * .102, .046, .122, { n: 20 });
-  s.kasten('geraet', .05, .03, .045, 0, .03, -.085).zyl('schwarz', .012, .018, 0, .009, -.085, { n: 18 }).zyl('chrom', .0065, .1, 0, .085, -.07, { n: 16 }).kasten('geraet', .05, .028, .03, 0, .1, -.05).zyl('schwarz', .008, .03, -.035, .1, -.05, { rz: PI / 2, n: 12 });
-  s.zyl('chrom', .0065, .1, 0, .115, 0, { n: 16 }).kasten('geraet', .028, .03, .075, 0, .1, -.02).zyl('schwarz', .008, .026, .026, .1, .006, { rz: PI / 2, n: 12 });
-  // Gehäuse: runde Dose mit Glasfenster, Schrauben, Schlitz für das Gehänge
-  s.zyl('hellgrau', .013, .03, 0, Y - R - .012, 0, { n: 20 }).zyl('weiss', R, .03, 0, Y, 0, { rx: PI / 2, n: 64 }).zyl('hellgrau', R + .002, .004, 0, Y, .0135, { rx: PI / 2, n: 64 }).zyl('hellgrau', R + .002, .004, 0, Y, -.0135, { rx: PI / 2, n: 64 });
-  for (const v of [0, 1]) s.dazu('drehwaage', new THREE.CircleGeometry(R - .001, 64), 0, Y, v ? -.0157 : .0157, 0, v * PI, 0);
-  for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2; s.zyl('chrom', .004, .036, Math.cos(a) * (R + .001), Y + Math.sin(a) * (R + .001), 0, { rx: PI / 2, n: 14 }); }
-  // Trägerrohr mit Torsionskopf
-  s.zyl('hellgrau', .0115, .024, 0, Y + R + .01, 0, { n: 20 }).zyl('hellgrau', .0085, .32, 0, Y + R + .175, 0, { n: 20 }).zyl('weiss', .013, .012, 0, Y + R + .338, 0, { n: 28 }).zyl('messing', .0045, .024, 0, Y + R + .355, 0, { n: 14 }).zyl('messing', .006, .006, 0, Y + R + .366, 0, { n: 14 }).zyl('schwarz', .005, .014, -.016, Y + R + .325, 0, { rz: PI / 2, n: 12 });
-  // Schwenkarm für die großen Bleikugeln
-  const a = stufe === 2 ? -.42 : .42, c = Math.cos(a), si = Math.sin(a), y0 = Y - R - .03; s.zyl('hellgrau', .017, .01, 0, y0, 0, { n: 24 }).kasten('hellgrau', .2, .007, .02, 0, y0 - .002, 0, 0, a, 0);
-  for (const v of [-1, 1]) { const x = v * .1 * c, z = -v * .1 * si; s.zyl('hellgrau', .021, .006, x, y0 + .001, z, { n: 24, r2: .024 }); s.zyl('hellgrau', .005, .046 - .012, x, y0 + .018, z, { n: 12 }); s.dazu('hellgrau', new THREE.TorusGeometry(.017, .003, 8, 24), x, y0 + .036, z, PI / 2, 0, 0); if (stufe) s.dazu('blei', new THREE.SphereGeometry(.032, 28, 20), x, y0 + .062, z); }
-}
-function skalaDrehwaage(g, b) {
-  const m = b / 2, e = b / .15; g.fillStyle = '#eceded'; g.fillRect(0, 0, b, b); g.fillStyle = '#3c4146';
-  const rund = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-  rund(m - .008 * e, m - .062 * e, .016 * e, .085 * e, .008 * e); g.fillStyle = '#777d82'; rund(m - .055 * e, m - .0035 * e, .11 * e, .007 * e, .003 * e);
-  for (const v of [-1, 1]) { g.fillStyle = '#aeb3b6'; g.beginPath(); g.arc(m + v * .05 * e, m, .0135 * e, 0, 7); g.fill(); g.fillStyle = '#23272a'; g.beginPath(); g.arc(m + v * .05 * e, m, .0098 * e, 0, 7); g.fill(); const k = g.createRadialGradient(m + v * .05 * e - 6, m - 7, 1, m + v * .05 * e, m, .0075 * e); k.addColorStop(0, '#b9bdc0'); k.addColorStop(1, '#4a4e52'); g.fillStyle = k; g.beginPath(); g.arc(m + v * .05 * e, m, .0075 * e, 0, 7); g.fill(); }
-  g.fillStyle = '#111'; g.fillRect(m - .0045 * e, m - .014 * e, .009 * e, .02 * e); g.fillStyle = '#9fb6c4'; g.fillRect(m - .003 * e, m - .01 * e, .006 * e, .008 * e); g.strokeStyle = '#c9a24a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(m, m - .06 * e); g.lineTo(m, m - .014 * e); g.stroke();
-  schrift(g, 'LEYBOLD', m, m + .05 * e, .012 * e, '#22262a', 500);
-}
-
 // ---------------------------------------------------------------- Fadenstrahlrohr und Helmholtz-Spulen (PHYWE 06959.00 / 06960.00)
 // Nach den Fotos: flache Kupferwicklung in schwarzen Haltern, graue Querstangen, auf denen die Sockel der Röhre liegen
 export const HELMHOLTZ = { R: .2, d: .1, y: .245 }, ROHR = { r: .085, x: -.053, marken: [.04, .06, .08, .1] }; // R: Radius und Abstand der Spulen; x: Austritt des Strahls, marken: Durchmesser der Kreisbahn, m
@@ -103,6 +77,7 @@ function fadenstrahl(s, stufe) {
 
 // ---------------------------------------------------------------- Elektronikkoffer PHYWE „Elektrik-Elektronik“
 // Bestückung nach dem Bestückungsplan: oberer Einsatz und unteres Fach mit 6 × 6 Bausteinen
+export const KOFFER_H = .126; // zwei übereinander passen in ein Fach von Schrank 5
 const KB = .51, KT = .36, PX = 3200, RM = .0246, TEIL = .0525;
 const UNTEN = [['anschluss', 'anschluss', 'gerade', 'gerade', 'gerade', 'gerade'], ['anschluss', 'anschluss', 'tstueck', 'tstueck', 'tstueck', 'tstueck'], ['bruecke', 'diode:Si', 'ecke', 'ecke', 'ecke', 'ecke'], ['npn', 'zdiode', 'buchse', 'buchse', 'buchse2', 'buchse2'], ['kond:47 nF', 'kond:47 µF', 'kond:100 µF', 'kond:470 µF', 'wid:100 Ω', 'ldr'], ['wid:50 Ω', 'wid:100 Ω', 'wid:500 Ω', 'wid:1 kΩ', 'wid:10 kΩ', 'wid:47 kΩ']];
 const OBEN = [[, , , 'klemme', 'temp:NTC', 'temp:PTC'], ['relais', 'kontakt', 'lampe', 'lampe', 'poti:10 kΩ', 'poti:250 Ω'], ['motor', 'schalter', 'um', 'um', 'foto', 'led']];
@@ -144,7 +119,7 @@ function planOben(g, b, h) {
   OBEN.forEach((z, i) => z.forEach((a, j) => { const [x, y] = platzOben(i, j); baustein(g, a, m(x + KB / 2), m(y + KT / 2)); }));
 }
 function koffer(s, stufe) {
-  const B = .54, T = .39, H = .19, w = (B - KB) / 2;
+  const B = .54, T = .39, H = KOFFER_H, w = (B - KB) / 2;
   s.kasten('birke', B, .01, T, 0, .005, 0).kasten('birke', B, H - .01, w, 0, H / 2 + .005, T / 2 - w / 2).kasten('birke', B, H - .01, w, 0, H / 2 + .005, -T / 2 + w / 2); for (const v of [-1, 1]) s.kasten('birke', w, H - .01, T - 2 * w, v * (B - w) / 2, H / 2 + .005, 0);
   s.dazu('koffername', new THREE.PlaneGeometry(.2, .05), .15, H * .6, T / 2 + .0006); for (const v of [-1, 1]) s.dazu('schwarz', new THREE.ShapeGeometry(abgerundet(.1, .026, .0129), 10), v * (B / 2 + .0006), H * .68, 0, 0, v * PI / 2, 0);
   const deckel = () => s.kasten('birke', B, .01, T, 0, 0, 0).kasten('birke', B - .05, .006, .03, 0, -.008, T / 2 - .06).kasten('birke', B - .05, .006, .03, 0, -.008, -T / 2 + .06);
@@ -171,13 +146,11 @@ neueMaterialien({
   roehre: { color: '#dbe7ea', roughness: .03, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 2.6 },
   strahl: { color: '#000000', emissive: '#9c9dff', emissiveIntensity: 3 }, strahlhof: { color: '#000000', emissive: '#5a4dff', emissiveIntensity: 1.6, transparent: true, opacity: .28, depthWrite: false },
   bandmass: { map: () => leinwand(4096, 34, bandmass), roughness: .5 }, fahrbahnschild: { map: () => leinwand(720, 96, (g, b, h) => { g.fillStyle = '#eef0f0'; g.fillRect(0, 0, b, h); phywe(g, 160, 50, 64, '#15181c'); schrift(g, 'excellence in science', 510, 54, 32, '#33383d', 500); }), roughness: .5 },
-  drehwaage: { map: () => leinwand(1024, 1024, skalaDrehwaage), roughness: .22 },
   kofferunten: { map: () => leinwand(Math.round(KB * PX), Math.round(KT * PX), planUnten), roughness: .5 }, kofferoben: { map: () => leinwand(Math.round(KB * PX), Math.round(KT * PX), planOben), roughness: .55 },
   koffername: { map: () => leinwand(800, 200, (g, b, h) => phywe(g, b / 2, h / 2, 170, '#1a1c20')), roughness: .6, alphaTest: .4 }, koffermesser: { map: () => leinwand(512, 512, (g, b) => { g.fillStyle = '#f3f4f2'; g.fillRect(0, 0, b, b); const m = b / 2; g.strokeStyle = '#1b1e22'; for (let i = 0; i <= 40; i++) { const a = PI / 2 - .52 + i / 40 * 1.04, r = i % 10 ? .8 : .72; g.lineWidth = i % 10 ? 2.5 : 8; g.beginPath(); g.moveTo(m + Math.cos(a) * m * r, m - Math.sin(a) * m * r); g.lineTo(m + Math.cos(a) * m * .92, m - Math.sin(a) * m * .92); g.stroke(); } }), roughness: .6 },
 });
 export const MODELLE = { ...NACHBAUTEN,
   fahrbahn: { baue: fahrbahn, laengs: true, stufen: ['waagerecht stellen', 'schräg stellen (5°)', 'steiler (10°)', 'steiler (20°)'], heim: { hoch: LANG / 2, z: PI / 2 }, schatten: [.36, .2, .18, .15] },
-  drehwaage: { baue: drehwaage, stufen: ['Bleikugeln abnehmen', 'Bleikugeln auflegen', 'Bleikugeln umschwenken'], schatten: [.35, .35, .35] },
   fadenstrahl: { baue: fadenstrahl, stufen: ['auf das Polster legen', 'in die Helmholtz-Spulen setzen', 'Strahl einschalten'], schatten: [.45, .3, .3] },
   helmholtz: { baue: s => helmholtz(s, HELMHOLTZ.y), schatten: [.3] },
   koffer: { baue: koffer, stufen: ['schließen', 'öffnen', 'Einsatz herausnehmen'] },

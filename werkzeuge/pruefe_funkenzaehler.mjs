@@ -1,0 +1,9 @@
+// Prüft die Rechnung des Funkenzählers: node werkzeuge/pruefe_funkenzaehler.mjs
+import { readFileSync } from 'node:fs';
+const q = readFileSync(new URL('../js/funkenzaehler.js', import.meta.url), 'utf8'), t = q.slice(q.indexOf('// ---------------------------------------------------------------- Rechnung'), q.indexOf('// ---------------------------------------------------------------- Ende der Rechnung')), C = await import('data:text/javascript,' + encodeURIComponent(t));
+let fehler = 0; const ok = (n, b, w = '') => { console.log(b ? 'ok    ' : 'FEHLER', n, w); if (!b) fehler++; }, { FZ, funkenrate, REICHWEITE, anteil } = C, je10 = (h, s) => 10 * funkenrate(h, 7, s);
+ok('Reichweite über dem Draht zwischen 2,5 und 3 cm', REICHWEITE > 25 && REICHWEITE < 30, REICHWEITE.toFixed(1) + ' mm');
+{ const l = [5, 10, 15, 20, 25, 27].map(h => je10(h, 0)); ok('Zahl der Funken sinkt mit der Höhe', l.every((n, i) => !i || n < l[i - 1]), l.map(n => n.toFixed(0)).join(', ') + ' in 10 s'); ok('mit dem Auge zählbar', l.every(n => n < 70 && n > 4)); }
+ok('oberhalb der Reichweite fast nichts', je10(29, 0) < .2, je10(29, 0).toFixed(2)); ok('Papier und Alufolie halten bei 10 mm alles ab', je10(10, 1) < .2 && je10(10, 2) < .2); ok('Frischhaltefolie bremst nur', je10(10, 3) > 8 && je10(10, 3) < je10(10, 0), je10(10, 3).toFixed(0) + ' statt ' + je10(10, 0).toFixed(0)); ok('mit Folie ist die Reichweite 11 mm kürzer', anteil(REICHWEITE - 11.5, 3) > 0 && anteil(REICHWEITE - 10.5, 3) === 0);
+ok('unter 5,4 kV kein Funke', funkenrate(10, 5.3) === 0); ok('ab 8 kV funkt es von allein', funkenrate(60, 8) > 10 && funkenrate(60, 7.9) < .02); ok('kein Teilchen doppelt gezählt', anteil(FZ.h[0]) < .5, (100 * anteil(FZ.h[0])).toFixed(1) + ' %');
+console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);
