@@ -545,7 +545,8 @@ Die Gasanschlüsse in A313 sind nicht in Betrieb. Ein Klick darauf sagt das.
 Öffnest du einen Versuch, sagt der Sprecher in ein bis drei Sätzen, worum es geht. Oben links
 schalten zwei Knöpfe getrennt stumm: der sprechende Kopf den Sprecher, der Lautsprecher alle
 Geräusche (Versuche, Türen, Schulgong). Beide Schalter stehen auch in der Hilfe und bleiben beim
-nächsten Besuch, wie du sie gelassen hast. Im Escape-Room bleibt der Sprecher still.
+nächsten Besuch, wie du sie gelassen hast. Im Escape-Room
+führt er dich in jedes Rätsel ein, ohne die Lösung zu verraten.
 Die Aufnahmen zu den Versuchen sind künstlich erzeugt, nach Klang und Tonfall der Lehrkraft. Sie sind
 so laut wie die Führung, die mit persönlich eingesprochenen Originalaufnahmen läuft.
 
@@ -1088,8 +1089,9 @@ das nächste. Dein Stand bleibt auf diesem Gerät gespeichert.
 | A316 | Schwingungen und Wellen | Wellenkanal: c | Luftsäule über Wasser: f | Beugung am Gitter: g |
 
 Die Werte wechseln bei jedem Spiel. Vier Tipps helfen weiter, und das Schloss erkennt
-typische Rechenfehler. Auch ein Notaus löst das Spiel aus. Aufhören kannst du jederzeit durch
-den Notausgang. Nach fünf Minuten ohne Eingabe öffnet er sich von selbst. Der Raum sieht
+typische Rechenfehler. Auch ein Notaus löst das Spiel aus, in A313 der gelbe Kasten links neben der Tafel.
+Ein Sprecher stellt jedes Rätsel vor und meldet sich an der Truhe und an der Tür. Oben links kannst du ihn
+stumm schalten. Aufhören kannst du jederzeit durch den Notausgang. Nach fünf Minuten ohne Eingabe öffnet er sich von selbst. Der Raum sieht
 danach aus wie vorher. Im Unterricht führt die Adresse direkt zu einem Level, zum Beispiel
 [A313, Level 2](./#/escape/A313/2), auch wenn die Level davor noch nicht gelöst sind.
 

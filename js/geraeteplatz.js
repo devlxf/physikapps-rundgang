@@ -115,8 +115,8 @@ const NAH = .06, naheGrenze = (K, n) => { if (K.near !== n && K.near < .5) { K.n
 // Steht auf dem Nachbartisch etwas unmittelbar vor der Kamera, verschwindet es, solange der Versuchsplatz offen ist
 const verdeckt = new Set(), RAUM3 = new THREE.Box3(), zuletzt = new THREE.Vector3(1e9, 0, 0);
 function raeumeSicht() {
-  if (!offen) { for (const t of verdeckt) t.koerper.visible = true; verdeckt.clear(); zuletzt.x = 1e9; return; }
-  for (const t of verdeckt) if (t === G.t || t.ort?.rt && t.ort.rt === G.t?.ort?.rt) { t.koerper.visible = true; verdeckt.delete(t); } // inzwischen selbst geöffnet
+  if (!offen) { for (const t of verdeckt) if (t.koerper) t.koerper.visible = true; verdeckt.clear(); /* ohne Körper: inzwischen weggeräumt, etwa beim Start des Escape-Rooms */ zuletzt.x = 1e9; return; }
+  for (const t of verdeckt) if (t === G.t || t.ort?.rt && t.ort.rt === G.t?.ort?.rt) { if (t.koerper) t.koerper.visible = true; verdeckt.delete(t); } // inzwischen selbst geöffnet
   if (zuletzt.distanceToSquared(letzt.p) < 1e-4) return; zuletzt.copy(letzt.p); const ich = G.t;
   for (const t of lehr.draussen()) { if (!t.koerper || !t.griff || t === ich || t.ort?.rt && t.ort.rt === ich?.ort?.rt || t.raum !== G.raum || !t.koerper.visible && !verdeckt.has(t)) continue; const nah = RAUM3.setFromObject(t.griff).distanceToPoint(letzt.p) < .14; if (nah) verdeckt.add(t); else verdeckt.delete(t); t.koerper.visible = !nah; }
 }

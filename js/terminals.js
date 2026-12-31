@@ -15,6 +15,9 @@ import { pulte, biegsam } from './pult.js';
 
 const PI = Math.PI, ACHSE = 2.365, ARM = .66, B = .6, H = .19, T = .12; // Kopf: Breite, Höhe, Tiefe
 export const saele = {}, sperren = [], beiNotaus = [];    // sperren: heruntergefahrene Köpfe, an denen man nicht vorbeikommt
+// A313 hat keine Terminals, nur den Not-Aus an der Wand. Er schaltet keine Steckdosen, löst aber den Escape-Room aus
+const sammlung = { raum: 'A313', ein: true, notaus: [], offen: false, pruefe() { sammlung.offen = true; } };
+export const alleNotaus = raum => (raum === 'A313' ? sammlung : saele[raum])?.notaus || [];
 const zahl = (x, n = 1) => x.toFixed(n).replace('.', ',');
 const schrift = (g, t, x, y, px, f = '#e8e8e4', dick = 600) => { g.fillStyle = f; g.font = `${dick} ${px}px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
 const kreis = (g, x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -161,9 +164,11 @@ export function baueTerminals(welt) {
     { const r = RAEUME[raum], g = new THREE.Group(); raum === 'A314' ? g.position.set(r.x1, 1.5, 9.5) : g.position.set(7.08, 1.56, r.z0); g.rotation.y = raum === 'A314' ? -PI / 2 : 0; gruppe(welt, raum).add(g); einzelteile(g, raum, s => s.kasten('gelb', .075, .075, .03, 0, 0, .015)); notaus(S, g, 0, 0, .03, 'neben der Tür', [raum], .02); }
     sperren.push((x, z) => S.terminals.some(t => t.unten && !t.t.lehrer && Math.abs(x - t.t.x) < B / 2 + .14 && Math.abs(z - t.t.z) < .2)); S.pruefe();
   }
+  // Not-Aus in A313 zwischen Tafel und Tür (Foto 122009)
+  const g = new THREE.Group(); g.position.set(13.5, 1.56, RAEUME.A313.z1); g.rotation.y = PI; gruppe(welt, 'A313').add(g); einzelteile(g, 'A313', s => s.kasten('gelb', .08, .08, .03, 0, 0, .015)); notaus(sammlung, g, 0, 0, .03, 'neben der Tafel', ['A313'], .02);
 }
 export function terminalSchritt(dt) {
-  let bewegt = false;
+  let bewegt = sammlung.offen; sammlung.offen = false;
   for (const raum in saele) {
     const S = saele[raum]; for (const a of S.antriebe) if (a.schritt(dt)) bewegt = true; if (!S.offen) continue; bewegt = true; let ruhig = true, I = 0; const U = S.U;
     for (const t of S.terminals) if (t.birne) { // Glühfaden: wird träge heller; ab 16 V brennt er durch

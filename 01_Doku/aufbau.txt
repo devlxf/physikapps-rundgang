@@ -424,6 +424,8 @@ Bananenbuchsen auf einer Seite: am Pult zur Lehrkraft, sonst zur Klasse. Die
 Bananenbuchsen sind mit dem Lehrerterminal verbunden; Spannung liefert das
 Netzgerät auf dem Pult (0 bis 24 V). Ein Notaus nimmt allen Steckdosen des Raums
 den Strom. Er wird entriegelt und danach am Bedienfeld wieder eingeschaltet.
+A313 hat keine Terminals. Sein Not-Aus links neben der Tafel steht in js/terminals.js (sammlung), schaltet keine
+Steckdosen und startet wie die anderen den Escape-Room (beiNotaus).
 Jedes Schülerterminal hat einen eigenen Antrieb. Die Taste in der Mitte ist bis
 2,25 m erreichbar. Die Gruppentasten links und rechts beziehen sich auf die Sicht
 vom Pult zur Klasse. In A314 ist links die Fensterseite, in A316 die Türseite.
@@ -466,7 +468,8 @@ Farben und Schrift
 ------------------
 Oberfläche nach dem HEID-TECH-Farbsystem, als Variablen oben in css/stil.css: Cyan #56B7E0, Graugrün #AEB5AF,
 Gelb #FDC300, Grün #48AE83, Rot #E94362, Blau #3E57A3, Hellgrau #E3E3E3. Schrift ist Arial. Nur Anzeigen echter
-Geräte behalten ihre eigenen Ziffern.
+Geräte behalten ihre eigenen Ziffern. Der Hauptknopf „Geführte Tour“ auf der Startseite ist cyan wie der Schriftzug, mit dunkler
+Schrift. Weiß wäre auf Cyan zu blass (Kontrast 2,3 statt 7,1).
 
 Fahrbahnversuch
 ---------------
@@ -560,6 +563,10 @@ Verstecke der Truhe. Das höchste gelöste Level steht im Browser unter rundgang
 Für die Rätsel kommt der freie Rolltisch aus A315 auf die Bühne und danach zurück. Der Aufbau
 leiht sich nichts aus den Schränken. A313 hat kein Rollo, dort schließen die Lamellen. A315 hat keine
 Tafel, darum steht bei jedem Rätsel ein Merkzettel auf dem Tisch.
+Gesprochen wird über anmoderation.erzaehle(kennung, anhaengen): raetselstart (einmal je Besuch) oder raetselnotaus im Dunkeln,
+raetsel<Raum><Level> mit dem Auftrag, raetselfalsch bei jeder dritten falschen Zahl, raetseltruhe, raetselfrei, raetselganz nach
+Level 3 und raetselausgang. Die Texte stehen in daten/sprecher.json. Sie dürfen weder einen Tipp noch die Lösung vorwegnehmen.
+Ist der Sprecher stumm und wird mitten im Rätsel eingeschaltet, holt er den letzten Text nach.
 werkzeuge/pruefe_raetsel.mjs löst jedes Rätsel 400-mal aus den gerundeten Anzeigen und prüft die Hinweise.
 Zu Level 1 in A314 und A316:
 Der gesuchte Wert wird aus derselben Physik berechnet, mit der gemessen wird. Neigung

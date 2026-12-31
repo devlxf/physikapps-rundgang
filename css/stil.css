@@ -79,9 +79,9 @@ svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width:
 h1 { margin: 0 0 .8rem; color: var(--hell); font-size: clamp(2.8rem, 8vw, 4.6rem); line-height: 1; letter-spacing: -.03em; }
 h2 { margin: 0; font-size: 1.25rem; }
 #tourstart:focus-visible { outline-color: #fff; }
-/* so breit wie die beiden Knöpfe darunter zusammen, aber höher: Die Führung ist der Hauptweg */
-#tourstart { display: block; width: min(18.8rem, 100%); margin: 1rem 0 .5rem; padding: .95rem 1rem; background: var(--blau); color: #fff; border-radius: 4px; font-size: 1.12rem; font-weight: 600; } #tourstart[hidden] { display: none; }
-#tourstart:hover { background: var(--blauhell); }
+/* so breit wie die beiden Knöpfe darunter zusammen, aber höher: Die Führung ist der Hauptweg. Hellblau wie der Schriftzug darüber, dunkle Schrift (Kontrast 7 : 1) */
+#tourstart { display: block; width: min(18.8rem, 100%); margin: 1rem 0 .5rem; padding: .95rem 1rem; background: var(--cyan); color: var(--grund); border-radius: 4px; font-size: 1.12rem; font-weight: 600; } #tourstart[hidden] { display: none; }
+#tourstart:hover { background: #7cc8e8; }
 #laden { margin: 1.4rem 0; color: var(--graugruen); }
 #laden i { display: block; height: 4px; width: 100%; background: linear-gradient(var(--cyan) 0 0) no-repeat 0 / var(--teil, 0%) 100% rgb(255 255 255 / .16); margin-bottom: .6rem; }
 /* Einrichten im Hintergrund: im Startbild eine Zeile mit Balken, im Rundgang nur noch ein schmaler Strich am oberen Rand */

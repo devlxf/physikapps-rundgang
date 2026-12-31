@@ -254,9 +254,9 @@ function wandschmuck(welt) {
     n.position.set(u, y, Math.sign(v) * .0235); n.rotation.y = v < 0 ? Math.PI : 0; t.blatt.add(n);
   };
   anTuer('A313-A314', 'A313', 'leitlinien', .5, .707, .5, 1.52); anTuer('A314-A315', 'A315', 'leitlinien', .42, .594, .47, 1.5);
-  // A313: Aushang auf dem Türblatt, Notleuchte, Taster und Schalterleiste neben der Tür (Foto 122009)
+  // A313: Aushang auf dem Türblatt, Notleuchte und Schalterleiste neben der Tür (Foto 122009). Den Not-Aus darüber baut terminals.js
   { anTuer('A313-Flur', 'A313', 'messsysteme', .87, .6, .45, 1.52);
-    const q = new Sammler('A313'); q.zyl('geraet', .06, .3, 13.45, 3.05, 7.62, { n: 24 }).zyl('papier', .055, .07, 13.45, 2.87, 7.62, { n: 24 }).kasten('gelb', .08, .08, .03, 13.5, 1.56, 7.735).zyl('rot', .02, .02, 13.5, 1.56, 7.712, { rx: Math.PI / 2 }).kasten('weiss', .08, .13, .025, 13.5, 1.3, 7.737).kasten('schwarz', .04, .02, .002, 13.5, 1.33, 7.723).fertig(welt); }
+    const q = new Sammler('A313'); q.zyl('geraet', .06, .3, 13.45, 3.05, 7.62, { n: 24 }).zyl('papier', .055, .07, 13.45, 2.87, 7.62, { n: 24 }).kasten('weiss', .08, .13, .025, 13.5, 1.3, 7.737).kasten('schwarz', .04, .02, .002, 13.5, 1.33, 7.723).fertig(welt); }
   // Uhren (gehen richtig)
   const uhr = (raum, u, y, wand, lage) => {
     const c = document.createElement('canvas'); c.width = c.height = 256; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;

@@ -9,9 +9,12 @@ registerHooks({ resolve: (s, c, n) => s === 'three' ? { url: new URL(drei, ORT).
 const nichts = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : k === 'data' ? [] : nichts(), apply: () => nichts(), construct: () => nichts(), set: () => true });
 globalThis.document ??= { createElement: nichts, createElementNS: nichts, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: nichts(), documentElement: nichts() }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}; globalThis.location ??= { hash: '', search: '', href: 'http://localhost/' }; globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 768; globalThis.localStorage ??= { getItem: () => null, setItem() {} };
 const warne=console.warn;console.warn=()=>{};const A=[...Object.keys((await import('../js/tafelversuche.js')).TAFELN),'feuerloescher'];console.warn=warne;
+// Texte für den Escape-Room: Beginn, Not-Aus, zwölf Rätsel, falsche Zahl, Truhe, Tür und Notausgang (escape.js)
+const ROOM=[...['start','notaus','falsch','truhe','frei','ganz','ausgang'],...['314','313','315','316'].flatMap(r=>[1,2,3].map(l=>r+l))].map(k=>'raetsel'+k);
 let fehler=0;const pruefe=(n,ist)=>{if(ist.length)fehler++;console.log((ist.length?'FEHLER ':'ok     ')+n,ist.slice(0,12).join(', '));};
 const id=Object.keys(D.texte);
-pruefe('Zu jedem Versuch gibt es einen Text',A.filter(k=>!D.texte[k]));pruefe('Kein Text ohne Versuch',id.filter(k=>!A.includes(k)));
+pruefe('Zu jedem Versuch gibt es einen Text',A.filter(k=>!D.texte[k]));pruefe('Kein Text ohne Versuch',id.filter(k=>!A.includes(k)&&!ROOM.includes(k)));pruefe('Alle Texte für den Escape-Room',ROOM.filter(k=>!D.texte[k]));
+const quelle=lies('js/escape.js');pruefe('Alle Texte für den Escape-Room werden gesprochen',ROOM.filter(k=>/\D$/.test(k)&&!quelle.includes("'"+k+"'")));
 pruefe('Zu jedem Text gibt es eine Aufnahme',id.filter(k=>!D.ton[k]||!existsSync(ort('assets/ton/versuche/'+D.ton[k]))||statSync(ort('assets/ton/versuche/'+D.ton[k])).size<6000));
 pruefe('Keine überzähligen Aufnahmen',readdirSync(ort('assets/ton/versuche')).filter(f=>!Object.values(D.ton).includes(f)));
 pruefe('Aussprache nur zu vorhandenen Texten',Object.keys(D.sprich).filter(k=>!D.texte[k]));

@@ -1,11 +1,12 @@
 // Kurze Einführung zu jedem Versuch, gesprochen beim Öffnen des Versuchsplatzes, und die beiden Stummschalter oben links.
 // Texte und Aufnahmen: daten/sprecher.json, assets/ton/versuche. Der Text darf vom Infokasten „Was sich untersuchen lässt“
-// abweichen. In der Führung spricht sprecher.js, im Escape-Room bleibt es still, damit nichts verraten wird.
+// abweichen. In der Führung spricht sprecher.js. Im Escape-Room bleiben die Einführungen still, damit nichts verraten wird.
+// Dort ruft escape.js erzaehle() auf: eigene Texte zu Beginn, zu jedem Rätsel, an der Truhe und am Ende (Kennungen raetsel…).
 import { ton, sprachraum } from './ton.js';
 
 const $=s=>document.querySelector(s);
 export const daten={texte:{},ton:{}};
-let app=null,platz=null,kennung='',lauf=null,nr=0;const gehoert=new Set(),spulen=new Map();
+let app=null,platz=null,kennung='',lauf=null,nr=0,danach='',verpasst='';const gehoert=new Set(),spulen=new Map();
 export const ladeAnmoderation=()=>fetch('daten/sprecher.json').then(r=>r.ok?r.json():{}).then(d=>Object.assign(daten,d)).catch(()=>{});
 const hole=(id,K)=>{ // Aufnahme erst laden, wenn der Versuch geöffnet wird; die letzten acht bleiben im Speicher
   if(!spulen.has(id)){
@@ -16,18 +17,20 @@ const hole=(id,K)=>{ // Aufnahme erst laden, wenn der Versuch geöffnet wird; di
 };
 export const anmoderation={
   get spricht(){return lauf?.id||'';},get kennung(){return kennung;},
-  sage(id){
+  // Text aus dem Escape-Room. anhaengen: erst den laufenden Text zu Ende sprechen
+  erzaehle(id,anhaengen=false){verpasst=ton.sprache?'':id;if(anhaengen&&lauf?.fest){danach=id;return;}anmoderation.sage(id,true);},
+  sage(id,fest=false){
     anmoderation.schweige();if(!daten.ton[id]||!ton.sprache)return;
-    const K=sprachraum(),meins=++nr;if(!K)return;lauf={id};
+    const K=sprachraum(),meins=++nr;if(!K)return;lauf={id,fest};
     hole(id,K).then(b=>{
       if(meins!==nr)return;if(!b||K.state!=='running'){lauf=null;male();return;}
       const q=K.createBufferSource(),g=K.createGain();q.buffer=b;g.gain.value=ton.sprache;q.connect(g);g.connect(K.destination);
-      q.onended=()=>{if(meins===nr){gehoert.add(id);anmoderation.schweige();}};
-      lauf={id,q,g,K};q.start(K.currentTime+.35);ton.leiser=true;male();
+      q.onended=()=>{if(meins!==nr)return;const weiter=danach;gehoert.add(id);anmoderation.schweige();if(weiter)anmoderation.sage(weiter,true);};
+      lauf={id,q,g,K,fest};q.start(K.currentTime+.35);ton.leiser=true;male();
     });
   },
   schweige(){
-    nr++;const l=lauf;lauf=null;if(!l)return;
+    nr++;danach='';const l=lauf;lauf=null;if(!l)return;
     if(l.q){l.q.onended=null;l.g.gain.setTargetAtTime(0,l.K.currentTime,.04);try{l.q.stop(l.K.currentTime+.2);}catch{/* lief noch nicht */}ton.leiser=false;}
     male();
   }
@@ -46,11 +49,12 @@ function offen(){
   return [P,(passend.find(e=>{try{return e.passt?.();}catch{return false;}})||passend[0]||eigen)?.id||''];
 }
 export function schritt(){
+  if(lauf?.fest&&app.tour?.laeuft)anmoderation.schweige();
   const [P,id]=offen();
   if(P===platz&&id===kennung)return;
   if(P!==platz)gehoert.clear();
   platz=P;kennung=id;
-  if(!id){anmoderation.schweige();return;}
+  if(!id){if(!lauf?.fest)anmoderation.schweige();return;}
   if(gehoert.has(id)||lauf?.id===id)return;
   anmoderation.sage(id);
 }
@@ -70,7 +74,8 @@ export function richteTonknoepfeEin(lies,merk){
   teile.forEach(([knopf,haken,,,wirkt],i)=>{$(knopf).onclick=e=>{stelle(i,!ton[wirkt]);e.currentTarget.blur();};$(haken).onchange=e=>stelle(i,e.target.checked);});
   ton.beiWechsel.push(()=>{
     if(lauf?.g)lauf.g.gain.value=ton.sprache;
-    if(!ton.sprache&&lauf)anmoderation.schweige();
+    if(!ton.sprache&&lauf){if(lauf.fest)verpasst=danach||lauf.id;anmoderation.schweige();}
+    else if(ton.sprache&&!lauf&&verpasst&&app?.escape?.laeuft)anmoderation.erzaehle(verpasst); // Sprecher mitten im Rätsel eingeschaltet
     else if(ton.sprache&&!lauf&&kennung&&!gehoert.has(kennung)&&app)anmoderation.sage(kennung);
     male();
   });

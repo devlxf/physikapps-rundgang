@@ -464,7 +464,26 @@
   "gluehdrahtroehre": "Diese Pfeife ist so hoch, dass viele Erwachsene sie nicht mehr hören. Ein glühender Draht im Glasrohr zeigt dir den Ton trotzdem. Achte auf helle und dunkle Stellen.",
   "salzflamme": "Eine Flamme leuchtet. Kann sie trotzdem einen Schatten werfen? Stelle sie in das Licht einer Natriumlampe, streue etwas Kochsalz hinein und behalte dabei den Schirm im Auge.",
   "graphitschwebe": "Vier kleine Magnete und ein dünnes Plättchen aus Graphit. Lege es vorsichtig in die Mitte und schau genau von der Seite hin. Was hält es dort?",
-  "magnetmodell": "Hundertsiebzehn kleine Magnetnadeln spielen Eisen. Bring sie durcheinander und sieh zu, wie sie sich ordnen. Danach erhöhst du ganz langsam den Strom."
+  "magnetmodell": "Hundertsiebzehn kleine Magnetnadeln spielen Eisen. Bring sie durcheinander und sieh zu, wie sie sich ordnen. Danach erhöhst du ganz langsam den Strom.",
+  "raetselstart": "Die Türen sind zu, und das Licht geht aus. Irgendwo im Raum steht eine kleine Truhe. Darin liegt der Schlüssel. Nur die richtige Zahl öffnet das Schloss.",
+  "raetselnotaus": "Das war der Not-Aus-Schalter. Jetzt ist der Strom weg, und die Türen sind verriegelt. Keine Sorge, in einer kleinen Truhe liegt der Schlüssel. Aber sie hat ein Zahlenschloss.",
+  "raetsel3141": "Ein Laborwagen rollt die schiefe Ebene hinunter. Wie stark beschleunigt er dabei? Lass ihn fahren, sieh dir Weg und Zeit an und rechne. Dein Ergebnis öffnet die Truhe.",
+  "raetsel3142": "Eine Kugel schießt waagerecht aus dem Rohr. Wie schnell verlässt sie es? Eine Stoppuhr hast du nicht, nur ein Lineal. Das genügt, wenn du gut überlegst.",
+  "raetsel3143": "Aus der schrägen Düse kommt ein Wasserstrahl. Seine Bahn kannst du genau vermessen. Findest du heraus, wie schnell das Wasser die Düse verlässt?",
+  "raetsel3131": "Diese Kiste ist fest verschlossen. Eine Waage gibt es hier nicht, nur eine Feder, ein Lineal und ein paar Gewichte. Wie schwer ist die Kiste?",
+  "raetsel3132": "Ein Stein hängt an zwei schrägen Seilen, und in jedem steckt ein Kraftmesser. Wie schwer ist der Stein? Schau dir auch die Winkel genau an.",
+  "raetsel3133": "Ein Rahmen aus Draht steckt im Magnetfeld, und ein Kraftsensor misst mit. Schicke Strom hindurch und finde heraus, wie stark der Magnet ist.",
+  "raetsel3151": "Auf diesem Widerstand fehlt die Aufschrift. Netzgerät und Messgeräte stehen schon bereit. Finde heraus, was in dem Gehäuse steckt.",
+  "raetsel3152": "Eine Batterie liefert Spannung, so weit, so einfach. Doch sobald sie arbeiten muss, wird die Spannung kleiner. Was versteckt sich in ihrem Inneren?",
+  "raetsel3153": "Dieser Kondensator entlädt sich so langsam, dass du dabei zusehen kannst. Nimm die Stoppuhr und finde heraus, wie groß seine Kapazität ist.",
+  "raetsel3161": "Im Wellenkanal läuft eine Welle nach der anderen vorbei. Wie schnell sind sie? Du darfst sie messen, anhalten und in Ruhe betrachten.",
+  "raetsel3162": "Hier wartet ein Ton, dessen Frequenz niemand aufgeschrieben hat. Verändere die Luftsäule im Rohr und achte darauf, wann sie laut mitklingt.",
+  "raetsel3163": "Auf dem Gitter fehlt das Etikett, und die Striche sind viel zu fein für ein Lineal. Der rote Laser hilft dir. Wie eng liegen sie beieinander?",
+  "raetselfalsch": "Das Schloss bleibt zu. Miss in Ruhe noch einmal nach. Und wenn du nicht weiterkommst, hol dir einen Tipp.",
+  "raetseltruhe": "Das war die richtige Zahl! Nimm den Schlüssel aus der Truhe und schließe damit eine der Türen auf.",
+  "raetselfrei": "Geschafft, die Tür ist offen! Du hast sauber gemessen. In diesem Raum wartet schon das nächste Rätsel auf dich.",
+  "raetselganz": "Alle drei Rätsel sind gelöst. Dieser Raum hat keine Geheimnisse mehr vor dir. Das war eine starke Leistung!",
+  "raetselausgang": "Der Notausgang ist offen. Halb so schlimm, manche Rätsel brauchen einen zweiten Anlauf. Komm wieder, wenn du magst."
  },
  "sprich": {
   "handyebene": "Im Händi steckt ein Sensor für Beschleunigung. Lass es auf dem Wagen die Rampe hinunterfahren und sieh dir an, was er aufzeichnet.",
@@ -483,7 +502,8 @@
   "eb9-1": "Ein Draht über einer Kompassnadel: Als Örstedt den Strom einschaltete, entdeckte er etwas ganz Neues. Probier es selbst.",
   "oe5-1": "Weißes Licht ist gar nicht einfach nur weiß. Ein Prisma zeigt, was alles darin steckt. Njuten hat damit seine Zeitgenossen verblüfft.",
   "we8": "Nur ein Sender, und trotzdem Interferenz. Die zweite Welle kommt aus dem Spiegel. Leud hatte diese schöne Idee.",
-  "oersted": "Im Jahr achtzehnhundertzwanzig bemerkte Hans Christian Örstedt, dass ein Draht mit Strom eine Kompassnadel dreht. Mach seine Entdeckung nach."
+  "oersted": "Im Jahr achtzehnhundertzwanzig bemerkte Hans Christian Örstedt, dass ein Draht mit Strom eine Kompassnadel dreht. Mach seine Entdeckung nach.",
+  "raetselnotaus": "Das war der Notausschalter. Jetzt ist der Strom weg, und die Türen sind verriegelt. Keine Sorge, in einer kleinen Truhe liegt der Schlüssel. Aber sie hat ein Zahlenschloss."
  },
  "ton": {
   "feuerloescher": "feuerloescher.mp3",
@@ -950,6 +970,25 @@
   "gluehdrahtroehre": "gluehdrahtroehre.mp3",
   "salzflamme": "salzflamme.mp3",
   "graphitschwebe": "graphitschwebe.mp3",
-  "magnetmodell": "magnetmodell.mp3"
+  "magnetmodell": "magnetmodell.mp3",
+  "raetselstart": "raetselstart.mp3",
+  "raetselnotaus": "raetselnotaus.mp3",
+  "raetsel3141": "raetsel3141.mp3",
+  "raetsel3142": "raetsel3142.mp3",
+  "raetsel3143": "raetsel3143.mp3",
+  "raetsel3131": "raetsel3131.mp3",
+  "raetsel3132": "raetsel3132.mp3",
+  "raetsel3133": "raetsel3133.mp3",
+  "raetsel3151": "raetsel3151.mp3",
+  "raetsel3152": "raetsel3152.mp3",
+  "raetsel3153": "raetsel3153.mp3",
+  "raetsel3161": "raetsel3161.mp3",
+  "raetsel3162": "raetsel3162.mp3",
+  "raetsel3163": "raetsel3163.mp3",
+  "raetselfalsch": "raetselfalsch.mp3",
+  "raetseltruhe": "raetseltruhe.mp3",
+  "raetselfrei": "raetselfrei.mp3",
+  "raetselganz": "raetselganz.mp3",
+  "raetselausgang": "raetselausgang.mp3"
  }
 }

@@ -5,7 +5,7 @@ import { ZWISCHENTUEREN } from './begruessung.js';
 import { schraenke } from './schrank.js';
 import { tueren, aufzug } from './bau.js';
 import { raeume as licht } from './licht.js';
-import { saele } from './terminals.js';
+import { saele, alleNotaus } from './terminals.js';
 import { beamer } from './beamer.js';
 import { tafeln } from './tafel.js';
 import { pulte } from './pult.js';
@@ -28,6 +28,7 @@ export function stelleGrundzustand(app) {
   for (const t of tueren) { t.soll = t.offen = 0; t.blatt.rotation.y = t.zu; } aufzug.soll = aufzug.offen = 0; for (const [g] of aufzug.fluegel) g.position.x = 0;
   for (const f of app.fenster || []) f.zu(); for (const h of app.haehne || []) h.an = false; app.container?.zu(); for (const G of app.garderoben || []) G.leere(true);
   // Strom an, Beamer aus, Licht an, Lamellen und Rollos oben
+  for (const k of alleNotaus('A313')) if (k.an) k.setze(false);
   for (const n in saele) {
     const S = saele[n]; for (const k of S.notaus) if (k.an) k.setze(false); if (S.netzgeraet.an) S.netzgeraet.schliesseAn(); for (const q of S.terminals) for (const k of ['birne', 'stecker']) if (q[k]) { q[k].removeFromParent(); q[k] = null; }
     for (const a of S.antriebe) springe(a); S.ein = true; S.pruefe();

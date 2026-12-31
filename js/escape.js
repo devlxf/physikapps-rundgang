@@ -13,7 +13,7 @@ import { RAEUME, SPIEGEL } from './plan.js';
 import { Sammler, gruppe, tueren } from './bau.js';
 import { starr, neueMaterialien } from './material.js';
 import { raeume as licht } from './licht.js';
-import { saele, beiNotaus } from './terminals.js';
+import { saele, beiNotaus, alleNotaus } from './terminals.js';
 import { strahler } from './strahler.js';
 import { beamer } from './beamer.js';
 import { moebel, setze, lass, rechteck, treffen, umriss, neuesMoebel, auskunft, schatten } from './beweglich.js';
@@ -87,6 +87,8 @@ function baueLeuchte(E, i) { // Laborleuchte auf einem Dreifuß-Stativ
 }
 
 // ---------------------------------------------------------------- Zustand des Spiels
+// Gesprochene Texte (daten/sprecher.json, Kennungen raetsel…). Die Begrüßung hört man einmal je Besuch, nach dem Not-Aus jedes Mal
+let begruesst = false; const erzaehle = (id, anhaengen) => app.anmoderation?.erzaehle(id, anhaengen);
 let E = null;  // laufendes oder gerade beendetes Spiel
 export const escape = { get laeuft() { return !!E && !E.vorbei; }, get spiel() { return E; }, kann: raum => raum in THEMA && !escape.laeuft && !app.tour?.laeuft, starte, verlasse, raeumeAuf };
 export let eingabe = 0; for (const n of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(n, () => { eingabe = performance.now(); }, { passive: true, capture: true });
@@ -98,7 +100,7 @@ function starte(raum, { notaus = null, level = naechstes(raum) } = {}) {
   // steht man in einer Tür, erst einmal hinein
   const r = RAEUME[raum]; st.setze(klemm(st.x, r.x0 + .5, r.x1 - .55), klemm(st.z, r.z0 + .55, r.z1 - .55), st.gier, st.neig); st.halt = true; document.body.classList.add('blackout', 'raetsel'); $('#auftrag').classList.remove('klein');
   for (const t of tueren) if (t.raeume.includes(raum)) { if (t.soll || t.offen) Ton.tuer(.22); t.soll = 0; t.eile = .26; t.sperre = SPERRE; } Ton.tuer(.2); Ton.riegel(.42); if (notaus) Ton.strom();
-  starr.add(raum); if (beamer[raum]) beamer[raum].an = false; for (const { a } of E.gemerkt.tuch) { a.dauer = 1.15; a.soll = a.letztes = 1; } Ton.rollo(1.2 * (1 - E.gemerkt.tuch[0].a.ist) + .05);
+  app.anmoderation?.schweige(); starr.add(raum); if (beamer[raum]) beamer[raum].an = false; for (const { a } of E.gemerkt.tuch) { a.dauer = 1.15; a.soll = a.letztes = 1; } Ton.rollo(1.2 * (1 - E.gemerkt.tuch[0].a.ist) + .05);
   E.vorrat = raum === 'A314' && level === 1 ? lehr.teile.find(t => t.modell === 'fahrbahn' && !t.draussen) : null; E.bereit = E.vorrat?.bogen.laden(); $('#auftrag').hidden = true; app.unruhe(9000); app.traege(); app.beiHand(); return true;
 }
 const SPERRE = { text: t => E.hat ? 'Tür aufschließen' : t.id.endsWith('Flur') ? 'abgeschlossen · Notausgang öffnen?' : 'abgeschlossen', tun: t => { if (E.hat) gewonnen(t); else { Ton.riegel(); if (t.id.endsWith('Flur')) frageAusgang(); } } };
@@ -125,7 +127,7 @@ async function baueBuehne() {
   }
   E.leuchten = [0, 1].map(i => baueLeuchte(E, i)); for (const l of E.leuchten) l.setze(0); E.staender = O.leuchten.map(([x, z]) => { const T = neuesMoebel({ art: 'leuchte', raum: r, x, z, dreh: 0, b: .24, t: .24 }, { name: 'Laborleuchte', quader: [[0, 0, .24, .24, 0, 1.7]] }); T.aktion = { raeume: [r] }; T.nah = .06; return T; });
   E.truhe = baueTruhe(E); versteckeTruhe();
-  st.setze(...O.stand, Math.atan2(-(X - O.stand[0]), -(Z - O.stand[1])), -.17); E.S?.notaus.forEach(n => n.an && n.setze(false)); E.fertig = true;
+  st.setze(...O.stand, Math.atan2(-(X - O.stand[0]), -(Z - O.stand[1])), -.17); alleNotaus(r).forEach(n => n.an && n.setze(false)); E.fertig = true;
 }
 function versteckeTruhe() {
   const r = E.raum, V = ORTE[r].versteck, tischBei = ([x, z]) => moebel.find(T => /^(labor)?tisch$/.test(T.plan.art) && T.raum === r && Math.hypot(T.x - x, T.z - z) < .4), moeglich = V.filter(o => o.tisch ? tischBei(o.tisch) && !lehr.teile.some(t => t.ort?.rt === tischBei(o.tisch)) && !tischBei(o.tisch).oben.length : !moebel.some(T => T.raum === r && Math.hypot(T.x - o.x, T.z - o.z) < .6)), o = wahl(moeglich.length ? moeglich : [V[0]]), w = o.w * PI / 180;
@@ -140,11 +142,11 @@ export function escapeSchritt(dt) {
   if (performance.now() - eingabe > RUHE * 1000 && E.stufe > 3) { verlasse('Fünf Minuten lang hat niemand gespielt. Der Notausgang hat sich geöffnet.'); return true; }
   const lebt = E.platz && E.stufe > 2 && E.platz.schritt(dt); const t = E.t += Math.min(dt, .1), ab = (i, zeit) => { if (E.stufe !== i || t < zeit) return false; E.stufe++; return true; };
   if (E.stufe === 0) { const l = R.lampen; l.forEach((q, i) => { const aus = .12 + i * .17; q.soll = t < aus ? (t > aus - .1 ? .3 : q.soll) : 0; }); }
-  if (ab(0, 1.5)) { for (const l of R.lampen) l.soll = 0; $('#schwarz').classList.add('an'); }
+  if (ab(0, 1.5)) { for (const l of R.lampen) l.soll = 0; $('#schwarz').classList.add('an'); if (E.notaus) erzaehle('raetselnotaus'); else if (!begruesst) erzaehle('raetselstart'); begruesst = true; }
   if (ab(1, 1.85)) baueBuehne().catch(f => { console.error(f); E.fertig = true; });
   if (E.stufe === 2 && !E.fertig) { E.t = Math.min(E.t, 2.3); return true; }
   if (ab(2, 2.7)) { $('#schwarz').classList.remove('an'); Ton.lampe(.55); Ton.lampe(1.15); E.l0 = t + .55; }
-  if (E.stufe === 3) { E.leuchten.forEach((l, i) => l.setze(flacker(t, E.l0 + i * .6))); if (t > E.l0 + 1.7 && $('#auftrag').hidden) { $('#auftrag').hidden = false; male(); }
+  if (E.stufe === 3) { E.leuchten.forEach((l, i) => l.setze(flacker(t, E.l0 + i * .6))); if (t > E.l0 + 1.7 && $('#auftrag').hidden) { $('#auftrag').hidden = false; male(); erzaehle('raetsel' + E.raum.slice(1) + E.level, true); }
     if (t > E.l0 + 4.4) { E.stufe = 4; E.hell = t; for (const { a, soll } of E.gemerkt.tuch) { a.dauer = 2.6; a.soll = a.letztes = soll; } if (E.gemerkt.tuch[0].soll < 1) Ton.rollo(2.6); R.lampen.forEach((l, i) => { l.soll = E.gemerkt.lampen.some(Boolean) ? E.gemerkt.lampen[i] : 1; }); starr.delete(E.raum); st.halt = false; document.body.classList.remove('blackout'); if (E.S) { E.S.ein = true; E.S.pruefe(); } app.beiHand(); } }
   if (E.stufe === 4) { const h = 1 - .82 * sanft(klemm((t - E.hell) / 2, 0, 1)); E.leuchten.forEach(l => l.setze(h)); if (t > E.hell + 2.7) { E.stufe = 5; for (const { a, dauer } of E.gemerkt.tuch) a.dauer = dauer; licht[E.raum].offen = true; } }
   if (E.stufe > 3) { const v = Math.floor(E.uhr); E.uhr += dt; if (Math.floor(E.uhr) !== v) $('#auftrag time').textContent = UHR(E.uhr); }
@@ -163,16 +165,16 @@ function oeffneSchloss() { $('#schloss h2').textContent = 'Zahlenschloss'; $('#s
 const maleRaeder = () => document.querySelectorAll('#schloss output').forEach((o, i) => { o.textContent = E.stellung[i]; });
 function drehe(i, d) { E.stellung[i] = (E.stellung[i] + d + 10) % 10; Ton.rad(); maleRaeder(); E.raeder(E.stellung); $('#schloss .meldung').textContent = ''; app.unruhe(); }
 function versuche() {
-  const x = wertDerRaeder(), w = E.wert; if (Math.abs(x - w) <= Math.max(.011, E.R.tol * w)) { E.offen = true; E.auf = 0; $('#schloss').close(); Ton.truhe(); male(); app.unruhe(2000); return; }
-  E.versuche++; Ton.falsch(); $('#schloss .meldung').textContent = E.R.nah(x, w, E.platz ? E.platz.z : E) || (E.versuche % 3 ? 'Das Schloss bleibt zu. Miss noch einmal nach.' : 'Das Schloss bleibt zu. Brauchst du einen Tipp?'); const d = $('#schloss .raeder'); d.classList.remove('falsch'); void d.offsetWidth; d.classList.add('falsch');
+  const x = wertDerRaeder(), w = E.wert; if (Math.abs(x - w) <= Math.max(.011, E.R.tol * w)) { E.offen = true; E.auf = 0; $('#schloss').close(); Ton.truhe(); erzaehle('raetseltruhe'); male(); app.unruhe(2000); return; }
+  E.versuche++; Ton.falsch(); if (E.versuche % 3 === 0) erzaehle('raetselfalsch', true); $('#schloss .meldung').textContent = E.R.nah(x, w, E.platz ? E.platz.z : E) || (E.versuche % 3 ? 'Das Schloss bleibt zu. Miss noch einmal nach.' : 'Das Schloss bleibt zu. Brauchst du einen Tipp?'); const d = $('#schloss .raeder'); d.classList.remove('falsch'); void d.offsetWidth; d.classList.add('falsch');
 }
 function nimmSchluessel() { E.hat = true; E.schluessel.visible = false; Ton.schluessel(); male(); app.melde('Schlüssel genommen'); }
 
 // ---------------------------------------------------------------- Ende
 const entsperre = () => { for (const t of tueren) if (t.sperre === SPERRE) { t.sperre = null; t.eile = 0; } };
-function schliesseAb() { E.vorbei = true; E.rest = true; entsperre(); $('#auftrag').hidden = true; $('#schwarz').classList.remove('an'); document.body.classList.remove('blackout', 'raetsel'); app.steuerung.halt = false; starr.delete(E.raum); for (const { a, dauer } of E.gemerkt.tuch) a.dauer = dauer; if (E.v) E.v.spiel = null; kanal.spiel = null; kanal.melde(); app.beiHand(); }
+function schliesseAb() { app.anmoderation?.schweige(); E.vorbei = true; E.rest = true; entsperre(); $('#auftrag').hidden = true; $('#schwarz').classList.remove('an'); document.body.classList.remove('blackout', 'raetsel'); app.steuerung.halt = false; starr.delete(E.raum); for (const { a, dauer } of E.gemerkt.tuch) a.dauer = dauer; if (E.v) E.v.spiel = null; kanal.spiel = null; kanal.melde(); app.beiHand(); }
 function gewonnen(t) {
-  const s = E.uhr; schliesseAb(); t.soll = 1; Ton.riegel(); Ton.geschafft(); let best = null; const { raum, level } = E, key = 'rundgang.rekord.' + raum + (level > 1 ? '.' + level : ''); schaffe(raum, level); try { best = +localStorage.getItem(key) || null; if (!best || s < best) localStorage.setItem(key, s); } catch { /* egal */ }
+  const s = E.uhr; schliesseAb(); t.soll = 1; Ton.riegel(); Ton.geschafft(); erzaehle(E.level < 3 ? 'raetselfrei' : 'raetselganz'); let best = null; const { raum, level } = E, key = 'rundgang.rekord.' + raum + (level > 1 ? '.' + level : ''); schaffe(raum, level); try { best = +localStorage.getItem(key) || null; if (!best || s < best) localStorage.setItem(key, s); } catch { /* egal */ }
   $('#geschafft .zeit').textContent = UHR(s); $('#geschafft .text').textContent = `${E.R.formel} = ${zahl(E.wert)} ${E.R.einheit}, das passt zu deiner Messung (${zahl(wertDerRaeder())} ${E.R.einheit}). ${E.tipps ? `Tipps: ${E.tipps}.` : 'Und das ganz ohne Tipp!'} ${best ? (s < best ? `Neue Bestzeit an diesem Gerät, vorher ${UHR(best)}.` : `Bestzeit an diesem Gerät: ${UHR(best)}.`) : ''}`;
   $('#geschafft h2').textContent = level < 3 ? `Level ${level} geschafft!` : `${raum} ganz gelöst!`; $('#geschafft .sterne').innerHTML = `<b>${THEMA[raum]}</b> ${[1, 2, 3].map(i => `<i class="${i <= geloest(raum) ? 'an' : ''}">${i}</i>`).join('')}`;
   // Ein Level weiter im selben Raum. Nach dem dritten geht es in einen Raum, in dem noch etwas offen ist
@@ -180,7 +182,7 @@ function gewonnen(t) {
   n.onclick = () => { $('#geschafft').close(); if (ziel === raum) { app.weiter(); setTimeout(() => starte(raum, { level: stufe }), 500); } else { app.springe(ziel); setTimeout(() => starte(ziel, { level: stufe }), 1300); } }; app.malEscwahl?.(); app.zeige($('#geschafft'));
 }
 function frageAusgang() { if (escape.laeuft && E.stufe > 3) { app.zeige($('#ausgang')); $('#bleiben').focus(); } }
-function verlasse(grund = 'Notausgang geöffnet. Der Rundgang geht normal weiter.') { if (!escape.laeuft) return; const r = E.raum; app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); for (const d of document.querySelectorAll('#schloss[open], #ausgang[open]')) d.close(); schliesseAb(); const R = licht[r], g = E.gemerkt; for (const { a, soll } of g.tuch) a.soll = a.letztes = soll; R.lampen.forEach((l, i) => { l.soll = g.lampen.some(Boolean) ? g.lampen[i] : 1; }); if (E.S) { E.S.ein = true; E.S.pruefe(); } raeumeAuf(); const t = tueren.find(t => t.raeume.includes(r) && t.id.endsWith('Flur')); if (t) t.soll = 1; Ton.riegel(); app.melde(grund, 5000); }
+function verlasse(grund = 'Notausgang geöffnet. Der Rundgang geht normal weiter.') { if (!escape.laeuft) return; const r = E.raum; app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); for (const d of document.querySelectorAll('#schloss[open], #ausgang[open]')) d.close(); schliesseAb(); const R = licht[r], g = E.gemerkt; for (const { a, soll } of g.tuch) a.soll = a.letztes = soll; R.lampen.forEach((l, i) => { l.soll = g.lampen.some(Boolean) ? g.lampen[i] : 1; }); if (E.S) { E.S.ein = true; E.S.pruefe(); } raeumeAuf(); const t = tueren.find(t => t.raeume.includes(r) && t.id.endsWith('Flur')); if (t) t.soll = 1; Ton.riegel(); erzaehle('raetselausgang'); app.melde(grund, 5000); }
 // Alles, was für das Spiel aufgebaut wurde, wieder weg
 function raeumeAuf() {
   if (!E) return; if (!E.vorbei) schliesseAb(); const e = E, g = e.gemerkt, r = e.raum; E = null; for (const l of e.leuchten || []) { l.setze(0); l.g.removeFromParent(); } for (const T of e.staender || []) moebel.splice(moebel.indexOf(T), 1); e.truhe?.removeFromParent(); e.platz?.weg(); for (const m of griffe) { const i = app.griffe.indexOf(m); if (i >= 0) app.griffe.splice(i, 1); } griffe.length = 0;
