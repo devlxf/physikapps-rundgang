@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { werte,anzeige } from './laborplatz.js';
 import { knopf,tasten } from './messgeraete.js';
 import { kugel,ring,bild,seiten,reihe,tief,quer } from './nachbau.js';
-import { zahl as n,klemm,weich,front,leitung,leiste,netzstecker } from './versuchsaufbau.js';
+import { zahl as n,klemm,weich,front,leitung,leiste,netzstecker,stecker } from './versuchsaufbau.js';
 import { neueMaterialien } from './material.js';
 import { hv25,HV25 } from './laborgeraete.js';
 import { voltmeter,winkel } from './elektrostatik.js';
@@ -80,24 +80,36 @@ const flamme={
   takt(z,dt){const ziel=z.an?flammziel(z.U,z.d,z.x,z.gas):0;z.phi+=(ziel-z.phi)*min(1,dt*(z.gas?2.6:.5));},
   zeile:z=>[z.an?n(z.U,1):'0',z.d,n(z.x,1),n(z.phi,1)],
   bau(A,p){
-    const cx=-.12,cy=.22,hx=-.42,vx=.36,vz=-.04;
+    const cx=-.12,cy=.22,hx=-.42,vx=.36,vz=-.04,kx=.1,kz=-.125,hinten=-.156;
     A.gruppe(s=>hv25(s,hx,-.02));const lcd=A.screen(hx+HV25.anzeige[0],HV25.anzeige[1],-.0165,.046,.018,true);
     A.gruppe(s=>voltmeter(s,false),vx,0,vz);const zeiger=A.dreh(s=>s.kasten('schwarz',.002,.092,.001,0,.066,0),vx,.1,vz+.076);
-    const netz=seiten.map(a=>A.gruppe(s=>{netzplatte(s,.13);netzstiel(s,.13,.05);s.zyl('svKunststoff',.007,.06,0,-.21+.05,0,{n:18}).kasten('schwarz',.06,.014,.07,0,-cy+.007,0).zyl('chrom',.005,.03,0,-cy+.03,0,{n:12});},0,cy,0));netz.forEach(g=>{g.rotation.y=flach;});
+    // Die Füße der Netze stehen nach außen und nach vorn, damit die Sonde bis dicht an jedes Netz passt
+    const netz=seiten.map(a=>A.gruppe(s=>{const t=s.basis.clone();s.basis.multiply(new THREE.Matrix4().makeRotationY(flach));netzplatte(s,.13);netzstiel(s,.13,.05);s.zyl('svKunststoff',.007,.06,0,-.21+.05,0,{n:18}).zyl('chrom',.005,.03,0,-cy+.03,0,{n:12});s.basis.copy(t);s.kasten('schwarz',.052,.014,.085,a*.023,-cy+.007,.03);},0,cy,0));
     A.gruppe(s=>{s.kasten('kbKoffer',.44,.012,.03,cx,.006,.16);bild(s,'fvLineal',.42,.024,cx+.002,.0125,.16,-flach);});
-    // Sonde auf Schiebefuß, Schlauch zur Kartusche, geschirmtes Kabel zum Voltmeter
-    const sonde=A.gruppe(s=>{flammsonde(s);s.kasten('schwarz',.05,.014,.06,0,.007,0).zyl('schwarz',.012,.03,0,.026,0,{n:18});}),f=A.gruppe(s=>{s.dazu('obFlamme',new THREE.SphereGeometry(.0035,16,12).scale(1,2.6,1),0,.009,0);s.dazu('obFlammkern',new THREE.SphereGeometry(.0022,14,10).scale(1,1.9,1),0,.005,0);},.03,.235,0,sonde);
-    const schein=A.punkt(.05,'#ffb35a',.03,.247,0,sonde);
-    A.gruppe(kartusche,.13,0,.16);let schlauch=null,sig='';const leit=A.draht('#7f8a90',.0014),plus=A.draht('#c1272d',.0016),minus=A.draht('#2a5fb0',.0016);
-    A.zieh([.09,.26,.08],[0,.13,0],'Sonde zwischen den Netzen verschieben',{entlang:[1,0,0],beginn:()=>p.z.x,zieh:(d,x)=>{p.z.x=round(klemm(x+d*100,1,p.z.d-1)*2)/2;}},sonde);
-    netz.forEach((g,i)=>A.zieh([.24,.24,.03],[0,0,0],'Abstand der Netze ändern',{entlang:[1,0,0],beginn:()=>p.z.d,zieh:(d,v)=>{p.z.d=round(klemm(v+(i?1:-1)*d*200,10,20));p.z.x=min(p.z.x,p.z.d-1);}},g));
+    // Die Sonde steht zwischen den Netzen, ihr Rohr zeigt nach hinten. Schlauch und Messleitung verlassen das Feld also parallel zu den Netzen
+    const sonde=A.gruppe(()=>{}),halter=A.gruppe(s=>{flammsonde(s);s.kasten('schwarz',.085,.014,.014,-.008,.007,0).zyl('schwarz',.0068,.03,0,.026,0,{n:18});},0,0,-.03,sonde),f=A.gruppe(s=>{s.dazu('obFlamme',new THREE.SphereGeometry(.0035,16,12).scale(1,2.6,1),0,.009,0);s.dazu('obFlammkern',new THREE.SphereGeometry(.0022,14,10).scale(1,1.9,1),0,.005,0);},0,.235,0,sonde);halter.rotation.y=-flach;
+    const schein=A.punkt(.05,'#ffb35a',0,.247,0,sonde);
+    A.gruppe(kartusche,kx,0,kz).rotation.y=PI;
+    A.zieh([.08,.26,.1],[0,.13,0],'Sonde zwischen den Netzen verschieben',{entlang:[1,0,0],beginn:()=>p.z.x,zieh:(d,x)=>{p.z.x=round(klemm(x+d*100,1,p.z.d-1)*2)/2;}},sonde);
+    netz.forEach((g,i)=>A.zieh([.03,.24,.24],[0,0,0],'Abstand der Netze ändern',{entlang:[1,0,0],beginn:()=>p.z.d,zieh:(d,v)=>{p.z.d=round(klemm(v+(i?1:-1)*d*200,10,20));p.z.x=min(p.z.x,p.z.d-1);}},g));
     A.leiste([hx+.03,-.27,.05]);
+    // Kein Kabel kreuzt ein anderes oder geht durch ein Netz: Blau läuft vorn zum linken Netz, Rot hinter den Netzen zum rechten. Die zweite
+    // blaue Leitung verbindet das linke Netz mit dem Gehäuse des Voltmeters, denn von dort aus wird das Potenzial gemessen
+    const sy=cy-.134,bm=[hx+HV25.minus[0],HV25.minus[1]],bp=[hx+HV25.plus[0],HV25.plus[1]];let kabel=null,sig='';
+    const verlege=(l,r,sx,sz)=>A.gruppe(s=>{
+      leitung(s,'blau',stecker(s,'blau',...bm,.004),[[bm[0]+.02,.006,.085],[-.34,.003,.095],[l-.075,.004,.05]],stecker(s,'blau',l-.004,sy,0,-1));
+      leitung(s,'rot',stecker(s,'rot',...bp,.004),[[bp[0]+.045,.012,.05],[-.292,.004,.0],[-.28,.003,-.09],[-.235,.003,hinten+.004],[(l+r)/2,.003,hinten],[r+.03,.003,hinten+.008],[r+.075,.004,-.07]],stecker(s,'rot',r+.004,sy,0,1));
+      leitung(s,'blau',stecker(s,'blau',l,sy,.002),[[l+.02,.006,.108],[(l+r)/2+.02,.003,.122],[.1,.003,.118],[.2,.003,.075],[vx-.146,.05,.0],[vx-.146,.2,vz]],[[vx-.089,.283,vz],[vx-.1,.312,vz],[vx-.125,.3,vz]]);
+      const ende=sz-.03-.099,z1=min(ende-.02,hinten);
+      s.rohr('obOrange',[[sx,.176,ende+.012],[sx,.176,ende-.008],[sx+.012,.166,z1],[(sx+kx)/2-.01,.12,z1-.006],[kx-.075,.098,(z1+kz)/2],[kx-.045,.104,kz],[kx-.024,.104,kz]],.0042,10);
+      s.zyl('schwarz',.0055,.012,sx,.182,sz-.075,{n:18}).zyl('rot',.0045,.014,sx,.193,sz-.075,{n:18});
+      leitung(s,'svGrau',[[sx,.199,sz-.075],[sx,.212,sz-.082]],[[sx+.006,.226,min(sz-.11,hinten+.022)],[max(sx+.03,r+.035),.246,hinten],[(r+vx)/2+.03,.3,(hinten+vz)/2-.01]],[[vx,.338,vz],[vx-.012,.35,vz-.002]],.0024);
+    });
     A.zeige=z=>{
-      const l=cx-z.d/200,r=cx+z.d/200,sx=l+z.x/100-.03,sz=-z.quer/100;netz[0].position.x=l;netz[1].position.x=r;sonde.position.set(sx,0,sz);
+      const l=cx-z.d/200,r=cx+z.d/200,sx=l+z.x/100,sz=-z.quer/100;netz[0].position.x=l;netz[1].position.x=r;sonde.position.set(sx,0,sz);
       f.visible=schein.visible=z.gas;if(z.gas){const k=1+.12*sin(p.zeit*17)+.08*sin(p.zeit*31);f.scale.set(1,k,1);schein.material.opacity=.5+.15*k;}
       lcd(z.an?n(z.U,1):'0,0');zeiger(winkel(min(7,abs(z.phi))));
-      minus([hx+HV25.minus[0],HV25.minus[1],.03],[l,cy-.15,0]);plus([hx+HV25.plus[0],HV25.plus[1],.03],[r,cy-.15,0]);leit([sx,.176,sz+.018],[vx,.33,vz]);
-      const k=[sx,sz].join();if(k!==sig){sig=k;if(schlauch)A.W.entferne(schlauch);schlauch=A.gruppe(s=>s.rohr('obOrange',[[sx-.096,.176,sz],[sx-.13,.165,sz+.01],[sx-.14,.08,sz+.05],[sx-.06,.01,.11],[.06,.012,.125],[.16,.06,.14],[.148,.104,.16]],.0042,9));}
+      const k=[l,r,sx,sz].join();if(k!==sig){sig=k;if(kabel)A.W.entferne(kabel);kabel=verlege(l,r,sx,sz);}
     };
   }
 };

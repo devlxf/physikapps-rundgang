@@ -12,6 +12,7 @@ import { pulte } from './pult.js';
 import { lass, ordne } from './beweglich.js';
 import { kanal } from './wellenkanal.js';
 import * as lehr from './lehrmittel.js';
+import { ruhe } from './leerlauf.js';
 
 const PLAETZE = ['messplatz', 'wellenplatz', 'drehplatz', 'geraeteplatz', 'tafelplatz'];
 export function schliessePlaetze(app) { for (const p of PLAETZE) if (app[p]?.offen) app[p].schliesse(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); }
@@ -49,10 +50,13 @@ export function stelleVersucheBereit(app) { app.aufgeraeumt = false; app.freiauf
 
 // Beim freien Begehen ist A314 zum Ausprobieren hergerichtet (freiaufbau.js), und am Fenstertisch in A313 wartet schon ein Versuch:
 // der Leiterrahmen im Magnetfeld. Für die Führung ist der Tisch leer. gleich: auch A314 sofort, obwohl jemand darin steht
-export function stelleFreiBereit(app, gleich = false) {
-  if (app.aufgeraeumt || app.tour?.laeuft || app.escape?.laeuft) return; for (const t of tueren) if (ZWISCHENTUEREN.includes(t.id) && !t.sperre) t.soll = 1; app.freiaufbau.bereit(gleich); app.freiaufbau.physiksaal(); if (app.drehscheibe?.da && !app.drehplatz.offen && app.steuerung.raum !== app.drehscheibe.T.raum) app.drehscheibe.stelleHin(false);
-  const V = app.stromwaage, T = V.stamm; if (!T || V.t.draussen || lehr.teile.some(t => t.draussen && t.ort?.rt === T)) return;
-  V.beginne(); V.vonAnfang = true; app.tafelfolge?.zeige('stromwaage', T.raum, V); V.stelleAuf({ raum: T.raum, x: T.x, z: T.z, y: T.y + T.flaechen[0].h1 + .002, g: T.w + Math.PI, rt: T }, 0, () => { V.verbinde(.5); app.beiHand?.(); }).catch(console.error);
+export async function stelleFreiBereit(app, gleich = false) {
+  if (app.aufgeraeumt || app.tour?.laeuft || app.escape?.laeuft) return; for (const t of tueren) if (ZWISCHENTUEREN.includes(t.id) && !t.sperre) t.soll = 1; const a = app.freiaufbau.bereit(gleich), b = app.freiaufbau.physiksaal(); if (app.drehscheibe?.da && !app.drehplatz.offen && app.steuerung.raum !== app.drehscheibe.T.raum) app.drehscheibe.stelleHin(false);
+  await Promise.all([a, b, stelleRahmenBereit(app)]); // einer nach dem anderen, immer wenn gerade Zeit ist (leerlauf.js)
+}
+async function stelleRahmenBereit(app) {
+  await ruhe(); if (app.aufgeraeumt || app.tour?.laeuft || app.escape?.laeuft) return; const V = app.stromwaage, T = V.stamm; if (!T || V.t.draussen || lehr.teile.some(t => t.draussen && t.ort?.rt === T)) return;
+  V.beginne(); V.vonAnfang = true; app.tafelfolge?.zeige('stromwaage', T.raum, V); await V.stelleAuf({ raum: T.raum, x: T.x, z: T.z, y: T.y + T.flaechen[0].h1 + .002, g: T.w + Math.PI, rt: T }, 0, () => { V.verbinde(.5); app.beiHand?.(); }).catch(console.error);
 }
 // Antrieb sofort in die Ausgangslage, ohne Fahrt
 function springe(a) { a.ist = a.soll = a.letztes = 0; a.eile = 0; a.stelle?.(); }

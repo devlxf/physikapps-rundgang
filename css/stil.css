@@ -84,6 +84,9 @@ h2 { margin: 0; font-size: 1.25rem; }
 #tourstart:hover { background: var(--blauhell); }
 #laden { margin: 1.4rem 0; color: var(--graugruen); }
 #laden i { display: block; height: 4px; width: 100%; background: linear-gradient(var(--cyan) 0 0) no-repeat 0 / var(--teil, 0%) 100% rgb(255 255 255 / .16); margin-bottom: .6rem; }
+/* Einrichten im Hintergrund: im Startbild eine Zeile mit Balken, im Rundgang nur noch ein schmaler Strich am oberen Rand */
+#richten { margin: -.5rem 0 1.4rem; padding-top: .55rem; width: min(18.8rem, 100%); color: var(--graugruen); font-size: .92rem; background: linear-gradient(var(--cyan) 0 0) no-repeat 0 0 / var(--teil, 0%) 3px, linear-gradient(rgb(255 255 255 / .16) 0 0) no-repeat 0 0 / 100% 3px; } #richten[hidden] { display: none; } #richten.fertig { opacity: 0; transition: opacity .6s 1.8s; }
+#restarbeit { position: absolute; left: 0; top: 0; height: 2px; width: var(--teil, 0%); background: var(--cyan); opacity: .7; transition: width .3s; } #restarbeit[hidden] { display: none; }
 #tasten { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; color: var(--grau); } #tasten span { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
 .info { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; padding: 0; border: 2px solid var(--cyan); border-radius: 50%; color: var(--cyan); font: 700 1rem/1 Arial, Helvetica, sans-serif; } .info:hover, .info[aria-expanded=true] { background: var(--cyan); color: var(--grund); }
 #erklaere { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0; color: var(--grau); } #erklaere:hover .info { background: var(--cyan); color: var(--grund); }

@@ -501,6 +501,8 @@ Glasschränken. **E** nimmt ein Gerät heraus, **V** zeigt die passenden Versuch
 - **A316, Schrank 4**: [UV-Leuchtschirm](./#/versuch/uvschirm), [Zinksulfidschirm](./#/versuch/zinksulfid) und
   [Strahlungswürfel](./#/versuch/strahlungswuerfel) mit Thermosäule
 - **A316, Schrank 7**: Das Zwischenstück mit zwei Hähnen verbindet die [Entladungsröhre](./#/versuch/gasdruck) mit der Vakuumpumpe.
+  Aus demselben Schrank kommt die Natriumlampe für den [Schatten einer Flamme](./#/versuch/salzflamme): Kochsalz in der
+  Brennerflamme schwächt das Natriumlicht, das Licht von Helium- und Halogenlampe dagegen nicht.
 
 ## Projektionen in A316
 

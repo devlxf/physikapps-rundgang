@@ -126,8 +126,8 @@ export class Tesla extends Messplatz {
       this.phase+=dt*rate;
       if(this.phase>=1){
         this.phase-=1;this.zaehler++;this.rest=.105;
-        const abstand=this.welt(...F).distanceTo(this.app.kamera.position);
-        if(abstand<6)GERAEUSCH.funke(0,.53/(1+.24*abstand**2));
+        // Der Generator läuft im Raum ständig mit. Zu hören ist er nur, wenn jemand diesen Versuch untersucht, und dann leise
+        if(this.app.geraeteplatz?.geraet===this)GERAEUSCH.funke(0,.15);
       }
     } else this.phase=this.rest=0;
     this.blitz.visible=this.glanz.visible=this.korona.visible=!!this.rest;this.blitz.scale.x=d+.001;this.blitz.rotation.x=this.zaehler*2.3;

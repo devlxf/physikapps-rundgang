@@ -26,7 +26,7 @@ nahe(S.stromkraft(.085, 10, .08), .068, 1e-9); nahe(S.drahtfeld(5, .03), 3.333e-
 // Elektrische Sicherheit: barfuß 230 mA, mit Schuhen knapp 5 mA, der FI greift nur, wenn Strom zur Erde fließt
 nahe(S.koerperstrom(0, false), .23, 1e-9); nahe(S.koerperstrom(1, false), .00479, 1e-4); assert(S.koerperstrom(0, false) > S.NETZ.FI && S.koerperstrom(2, false) < S.NETZ.FI && S.koerperstrom(2, true) > .2); assert(S.NETZ.U / S.NETZ.schleife > 5 * S.NETZ.LS && S.koerperstrom(0, false) < S.NETZ.LS);
 // Neue Versuche: gleiche Regeln für Texte, dazu die Rechnungen
-for (const v of [...Z.POTENTIAL, ...Z.MAGNET, ...Z.INDUKT2, ...Z.KAPAZ2, ...Z.PIEZO, ...Z.STRAHLUNG, ...D.FELD3, ...D.DREH3, ...D.MODELL3, ...D.HOERGRENZE]) {
+for (const v of [...Z.POTENTIAL, ...Z.MAGNET, ...Z.INDUKT2, ...Z.KAPAZ2, ...Z.PIEZO, ...Z.STRAHLUNG, ...D.FELD3, ...D.DREH3, ...D.MODELL3, ...D.HOERGRENZE, ...D.SALZFLAMME]) {
   assert(v.titel && v.frage.endsWith('?') && v.schritte.length >= 2 && v.teile.length && v.schrank.length, v.id); for (const q of v.schrank) assert(titel[q], v.id + ': Schrank ' + q);
   assert(!/—|;/.test([v.titel, v.frage, ...v.schritte, v.merk].join(' ')), v.id + ': Satzzeichen'); assert(texte[v.id] && texte[v.id].length <= 200, v.id + ': Sprechertext'); assert(blaetter[v.id], v.id + ': Geräteblatt');
 }
@@ -46,4 +46,7 @@ nahe(D.paarfeld(1, 0), D.HELM * D.PAAR.n / D.PAAR.R, 1e-9); nahe(D.paarfeld(1, .
 for (const [f, soll] of [[1, .89], [2, 1.86], [5, 4.7]]) { const x = D.laeuferfrequenz(0, f, 1, 0); assert(x < f && Math.abs(x - soll) < .3, 'Käfig bei ' + f + ' Hz: ' + x); } assert(D.laeuferfrequenz(1, 2, 1, 0) === 0 && D.laeuferfrequenz(0, 2, 1, 14e-6) < D.laeuferfrequenz(0, 2, 1, 0));
 { const t = Float64Array.from({ length: 117 }, (_, i) => (i * 2.399) % (2 * Math.PI)), w = new Float64Array(117), lauf = (I, s) => { for (let i = 0; i < s / .002; i++) D.nadelschritt(t, w, I * D.FELDJE, Math.PI / 4, .002); return D.magnetisierung(t, Math.PI / 4); }; assert.equal(D.NADELN.length, 117); lauf(0, 2); const voll = lauf(3, 2), rest = lauf(0, 2), um = lauf(-3, 2); assert(voll > .95 && rest > .3 && rest < .9 && um < -.95, [voll, rest, um].join(' ')); }
 { let g = 0; for (let l = 3; l < 12; l += .01) g = Math.max(g, D.rohrresonanz(D.galton(l), D.GLUEH.c0)); nahe(g, 1, .01); nahe(D.galton(6), 10220, 10); assert(D.gluehstrom(D.GLUEH.Rmax) < .5 && D.gluehstrom(0) > D.GLUEH.durch); nahe(D.gluehstelle(700, 0, 1e4, 343, 1), 700, 1e-9); assert(D.gluehstelle(700, 343 / 4e4, 1e4, 343, 1) < 400); }
+// Salzflamme: Nur das Natriumlicht wird im Schatten deutlich dunkler, ohne Salz bleibt alles hell, mehr Salz macht den Schatten dunkler
+for (const i of [0, 1, 2]) nahe(D.schattenhelle(i, 0), 1, 1e-9);
+nahe(D.schattenhelle(0, 1), .32, .02); assert(D.schattenhelle(0, .5) > D.schattenhelle(0, 1)); nahe(D.schattenhelle(1, 1), 1, 1e-6); assert(D.schattenhelle(2, 1) > .999 && D.schattenhelle(2, 1) < 1);
 console.log(L.length + ' Versuche in A313 und dazu die neuen aus A314 und A316 geprüft: Aufgaben, Geräteblätter, Sprechertexte und Rechnungen.');

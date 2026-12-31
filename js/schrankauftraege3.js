@@ -1,6 +1,6 @@
 // Dritter Teil der Schrankversuche: Aufgaben und Rechnungen, ohne Grafik. Kompass im Spulenfeld, Helmholtz-Spulenpaar 555 06,
-// Kubisches Magnetmodell 560 61, Käfigläufer und Glühdrahtröhre 413 51 nach den Gerätekarten von Leybold.
-// Aufbauten: erdfeldversuche.js, magnetmodell.js, kaefiglaeufer.js und gluehdrahtroehre.js.
+// Kubisches Magnetmodell 560 61, Käfigläufer und Glühdrahtröhre 413 51 nach den Gerätekarten von Leybold, dazu die Salzflamme.
+// Aufbauten: erdfeldversuche.js, magnetmodell.js, kaefiglaeufer.js, gluehdrahtroehre.js und salzflamme.js.
 const { PI, sin, cos, sqrt, abs, max, min, hypot, atan2, exp, sign, log } = Math, M0 = 4e-7 * PI;
 const auf = (id, titel, frage, schritte, formeln, merk, spalten, teile, schrank) => ({ id, titel, frage, schritte, formeln, merk, spalten, teile, schrank: [].concat(schrank) });
 const S4 = 'A313-4', O4 = 'A313-O4';
@@ -97,3 +97,19 @@ export const galton = l => GLUEH.c0 / (4 * (l + 2.4) / 1000);                   
 export const rohrresonanz = (f, c) => .24 / sqrt(cos(2 * PI * f / c * (GLUEH.L + .6 * GLUEH.r)) ** 2 + .24 ** 2);
 // Temperatur an der Stelle x (vom geschlossenen Ende aus in m): In den Bäuchen kühlt die bewegte Luft
 export const gluehstelle = (T0, x, f, c, s) => T0 - (T0 - 20) * .46 * s * sin(2 * PI * f / c * x) ** 2;
+
+// ---------------------------------------------------------------- Natriumdampf in der Flamme nimmt Natriumlicht auf
+export const SALZFLAMME = [
+  auf('salzflamme', 'Schatten einer Flamme · Lichtabsorption durch Kochsalz', 'Kann eine leuchtende Flamme einen dunklen Schatten werfen?',
+    ['Verdunkle den Raum, schalte die Natriumröhre ein und zünde den Brenner. Was siehst du von der blauen Flamme auf dem Schirm?', 'Streue Kochsalz in die Flamme. Beobachte die Flamme und den Schirm, bis das Salz verbraucht ist.', 'Sage vorher, was mit der Heliumröhre und mit der Halogenleuchte geschieht. Prüfe es und streue jedes Mal gleich viel Salz ein.', 'Blicke mit dem Taschenspektroskop durch die Flamme zur Lampe. Was verändert sich bei 589 nm?'],
+    ['h f = E_{2} - E_{1}', 'λ = h c / (E_{2} - E_{1})', 'I = I_{0} e^{-τ}'], 'Natriumatome nehmen genau das Licht auf, das sie selbst aussenden. Sie geben es sofort wieder ab, aber in alle Richtungen. Hinter der Flamme fehlt es deshalb. Licht mit anderer Wellenlänge geht fast ungeschwächt hindurch.', ['Lampe', 'Salz', 'Helligkeit im Schatten / %'], ['aqNatrium', 'aqStrahler', 'lghalogen', 'samBrenner', 'schirm4', 'laborboy', 'lgtasche'], ['A316-7', 'A316-5', 'A316-4', 'A315-4', 'A313-N3']),
+];
+// Linien: Wellenlänge in nm und Stärke. band: Glühlampe mit allen Farben
+export const SALZLAMPEN = [
+  { n: 'Natriumröhre', kurz: 'Natrium', farbe: [1, .62, .07], linien: [[588.995, 1], [589.592, .6], [568.5, .07], [615.8, .05], [498, .03]] },
+  { n: 'Heliumröhre', kurz: 'Helium', farbe: [1, .66, .42], linien: [[587.562, 1], [667.815, .5], [501.568, .4], [447.148, .3], [492.193, .12], [471.314, .08], [706.519, .15]] },
+  { n: 'Halogenleuchte', kurz: 'Halogen', farbe: [1, .93, .8], band: true }];
+export const DLINIEN = [[588.995, 1], [589.592, .5]], TAU = 1.9, SALZZEIT = 9;                              // TAU: optische Dicke in der Flammenmitte direkt nach dem Einstreuen, SALZZEIT in s
+export const durchlass = (nm, salz, breite = .035) => exp(-TAU * salz * DLINIEN.reduce((s, [l, f]) => s + f * exp(-(((nm - l) / breite) ** 2)), 0));
+// Anteil des Lampenlichts, der hinter der Flammenmitte noch ankommt
+export const schattenhelle = (lampe, salz) => { const L = SALZLAMPEN[lampe]; if (L.band) return 1 - (1 - durchlass(588.995, salz)) * .15 / 320; const S = L.linien.reduce((s, l) => s + l[1], 0); return L.linien.reduce((s, [nm, f]) => s + f * durchlass(nm, salz), 0) / S; };

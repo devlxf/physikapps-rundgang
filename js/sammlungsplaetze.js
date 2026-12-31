@@ -19,6 +19,8 @@ import { Projektionsplatz } from './projektion.js';
 import { Strahlungsplatz } from './strahlungsversuche.js';
 // Glühdrahtröhre und Galton-Pfeife aus Schrank 3 in A316
 import { Hoerplatz } from './gluehdrahtroehre.js';
+// Leuchtröhren aus Schrank 7 in A316 und der Kartuschenbrenner
+import { Flammenplatz } from './salzflamme.js';
 // Kernstrahlungsmessgerät, Nebelkammer und Ablenkkammern aus Schrank 7 in A316
 import { Zaehlkern } from './zaehlkern.js';
 import { Nebelplatz } from './nebelversuch.js';
@@ -26,4 +28,4 @@ import { Ablenkplatz } from './ablenkversuch.js';
 // Rauchkammer unter dem Mikroskop, Schrank 6 in A316
 import { Rauchplatz } from './rauchversuch.js';
 
-export const SAMMLUNGSPLAETZE=[Druckplatz,Feldplatz,Hallplatz,Zaehlerplatz,Ladungsplatz,Kapazitaetsplatz,Induktionsplatz,Kraftplatz,Sicherheitsplatz,Magnetplatz,Potentialplatz,Projektionsplatz,Strahlungsplatz,Hoerplatz,Zaehlkern,Nebelplatz,Ablenkplatz,Rauchplatz];
+export const SAMMLUNGSPLAETZE=[Druckplatz,Feldplatz,Hallplatz,Zaehlerplatz,Ladungsplatz,Kapazitaetsplatz,Induktionsplatz,Kraftplatz,Sicherheitsplatz,Magnetplatz,Potentialplatz,Projektionsplatz,Strahlungsplatz,Hoerplatz,Flammenplatz,Zaehlkern,Nebelplatz,Ablenkplatz,Rauchplatz];

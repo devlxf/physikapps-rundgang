@@ -1,7 +1,7 @@
 // Versuche mit den Geräten aus den Glasschränken 2 bis 5 in A313: Aufgaben, Startwerte und Rechnungen, ohne Grafik.
 // Aufbauten nach den Fotos aus dem Unterricht. Sie stehen in ladungsversuche.js, kapazitaetsversuche.js, induktionsversuche.js, kraftversuche.js und sicherheitsversuche.js.
 import { KAPAZ2, INDUKT2, PIEZO, MAGNET, POTENTIAL, STRAHLUNG } from './schrankauftraege2.js';
-import { DREH3, HOERGRENZE } from './schrankauftraege3.js';
+import { DREH3, HOERGRENZE, SALZFLAMME } from './schrankauftraege3.js';
 const { PI, sqrt, exp, log, max, min, abs, sin, atan, sign } = Math;
 const auf = (id, titel, frage, schritte, formeln, merk, spalten, teile, schrank) => ({ id, titel, frage, schritte, formeln, merk, spalten, teile, schrank: [].concat(schrank) });
 const S2 = 'A313-2', S3 = 'A313-3', S4 = 'A313-4', S5 = 'A313-5';
@@ -188,4 +188,4 @@ export const NETZ = { U: 230, koerper: 1000, lampe: 60, LS: 16, FI: .03, schleif
 export const FUESSE = [{ n: 'Barfuß', R: 0 }, { n: 'Schuhe', R: 47000 }, { n: 'Isoliermatte', R: 1e7 }];
 export const koerperstrom = (fuss, hand) => NETZ.U / NETZ.koerper * (hand ? 1 : 0) + (hand ? 0 : NETZ.U / (NETZ.koerper + FUESSE[fuss].R));   // A
 export const wirkung = I => I < .0005 ? 'nicht spürbar' : I < .01 ? 'Kribbeln, Schreck' : I < .03 ? 'Muskelkrampf' : I < .1 ? 'Herzkammerflimmern möglich' : 'lebensgefährlich';
-export const SCHRANKVERSUCHE = [...LADUNG, ...KAPAZ, ...INDUKT, ...KRAFT, ...SICHER, ...MAGNET, ...POTENTIAL, ...STRAHLUNG, ...HOERGRENZE];
+export const SCHRANKVERSUCHE = [...LADUNG, ...KAPAZ, ...INDUKT, ...KRAFT, ...SICHER, ...MAGNET, ...POTENTIAL, ...STRAHLUNG, ...HOERGRENZE, ...SALZFLAMME];

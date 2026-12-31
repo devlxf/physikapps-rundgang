@@ -3,7 +3,7 @@ import { helligkeit } from './tageszeit.js';
 import * as THREE from 'three';
 import { RAEUME } from './plan.js';
 import { ladeLicht, warten, setzeAnisotropie, zuerstLaden, nachzuegler } from './material.js';
-import { spaeter, leerlaufSchritt } from './leerlauf.js';
+import { spaeter } from './leerlauf.js';
 import { baueGebaeude, tueren, tuerenLicht, aufzug, gruppen } from './bau.js';
 import { baueMoebel } from './moebel.js';
 import { baueNischen } from './feuerloescher.js';
@@ -11,7 +11,7 @@ import { baueSchraenke, ladeSchrankdaten, schraenkeSchritt, schraenke, schalte, 
 import { ladeLehrmittel, richteEin, deute, lehrmittelSchritt, belichteTeile, teile as lehrteile, unterlagen } from './lehrmittel.js';
 import { baueMoebelstuecke, moebel, moebelSchritt, schiebt, loslassen } from './beweglich.js';
 import { bauePulte, pultSchritt } from './pult.js';
-import { setzeTageslicht, baueLicht, lichtSchritt, beiLicht, raeume as lichtraeume } from './licht.js';
+import { setzeTageslicht, stelleLicht, baueLicht, lichtSchritt, beiLicht, raeume as lichtraeume } from './licht.js';
 import { baueTerminals, terminalSchritt, saele } from './terminals.js';
 import { richteVersucheEin, versuchSchritt, belichteVersuche, loslassen as lasslos, haken as versuchshaken } from './versuch.js';
 import { platz, richtePlatzEin, verbinde } from './messplatz.js';
@@ -53,7 +53,7 @@ import { drehplatz, richteDrehplatzEin } from './drehplatz.js';
 import { geraeteplatz, richteGeraeteplatzEin } from './geraeteplatz.js';
 import { richteEscapeEin, escapeSchritt, RAUMFOLGE, THEMA, geloest, naechstes, raetselFuer } from './escape.js';
 import { tour, tourSchritt, richteTourEin } from './tour.js';
-import { stelleFreiBereit } from './grundzustand.js';
+import { einrichten } from './einrichten.js';
 import { richteWegstellenEin } from './wegstellen.js';
 import { richteLoopingbahnenEin } from './loopingbahnen.js';
 import { richteSchrankdachEin } from './schrankdach.js';
@@ -97,7 +97,7 @@ import { richteRegalstueckeEin } from './regalstuecke.js';
 import { richteFachinhaltEin } from './fachinhalt.js';
 import { richteRechnerEin } from './taschenrechner.js';
 import { richteZahlenschlossEin } from './zahlenschloss.js';
-import { fachSchritt, zeigeRahmen } from './fachkoerper.js';
+import { zeigeRahmen } from './fachkoerper.js';
 import { Cavendish } from './cavendish.js';
 import { Kugelwagen } from './kugelwagen.js';
 import { Gartenbahn } from './gartenbahn.js';
@@ -207,20 +207,21 @@ const app = {
     if (ort) { const dx = s.mitte.x - ort[0], dz = s.mitte.z - ort[1]; steuerung.setze(...ort, Math.atan2(-dx, -dz), Math.atan2(s.mitte.y - AUGE - (auf && s.plan.y > 1.9 ? .75 : 0), Math.hypot(dx, dz)) * (s.mitte.y < .9 ? 1 : .7)); } if (oben && app.aufDieLeiter?.(s)) return; if (auf) schalte(s, 1); app.unruhe(1500);
   },
   traege() { traege = 0; schonzeit = performance.now() + 2500; }, // nach Pausen erst einmal nicht messen
-  setzeZeit(modus) {
+  setzeZeit(modus, vorab=false) { // vorab: vor den ersten Rundumbildern, damit sie gleich zur Tageszeit passen
     this.tageszeit=modus;
-    if(!laeuft)return;
-    const h=modus==='auto'?helligkeit(Date.now()):Number(modus==='tag');
+    if(!laeuft&&!vorab)return;
+    // In der Dämmerung in Stufen: Nach jeder Änderung müssen die Spiegelbilder neu entstehen
+    const h=modus==='auto'?Math.round(helligkeit(Date.now())*50)/50:Number(modus==='tag');
     if(this.hell===h)return;
     this.hell=h;
     HIMMEL.copy(NACHTHIMMEL).lerp(TAG,h);
-    setzeAussicht(h);setzeTageslicht(h);this.unruhe(1500);
+    setzeAussicht(h);setzeTageslicht(h);if(vorab)stelleLicht();this.unruhe(1500);
   },
-  zielAt, setzeGuete(g) { guete = g; ratio = g === 'spar' ? .75 : Math.min(devicePixelRatio || 1, g === 'hoch' ? 2 : 1.5); traege = flott = gesenkt = 0; groesse(); bodenspiegel.an.value = app.gebaut && !grob && g !== 'spar' ? 1 : 0; },
+  zielAt, setzeGuete(g) { guete = g; ratio = g === 'spar' ? .75 : Math.min(devicePixelRatio || 1, g === 'hoch' ? 2 : 1.5); traege = flott = gesenkt = 0; groesse(); spiegelziel = app.gebaut && !grob && g !== 'spar' ? 1 : 0; if (!laeuft) bodenspiegel.an.value = spiegelziel; },
 };
 window.rundgang = app;
 
-let guete = 'auto', ratio = 1, traege = 0, flott = 0, schonzeit = 0, gesenkt = 0;
+let guete = 'auto', ratio = 1, traege = 0, flott = 0, schonzeit = 0, gesenkt = 0, spiegelziel = 0; // spiegelziel: Der Bodenspiegel blendet weich aus und ein
 // Änderungen an der Canvas-Größe löschen den Zeichenpuffer. Die automatische
 // Qualitätswahl kann direkt nach render() laufen. Den Puffer deshalb erst
 // unmittelbar vor dem nächsten vollständigen Bild neu anlegen.
@@ -280,18 +281,19 @@ function schleife(t) {
   if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; if (vakuumSchritt(dt)) bewegt = true; if (roehreSchritt(dt)) bewegt = true; if (motorSchritt(dt)) bewegt = true; if (kondensatorSchritt(dt)) bewegt = true; if (fadenstrahlSchritt(dt)) bewegt = true; if (hallwachsSchritt(dt)) bewegt = true; if (eschkeSchritt(dt)) bewegt = true; if (millikanSchritt(dt)) bewegt = true; if (coulombSchritt(dt)) bewegt = true; if (fellSchritt(dt, app)) bewegt = true; if (app.wimshurst?.schritt(dt)) bewegt = true;
   for(const v of app.messplaetze) if(v.schritt(dt)) bewegt=true;
   wellenplatz.schritt(); drehplatz.schritt(dt); geraeteplatz.schritt(); versuchsliste.schritt(); anmoderationSchritt(); tafelfolgeSchritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
-  if (app.gebaut) { const ruhig = !laeuft || lage.equals(kamera.matrixWorld), frei = grob ? (ruhig ? 5 : 2) : ruhig ? 9 : 5; if (fachSchritt(dt, { raum: steuerung.raum, ort: kamera.position, frei, sparsam: grob, renderer })) bewegt = true; leerlaufSchritt(frei - 1); } if (laeuft) { schulgongSchritt(dt); freiaufbau.schritt(dt); } if (laeuft && app.begruessung.schritt()) bewegt = true;
+  if (app.gebaut) { if (einrichten.schritt(dt, t, roh, { laeuft, grob })) bewegt = true; } if (laeuft) { schulgongSchritt(dt); freiaufbau.schritt(dt); } if (laeuft && app.begruessung.schritt()) bewegt = true;
   const raum = steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
   if(app.kehrdienst?.schritt(dt)) bewegt=true;
-  if (bewegt || !lage.equals(kamera.matrixWorld)) { lage.copy(kamera.matrixWorld); app.unruhe(150); }
+  const geht = !lage.equals(kamera.matrixWorld); if (bewegt || geht) { lage.copy(kamera.matrixWorld); app.unruhe(150); einrichten.bewegt(t, geht); }
   if (groesseOffen || t < unruhigBis || t - letztes > 1000) {
     if(groesseOffen)passePufferAn();
-    letztes = t; const zu = sichtbarkeit(raum); tuerenLicht(raum); if (laeuft) ui.schritt(); const ganz = laeuft ? engeEin(welt, gruppen, feld, raum, blickMatrix, kamera.position) : () => {}; const klein = n => abGroesse(kamera, laeuft ? flaeche.height : 0, n * (grob || guete === 'spar' ? 1.6 : 1)); try { if (laeuft && bodenspiegel.an.value) { klein(kleinteile.spiegel); ohneSchrankinhalt(kamera.position, 4, () => zeichneSpiegel(renderer, welt, kamera, app.pano, zu)); welt.matrixWorldAutoUpdate = false; } klein(laeuft ? kleinteile.bild : 0); renderer.render(welt, kamera); } finally { welt.matrixWorldAutoUpdate = true; ganz(); abGroesse(kamera, 1, 0); } app.bilder++;
-    // zu langsam? Dann die Auflösung etwas senken
-    if (guete === 'auto' && laeuft && !steuerung.pause && t > schonzeit && roh < 150 && document.hasFocus()) { traege = traege * .985 + (roh > 27 ? .015 : 0); // sehr lange Pausen bedeuten: Fenster verdeckt, nicht Rechner zu langsam
-      if (traege > .6 && ratio > .7) { if (ratio < 1) bodenspiegel.an.value = 0; ratio *= .85; traege = flott = 0; gesenkt++; groesse(); }
+    letztes = t; const an = bodenspiegel.an; if (an.value !== spiegelziel) { an.value += Math.max(-dt * 1.5, Math.min(dt * 1.5, spiegelziel - an.value)); app.unruhe(100); } const zu = sichtbarkeit(raum); tuerenLicht(raum); if (laeuft) ui.schritt(); const ganz = laeuft ? engeEin(welt, gruppen, feld, raum, blickMatrix, kamera.position) : () => {}; const klein = n => abGroesse(kamera, laeuft ? flaeche.height : 0, n * (grob || guete === 'spar' ? 1.6 : 1)); try { if (laeuft && bodenspiegel.an.value) { klein(kleinteile.spiegel); ohneSchrankinhalt(kamera.position, 4, () => zeichneSpiegel(renderer, welt, kamera, app.pano, zu)); welt.matrixWorldAutoUpdate = false; } klein(laeuft ? kleinteile.bild : 0); renderer.render(welt, kamera); } finally { welt.matrixWorldAutoUpdate = true; ganz(); abGroesse(kamera, 1, 0); } app.bilder++;
+    // zu langsam? Dann zuerst auf den Bodenspiegel verzichten, er kostet fast ein zweites Bild, danach die Auflösung etwas senken. Was das
+    // Einrichten im Hintergrund kostet, zählt nicht mit
+    if (guete === 'auto' && laeuft && !steuerung.pause && t > schonzeit && roh < 150 && document.hasFocus()) { traege = traege * .985 + (einrichten.ohne > 27 ? .015 : 0); // sehr lange Pausen bedeuten: Fenster verdeckt, nicht Rechner zu langsam
+      if (traege > .6 && (spiegelziel || ratio > .7)) { if (spiegelziel) spiegelziel = 0; else ratio *= .85; traege = flott = 0; gesenkt++; groesse(); }
       // Läuft es danach lange flüssig, war es nur ein Durchhänger: eine Stufe zurück, aber nicht endlos hin und her
-      flott = traege < .02 ? flott + roh : 0; if (gesenkt > 0 && gesenkt < 4 && flott > 12000) { ratio = Math.min(Math.min(devicePixelRatio || 1, 1.5), ratio / .85); if (ratio >= .99 && !grob) bodenspiegel.an.value = 1; flott = 0; gesenkt = gesenkt < 2 ? 2 : gesenkt + 1; groesse(); } }
+      flott = traege < .02 ? flott + roh : 0; if (gesenkt > 0 && gesenkt < 4 && flott > 12000) { const voll = Math.min(devicePixelRatio || 1, 1.5); if (ratio < voll - .01) ratio = Math.min(voll, ratio / .85); else if (!grob) spiegelziel = 1; flott = 0; gesenkt = gesenkt < 2 ? 2 : gesenkt + 1; groesse(); } }
   }
 }
 
@@ -359,6 +361,7 @@ async function start() {
   welt.traverse(o => { if (o.userData.aktion) griffe.push(o); });
   const shader = uebersetze(renderer, welt, kamera); let fertig = 0; for (const p of warten) p.then(() => ui.laden(.2 + .5 * ++fertig / warten.length, 'Oberflächen werden geladen …')); await Promise.all(warten); schalteMonitoreEin(welt);
   ui.laden(.75, 'Licht und Spiegelungen …'); await shader;
+  app.setzeZeit(app.tageszeit || 'auto', true); einrichten.starte(app, ui, renderer);
   await nimmSondenAuf(renderer, welt, nahe, t => ui.laden(.8 + .2 * t));
   app.pano = welt.getObjectByName('Panorama').material; blattErgaenzen(lehrteile, unterlagen); app.gebaut = true; app.setzeGuete(guete);
   nachzuegler.los(); app.vakuum.kenneHaelften(); richteWegstellenEin(app);
@@ -375,7 +378,7 @@ async function start() {
     if (laeuft) return;
     ui.los(); laeuft = true; app.setzeZeit(app.tageszeit); verlasseAussen(kamera, .06, 400); groesse(); app.traege();
     if (maus) app.weiter(); else steuerung.aktiv = true;
-    app.unruhe(1000); freiaufbau.stelleUm(true); setTimeout(() => stelleFreiBereit(app), 900); // die Versuche folgen, wenn der Raum steht; nicht bei der Führung
+    app.unruhe(1000); setTimeout(() => einrichten.versuche(), 60); // falls sie nicht schon beim Startbild aufgebaut wurden; nicht bei der Führung
   };
   losKnopf().onclick = () => { los(); app.begruessung.starte(); };
   const fuehre = () => { los(); tour.starte(true); };

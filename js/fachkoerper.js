@@ -52,12 +52,15 @@ const tuerteile = schraenke => { for (const s of schraenke) if (s.tuerteile) { c
 function klappSchritt(dt) {
   for (const K of klappen) { const ziel = K.zu === false ? 1 : 0, w = K.weit = (K.weit || 0) + Math.sign(ziel - (K.weit || 0)) * Math.min(dt * 1.4, Math.abs(ziel - (K.weit || 0))); if (K.deckel) K.deckel.rotation.x = -K.klappe[3] * w * w * (3 - 2 * w); if (w === ziel) klappen.delete(K); }
 }
-// blick: { raum, ort, frei (ms je Bild für Ungesehenes), sparsam (kleine Geräte), renderer }
+// Wie viele Körper noch zu bauen sind, die auch ohne geöffneten Schrank an die Reihe kommen
+export const rueckstand = blick => { let n = 0; for (const K of offen) if (rang(K.s, blick) < 99) n++; return n; };
+// blick: { raum, ort, frei (ms je Bild für Ungesehenes), still (nichts bewegt sich), steht (Kamera ruht), sparsam (kleine Geräte), renderer }
 export function fachSchritt(dt = .02, blick = {}) {
   const klappt = klappen.size > 0; if (klappt) klappSchritt(Math.min(dt, .1)); tuerteile(schraenke); if (!offen.size) return klappt; const t0 = performance.now(), da = new Set(), vorab = []; let neu = false;
   for (const K of offen) da.add(K.s);
   for (const [r, s] of [...da].map(s => [rang(s, blick), s]).filter(e => e[0] < 99).sort((a, b) => a[0] - b[0])) {
-    const sichtbar = r < 20, zeit = r < 1 ? 14 : sichtbar ? 30 : blick.frei || 0; if (performance.now() - t0 >= zeit || !sichtbar && neu) break;
+    const sichtbar = r < 20; if (!sichtbar && blick.steht === false) break; // was hinter geschlossenen Türen liegt, wartet, bis die Kamera ruht
+    const zeit = r < 1 ? 14 : sichtbar ? blick.still === false ? 8 : 30 : blick.frei || 0; if (performance.now() - t0 >= zeit || !sichtbar && neu) break;
     for (const K of offen) { if (K.s !== s) continue; offen.delete(K); if (!K.t.draussen && !K.t.fort || !K.objekt) baue(K); else { K.zeige(); if (K.t.inhalt) continue; } if (sichtbar) neu = true; else vorab.push(K.platz); if (performance.now() - t0 > zeit) break; }
   }
   waerme(blick.renderer, vorab); return neu || klappt;

@@ -271,6 +271,8 @@ Ordner
                           potentialversuch.js (Äquipotenziallinien in A314). Tafelskizzen dazu in tafelschrank2.js
   js/schrankauftraege3.js Texte und Rechnungen zu Kompass im Spulenfeld, Helmholtz-Paar, Käfigläufer, Magnetmodell,
                           Graphit-Levitation und Glühdrahtröhre; aufgebaut in erdfeldversuche.js, kaefiglaeufer.js, magnetmodell.js, gluehdrahtroehre.js
+  js/salzflamme.js        Lichtabsorption in der Flamme mit Kochsalz (A316): Flamme als Schattierer, Schatten auf dem Schirm berechnet,
+                          Blick durchs Taschenspektroskop. Zahlen und Texte stehen in schrankauftraege3.js (SALZFLAMME)
   js/magnetkerne.js, magnetfach.js   Spulen, Kerne, Joche und Magnete in Schrank A313-4 (Fach 2 und 3)
   js/kaefigteile.js, nadelmodell.js  Käfig und Magnetmodell als Geräte, getrennt vom Versuch (sonst Import im Kreis)
   js/lenzversuch.js       Lenzsche Regel: Aluring an zwei Fäden, Stabmagnet auf dem Reiter, Feldlinien, Strom und Pole im Ring.
@@ -315,7 +317,8 @@ Ordner
   js/planeten.js          Planeten in A314 und ihre Infotafeln
   js/material.js          Oberflächen
   js/sonden.js            nimmt das Licht jedes Raums auf: zuerst den Startraum, die übrigen danach
-  js/leerlauf.js          Arbeit, die in den Pausen zwischen zwei Bildern erledigt wird
+  js/leerlauf.js          Arbeit, die in den Pausen zwischen zwei Bildern erledigt wird: Warteschlange mit Vorrang, in kleinen Stücken
+  js/einrichten.js        teilt diese Arbeit ein: viel, solange das Startbild steht, danach wenig je Bild. Meldet den Fortschritt an ui.js
   js/sichtfeld.js         zeichnet nur Räume, die man durch offene Türen und Scheiben sehen kann, und lässt Teile weg,
                           die im Bild kleiner als zwei Bildpunkte wären (abGroesse)
   js/spiegel.js           Spiegelung im Fußboden
@@ -1212,8 +1215,21 @@ Laden und Einräumen
 -------------------
 Vor dem Start lädt die Seite nur, was der erste Raum braucht. Danach baut js/leerlauf.js die Schrankinhalte in kleinen Stücken
 vor, den Raum mit der Kamera zuerst, dann die Nachbarräume, vordere Glasschränke vor geschlossenen. Wer einen Raum betritt,
-findet die Regale deshalb schon voll. Bilder werden neben dem Hauptfaden entpackt. Das Raumlicht für die Möbel steht in
+findet die Regale deshalb schon voll. Bilder werden neben dem Hauptfaden entpackt.
+Solange das Startbild steht, darf js/einrichten.js in jedem Bild 42 ms rechnen, der Balken zeigt den Stand. Wer früher startet,
+sieht oben einen schmalen Strich. Dann sind es je Bild höchstens 10 ms im Stehen und 4 ms im Gehen. Ruht die Kamera, während sich
+ein Versuch im Bild bewegt, geht es mit kurzen Pausen weiter (steht statt still), sonst würden die Räume nie voll. Lange Arbeiten sind
+Generatoren: Sie geben mit yield ab, sobald ihre Zeit um ist (spaeter() in leerlauf.js). Neue Bauteile nie in einem Stück bauen,
+wenn das länger als etwa 8 ms dauert. Die Grafikkarte übersetzt jedes Material beim ersten Zeichnen, das kostete früher bis zu
+zwei Sekunden am Stück. waerme() zeichnet deshalb alles vorab einmal einen Bildpunkt groß, und zwar in der echten Szene, denn
+three.js übersetzt für jede Beleuchtung neu. Auf langsamen Rechnern geht zuerst der Bodenspiegel aus, erst dann sinkt die
+Auflösung. Das Raumlicht für die Möbel steht in
 assets/licht/gitter.bin (erzeugt von werkzeuge/licht.mjs).
+
+Teslagenerator in A313
+----------------------
+Er läuft im freien Aufbau ständig, seine Funken sind im Raum zu sehen. Das Knacken ist nur zu hören, solange sein Versuchsplatz
+offen ist (teslaversuch.js, Lautstärke 0,15).
 
 Fremder Aufbau vor der Kamera
 -----------------------------

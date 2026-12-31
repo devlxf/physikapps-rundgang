@@ -222,6 +222,7 @@ function setzeAb(t, o, dauer) {
 // Tourstart verliert die alte Vorbereitung ihre Reservierungen, auch wenn
 // createImageBitmap noch an einem Foto arbeitet.
 let imAufbau = new WeakSet();
+export const vorab = { koerper: null }; // einrichten.js: Was ohne Flug hingestellt wird, kommt gleich auf die Grafikkarte
 export async function stelleHin(t, o, dauer = 0, danach = null) {
   if (t.draussen || t === hand || imAufbau.has(t)) return false;
   const lauf = imAufbau, aktuell = () => lauf === imAufbau && !t.draussen;
@@ -239,7 +240,7 @@ export async function stelleHin(t, o, dauer = 0, danach = null) {
     erneuere(t.bogen, [t]);
     setzeAb(t, o, dauer || .01);
     if (dauer) flug.danach = danach;
-    else { lande(); danach?.(); }
+    else { lande(); danach?.(); vorab.koerper?.(k); }
     app.beiHand?.();
     return true;
   } finally { lauf.delete(t); }

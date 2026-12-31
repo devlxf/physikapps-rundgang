@@ -462,6 +462,7 @@
   "helmholtzpaar": "Zwei gleiche Spulen, und dazwischen fährt eine Hallsonde hindurch. Finde den Abstand, bei dem das Magnetfeld in der Mitte möglichst gleichmäßig ist.",
   "kaefiglaeufer": "Dieser Käfig ist aus Aluminium, kein Magnet zieht ihn an. Trotzdem setzt er sich in Bewegung, wenn sich der Magnet um ihn dreht. Holt er ihn jemals ein?",
   "gluehdrahtroehre": "Diese Pfeife ist so hoch, dass viele Erwachsene sie nicht mehr hören. Ein glühender Draht im Glasrohr zeigt dir den Ton trotzdem. Achte auf helle und dunkle Stellen.",
+  "salzflamme": "Eine Flamme leuchtet. Kann sie trotzdem einen Schatten werfen? Stelle sie in das Licht einer Natriumlampe, streue etwas Kochsalz hinein und behalte dabei den Schirm im Auge.",
   "graphitschwebe": "Vier kleine Magnete und ein dünnes Plättchen aus Graphit. Lege es vorsichtig in die Mitte und schau genau von der Seite hin. Was hält es dort?",
   "magnetmodell": "Hundertsiebzehn kleine Magnetnadeln spielen Eisen. Bring sie durcheinander und sieh zu, wie sie sich ordnen. Danach erhöhst du ganz langsam den Strom."
  },
@@ -947,6 +948,7 @@
   "helmholtzpaar": "helmholtzpaar.mp3",
   "kaefiglaeufer": "kaefiglaeufer.mp3",
   "gluehdrahtroehre": "gluehdrahtroehre.mp3",
+  "salzflamme": "salzflamme.mp3",
   "graphitschwebe": "graphitschwebe.mp3",
   "magnetmodell": "magnetmodell.mp3"
  }

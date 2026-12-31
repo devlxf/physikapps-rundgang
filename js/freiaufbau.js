@@ -8,6 +8,7 @@ import { leinwand, texturMat } from './material.js';
 import { raeumeTisch } from './versuchsaufbau.js';
 import { stelleBahnFrei } from './versuchsliste.js';
 import * as lehr from './lehrmittel.js';
+import { ruhe } from './leerlauf.js';
 
 const RAUM = 'A314', GR = Math.PI / 180, tisch = (raum, x, z) => moebel.find(T => T.raum === raum && T.plan.x === x && T.plan.z === z);
 // Aus jeder Reihe [z im Plan, x im Plan des linken und rechten Tisches] werden zwei Tische hintereinander: Ort x, z des
@@ -26,7 +27,7 @@ export const freiaufbau = {
   // Vorführungen in der Vorbereitung sind auf frei stehenden Tischen aufgebaut.
   async physiksaal(){
     const frei=()=>!app.aufgeraeumt&&!app.tour?.laeuft&&!app.escape?.laeuft;
-    const I=app.induktion316;
+    const I=app.induktion316;await ruhe();
     if(frei()&&!I.t.draussen&&!I.steht&&!app.aufbauten.some(V=>V.t.draussen&&V.ort?.nachbarn?.includes('induktion316'))){
       const {x,z,g,raum}=I.ort;
       I.beginne();I.vonAnfang=true;
@@ -38,6 +39,7 @@ export const freiaufbau = {
       ['wellenkoffer',5.25,22.55],['led',1.55,22.55],
       ['tesla',10.93,5.6],['gasplatz',10.93,2.45],['messmikrofon',3.8,12.3],['franckhertz',4.95,12.45],['roentgenplatz',5.42,13.74]
     ]){
+      await ruhe();
       if(!frei())return;
       const T=tisch(name==='gasplatz'||name==='tesla'?'A313':z<15?'A315':'A316',x,z),V=app[name];
       if(!leer(T)||T.plan.belegt||T.messstrecke||V.t.draussen||V.steht)continue;
@@ -78,7 +80,7 @@ export const freiaufbau = {
     const s = app.steuerung; if (s.raum === RAUM && !app.tour?.laeuft && !app.geraeteplatz?.offen && !app.messplatz?.offen) s.befreie(); zeigeZettel(); app.beiHand?.(); app.unruhe(1500);
   },
   // Beim Betreten ist alles vorbereitet. gleich: auch dann, wenn jemand im Saal steht; sonst warten, bis er draußen ist
-  bereit(gleich = false) { if (steht || gleich) { wartet = false; if (!steht) this.stelleUm(true); baueStationen(); } else wartet = true; },
+  bereit(gleich = false) { if (steht || gleich) { wartet = false; if (!steht) this.stelleUm(true); return baueStationen(); } wartet = true; },
   // Versuche, die hier jemand vorfindet oder aufgebaut hat, kommen in den Schrank, die Tische in Reihen
   ausgang() { wartet = false; this.nebenraeume(false); raeumeSaal(); this.stelleUm(false); },
   schritt(dt) {
@@ -95,7 +97,7 @@ function raeumeSaal() {
 const leer = T => T && !T.oben.length && !lehr.teile.some(t => t.draussen && t.ort?.rt === T), fertig = V => { V.vonAnfang = true; app.beiHand?.(); };
 const auf = (T, g = T.w) => ({ raum: T.raum, x: T.x, z: T.z, y: T.y + T.flaechen[0].h1 + .002, g, rt: T });
 async function baueStationen() {
-  const da = V => V && !V.t.draussen, tue = async f => { if (app.tour?.laeuft || app.escape?.laeuft || !steht) return; try { await f(); } catch (e) { console.error(e); } };
+  const da = V => V && !V.t.draussen, tue = async f => { await ruhe(); if (app.tour?.laeuft || app.escape?.laeuft || !steht) return; try { await f(); } catch (e) { console.error(e); } };
   await tue(async () => { const O = app.optik, T = tisch(RAUM, 6.56, 1.95); if (!da(O) || !leer(T)) return; O.beginne(); O.wechsle('oe5-1'); await O.stelleAn(T, 0, () => { O.verbinde(.6); fertig(O); }); });
   await tue(async () => { const P = app.handypendel, T = tisch(RAUM, 5.25, 1.95); if (!da(P) || !leer(T)) return; P.beginne(); await P.stelleAuf(auf(T), 0, () => fertig(P)); });
   await tue(async () => { const E = app.elektrik, T = tisch(RAUM, 6.56, 3.15); if (!da(E) || !leer(T)) return; E.beginne(); E.wechsle('ebfrei'); await E.stelleAn(T, 0, () => { E.verbinde(.6); fertig(E); }); if (E.koffer) E.koffer.anfang = E.koffer.ort; });

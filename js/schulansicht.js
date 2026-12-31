@@ -11,7 +11,8 @@ import { bild } from './material.js';
 const V3 = (...p) => new THREE.Vector3(...p), ORT = V3(20.94, 15.907, -51.185), VOR = V3(.02093, -.36646, .9302), RECHTS = V3(-.99976, -.00195, .02173), OBEN = V3(.00615, .93043, .36641), F = 1464.75, HALB = 540 / F;
 const NEBEN = 150; // so viele Spalten setzen das Bild links gespiegelt fort; dort liegt am Rechner die dunkle Textfläche
 const ZIEL = V3(17, -5, 0).sub(ORT).normalize(), ANFLUG = 16000, WEITE = 4.8, RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let gruppe = null, seit = null, bereit = false;
+let gruppe = null, seit = null, bereit = false, frei = false;
+export const gleite = () => { frei = true; }; // Der Anflug beginnt erst, wenn im Hintergrund nichts mehr zu tun ist. So bleibt er ruhig
 
 async function tiefe(pfad) { // Kehrwert der Tiefe als 16-Bit-Zahl: obere Bildhälfte hohes, untere niedriges Byte
   const i = new Image(); i.src = pfad; await i.decode(); const b = i.width, h = i.height / 2, c = document.createElement('canvas'); c.width = b; c.height = 2 * h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, b, 2 * h).data, w = new Float32Array(b * h);
@@ -25,7 +26,7 @@ export async function baueSchulansicht(ziel) {
 }
 // Beginnt am Standort der Drohne und gleitet auf den Eingang zu. Das Bild füllt das Fenster immer aus; im Querformat steht die Schule rechts neben der Überschrift, sehr breite Fenster schneiden vor allem unten ab
 export function blickVonAussen(k, t) {
-  if (bereit) seit ??= t; const a = innerWidth / innerHeight, hoch = Math.min(1, 16 / 9 / a), breit = hoch * a * 9 / 16, mitte = a >= 1 ? .445 - .1 * breit : .5, x = RUHIG ? 1 : seit === null ? 0 : Math.min(1, (t - seit) / ANFLUG), e = 1 - (1 - x) ** 3;
+  if (bereit && frei) seit ??= t; const a = innerWidth / innerHeight, hoch = Math.min(1, 16 / 9 / a), breit = hoch * a * 9 / 16, mitte = a >= 1 ? .445 - .1 * breit : .5, x = RUHIG ? 1 : seit === null ? 0 : Math.min(1, (t - seit) / ANFLUG), e = 1 - (1 - x) ** 3;
   k.near = 1; k.far = 4000; k.fov = Math.atan(HALB * hoch) * 360 / Math.PI; k.up.copy(OBEN); k.position.copy(ORT).addScaledVector(ZIEL, WEITE * e); k.lookAt(k.position.x + VOR.x, k.position.y + VOR.y, k.position.z + VOR.z); k.up.set(0, 1, 0);
   k.setViewOffset(innerWidth, innerHeight, (mitte - .5) / breit * innerWidth, -.4 * (1 / hoch - 1) * innerHeight, innerWidth, innerHeight); return x < 1;
 }

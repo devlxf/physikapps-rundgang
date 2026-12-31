@@ -104,9 +104,9 @@ function papierkorb(s, art=0) {
 }
 // Klare Folie: Zellen mit eigener Neigung, die das Licht verschieden spiegeln, dazwischen helle Knicke. lang streckt die Zellen nach unten
 function folie(lang) {
-  return () => maleSpaeter(768, 384, (g, B, H) => {
+  return () => maleSpaeter(768, 384, function* (g, B, H) {
     const z = zufall(lang ? 47 : 31), D = g.createImageData(B, H), lagen = (lang ? [[17, 2], [38, 5]] : [[9, 5], [26, 13]]).map(([n, m]) => ({ n, m, k: Array.from({ length: n * m }, () => [z(), z(), z() * 2 - 1, z() * 2 - 1, z()]) }));
-    for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) {
+    for (let y = 0; y < H; y++) { if (y % 12 === 11) yield; for (let x = 0; x < B; x++) { // rechnet lange, deshalb alle zwölf Zeilen eine Pause
       let hell = 0, dunkel = 0;
       for (const [i, { n, m, k }] of lagen.entries()) {
         const u = x / B * n, v = y / H * m, U = Math.floor(u), V = Math.floor(v); let a = 9, b = 9, q = null, du = 0, dv = 0;
@@ -115,7 +115,7 @@ function folie(lang) {
         hell += (i ? .42 : .75) * glanz * (.3 + q[4]) + (i ? .1 : .34) * kante * kante * q[4] * q[4]; dunkel += (i ? .05 : .1) * Math.max(0, -nx);
       }
       const j = (y * B + x) * 4, w = Math.min(1, hell), t = 150 + 105 * w; D.data[j] = t - 6 + 6 * w; D.data[j + 1] = t - 3 + 3 * w; D.data[j + 2] = t + 3 * (1 - w); D.data[j + 3] = 255 * Math.min(.95, (lang ? .13 : .36) + dunkel + .8 * w);
-    }
+    } }
     g.putImageData(D, 0, 0);
   }, { wiederholen: true, grund: 'rgba(165,170,174,.4)' });
 }

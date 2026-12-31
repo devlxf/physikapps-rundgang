@@ -17,6 +17,7 @@ async function warteBis(test){
 export async function pruefe(){
   const {versuchsliste:L,geraeteplatz:P,messmikrofon:M,handspektroskop:H,taschenspektroskop:T,steuerung}=window.rundgang;
   pruefeWert(steuerung.raum==='A316'&&!lehr.hand&&!P.offen,'In A316 mit leeren Händen starten.');
+  for(let i=0;i<4&&!window.rundgang.einrichten.fertig;i++)await warteBis(()=>window.rundgang.einrichten.fertig).catch(()=>{}); // sonst stellt freiaufbau.js währenddessen Geräte hin
   const etui=M.einzeln.find(t=>t.modell==='mikrofonetui'), karton=H.karton;
   const anzahl=()=>karton.inhalt.filter(t=>!t.draussen&&!t.fort).length;
   if (M.vonAnfang||H.vonAnfang){

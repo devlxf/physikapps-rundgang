@@ -35,14 +35,14 @@ function sonnenrand() {
   const Z = .0105, NZ = Math.ceil(RAND.b / Z) + 3, NY = Math.ceil(RAND.h / Z) + 3, kern = Array.from({ length: NZ * NY }, () => [r(), r(), r()]);
   const korn = (z, y) => { const u = (z - RAND.z) / Z + 1, v = (RAND.y - y) / Z + 1, a = u | 0, b = v | 0; let d1 = 9, d2 = 9, w = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = kern[Math.min(NY - 1, Math.max(0, b + j)) * NZ + Math.min(NZ - 1, Math.max(0, a + i))], d = Math.hypot(a + i + k[0] - u, b + j + k[1] - v); if (d < d1) { d2 = d1; d1 = d; w = k[2]; } else if (d < d2) d2 = d; } return glatt(d2 - d1, -.1, .6) * .7 + w * .3; };
   const farben = [[0, 214, 70, 14], [.15, 246, 124, 20], [.32, 255, 186, 36], [.52, 255, 224, 84], [1, 255, 244, 160]], ton = m => { let i = 1; while (i < farben.length - 1 && farben[i][0] < m) i++; const [a, b] = [farben[i - 1], farben[i]], t = Math.min(1, Math.max(0, (m - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * t); }, flecken = [[.565, 2.77, .016], [.602, 2.735, .008]];
-  return maleSpaeter(B, H, g => {
+  return maleSpaeter(B, H, function* (g) {
     const bild = g.createImageData(B, H), D = bild.data;
-    for (let j = 0; j < H; j++) for (let i = 0; i < B; i++) {
+    for (let j = 0; j < H; j++) { if (j % 24 === 23) yield; for (let i = 0; i < B; i++) {
       const z = RAND.z + (i + .5) / S, y = RAND.y - (j + .5) / S, q = Math.hypot(z - kz, y - ky), d = RAND.R - q, w = Math.atan2(y - ky, z - kz), unten = glatt(y, 2.17, 2.42), n = (j * B + i) * 4; let f, a;
       if (d > 0) { const m = Math.sqrt(1 - (q / RAND.R) ** 2), k = korn(z, y); f = ton(m * 1.15); let h = .97 + .1 * k; for (const [fz, fy, fr] of flecken) { const e = Math.hypot((z - fz) / .62, y - fy) / fr; h *= .35 + .65 * glatt(e, .45, 1.25); } f = f.map(c => c * h); a = 1 - glatt(d + .03 * (k - .5), .15, .33); }
       else { const l = .018 + .012 * Math.sin(w * 61) * Math.sin(w * 23 + 1); f = [255, 176, 84]; a = .62 * Math.exp(d / l); }
       D[n] = f[0]; D[n + 1] = f[1]; D[n + 2] = f[2]; D[n + 3] = 255 * a * unten;
-    }
+    } }
     g.putImageData(bild, 0, 0); g.lineCap = 'round'; // Protuberanzen: Bögen am Rand
     for (const [y, R, dick, a] of [[2.93, .021, 5, .8], [2.915, .012, 4, .9], [2.62, .015, 4, .75], [2.5, .026, 3, .55]]) { const z = kz + Math.sqrt(RAND.R ** 2 - (y - ky) ** 2), w = -Math.atan2(y - ky, z - kz), X = (z - RAND.z) * S, V = (RAND.y - y) * S; for (const [b, f] of [[dick * 2.4, `rgba(255,120,60,${a * .35})`], [dick, `rgba(238,74,28,${a})`], [dick * .4, `rgba(255,170,110,${a})`]]) { g.strokeStyle = f; g.lineWidth = b; g.beginPath(); g.ellipse(X, V, R * S, R * S * .72, w, -1.5, 1.5); g.stroke(); } }
   });

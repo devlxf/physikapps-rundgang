@@ -107,6 +107,7 @@ export const GRUPPEN = {
   potentialplatz:['Elektrisches Feld auf Papier','A314','feld'],
   strahlungsplatz:['Unsichtbare Strahlung · Schrank 4','A316','quant'],
   hoerplatz:['Schall an der Hörgrenze · Schrank 3','A316','quant'],
+  flammenplatz:['Licht und Flamme · Schrank 7','A316','quant'],
   rauchplatz:['Brownsche Bewegung · Schrank 6','A316','quant'],
   sicherheitsplatz:['Elektrische Sicherheit · Schrank 5','A313','feld'],
   projektionsplatz:['Projektionen an die Wand','A316','quant'],
@@ -603,7 +604,7 @@ function karte(e, kasten) {
 const karten = (liste, kasten) => Object.entries(GRUPPEN).flatMap(([g, [titel]]) => { const l = liste.filter(e => e.gruppe === g); return l.length ? [el('h3', { textContent: titel }), el('div', {}, ...l.map(e => karte(e, kasten)))] : []; });
 const glatt = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), findet = (e, worte) => { const t = glatt([e.titel, e.frage, GRUPPEN[e.gruppe][0], BEREICHE[GRUPPEN[e.gruppe][2]], e.raum].join(' ')); return worte.every(w => t.includes(w)); };
 // Aus welchen Schränken kommt das Material? Genannt in VERSUCHE oder am Schrank, in dem die Teile des Aufbaus liegen
-const herkunft = e => e.orte ||= (e.id==='schallpaar'||e.gruppe==='steplatz'||GRUPPEN[e.gruppe]&&['waermeplatz','druckplatz','feldplatz','hallplatz','zaehlerplatz','ladungsplatz','kapazitaetsplatz','induktionsplatz','kraftplatz','sicherheitsplatz','magnetplatz','potentialplatz','strahlungsplatz','hoerplatz','rauchplatz','projektionsplatz'].includes(e.gruppe))?new Set(e.schrank):new Set([...e.schrank || [], ...(app[e.start.geraet]?.einzeln || []).flatMap(t => { const b = (t.kiste || t).bogen, id = b?.schrank?.id || b?.s?.id; return id ? [id] : []; })]);
+const herkunft = e => e.orte ||= (e.id==='schallpaar'||e.gruppe==='steplatz'||GRUPPEN[e.gruppe]&&['waermeplatz','druckplatz','feldplatz','hallplatz','zaehlerplatz','ladungsplatz','kapazitaetsplatz','induktionsplatz','kraftplatz','sicherheitsplatz','magnetplatz','potentialplatz','strahlungsplatz','hoerplatz','flammenplatz','rauchplatz','projektionsplatz'].includes(e.gruppe))?new Set(e.schrank):new Set([...e.schrank || [], ...(app[e.start.geraet]?.einzeln || []).flatMap(t => { const b = (t.kiste || t).bogen, id = b?.schrank?.id || b?.s?.id; return id ? [id] : []; })]);
 const imRaum = raum => raum==='A316' ? VERSUCHE.map(e=>lokalOE.get(e.id)||e) : VERSUCHE;
 const ausSchrank = id => imRaum(id.split('-')[0]).filter(e => herkunft(e).has(id)), inRaum = r => imRaum(r).filter(e => e.raum === r), RAUMFOLGE = ['A313', 'A314', 'A315', 'A316'];
 // Zwei Reihen Knöpfe grenzen die Liste ein: oben der Ort (dieser Schrank, einer der vier Räume, alle Räume), darunter das Thema.

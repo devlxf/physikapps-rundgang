@@ -194,4 +194,9 @@ export function baueDraussen(welt) {
 // Was draußen ist gerade zu sehen? raum: null = Startbild von außen. Das Gelände im Norden gehört nur zu Fluren und
 // Sammlung: Vor den Westfenstern der Physiksäle läge es auch bei offener Tür wie ein grüner Teppich vor der Stadt
 const FLURE = new Set(['FLUR', 'GANGS', 'GANGO', 'TREPPE', 'WC']);
+// Für eine Rundumaufnahme aus Raum n: was dort vor den Fenstern liegt, egal, wo gerade jemand steht. Rückgabe stellt alles zurück
+export function draussenFuer(n) {
+  const alt = Object.entries(teile).filter(e => e[1]).map(([k, g]) => [g, g.visible]), innen = FLURE.has(n), an = { pano: true, schule: false, hof: innen || n === 'A313', nord: innen || n === 'A313', sued: innen };
+  for (const k in an) if (teile[k]) teile[k].visible = an[k]; return () => { for (const [g, v] of alt) g.visible = v; };
+}
 export function zeigeDraussen(raum, sicht) { const innen = FLURE.has(raum); const start = raum === null; teile.schule.visible = start; teile.pano.visible = !start; teile.hof.visible = !start && sicht.has('TREPPE'); teile.nord.visible = innen || raum === 'A313'; teile.sued.visible = innen; }

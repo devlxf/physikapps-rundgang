@@ -156,7 +156,7 @@ export function lichtBei(raum, x, y, z) {
   return Math.min(1.25, helligkeit(g, i, g.werte) / helligkeit(g, i, null) * g.auge);
 }
 const merke = (raum, m) => { (verzeichnis[raum] ||= []).push(m); if (sonden[raum]) m.envMap = sonden[raum]; return m; };
-export function setzeSonde(raum, tex) { sonden[raum] = tex; for (const m of verzeichnis[raum] || []) { m.envMap = tex; m.needsUpdate = true; } }
+export function setzeSonde(raum, tex) { sonden[raum] = tex; for (const m of verzeichnis[raum] || []) { if (!m.envMap) m.needsUpdate = true; m.envMap = tex; } } // hatte es schon einen Platzhalter, bleibt das Programm dasselbe
 
 // Spiegelung auf die Raumwände beziehen (Quaderkorrektur): ohne sie würden
 // sich die Fenster im Boden mitbewegen, statt am Platz zu bleiben.
@@ -178,10 +178,10 @@ function raumspiegel(m, raum, wand, boden = false) {
     k = k.replace(c, 'return vec3( 0. );');
     if (boden) {
       Object.assign(s.uniforms, { bsBild: bodenspiegel.bild, bsMatrix: bodenspiegel.matrix, bsAn: bodenspiegel.an });
-      k = 'uniform sampler2D bsBild; uniform mat4 bsMatrix; uniform float bsAn;\n' + k.replace('float nah', `if ( bsAn > .5 ) {
+      k = 'uniform sampler2D bsBild; uniform mat4 bsMatrix; uniform float bsAn;\n' + k.replace('float nah', `vec3 bsFarbe = vec3( 0. ); if ( bsAn > 0. ) {
         vec4 bp = bsMatrix * vec4( vOrt.x, 0., vOrt.z, 1. ); vec2 bu = bp.xy / bp.w; float w = 1. / bp.w; vec4 sum = vec4( 0. );
         for ( int i = -2; i <= 2; i ++ ) for ( int j = -1; j <= 1; j ++ ) sum += textureLod( bsBild, bu + vec2( float( j ) * .0022, float( i ) * .006 ), 1.6 );
-        return min( sum.rgb / max( sum.a, .01 ), vec3( 4. ) ) * envMapIntensity; }\nfloat nah`);
+        bsFarbe = min( sum.rgb / max( sum.a, .01 ), vec3( 4. ) ) * envMapIntensity; if ( bsAn > .99 ) return bsFarbe; }\nfloat nah`).replace('return envMapColor.rgb * envMapIntensity;', 'return mix( envMapColor.rgb * envMapIntensity, bsFarbe, bsAn );'); // bsAn: blendet den Spiegel weich ein und aus
     }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GITTER + (extra ? STRAHLER : '')).replace('#include <envmap_physical_pars_fragment>', k);
     if (wand) {

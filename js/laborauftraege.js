@@ -2,7 +2,7 @@ import { WAERME } from './thermodynamik.js';
 import { DRUCK,FELD,HALL,ZAEHL } from './sammlungsauftraege.js';
 import { LADUNG,KAPAZ,INDUKT,KRAFT,SICHER } from './schrankauftraege.js';
 import { MAGNET,POTENTIAL,STRAHLUNG } from './schrankauftraege2.js';
-import { HOERGRENZE } from './schrankauftraege3.js';
+import { HOERGRENZE, SALZFLAMME } from './schrankauftraege3.js';
 import { RAUCHKERN } from './kernauftraege.js';
 import { ATOM } from './atomauftraege.js';
 import { PROJEKTION } from './projektionsauftraege.js';
@@ -85,7 +85,7 @@ export const LABOR={
   feldplatz:FELD,
   hallplatz:HALL,
   zaehlerplatz:ZAEHL,
-  ladungsplatz:LADUNG,kapazitaetsplatz:KAPAZ,induktionsplatz:INDUKT,kraftplatz:KRAFT,sicherheitsplatz:SICHER,magnetplatz:MAGNET,potentialplatz:POTENTIAL,strahlungsplatz:STRAHLUNG,hoerplatz:HOERGRENZE,rauchplatz:RAUCHKERN,projektionsplatz:PROJEKTION,
+  ladungsplatz:LADUNG,kapazitaetsplatz:KAPAZ,induktionsplatz:INDUKT,kraftplatz:KRAFT,sicherheitsplatz:SICHER,magnetplatz:MAGNET,potentialplatz:POTENTIAL,strahlungsplatz:STRAHLUNG,hoerplatz:HOERGRENZE,flammenplatz:SALZFLAMME,rauchplatz:RAUCHKERN,projektionsplatz:PROJEKTION,
   gasplatz:[gasaufgabe],
   magnetenergieplatz:[magnetaufgabe],
   ...ATOM,

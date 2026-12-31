@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RAEUME, OEFFNUNGEN, KANAELE, KANALZAHL } from './plan.js';
 import { Sammler, gruppe } from './bau.js';
 import { mat, leinwand, texturMat, setzeLicht, gewoehne } from './material.js';
-import { nimmSondeAuf } from './sonden.js';
+import { bestelleSonde } from './sonden.js';
 
 const T_LAMELLEN = 9, T_ROLLO = 7, T_LAMPE = .18;          // Sekunden für den ganzen Weg
 export const raeume = {}, beiLicht = [];                   // beiLicht: wer Fotos nachbelichten muss
@@ -104,6 +104,8 @@ export function setzeTageslicht(hell) {
     R.ruhe = performance.now();
   }
 }
+// Vor dem Start: Lichtwerte ohne Übergang setzen, die Spiegelbilder entstehen erst danach
+export function stelleLicht() { for (const n in raeume) { setzeLicht(n, lichtwerte(n)); raeume[n].offen = false; raeume[n].fertig = true; } for (const f of beiLicht) f(); }
 const fenster = (a, R) => tageslicht * (1 - treppe(a.ist, 0, .88) * (.45 + .45 * treppe(a.ist, .88, 1))) * (1 - (R.rollo?.ist || 0));
 // Abdunkeln: Lampen aus, Lamellen und Rollos zu. eile: Sekunden im Zeitraffer. Zurück kommt eine Funktion, die alles wieder so stellt wie vorher
 export function verdunkle(raum, eile = 0) {
@@ -118,7 +120,7 @@ export function lichtSchritt(dt, app, gebaut = true) {
     const R = raeume[n]; let b = false; for (const a of [...R.lampen, ...R.lamellen, R.rollo]) if (a?.schritt(dt)) b = true;
     if (b) { bewegt = R.offen = true; R.ruhe = jetzt; } if (!R.offen) continue; bewegt = true;
     if (jetzt - R.zeit > 45 || !b) { R.zeit = jetzt; if (b || !R.fertig) setzeLicht(n, lichtwerte(n)); R.fertig = !b; }
-    if (!b && jetzt - R.ruhe > 350 && gebaut) { R.offen = R.fertig = false; nimmSondeAuf(app.renderer, app.welt, n); } // Spiegelbilder an das neue Licht anpassen
+    if (!b && jetzt - R.ruhe > 350 && gebaut) { R.offen = R.fertig = false; bestelleSonde(app.renderer, app.welt, n); } // Spiegelbilder an das neue Licht anpassen
   }
   if (gewoehne(dt)) bewegt = true; if (bewegt) for (const f of beiLicht) f(); return bewegt;
 }
