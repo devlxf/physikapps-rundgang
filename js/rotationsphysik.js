@@ -43,7 +43,6 @@ export function seilwelle(x, f, F) { // komplexe Auslenkung bei x für die Erreg
 // Bewegung des Seilanfangs in m: [senkrecht, waagerecht] zur Phase p. bohrung 0 … 2: Hub 0, 5, 10 mm; schräge Nut: dazu 7 mm waagerecht; versatz: Winkel zwischen Nut und Bohrung
 export const NB = { hub: [0, .005, .01], quer: .005 };
 export const nutbewegung = (bohrung, schraeg, versatz) => ({ y: NB.hub[bohrung], z: schraeg ? NB.quer : 0, d: versatz });
-export const seilanfang = (B, p) => [B.y * cos(p), B.z * cos(p + B.d)];
 export const schwingform = B => { const { y, z, d } = B; if (!y && !z) return 'Ruhe'; if (!z) return 'linear, senkrecht'; if (!y) return 'linear, waagerecht'; if (abs(sin(d)) < .02) return 'linear, schräg'; if (abs(cos(d)) < .02) return abs(y - z) < 1e-4 ? 'zirkular' : 'elliptisch'; return 'elliptisch, schräg'; };
 // ---------------------------------------------------------------- Metallreifen: Der Umfang bleibt gleich, die Ellipse wird mit ω² breiter
 export const RF = { k: 1.5, f: 8 };

@@ -8,13 +8,13 @@ import { neueMaterialien } from './material.js';
 import { hv25,HV25 } from './laborgeraete.js';
 import { voltmeter,winkel } from './elektrostatik.js';
 import { ausruesten } from './schrankplatz.js';
+import { sps,widerstand,umpolkabel } from './echtgeraete.js';
 import { FELDBAU,FELDMASS,netzplatte,netzstiel,flammsonde,kartusche,KOLB,kolbrahmen,kolbskala,kolbzeiger,kondplatte,plattenfuss } from './oberschrankgeraete.js';
 import { FELD,SPAENE,feld,flammziel,isolierzeit,ELEKTROSKOP,kapazitaet } from './sammlungsauftraege.js';
 import { Sammlungsplatz,regler,wahl,um,achsen } from './sammlungsplatz.js';
 
 const {PI,sin,cos,sqrt,exp,min,max,abs,hypot,atan2,round,sign}=Math,flach=PI/2;
 neueMaterialien({
-  fvAkku:{color:'#2b3138',roughness:.5},fvAkkubild:front(420,240,'#e9e6da',[['CTM',90,60,52,'#c1272d'],['Blei-Akku 12 V · 7,2 Ah',210,140,30],['max. 5 A · 3 s',210,196,30,'#c1272d']]),
   fvRose:front(300,300,'#fdfcf5',[['N',150,46,40,'#c1272d'],['S',150,260,34],['O',262,152,34],['W',38,152,34]],g=>{g.strokeStyle='#33393c';g.lineWidth=3;g.beginPath();g.arc(150,150,146,0,7);g.stroke();for(let i=0;i<36;i++){const a=i*PI/18;g.beginPath();g.moveTo(150+cos(a)*146,150+sin(a)*146);g.lineTo(150+cos(a)*(i%9?134:124),150+sin(a)*(i%9?134:124));g.stroke();}}),
   fvStab:{color:'#c9a45c',roughness:.25},fvGlasstab:{color:'#cfe9ea',transparent:true,opacity:.6,roughness:.1},fvTuch:{color:'#7d4b8c',roughness:.95},
   fvHygro:front(300,300,'#fdfdf8',[['% rel. Feuchte',150,212,26,'#23272b',500]],g=>{g.strokeStyle='#23272b';for(let i=0;i<=20;i++){const a=PI*.75+i*PI*1.5/20;g.lineWidth=i%4?2:5;g.beginPath();g.moveTo(150+cos(a)*132,150+sin(a)*132);g.lineTo(150+cos(a)*112,150+sin(a)*112);g.stroke();if(i%4===0){g.font='bold 28px Arial';g.textAlign='center';g.fillStyle='#23272b';g.fillText(i*5,150+cos(a)*88,160+sin(a)*88);}}}),
@@ -26,13 +26,13 @@ const N=2600,HX=FELDMASS.b/2-.006,HZ=FELDMASS.t/2-.006;
 const kompassfeld=(z)=>{const b=feld(z.art,z.kx/100,z.ky/100,z.an?z.I*z.pol:0);return [b[0]+0,b[1]+2e-5];};   // dazu das Erdfeld, Norden ist hinten
 const richtung=b=>{const w=(atan2(b[0],b[1])*180/PI+360)%360;return round(w)%360;};
 const feldspaene={
-  blick:[.09,.04,.0,.56,.32,-.08,.62],details:[[0,.02,.0,.16,.13,0,1.45,.02]],blicke:['Aufbau','Von oben'],
-  wissen:'Die Späne richten sich nach dem Feld aus und bleiben im zähen Öl danach so liegen. Das Modell rechnet mit den Windungen der Feldmodelle nach dem Gesetz von Biot und Savart. Der Taster öffnet nach 3 Sekunden von selbst, sonst werden die Drähte zu heiß.',
+  strom:true,blick:[.0,.07,-.01,.86,.4,-.08,.5],details:[[0,.02,.0,.16,.13,0,1.45,.02]],blicke:['Aufbau','Von oben'],
+  wissen:'Die Späne richten sich nach dem Feld aus und bleiben im zähen Öl danach so liegen. Das Modell rechnet mit den Windungen der Feldmodelle nach dem Gesetz von Biot und Savart. Das weiße Netzgerät liefert 3 bis 15 V. Am Schiebewiderstand sind 3 Ω eingestellt, so fließen 1 bis 5 A. Nach 3 Sekunden schaltet das Modell ab, sonst werden die Drähte zu heiß.',
   start:{art:0,I:5,pol:1,an:false,t:0,kx:3,ky:0,schuettel:1},
   felder:(p,z)=>[
     wahl(p,'Feldmodell','art',SPAENE.map(m=>m.n),()=>{z.an=false;z.schuettel=1;}),
     regler(p,'Stromstärke','I',1,5,.5,'A',1),
-    tasten(knopf(()=>z.an?'Strom fließt …':'Taster 3 s drücken',()=>{z.an=true;z.t=0;},true),knopf(()=>z.pol>0?'Umpolen':'Zurückpolen',()=>{z.pol*=-1;}),knopf('Schütteln',()=>{z.an=false;z.schuettel=1;})),
+    tasten(knopf(()=>z.an?'Strom fließt …':'Strom 3 s einschalten',()=>{z.an=true;z.t=0;},true),knopf(()=>z.pol>0?'Umpolen':'Zurückpolen',()=>{z.pol*=-1;}),knopf('Schütteln',()=>{z.an=false;z.schuettel=1;})),
     regler(p,'Kompass quer','kx',-5,5,.5,'cm',1),regler(p,'Kompass längs','ky',-4,4,.5,'cm',1),
     werte(['Strom',()=>z.an?n(z.I,1)+' A':'0 A'],['Nadel zeigt nach',()=>richtung(kompassfeld(z))+'°'])
   ],
@@ -40,14 +40,12 @@ const feldspaene={
   zeile:z=>[['Leiter','Schleife','Spule'][z.art],z.an?n(z.I*z.pol,1):'0',n(z.kx,1)+' | '+n(z.ky,1),richtung(kompassfeld(z))+'°'],
   bau(A,p){
     const y=.0;
-    // Akku mit Taster und Umpolschalter
-    A.gruppe(s=>{s.kasten('fvAkku',.15,.09,.065,.24,.045,-.1);bild(s,'fvAkkubild',.12,.066,.24,.045,-.0672);for(const a of seiten)s.kasten(a>0?'rot':'blau',.012,.012,.02,.24+a*.05,.096,-.1);
-      s.kasten('svGrau',.09,.03,.07,.2,.015,.08).zyl('schwarz',.012,.008,.18,.034,.08,{n:26}).kasten('schwarz',.026,.006,.012,.222,.033,.08);for(const a of seiten)s.zyl(a>0?'rot':'blau',.005,.012,.2+a*.03,.018,.05,{...tief,n:14});});
-    const taste=A.gruppe(s=>s.zyl('rot',.009,.012,0,0,0,{n:24}),.18,.044,.08),hebel=A.gruppe(s=>s.kasten('metall',.004,.018,.004,0,.009,0),.222,.036,.08);
-    A.klick([.05,.05,.05],[.18,.045,.08],'Taster drücken: Strom für 3 Sekunden',()=>{p.z.an=true;p.z.t=0;});A.klick([.04,.05,.05],[.226,.045,.08],'Umpolen',()=>{p.z.pol*=-1;});
-    A.kabel('rot',[.29,.1,-.1],[[.33,.09,-.04],[.31,.01,.03]],[.232,.02,.047]);A.kabel('blau',[.19,.1,-.1],[[.13,.1,-.06],[.13,.01,-.01]],[.168,.02,.047]);
+    // Netzgerät und Schiebewiderstand 11 Ω, davon sind 3 Ω eingeschaltet
+    const q=sps(A,.29,-.1,-.2),RW=widerstand(A,0,-.27,-.01,.12);A.leiste([...q.hinten,.03]);RW.setze(8/11);
+    A.klick([.24,.1,.2],[.29,.05,-.1],'Strom für 3 Sekunden einschalten',()=>{p.z.an=true;p.z.t=0;});
+    const an=[.036,.016,.07],ab=[-.036,.016,.07],pol=umpolkabel(A,[['rot',[[.25,.007,.14],[.06,.004,.2],[-.17,.006,.23]],RW.ende(1)],['blau',[[.19,.007,.1],[.09,.004,.15],[-.02,.004,.13]],ab]],[q.buchse(1),q.buchse(-1)]);
+    A.kabel('rot',RW.stange(1),[[-.2,.1,.2],[-.1,.006,.17],[.02,.004,.155]],an);
     const mod=FELDBAU.map((f,i)=>A.gruppe(s=>{f(s);if(!i)s.kasten('svGrau',.012,.05,.012,.0,-.025,.044);},0,i?y:.0,0));
-    A.kabel('rot',[.17,.018,.047],[[.13,.004,.09],[.08,.004,.1]],[.036,.016,.07]);A.kabel('blau',[.226,.018,.047],[[.1,.003,.125],[-.02,.004,.115]],[-.036,.016,.07]);
     // Späne als Instanzen, jeder mit eigener Zufallslage
     const geo=new THREE.BoxGeometry(.0022,.00022,.0003),netz=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:'#2a2018'}),N);netz.raycast=()=>{};netz.renderOrder=1;netz.position.y=FELDMASS.y+.0022;A.g.add(netz);
     const zu=(i,k)=>{const q=sin(i*12.9898+k*78.233)*43758.5453;return q-Math.floor(q);};
@@ -62,7 +60,7 @@ const feldspaene={
       if(z.schuettel){z.schuettel=0;P.forEach((q,i)=>{q[2]=zu(i,3+performance.now()%7)*PI;});setze();}
       if(z.an&&dt){P.forEach((q,i)=>{const [a,b]=feldwerte[i],d=((a-q[2])%PI+PI*1.5)%PI-flach;q[2]+=d*min(1,dt*(b*z.I*1800+.12)*(.5+zu(i,4)));});setze();}
       komp.position.set(z.kx/100,FELDMASS.h+(art===0?0:.0012),-z.ky/100);const [bx,by]=kompassfeld(z);let d=(-atan2(bx,by)-w)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;w+=d*(dt?min(1,dt*7):1);nadel.rotation.y=w;
-      taste.position.y=z.an?.04:.044;hebel.rotation.z=z.pol*-.5;
+      q(z.an?3*z.I:null,z.an?z.I:0);pol(z.pol);
     };
   }
 };

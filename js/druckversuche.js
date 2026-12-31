@@ -6,11 +6,13 @@ import { kugel,ring,bild,seiten,reihe,tief,quer } from './nachbau.js';
 import { lage } from './mechanikteile.js';
 import { zahl as n,klemm,weich,front } from './versuchsaufbau.js';
 import { neueMaterialien } from './material.js';
-import { becher,waage,heizplatte } from './waermegeraete.js';
-import { luftkugel,stabthermometer,siedekolben,SIEDE,vakuskop,hgsammler,deckel } from './druckgeraete.js';
+import { becher,heizplatte } from './waermegeraete.js';
+import { luftkugel,stabthermometer,siedekolben,SIEDE,hgsammler,deckel } from './druckgeraete.js';
 import { glasrohr } from './kistenbau.js';
-import { DRUCK,P0,KUGEL,kugelmasse,BAEDER,THERMO,angleich,ablesung,FLUESSIG,dampf,saeule,vakuanzeige,HG } from './sammlungsauftraege.js';
+import { DRUCK,P0,KUGEL,kugelmasse,BAEDER,THERMO,angleich,ablesung,FLUESSIG,dampf,saeule,HG } from './sammlungsauftraege.js';
+import { vakuversuch } from './vakuversuch.js';
 import { Sammlungsplatz,regler,wahl,um } from './sammlungsplatz.js';
+import { digitalwaage } from './echtgeraete.js';
 
 const {PI,sin,cos,sqrt,exp,min,max,abs}=Math,flach=PI/2;
 neueMaterialien({
@@ -40,7 +42,7 @@ const luftgewicht={
   zeile:z=>[n(z.p),z.T,n(kugelmasse(z.p,z.T),2)],
   bau(A,p){
     const wx=-.22,wz=.03,kx=.03,kz=.12,mx=.17;
-    A.gruppe(waage,wx,0,wz);const lcd=A.screen(wx-.04,.035,wz+.081,.104,.029);
+    const lcd=digitalwaage(A,wx,wz+.04);
     const k=A.gruppe(s=>{ring(s,'kbKork',.034,.008,0,.008,0,flach);luftkugel(s,.006);});
     A.teil('membranpumpe',.36,0,-.09);A.leiste([.36,-.15,.05]);
     // Manometer auf Fuß, dahinter gehen die Schläuche zu den Pumpen
@@ -56,7 +58,7 @@ const luftgewicht={
     let w=1;
     A.zeige=(z,dt)=>{
       const ziel=z.schlauch?0:1;w+=klemm(ziel-w,-dt*2.4,dt*2.4);if(!dt)w=ziel;const e=weich(w);
-      k.position.set(kx+(wx-kx)*e,.074*e+.12*sin(PI*e),kz+(wz-kz)*e);const da=z.schlauch>0&&w<.02;
+      k.position.set(kx+(wx-kx)*e,lcd.y*e+.12*sin(PI*e),kz+(wz-kz)*e);const da=z.schlauch>0&&w<.02;
       zuKugel.visible=da;zuVakuum.visible=z.schlauch!==2;zuPumpe.visible=z.schlauch===2;
       nadel(PI*.75-(da?z.p:P0)/1000*PI*1.5/4);lcd(w>.98?n(kugelmasse(z.p,z.T),2):'0,00');griff.position.y=.62-.24*sin(PI*z.hub);
     };
@@ -163,56 +165,6 @@ const dampfversuch={
     A.teil('drehschieber',.34,0,-.03);A.leiste([.3,-.2,.03]);
     const hg=X.map(x=>A.saeule('dvHg',.0047,x,y0,zz)),vorrat=[1,2].map(i=>A.gruppe(s=>s.zyl('drFluessig',.0112,.02,X[i],1.034,zz,{n:22}))),nass=[1,2].map(i=>A.gruppe(s=>s.zyl('drFluessig',.0048,.012,0,.006,0,{n:12}),X[i],0,zz));
     A.zeige=z=>{hg.forEach((q,i)=>q(dampfversuch.hoehe(z,i)/1000));[0,1].forEach(j=>{vorrat[j].visible=!z.ein;nass[j].visible=z.ein;nass[j].position.y=y0+dampfversuch.hoehe(z,j+1)/1000;});};
-  }
-};
-const STELL=['I · liegend','II · U-Rohr','III · Kompression'],WINKEL=[flach,0,-PI];
-const zuTorr=p=>-.0217+.004267*p,zuFein=p=>-.0217+.1493*sqrt(min(3,p)/3);
-const vakuversuch={
-  strom:true,blick:[-.04,.2,.02,1.0,.6,-.1,.34],detail:[.14,.26,.03,.32,.36,0,.03,.04],blicke:['Aufbau','Vakuskop'],
-  wissen:'In Stellung I ist das Quecksilber im Vorratsgefäß und das Gerät mit der Pumpe verbunden. Stellung II misst den Gesamtdruck, Stellung III nur die Gase, die beim Zusammenpressen nicht flüssig werden.',
-  start:{luft:760,wasser:0,tropfen:0,pumpe:false,stell:0,t:0},
-  felder:(p,z)=>[
-    tasten(knopf(()=>z.pumpe?'Pumpe aus':'Pumpe ein',()=>{z.pumpe=!z.pumpe;},true),knopf('Wassertropfen',()=>{z.tropfen=1;}),knopf('Belüften',()=>{z.pumpe=false;z.luft=760;z.wasser=z.tropfen=0;z.t=0;})),
-    wahl(p,'Stellung','stell',STELL),
-    anzeige('Skala im Vakuskop',250,g=>vakuversuch.lupe(g,z)),
-    werte(['Pumpzeit',()=>n(z.t)+' s'],['Zustand',()=>z.stell===0?'Quecksilber im Vorratsgefäß':vakuanzeige(z.stell,z.luft,z.wasser)===null?z.stell===1?z.luft+z.wasser>35?'Druck zu hoch für das U-Rohr':'Unterschied zu klein, nimm III':z.luft>3?'Druck zu hoch für III':'am Ende der Skala':'ablesbar'])
-  ],
-  // Beide Skalen vergrößert, wie man sie durch eine Lupe sieht
-  lupe(g,z){
-    const Y=y=>228-(y+.0217)/.1493*200;g.fillStyle='#eef1ef';g.fillRect(0,0,340,250);g.font='13px Arial';g.textAlign='center';g.fillStyle='#1b2126';
-    if(!z.stell){g.fillText('Stellung I: Das Quecksilber liegt im Vorratsgefäß.',170,120);g.fillText('Drehe das Vakuskop in Stellung II oder III.',170,142);return;}
-    const rohr=(x,oben,unten,zu)=>{g.fillStyle='#fff';g.fillRect(x-11,oben,22,unten-oben);g.strokeStyle='#7f9298';g.lineWidth=3;g.beginPath();g.moveTo(x-12,unten);g.lineTo(x-12,oben);if(zu)g.lineTo(x+12,oben);else g.moveTo(x+12,oben);g.lineTo(x+12,unten);g.stroke();},hg=(x,oben,unten)=>{g.fillStyle='#8d949a';g.fillRect(x-10,oben,20,unten-oben);g.beginPath();g.ellipse(x,oben,10,4,0,0,7);g.fill();};
-    if(z.stell===1){
-      const p=z.luft+z.wasser;rohr(110,16,250,false);rohr(170,22,250,true);hg(110,Y(zuTorr(0)),250);hg(170,max(24,Y(zuTorr(min(36,p)))),250);
-      g.fillStyle='#1b2126';g.textAlign='left';for(let i=0;i<=35;i++){const y=Y(zuTorr(i));g.fillRect(190,y,i%5?12:22,i%5?1:2);if(i%5===0)g.fillText(i,218,y+5);}g.fillText('Torr',262,30);g.textAlign='right';g.fillText('offen',90,30);g.textAlign='left';g.fillText('zu',138,30);
-    }else{ // auf dem Kopf: Das eingeschlossene Gas sitzt oben, das Quecksilber drückt von unten
-      const y=p=>28+200*sqrt(p/3);rohr(150,24,250,true);hg(150,max(27,y(min(3.05,z.luft))),250);g.fillStyle='#a02a1e';g.textAlign='left';for(const p of [.01,.05,.1,.2,.5,1,1.5,2,2.5,3]){g.fillRect(170,y(p),18,2);if(p!==.05)g.fillText(n(p,p<.1?2:1),196,y(p)+5);}g.fillText('Torr',244,30);
-    }
-  },
-  takt(z,dt){
-    if(z.pumpe){z.t+=dt;z.luft=.008+(z.luft-.008)*exp(-dt/2.2);}else z.luft=min(760,z.luft+dt*.0015);
-    const ziel=z.tropfen>0?z.pumpe?9:17.5:0;z.tropfen=max(0,z.tropfen-dt/(z.pumpe?28:400));z.wasser+=(ziel-z.wasser)*min(1,dt*.9);
-  },
-  gesperrt:z=>vakuanzeige(z.stell,z.luft,z.wasser)===null,
-  zeile:z=>{const v=vakuanzeige(z.stell,z.luft,z.wasser);return [n(z.t),['I','II','III'][z.stell],n(v,z.stell===1?0:v<.1?2:1)];},
-  bau(A,p){
-    const px=.14,py=.27;
-    A.teil('drehschieber',-.33,0,-.03);A.leiste([-.36,-.2,.03]);
-    A.gruppe(s=>{s.kasten('hellgrau',.18,.016,.12,px,.008,-.07).zyl('chrom',.0065,.42,px,.22,-.1,{n:16}).kasten('hellgrau',.024,.026,.024,px,py,-.1).zyl('thGlas',.0135,.04,px,py,-.055,{...tief,n:20}).kasten('chrom',.034,.008,.05,px,py-.016,-.07);
-      s.zyl('thGlas',.024,.05,-.06,.19,0,{n:26}).zyl('thRand',.007,.03,-.06,.23,0,{n:14}).kasten('hellgrau',.09,.014,.09,-.06,.007,0).zyl('chrom',.005,.17,-.06,.09,0,{n:14}); // Zwischenstück mit Tropfgefäß
-      s.rohr('dvGummi',[[-.326,.21,.225],[-.24,.25,.215],[-.17,.225,.09],[-.084,.195,0]],.0075,10);s.rohr('dvGummi',[[-.036,.195,0],[.02,.2,-.02],[.08,.245,-.05],[px-.012,py,-.075]],.0075,10);});
-    const kopf=A.gruppe(s=>vakuskop(s,false),px,py,0);
-    const hgI=A.gruppe(s=>{s.dazu('dvHg',new THREE.SphereGeometry(.0205,24,16,PI*.5,PI),-.034,.116,0);},0,0,0,kopf);
-    const hgII=A.gruppe(s=>{s.rohr('dvHg',[[.03,zuTorr(0),0],[.03,-.03,0],[.021,-.04,0],[.012,-.03,0],[.012,zuTorr(0),0]],.0039,8);},0,0,0,kopf),auf=A.saeule('dvHg',.0039,.03,zuTorr(0),0,kopf);
-    const hgIII=A.gruppe(s=>{s.rohr('dvHg',[[-.034,.136,0],[-.02,.152,0],[0,.146,0],[.012,.135,0]],.0027,8);s.dazu('dvHg',new THREE.SphereGeometry(.0205,24,12,0,2*PI,0,PI*.5),-.034,.116,0);},0,0,0,kopf),presse=A.gruppe(s=>s.zyl('dvHg',.0039,1,0,-.5,0,{n:12}),.012,.135,0,kopf);
-    const tropfen=A.gruppe(s=>kugel(s,'drFluessig',.007,0,0,0,14),-.06,.172,0);
-    A.klick([.2,.24,.06],[0,.05,0],'Vakuskop in die nächste Stellung drehen',()=>{p.z.stell=(p.z.stell+1)%3;},null,kopf);
-    let w=WINKEL[0];
-    A.zeige=(z,dt)=>{
-      const ziel=WINKEL[z.stell];w+=klemm(ziel-w,-dt*4,dt*4);if(!dt)w=ziel;kopf.rotation.z=w;const da=abs(w-ziel)<.02,s=da?z.stell:0;
-      hgI.visible=s===0;hgII.visible=s===1;hgIII.visible=s===2;auf(s===1?.004267*min(36,z.luft+z.wasser):0);presse.visible=s===2;presse.scale.y=max(1e-4,.135-zuFein(z.luft));
-      tropfen.visible=z.tropfen>0;tropfen.scale.setScalar(.35+.75*z.tropfen);
-    };
   }
 };
 const STELLEN=reihe(HG.stellen).map(i=>{const a=i*2.4+.4,r=sqrt((i+.6)/HG.stellen);return [-.12+.155*r*cos(a),.03+.1*r*sin(a)];});

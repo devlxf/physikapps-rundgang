@@ -15,8 +15,7 @@ neueMaterialien({
   thGrund:{color:'#38434b'},thKalk:{color:'#ece8ca'},
   thKern:{color:'#0774d4'},thRot:{color:'#dc3726'},
   thSchild:schild('LEYBOLD   384 16'),thHeiz:schild('LEYBOLD   384 20'),thIso:schild('LEYBOLD   386 48'),
-  thPlatte:schild('HEIZPLATTE'),thWaage:schild('TARA     •     g'),thQuelle:schild('0 – 6 V    DC'),
-  thThermo:schild('TEMPERATUR'),thEnergie:schild('ENERGIE   •   kJ'),
+  thPlatte:schild('HEIZPLATTE'),
   thGlastext:front(380,200,'#f4f4eb',[['50 ml',190,68,76],['20 °C',190,152,52]]),
   thSkala:front(202,1800,'#faf9ef',[],g=>{
     g.fillStyle='#192832';g.font='bold 54px sans-serif';g.textAlign='right';
@@ -109,12 +108,4 @@ export function becher(s,r=.058,h=.15){
   s.zyl('thGlas',r,h,0,h/2,0,{offen:true,n:56});
   for(const y of [.003,h])saum(s,'thRand',r,y);
   for(let i=0;i<11;i++)s.kasten('thGrund',i%2?.009:.016,.00085,.001,0,.016+i*(h-.034)/10,r);
-}
-export function waage(s){
-  s.kasten('thGrund',.224,.013,.157,0,.007,0).kasten('thEmail',.22,.051,.157,0,.035,0);
-  s.kasten('thTeal',.216,.043,.002,0,.035,.079);
-  rond(s,'anthrazit',.066,.007,.062);
-  rond(s,'thEdel',.071,.009,.0695);
-  bild(s,'thWaage',.058,.01,.062,.046,.0805);
-  s.zyl('thRot',.008,.003,.057,.028,.082,tief).zyl('anthrazit',.008,.003,.083,.028,.082,tief);
 }

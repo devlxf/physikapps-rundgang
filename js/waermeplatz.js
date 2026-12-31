@@ -8,12 +8,12 @@ import { amNetz } from './netzanschluss.js';
 const blaetter=['dewar','elektrowaerme','dewarisolierung','stickstoff','heizplatte','wasserkocher','pyknometer','dilatometer'];
 const erklaerungen=[
   '150 g Wasser und das Gefäß (42 J/K) nehmen Wärme auf. Die Probe startet bei 90 °C. Der Ausgleich verläuft im Modell exponentiell.',
-  'Zwei Heizwendeln zu je 1 Ω erwärmen Wasser und Gefäß (100 J/K). Das Modell vernachlässigt Verluste nach außen.',
-  'Je 200 g Wasser, gleiche Wärmekapazität der Gefäße. Die angenommenen Wärmeleitwerte sind 0,65 W/K beim Glas und 0,085 W/K beim Dewar.',
+  'Das Netzgerät VOLTCRAFT SPS 1540PFC zeigt Spannung und Stromstärke. Zwei Heizwendeln zu je 1 Ω erwärmen Wasser und Gefäß (100 J/K). Das Modell vernachlässigt Verluste nach außen.',
+  'Ein Thermoelement am Mobile-CASSY misst im Dewar, das Multimeter VC272 misst mit seinem Fühler im Glasbecher. Je 200 g Wasser, gleiche Wärmekapazität der Gefäße. Die angenommenen Wärmeleitwerte sind 0,65 W/K beim Glas und 0,085 W/K beim Dewar.',
   'Virtuelle Messung bei Normaldruck. Anfangsmasse 120 g ohne Gefäß. Der Wärmestrom ist eine Modellannahme. Gleiche Verdampfungswärme trotz verschiedener Wärmeverluste.',
   'Im Modell hat die Luft immer die Temperatur des Wasserbads. Das Gewicht des leichtgängigen Kolbens bleibt gleich. Der Druck ist konstant.',
-  'Die Simulation nimmt eine Wärmekapazität des Kochers von 240 J/K und Wärmeverluste von 3 W je Kelvin Temperaturdifferenz zum Raum an.',
-  'Die Waage löst 1 mg auf. Das Volumen ergibt sich aus der Wassermasse geteilt durch die Dichte des Wassers bei der gewählten Temperatur. Die Proben haben beispielhafte Dichten.',
+  'Der Energiemesser in der Steckdose zeigt Stromstärke und Leistung. Die elektrische Energie ist Leistung mal Zeit. Die Simulation nimmt eine Wärmekapazität des Kochers von 240 J/K und Wärmeverluste von 3 W je Kelvin Temperaturdifferenz zum Raum an.',
+  'Die Digitalwaage KERN EMB zeigt Hundertstel Gramm. Das Volumen ergibt sich aus der Wassermasse geteilt durch die Dichte des Wassers bei der gewählten Temperatur. Die Proben haben beispielhafte Dichten.',
   'Kalibrierbeispiel für 53,81 ml. Ein Millimeter entspricht 3,05 µl. Das Glas dehnt sich pro Kelvin um 27,9 Millionstel seines Volumens aus. Die Kurven beziehen sich auf 0 °C.'
 ];
 export class Waermeplatz extends amNetz(Laborplatz) {
@@ -65,15 +65,15 @@ export class Waermeplatz extends amNetz(Laborplatz) {
     const lies=(label,key,n,einheit)=>[label,()=>z(this.lese()[key],n)+' '+einheit];
     const temp=lies('Temperatur','T',2,'°C');
     if(i===6){
-      const eintrag=(id)=>()=>this.massen[id]==null?'–':z(this.massen[id],3)+' g';
+      const eintrag=(id)=>()=>this.massen[id]==null?'–':z(this.massen[id],2)+' g';
       const ergebnis=(key,n,e)=>()=>this.lese()[key]==null?'–':z(this.lese()[key],n)+' '+e;
       a.push(this.wahl('Probe','probe',proben.map(v=>v[0]),j=>{this.probe=j;this.massen[2]=undefined;this.fuellung=2;}),
         this.regler('Temperatur','temp',10,30,1,'°C',0,t=>{this.temp=t;this.massen=[];}),
         this.wahl('Füllung','fuellung',['Leer','Wasser','Probe']),
-        tasten(knopf('Wägen',()=>{this.massen[this.fuellung]=this.lese().m;this.notieren();},true),
+        tasten(knopf('Wägen',()=>{this.massen[this.fuellung]=Math.round(this.lese().m*100)/100;this.notieren();},true),
           knopf('Neue Messreihe',()=>{this.massen=[];this.fuellung=0;this.liste=[];})));
       wertefeld(['Leere Flasche',eintrag(0)],['Mit Wasser',eintrag(1)],[()=> 'Mit '+proben[this.probe][0],eintrag(2)],
-        ['Wasserdichte',()=>z(wasser(this.temp),5)+' g/ml'],['Volumen',ergebnis('V',3,'ml')],['Probendichte',ergebnis('rho',4,'g/ml')]);
+        ['Wasserdichte',()=>z(wasser(this.temp),5)+' g/ml'],['Volumen',ergebnis('V',2,'ml')],['Probendichte',ergebnis('rho',3,'g/ml')]);
       return [...a,...this.notizen(this.v.spalten,()=>this.zeile()).slice(1)];
     }
     switch(i){
@@ -122,7 +122,7 @@ export class Waermeplatz extends amNetz(Laborplatz) {
       case 3:return [t,this.P,z(d.E),z(d.dm,2)];
       case 4:return [t,z(d.T+273.15,2),z(d.V,2),z(d.V/(d.T+273.15),4)];
       case 5:return [this.m,t,z(d.E/1000,2),this.lauf?z(d.eta,1):'–'];
-      case 6:return [d.name,this.temp,z(d.m,3),this.fuellung===2&&d.rho?z(d.rho,4):'–'];
+      case 6:return [d.name,this.temp,z(d.m,2),this.fuellung===2&&d.rho?z(d.rho,3):'–'];
       case 7:return [z(this.lauf,2),z(d.h,2),z(1000*d.schein,2),z(1000*d.echt,2)];
     }
   }
@@ -161,7 +161,7 @@ export class Waermeplatz extends amNetz(Laborplatz) {
     return this.ausschnitt(0,this.art===3?.184:.13,0,.63,this.art===3?.46:.39,-.16,.27,.12);
   }
   bauen(W,T){T.szenen=aufbauten(W);T.netz=zuleitung(W);}
-  get netz(){return ![3,6].includes(this.art);} // die Waage läuft mit Batterien
+  get netz(){return [1,4,5].includes(this.art);} // Waage und Mobile-CASSY laufen mit Batterien
   zeigen(T,dt){
     if(!T?.szenen)return;
     if(this.an&&dt>0){

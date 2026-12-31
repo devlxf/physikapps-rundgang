@@ -40,7 +40,7 @@ function zifferblatt(g, x, y, R, wert = null) {
 }
 const schild = (b, h, grund, rand, text, farbe, zeichne) => ({ map: () => leinwand(b, h, g => { g.fillStyle = rand; g.fillRect(0, 0, b, h); g.fillStyle = grund; g.beginPath(); g.roundRect(14, 14, b - 28, h - 28, 20); g.fill(); zeichne(g); schrift(g, text, b * .62, h * .7, 44, farbe, 700); }), roughness: .5 });
 neueMaterialien({
-  ststab: { map: () => leinwand(2000, 140, (g, b, h) => { g.fillStyle = '#dcb67c'; g.fillRect(0, 0, b, h); g.fillStyle = '#2a211a'; for (let i = 0; i <= 200; i++) g.fillRect(i * 10 - 1, h - (i % 10 ? 22 : 46), i % 10 ? 1.6 : 3, i % 10 ? 22 : 46); for (let i = 1; i < 20; i++) schrift(g, 100 - i * 5, i * 100, 48, i % 2 ? 34 : 46, '#2a211a', 700); }), roughness: .6 },
+  
   statikblau: { color: '#5b7f98', roughness: .42 }, statikschiene: { color: '#22479a', roughness: .4 }, statikrot: { color: '#9c2a35', roughness: .5 }, statikgrau: { color: '#a9ada4', roughness: .55 }, statikcreme: { color: '#d9ceb4', roughness: .55 }, statikrohr: { color: '#c9c6bd', roughness: .3, metalness: .75 }, statikgelb: { color: '#e8c93b', roughness: .5 },
   statikgriff: { color: '#8f7c5e', roughness: .8 }, statikholz: { color: '#d2a469', roughness: .6 }, statikinnen: { color: '#b9824a', roughness: .75 }, strassengrau: { color: '#6d7880', roughness: .8 }, statikkugel: { color: '#cf2b2b', roughness: .25 },
   statikskala: { map: () => leinwand(512, 512, g => { g.fillStyle = '#5b7f98'; g.fillRect(0, 0, 512, 512); zifferblatt(g, 256, 256, 256); }), roughness: .4 },

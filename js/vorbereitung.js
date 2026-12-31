@@ -269,15 +269,14 @@ M('vorSinusRot',s=>{
     for(const a of seiten)buchse(q,a>0?'rot':'schwarz',.042*a,-.042,.009);
   });
 });
-M('vorKraftplatte',s=>{
-  gummifuesse(s,.148,.137);
-  s.kasten('labblech',.363,.045,.342,0,.031,0).kasten('vorAlu',.359,.009,.34,0,.058,0)
-    .kasten('hellgrau',.347,.004,.326,0,.064,0);
-  for(const a of seiten)for(const d of seiten)s.zyl('chrom',.005,.001,a*.161,.066,d*.151);
-  bild(s,'vorKraft',.178,.026,0,.03,.172);
-  s.rohr('schwarz',[[-.18,.025,-.112],[-.198,.011,-.129],[-.193,.009,.149],[-.149,.009,.193]],.003);
-  spule(s,'schwarz',-.093,.009,.193,.054,3);
-  s.kasten('labblech',.051,.022,.03,-.022,.013,.204);
+M('vorKraftplatte',s=>{ // 30 x 30 x 7 cm nach dem Datenblatt 524 0421
+  gummifuesse(s,.124,.124);
+  s.kasten('cassyweiss',.3,.047,.3,0,.032,0).kasten('cassyweiss',.296,.012,.296,0,.0635,0);
+  for(const a of seiten)for(const d of seiten)s.zyl('chrom',.005,.001,a*.122,.0698,d*.122);
+  bild(s,'vorKraft',.15,.022,0,.032,.1508);
+  s.rohr('schwarz',[[-.148,.025,-.098],[-.166,.011,-.113],[-.162,.009,.131],[-.123,.009,.172]],.003);
+  spule(s,'schwarz',-.077,.009,.172,.048,3);
+  s.kasten('cassyweiss',.051,.022,.03,-.018,.013,.182);
 });
 // Antriebe und Spannwerkzeug
 M('vorNevaMotor',s=>{

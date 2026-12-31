@@ -11,39 +11,15 @@ import { MODELLE } from './modelle.js';
 import { hallmagnet,hallsilber,hallwismut,neva7310,hallsonde,ROEHRE,demoroehre,gluehdraht,panelbild,panelfuss,uebungstrafo,UTR,pultpunkt } from './oberschrankgeraete.js';
 import { HALL,hallfeld,HALLPROBE,hallspannung,MAGNETE,polfeld,BEREICHE,diodenstrom,triodenstrom,arbeitspunkt,ablenkung,panel,licht,WINDUNGEN,KERN,trafo,SCHALTUNG,uebung } from './sammlungsauftraege.js';
 import { germanium } from './hallgeraet.js';
+import { quelle,multimeter,leuchtanzeige,umpolkabel,steckpunkt,widerstand} from './echtgeraete.js';
 import { Sammlungsplatz,regler,wahl,um,achsen } from './sammlungsplatz.js';
 
 const {PI,sin,cos,sqrt,exp,min,max,abs,round,sign}=Math,flach=PI/2;
-// ---------------------------------------------------------------- Netzgeräte: je Ausgang Anzeige, Drehknopf und zwei Buchsen
-export const QUELLE={
-  quer:['Hochstromnetzgerät',['Querstrom']],kristall:['Netzgerät DC',['Querstrom V','Heizung V']],waage:['Netzgerät DC',['Spule A','Drahtwinkel A']],magnet:['Netzgerät',['Magnetstrom']],diode:['Röhrennetzgerät',['Heizung V~','Anode V']],
-  triode:['Röhrennetzgerät',['Heizung V~','Gitter V','Anode V']],oszi:['Netzgerät NEVA',['Anode V','Platten V','Spulen A']],
-  wechsel:['Kleinspannung',['Wechselspannung']],gen:['Generator',['Frequenz Hz']],kopf:['Betriebsgerät',['Heizung V~','Gegenspannung V','Beschleunigung V']]
-};
-const SP=.085,QH=.14,QT=.17,breite=k=>SP*k+.02,spalte=(i,k)=>(i-(k-1)/2)*SP;
-neueMaterialien(Object.fromEntries(Object.entries(QUELLE).map(([id,[titel,K]])=>{
-  const b=breite(K.length)*3000;
-  return ['hq'+id,front(b,420,'#dfe3e4',[[titel,b/2,26,30,'#17191c'],...K.flatMap((t,i)=>[[t,b/2+spalte(i,K.length)*3000,82,26,'#17191c',600]])],g=>{
-    g.fillStyle='#22405f';g.fillRect(0,50,b,6);
-    K.forEach((_,i)=>{const x=b/2+spalte(i,K.length)*3000;g.strokeStyle='#17191c';g.lineWidth=3;for(let j=0;j<=10;j++){const a=PI*.75+j*PI*.15;g.beginPath();g.moveTo(x+cos(a)*48,254+sin(a)*48);g.lineTo(x+cos(a)*58,254+sin(a)*58);g.stroke();}});
-  })];
-})));
 neueMaterialien({
   hvNord:{color:'#c1272d',roughness:.4},hvSued:{color:'#2c7a45',roughness:.4},hvKern:{color:'#5d6d7a',roughness:.45,metalness:.3},hvSpule:{color:'#33383d',roughness:.5},hvGross:{color:'#6d2f24',roughness:.45},
   ...Object.fromEntries(WINDUNGEN.map(N=>['hvN'+N,front(300,140,'#eef0ee',[[String(N),150,58,64,'#17191c'],['Windungen',150,110,28,'#4b5056',500]])])),
-  hvScheibe:{color:'#fff6d8',emissive:'#ffe7a0'},hvWid:front(420,90,'#e9ebe8',[['Schiebewiderstand',210,46,34]]),hvLast:front(300,150,'#e9ebe8',[['7 Ω',150,60,56],['11 W',150,116,30,'#4b5056',500]])
+  hvScheibe:{color:'#fff6d8',emissive:'#ffe7a0'},hvLast:front(300,150,'#e9ebe8',[['7 Ω',150,60,56],['11 W',150,116,30,'#4b5056',500]])
 });
-export function quelle(A,x,z,id,w=0){
-  const K=QUELLE[id][1],k=K.length,b=breite(k);
-  const q=A.gruppe(s=>{
-    s.kasten('svGrau',b,QH,QT,0,QH/2+.008,0);bild(s,'hq'+id,b-.004,QH-.004,0,QH/2+.008,QT/2+.0006);
-    for(const a of seiten)for(const c of seiten)s.zyl('schwarz',.008,.008,a*(b/2-.016),.004,c*(QT/2-.018),{n:14});
-    K.forEach((_,i)=>{const u=spalte(i,k);s.kasten('schwarz',.06,.024,.001,u,.098,QT/2+.001).zyl('anthrazit',.0125,.014,u,.063,QT/2+.007,{...tief,n:28});for(const a of seiten)s.zyl(a>0?'rot':'blau',.0055,.012,u+a*.018,.027,QT/2+.005,{...tief,n:18});});
-  },x,0,z);
-  q.rotation.y=w;const c=cos(w),s=sin(w);
-  return {zeige:K.map((_,i)=>A.screen(spalte(i,k),.098,QT/2+.0018,.056,.021,true,0,q)),
-    buchse:(i,a)=>{const u=spalte(i,k)+a*.018,v=QT/2+.014;return [x+u*c+v*s,.027,z-u*s+v*c];},hinten:[x,z-QT/2]};
-}
 // Punkte einer Messreihe im Achsenkreuz, dazu der Punkt, der gerade eingestellt ist
 export const messbild=(name,h,p,x,y,wo)=>anzeige(name,h,g=>{const D=achsen(g,h,typeof x==='function'?x():x,typeof y==='function'?y():y);for(const q of p.z.P)D.punkt(q[0],q[1],['#64e8ca','#8dbbff','#ff9f7a','#e6a8ff'][q[2]%4],3.2);const w=wo();if(w)D.punkt(w[0],w[1],'#ffd069',4.4);});
 const loeschen=p=>knopf('Kennlinie löschen',()=>{p.z.P=[];});
@@ -67,15 +43,15 @@ const hall=art=>{
       // Probe steht quer im Spalt, Vorderseite nach links vorn
       const P=A.gruppe(s=>lage(s,[0,art?.105:.115,art?.098:0],[0,-flach,0],q=>{(art?hallwismut:hallsilber)(q);}),0,0,0,M);
       A.gruppe(s=>{const zz=art?.098:.062;s.kasten('hellgrau',.05,.012,.06,0,.006,zz+.02).zyl('chrom',.005,art?.1:.108,0,.06,zz,{n:14});},0,0,0,M);void P;
-      const q1=quelle(A,-.42,-.06,'quer'),q2=quelle(A,.23,-.09,'magnet'),mv=A.messgeraet('svMikro',.42,.09,-.22);A.leiste([-.42,-.145],[.23,-.175]);
+      const q1=quelle(A,-.42,-.06,'quer'),q2=quelle(A,.23,-.09,'magnet'),mv=leuchtanzeige(A,'µV',.43,.02,-.22);A.leiste([-.42,-.165],[.23,-.195]);
       const c=cos(w),s=sin(w),welt=(x,y,z)=>[mx+x*c+z*s,y,mz-x*s+z*c];
       const [l,r]=art?[welt(-.03,.133,.063),welt(-.03,.133,.098)]:[welt(-.02,.165,.055),welt(-.02,.165,-.055)];
       A.kabel('rot',q1.buchse(0,1),[[-.36,.01,.09],[-.26,.01,.13]],l,.0028);A.kabel('blau',q1.buchse(0,-1),[[-.42,.01,.12],[-.24,.01,.16],[-.2,.08,.1]],r,.0028);
-      A.kabel('rot',q2.buchse(0,1),[[.24,.01,.06],[.14,.01,.09]],welt(.104,.108,.052));A.kabel('blau',q2.buchse(0,-1),[[.2,.01,.05],[.08,.01,.12]],welt(-.056,.108,.052));
+      const pol=umpolkabel(A,[['rot',[[.24,.01,.09],[.14,.01,.11]],welt(.104,.108,.052)],['blau',[[.2,.01,.08],[.08,.01,.14]],welt(-.056,.108,.052)]],[q2.buchse(0,1),q2.buchse(0,-1)]);
       const [h1,h2]=art?[welt(-.03,.133,.133),welt(-.03,.167,.148)]:[welt(-.018,.227,.03),welt(-.018,.227,-.03)];
-      A.kabel('gruen',mv.buchse(1),[[.44,.01,.18],[.2,.01,.2],[.03,.03,.17]],h1,.0014);A.kabel('schwarz',mv.buchse(-1),[[.36,.01,.19],[.18,.01,.215],[.0,.03,.19]],h2,.0014);
+      A.kabel('gruen',mv.buchse(1),[[.3,.01,.27],[.16,.01,.24],[.03,.03,.17]],h1,.0014);A.kabel('schwarz',mv.buchse(-1),[[.28,.01,.285],[.14,.01,.255],[.0,.03,.19]],h2,.0014);
       let u=0;
-      A.zeige=(z,dt)=>{const soll=spannung(z);u+=(soll-u)*(dt?min(1,dt*4):1);q1.zeige[0](z.an?n(z.I,art?2:1):'');q2.zeige[0](z.an?n(z.pol*z.M,art?2:1):'');mv(z.an?n(abs(u)<.05?0:u,1):'');};
+      A.zeige=(z,dt)=>{const soll=spannung(z);u+=(soll-u)*(dt?min(1,dt*4):1);q1.zeige[0](z.an?n(z.I,art?2:1):'');q2.zeige[0](z.an?n(z.M,art?2:1):'');pol(z.pol);mv(z.an?n(abs(u)<.05?0:u,1):'');};
     }
   };
 };
@@ -113,6 +89,7 @@ const feld7310={
   }
 };
 // ---------------------------------------------------------------- Diode und Triode
+const fussbuchse=x=>steckpunkt([x,.017,.056],[0,0,1]);
 function gluehteil(A,x){ // Draht und Schein, Helligkeit nach Heizung
   A.gruppe(s=>gluehdraht(s,'chrom'),x,ROEHRE.y-.012,0);const heiss=A.gruppe(s=>gluehdraht(s,'obGlut'),x,ROEHRE.y-.012,.0004);
   const schein=A.punkt(.075,'#ff8a35',x,ROEHRE.y-.014,.002);
@@ -120,7 +97,7 @@ function gluehteil(A,x){ // Draht und Schein, Helligkeit nach Heizung
 }
 const waerme=(z,dt)=>{z.H+=(z.UH*(z.an?1:0)-z.H)*min(1,dt*.7);};
 const diode={
-  strom:true,blick:[0,.16,.02,1.0,.5,-.08,.26],detail:[0,.17,0,.24,.24,-.1,.1,.06],blicke:['Aufbau','Röhre'],
+  strom:true,blick:[-.07,.17,.02,1.16,.54,-.08,.28],detail:[0,.17,0,.24,.24,-.1,.1,.06],blicke:['Aufbau','Röhre'],
   wissen:'Das Modell verbindet das Raumladungsgesetz mit der Sättigung nach Richardson. Der Draht braucht einige Sekunden, bis er heiß ist. In der echten Röhre liegen an der Anode gefährliche Spannungen an, deshalb baut hier nur die Lehrkraft.',
   start:{an:true,UH:0,UA:100,H:0,P:[]},
   felder:(p,z)=>[
@@ -131,14 +108,14 @@ const diode={
   I:z=>z.an?diodenstrom(z.UA,z.H):0,takt:waerme,gesperrt:z=>!z.an,
   zeile:z=>{const I=diode.I(z);z.P.push([z.UA,I,round(z.UH*2)]);return [n(z.UH,1),z.UA,n(I,2)];},
   bau(A){
-    const q=quelle(A,-.36,-.05,'diode'),ma=A.messgeraet('svMilli',.32,.02,-.12);A.gruppe(s=>demoroehre(s,false,'obDiodenschild'));const glut=gluehteil(A,0);A.leiste([-.36,-.135]);
-    A.kabel('schwarz',q.buchse(0,-1),[[-.42,.01,.09],[-.12,.01,.11]],[-.045,.017,.062]);A.kabel('gruen',q.buchse(0,1),[[-.36,.01,.08],[-.08,.01,.09]],[0,.017,.062]);
-    A.kabel('blau',q.buchse(1,-1),[[-.31,.01,.11],[.1,.008,.17]],ma.buchse(-1));A.kabel('rot',ma.buchse(1),[[.32,.01,.11],[.12,.01,.1]],[.045,.017,.062]);A.kabel('rot',q.buchse(1,1),[[-.27,.02,.05],[-.12,.01,.03]],[-.045,.017,.055]);
-    A.zeige=z=>{q.zeige[0](z.an?n(z.UH,1):'');q.zeige[1](z.an?n(z.UA):'');ma(z.an?n(diode.I(z),2):'');glut(z.H);};
+    const q=quelle(A,-.36,-.05,'diode'),ma=multimeter(A,'mA',.32,.03,-.12);A.gruppe(s=>demoroehre(s,false,'obDiodenschild'));const glut=gluehteil(A,0),K=fussbuchse(-.045),AN=fussbuchse(.045);A.leiste([...q.hinten,.05],[...q.zweites,.2]);
+    A.kabel('schwarz',q.buchse(0,-1),[[-.38,.006,.16],[-.14,.006,.17]],K);A.kabel('gruen',q.buchse(0,1),[[-.34,.006,.14],[-.1,.006,.15]],fussbuchse(0));
+    const pol=umpolkabel(A,[['rot',[[-.2,.09,.13],[-.08,.007,.2],[.2,.007,.22]],ma.buchse(1)],['blau',[[-.23,.08,.13],[-.14,.03,.16]],K.auf()]],[q.buchse(1,1),q.buchse(1,-1)]);A.kabel('rot',ma.buchse(-1),[[.24,.006,.17],[.13,.006,.14]],AN);
+    A.zeige=z=>{q.zeige[0](z.an?n(z.UH,1):'');q.zeige[1](z.an?n(z.UA):'');pol(z.UA);ma(z.an?n(diode.I(z),2):'');glut(z.H);};
   }
 };
 const triode={
-  strom:true,blick:[0,.16,.02,1.08,.52,-.08,.26],detail:[0,.17,0,.24,.24,-.1,.1,.06],blicke:['Aufbau','Röhre'],
+  strom:true,blick:[-.07,.17,.02,1.2,.56,-.08,.28],detail:[0,.17,0,.24,.24,-.1,.1,.06],blicke:['Aufbau','Röhre'],
   wissen:'Verstärkungsfaktor der Röhre im Modell: 24. Beim Verstärker liegt ein Arbeitswiderstand von 300 kΩ in der Anodenleitung. Beide Kurven sind mit derselben Zeit, aber verschiedenen Maßstäben gezeichnet.',
   start:{an:true,UH:6,UA:200,UG:-4,H:6,art:0,s:.5,P:[]},
   felder:(p,z)=>[
@@ -157,9 +134,10 @@ const triode={
   },
   zeile:z=>{const I=triode.I(z);if(!z.art)z.P.push([z.UG,I,round(z.UA/25)]);return [z.UA,n(z.UG,1),n(I,3)];},
   bau(A){
-    const q=quelle(A,-.38,-.05,'triode'),ma=A.messgeraet('svMilli',.34,.02,-.12);A.gruppe(s=>demoroehre(s,true,'obTriodenschild'));const glut=gluehteil(A,0);A.leiste([-.38,-.135]);
-    A.kabel('schwarz',q.buchse(0,-1),[[-.48,.01,.1],[-.12,.01,.13]],[-.045,.017,.062]);A.kabel('gruen',q.buchse(0,1),[[-.44,.01,.08],[-.1,.01,.1]],[-.015,.017,.062]);
-    A.kabel('blau',q.buchse(1,-1),[[-.38,.01,.12],[-.04,.01,.16]],[.015,.017,.062]);A.kabel('rot',q.buchse(2,1),[[-.24,.01,.08],[.1,.008,.19]],ma.buchse(-1));A.kabel('rot',ma.buchse(1),[[.34,.01,.11],[.14,.01,.1]],[.045,.017,.062]);
+    const q=quelle(A,-.38,-.05,'triode'),ma=multimeter(A,'mA',.34,.03,-.12);A.gruppe(s=>demoroehre(s,true,'obTriodenschild'));const glut=gluehteil(A,0);A.leiste([...q.hinten,.05],[...q.zweites,.2]);
+    A.kabel('schwarz',q.buchse(0,-1),[[-.4,.006,.17],[-.14,.006,.18]],fussbuchse(-.045));A.kabel('gruen',q.buchse(0,1),[[-.36,.006,.15],[-.1,.006,.16]],fussbuchse(-.015));
+    A.kabel('blau',q.buchse(1,-1),[[-.32,.006,.13],[-.04,.006,.17]],fussbuchse(.015));A.kabel('rot',q.buchse(2,1),[[-.22,.09,.13],[-.08,.007,.21],[.2,.007,.23]],ma.buchse(1));A.kabel('rot',ma.buchse(-1),[[.26,.006,.17],[.13,.006,.14]],fussbuchse(.045));
+    A.kabel('schwarz',q.buchse(1,1),[[-.37,.02,.13]],q.buchse(0,-1).auf());A.kabel('schwarz',q.buchse(2,-1),[[-.3,.11,.15],[-.32,.06,.16]],q.buchse(1,1).auf()); // Kathode ist der gemeinsame Punkt
     const R=A.gruppe(s=>{s.kasten('svGrau',.07,.03,.04,.17,.015,.13).zyl('obOcker',.006,.036,.17,.037,.13,{...quer,n:18}).zyl('schwarz',.0062,.004,.165,.037,.13,{...quer,n:18}).zyl('orange',.0062,.004,.176,.037,.13,{...quer,n:18});});
     A.zeige=z=>{q.zeige[0](z.an?n(z.UH,1):'');q.zeige[1](z.an?n(z.UG,1):'');q.zeige[2](z.an?n(z.UA):'');ma(z.an?n(triode.I(z),3):'');glut(z.H);R.visible=z.art===1;};
   }
@@ -168,12 +146,12 @@ const triode={
 const SX=-.03,SY=.125,SZ=.1015;                            // Schirmmitte
 const punktort=z=>{const a=ablenkung(z.UA,z.UP,z.I);return [klemm(a.x,-43,43),klemm(a.y,-43,43),Math.hypot(a.x,a.y)>43];};
 const lehroszi={
-  strom:true,blick:[-.1,.13,.02,1.0,.46,-.06,.26],detail:[SX,SY,.1,.16,.12,0,.02,.12],blicke:['Aufbau','Schirm'],
+  strom:true,blick:[-.13,.17,.02,1.06,.52,-.06,.27],detail:[SX,SY,.1,.16,.12,0,.02,.12],blicke:['Aufbau','Schirm'],
   wissen:'Die Platten sind 20 mm lang und 14 mm voneinander entfernt, bis zum Schirm sind es 115 mm. Das sind geschätzte Maße nach den Fotos. Die Röhre leuchtet nur mit geheizter Kathode.',
   start:{an:true,UA:200,UP:0,I:0},
   felder:(p,z)=>[
     tasten(um(p,'an','Netzgerät ein','Netzgerät aus',null,true),knopf('Punkt in die Mitte',()=>{z.UP=z.I=0;})),
-    regler(p,'Anodenspannung','UA',150,400,10,'V'),regler(p,'Spannung an den Platten','UP',-60,60,5,'V'),regler(p,'Strom durch die Spulen','I',-1,1,.1,'A',1),
+    regler(p,'Anodenspannung','UA',150,250,10,'V'),regler(p,'Spannung an den Platten','UP',-60,60,5,'V'),regler(p,'Strom durch die Spulen','I',-1,1,.1,'A',1),
     anzeige('Leuchtschirm, 1 Kästchen = 10 mm',230,g=>{
       g.fillStyle='#0f1613';g.fillRect(0,0,340,230);g.fillStyle='#24382f';g.beginPath();g.arc(170,115,108,0,7);g.fill();g.strokeStyle='#4c6b5c';g.lineWidth=1;for(let i=-4;i<=4;i++){const h=sqrt(max(0,108*108-(i*24)**2));g.beginPath();g.moveTo(170+i*24,115-h);g.lineTo(170+i*24,115+h);g.moveTo(170-h,115+i*24);g.lineTo(170+h,115+i*24);g.stroke();}
       if(z.an){const [x,y,weg]=punktort(z);if(!weg){g.fillStyle='#9dffc4';g.shadowColor='#5dff9d';g.shadowBlur=14;g.beginPath();g.arc(170+x*2.4,115-y*2.4,4.5,0,7);g.fill();g.shadowBlur=0;}}
@@ -181,13 +159,13 @@ const lehroszi={
   ],
   gesperrt:z=>!z.an||punktort(z)[2],zeile:z=>{const [x,y]=punktort(z);return [z.UA,z.UP,n(z.I,1),n(x),n(y)];},
   bau(A){
-    A.gruppe(s=>MODELLE.lehroszi.baue(s));const q=quelle(A,-.36,-.05,'oszi');A.leiste([-.36,-.135]);
+    A.gruppe(s=>MODELLE.lehroszi.baue(s));const q=quelle(A,-.36,-.05,'oszi');A.leiste([...q.hinten,.05],[...q.zweites,.2]);
     A.gruppe(s=>{for(const a of seiten){ring(s,'kupfer',.024,.005,SX+a*0,SY+a*.052,.03,flach);}});
     const pt=A.punkt(.02,'#7dffae',SX,SY,SZ),kern=A.punkt(.008,'#eafff2',SX,SY,SZ+.0004);pt.renderOrder=6;kern.renderOrder=7;
-    A.kabel('rot',q.buchse(0,1),[[-.42,.01,.09],[-.2,.01,.08],[-.12,.03,.0]],[-.085,.045,-.05]);A.kabel('blau',q.buchse(0,-1),[[-.45,.01,.1],[-.22,.01,.11],[-.14,.02,.0]],[-.1,.03,-.05]);
-    A.kabel('gruen',q.buchse(1,1),[[-.33,.01,.12],[-.06,.008,.14],[.06,.02,.05]],[.08,.06,-.04]);A.kabel('schwarz',q.buchse(1,-1),[[-.37,.01,.13],[-.04,.008,.16],[.08,.02,.05]],[.1,.06,-.04]);
-    A.kabel('rot',q.buchse(2,1),[[-.24,.01,.09],[.08,.01,.18],[.15,.03,.05]],[.155,.11,-.03]);A.kabel('blau',q.buchse(2,-1),[[-.28,.01,.11],[.1,.01,.2],[.17,.03,.06]],[.155,.075,-.03]);
-    A.zeige=z=>{q.zeige[0](z.an?n(z.UA):'');q.zeige[1](z.an?n(z.UP):'');q.zeige[2](z.an?n(z.I,1):'');const [x,y,weg]=punktort(z);pt.visible=kern.visible=z.an&&!weg;const zz=SZ-(x*x+y*y)*1.1e-6*3;pt.position.set(SX+x/1000,SY+y/1000,zz);kern.position.set(SX+x/1000,SY+y/1000,zz+.0004);};
+    A.kabel('rot',q.buchse(0,1),[[-.25,.08,.13],[-.19,.01,.1],[-.12,.03,.0]],[-.085,.045,-.05]);A.kabel('blau',q.buchse(0,-1),[[-.29,.07,.14],[-.2,.01,.13],[-.14,.02,.0]],[-.1,.03,-.05]);
+    const pol=[umpolkabel(A,[['gruen',[[-.31,.06,.15],[-.12,.008,.17],[.06,.02,.05]],[.08,.06,-.04]],['schwarz',[[-.34,.05,.16],[-.12,.008,.19],[.08,.02,.05]],[.1,.06,-.04]]],[q.buchse(1,1),q.buchse(1,-1)]),
+      umpolkabel(A,[['rot',[[-.36,.008,.17],[.08,.008,.21],[.15,.03,.05]],[.155,.11,-.03]],['blau',[[-.4,.008,.18],[.1,.008,.23],[.17,.03,.06]],[.155,.075,-.03]]],[q.buchse(2,1),q.buchse(2,-1)])];
+    A.zeige=z=>{q.zeige[0](z.an?n(z.UA):'');q.zeige[1](z.an?n(z.UP):'');q.zeige[2](z.an?n(z.I,1):'');pol[0](z.UP);pol[1](z.I);const [x,y,weg]=punktort(z);pt.visible=kern.visible=z.an&&!weg;const zz=SZ-(x*x+y*y)*1.1e-6*3;pt.position.set(SX+x/1000,SY+y/1000,zz);kern.position.set(SX+x/1000,SY+y/1000,zz+.0004);};
   }
 };
 // ---------------------------------------------------------------- Solarpanel
@@ -210,14 +188,12 @@ const solar={
     A.gruppe(s=>s.kasten('hellgrau',.14,.018,.12,-.5,.009,-.14).zyl('chrom',.007,.66,-.5,.34,-.14,{n:18}));
     const lampe=A.gruppe(s=>{s.zyl('schwarz',.045,.06,0,.045,0,{n:36,r2:.028}).zyl('schwarz',.018,.05,0,.095,0,{n:24}).zyl('hvScheibe',.041,.002,0,.0142,0,{n:36});s.kasten('chrom',.27,.009,.009,-.135,.085,0,0,-.56,0);s.kasten('hellgrau',.026,.026,.026,-.232,.085,-.146);}),glanz=A.punkt(.2,'#ffe9b0',0,.01,0,lampe);
     const kegel=A.eben(new THREE.CylinderGeometry(.04,.19,1,40,1,true),leuchten({color:'#fff0c0',opacity:.1,side:THREE.DoubleSide}),px,0,pz);
-    const V=A.messgeraet('svVolt',.2,-.09,-.1),I=A.messgeraet('svMilli',.42,-.05,-.25);A.leiste([-.46,-.2,.012]);
+    const V=multimeter(A,'V',.17,-.1,-.08),I=multimeter(A,'mA',.4,-.07,-.2);A.leiste([-.46,-.2,.012]);
     // Schiebewiderstand
-    A.gruppe(s=>{for(const a of seiten)s.kasten('schwarz',.012,.07,.06,.27+a*.13,.035,.14);s.zyl('obDraht',.021,.246,.27,.034,.14,{...quer,n:28});for(const i of reihe(30))ring(s,'kupfer',.0212,.0006,.155+i*.0079,.034,.14,0,flach);s.zyl('chrom',.0035,.25,.27,.066,.14,{...quer,n:12});bild(s,'hvWid',.08,.017,.27,.011,.1712);});
-    const schieb=A.gruppe(s=>s.kasten('schwarz',.022,.02,.026,0,.066,.14).kasten('messing',.008,.018,.004,0,.052,.14));
-    A.zieh([.05,.06,.06],[0,.066,.14],'Widerstand verstellen',{entlang:[1,0,0],beginn:()=>p.z.last,zieh:(d,l)=>{p.z.last=round(klemm(l+d*60,0,13));}},schieb);
+    const RW=widerstand(A,6,.27,.15,PI/2,()=>min(1,LASTEN[p.z.last]/1000),q=>{const R=1000*q;p.z.last=LASTEN.slice(0,13).reduce((b,v,i)=>abs(v-R)<abs(LASTEN[b]-R)?i:b,0);},'Widerstand verstellen');
     A.zieh([.12,.16,.12],[0,.06,0],'Lampe höher oder tiefer hängen',{entlang:[0,1,0],beginn:()=>p.z.r,zieh:(d,r)=>{p.z.r=round(klemm(r+d*100,25,45));}},lampe);
-    A.kabel('rot',[px+.12,.1,-.06],[[.0,.01,-.03],[.08,.01,.05]],V.buchse(1));A.kabel('schwarz',[px+.12,.1,-.04],[[.0,.01,.02],[.06,.01,.07]],V.buchse(-1));A.kabel('rot',V.buchse(1),[[.28,.01,.03],[.33,.01,.06]],I.buchse(-1));A.kabel('rot',I.buchse(1),[[.46,.01,.06],[.45,.02,.12]],[.405,.05,.14]);A.kabel('schwarz',V.buchse(-1),[[.14,.01,.02],[.1,.01,.1]],[.135,.05,.14]);
-    A.zeige=z=>{const d=lese(z),h=py+z.r/100;pan.rotation.x=z.neig*PI/180;lampe.position.set(px,h,pz);glanz.visible=kegel.visible=z.an;kegel.position.y=py+z.r/200;kegel.scale.y=z.r/100;V(n(d.U,2));I(n(1000*d.I,1));schieb.position.x=.165+z.last*.0162;};
+    A.kabel('rot',[px+.12,.1,-.06],[[-.02,.01,-.06],[.04,.006,.03],[.1,.03,.09]],V.buchse(1));A.kabel('schwarz',[px+.12,.1,-.04],[[-.02,.01,.0],[.03,.006,.07],[.09,.03,.1]],V.buchse(-1));A.kabel('rot',V.buchse(1).auf(),[[.25,.1,.07],[.32,.07,.08]],I.buchse(1));A.kabel('rot',I.buchse(-1),[[.5,.08,.06],[.53,.1,.12]],RW.stange(1));A.kabel('schwarz',V.buchse(-1).auf(),[[.1,.05,.07],[.04,.02,.12]],RW.ende(-1,-1));
+    A.zeige=z=>{const d=lese(z),h=py+z.r/100;pan.rotation.x=z.neig*PI/180;lampe.position.set(px,h,pz);glanz.visible=kegel.visible=z.an;kegel.position.y=py+z.r/200;kegel.scale.y=z.r/100;V(n(d.U,2));I(n(1000*d.I,1));RW.setze(min(1,LASTEN[z.last]/1000));};
   }
 };
 // ---------------------------------------------------------------- Transformatoren
@@ -234,7 +210,7 @@ const spulen={
   U:z=>{const U=z.an?z.U1:0;return [U,trafo(U,WINDUNGEN[z.a],WINDUNGEN[z.b],z.kern)];},gesperrt:z=>!z.an||spulen.U(z)[1]>600,
   zeile:z=>[WINDUNGEN[z.a],WINDUNGEN[z.b]+(z.kern?' *':''),...spulen.U(z).map(u=>n(u,1))],
   bau(A,p){
-    const cx=-.05,cz=.02,d=.048,q=quelle(A,-.42,-.06,'wechsel'),V1=A.messgeraet('svVoltW',-.25,.09,.2),V2=A.messgeraet('svVoltW',.4,.05,-.25);A.leiste([-.42,-.145]);
+    const cx=-.05,cz=.02,d=.048,q=quelle(A,-.42,-.06,'wechsel'),V1=multimeter(A,'V',-.27,.12,.2,true),V2=multimeter(A,'V',.4,.05,-.25,true);A.leiste([...q.hinten,.05]);
     const kern=A.gruppe(s=>{s.kasten('hvKern',.136,.036,.04,cx,.024,cz);for(const a of seiten)s.kasten('hvKern',.04,.104,.04,cx+a*d,.094,cz);s.kasten('holz',.18,.006,.09,cx,.003,cz);}),joch=A.gruppe(s=>s.kasten('hvKern',.136,.036,.04,0,0,0).kasten('schwarz',.02,.016,.05,0,.024,0),cx,.165,cz);
     const S=[-1,1].map(a=>WINDUNGEN.map(N=>A.gruppe(s=>spule(s,N),cx+a*(d+.0),.088,cz)));
     const lampe=A.gruppe(s=>{s.kasten('svGrau',.06,.02,.05,.2,.01,.06).zyl('schwarz',.011,.02,.2,.03,.06,{n:20}).zyl('thGlas',.009,.034,.2,.057,.06,{n:20});for(const a of seiten)s.kasten('chrom',.0016,.02,.006,.2+a*.003,.052,.06);}),glimm=A.punkt(.045,'#ff7a3a',.2,.055,.062);void lampe;
@@ -258,18 +234,18 @@ const uebungsversuch={
   ],
   gesperrt:z=>!z.an,zeile:z=>[SCHALTUNG[z.art].n,z.last?'7 Ω':'ohne',n(z.U1,1),n(uebung(z.U1,z.art,z.last),1)],
   bau(A,p){
-    A.gruppe(uebungstrafo,0,0,.02);const q=quelle(A,-.38,-.06,'wechsel'),V1=A.messgeraet('svVoltW',-.24,.1,.15),V2=A.messgeraet('svVoltW',.26,.05,-.15);A.leiste([-.38,-.145]);
+    A.gruppe(uebungstrafo,0,0,.02);const q=quelle(A,-.38,-.06,'wechsel'),V1=multimeter(A,'V',-.25,.12,.15,true),V2=multimeter(A,'V',.28,.05,-.15,true);A.leiste([...q.hinten,.05]);
     const ort=(k,h=.014)=>{const [u,v]=UTR.buchsen[k],[x,y,zz]=pultpunkt(u,v,h);return [x,y,zz+.02];},gross={1:'E1',2:'E2',3:'A3',4:'A4'};
     const stecker=(s,k,m)=>{const a=ort(k,.004),b=ort(k,.02);s.rohr(m,[a,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],b],.0033,8);return b;};
     const G=SCHALTUNG.map(S=>A.gruppe(s=>{
       S.bruecken.forEach(([a,b],i)=>{const m=['obGelbstecker','obKabelblau','obSchlauchrot'][i],P=stecker(s,a,m),Q=stecker(s,b,m),h=.012+.006*i;s.rohr(m,[P,[P[0]*.7+Q[0]*.3,(P[1]*.7+Q[1]*.3)+h,(P[2]*.7+Q[2]*.3)+h*.6],[P[0]*.3+Q[0]*.7,(P[1]*.3+Q[1]*.7)+h,(P[2]*.3+Q[2]*.7)+h*.6],Q],.0017,8);});
-      const an=(m,k,von,mitte,r)=>{const e=ort(gross[k],.012),f=ort(gross[k],.03),h=ort(gross[k],.05);s.rohr(m,[e,[(e[0]+f[0])/2,(e[1]+f[1])/2,(e[2]+f[2])/2],f],.0045,10);leitung(s,m,[von],mitte,[f,h],r);};
+      const an=(m,k,von,mitte,r)=>{const e=ort(gross[k],.012),f=ort(gross[k],.03),h=ort(gross[k],.05);s.rohr(m,[e,[(e[0]+f[0])/2,(e[1]+f[1])/2,(e[2]+f[2])/2],f],.0045,10);leitung(s,m,von.steck(s,m),mitte,[f,h],r);};
       const [e1,e2]=S.eingang.split('/'),[a1,a2]=S.ausgang.split('/');
       an('rot',e1,q.buchse(0,1),[[-.33,.01,.05],[-.15,.03,.02]],.002);an('blau',e2,q.buchse(0,-1),[[-.38,.01,.06],[-.18,.01,.05]],.002);
       an('rot',e1,V1.buchse(1),[[-.17,.01,.2],[-.11,.05,.13]],.0018);an('blau',e2,V1.buchse(-1),[[-.24,.01,.23],[-.1,.03,.19]],.0018);
       an('rot',a1,V2.buchse(1),[[.3,.01,.17],[.16,.04,.17]],.0018);an('blau',a2,V2.buchse(-1),[[.2,.01,.16],[.13,.04,.2]],.0018);
     }));
-    const last=A.gruppe(s=>{s.kasten('svGrau',.08,.03,.05,.4,.015,.16);bild(s,'hvLast',.05,.025,.4,.015,.1856);s.zyl('obOcker',.007,.05,.4,.04,.16,{...quer,n:20});leitung(s,'rot',[[.43,.03,.16]],[[.44,.01,.2],[.36,.01,.2]],[V2.buchse(1)],.0018);leitung(s,'blau',[[.37,.03,.16]],[[.34,.01,.17]],[V2.buchse(-1)],.0018);});
+    const last=A.gruppe(s=>{s.kasten('svGrau',.08,.03,.05,.4,.015,.16);bild(s,'hvLast',.05,.025,.4,.015,.1856);s.zyl('obOcker',.007,.05,.4,.04,.16,{...quer,n:20});leitung(s,'rot',[[.43,.03,.16]],[[.44,.01,.2],[.38,.02,.2]],V2.buchse(1).auf().steck(s,'rot'),.0018);leitung(s,'blau',[[.37,.03,.16]],[[.34,.02,.19]],V2.buchse(-1).auf().steck(s,'blau'),.0018);});
     A.klick([.16,.1,.13],[0,.07,.03],'Nächste Schaltung stecken',()=>{p.z.art=(p.z.art+1)%4;});
     A.zeige=z=>{G.forEach((g,i)=>g.visible=i===z.art);last.visible=z.last===1;q.zeige[0](z.an?n(z.U1,1):'');V1(z.an?n(z.U1,1):'');V2(z.an?n(uebung(z.U1,z.art,z.last),1):'');};
   }

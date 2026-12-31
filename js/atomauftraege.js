@@ -1,4 +1,5 @@
 // Pro Station gehören Aufbau, Geräteblatt, Versuch und Tafelbild zusammen.
+import { ZAEHLKERN,NEBELKERN,ABLENKKERN } from './kernauftraege.js';
 const v=(id,titel,frage,schritte,formeln,merk,spalten)=>({id,titel,frage,schritte,formeln,merk,spalten});
 export const ATOM={
   ploemoplatz:[v('ploemopak','Leitz Ploemopak · Auflichtfluoreszenz','Warum leuchtet dieselbe Probe bei manchen Filtern kaum?',
@@ -19,22 +20,7 @@ export const ATOM={
   gonio7:[v('goniometer','Spektrometer und Goniometer','Welche Linien gehören zur jeweiligen Gasentladung?',
     ['Schalte die Röhre ein. Schwenke das Fernrohr, bis eine Linie im Fadenkreuz steht.','Vergleiche beide Seiten. Vergrößere die gelbe Natriumlinie bei etwa 20,7°.'],
     ['λ = g sin α','α = (αR − αL) / 2'],'Spektrallinien sind für das leuchtende Element charakteristisch.',['Gas','links','rechts','λ in nm'])],
-  zaehler7:[
-    v('kernrate','Kernstrahlung und Abstand','Wie verändert sich die Zählrate mit dem Abstand?',
-      ['Wähle Gamma und miss an drei Positionen.','Ziehe die Nullrate ab. Vergleiche die Werte bei doppeltem Abstand zum Zentrum.'],
-      ['N = R t','R − R0 ∼ 1/r²'],'Die Zählung schwankt selbst bei gleicher Messdauer.',['r in cm','t in s','N','R in 1/s']),
-    v('bleischutz','Absorption in Blei','Bei welcher Dicke halbiert sich die Zählrate?',
-      ['Miss ohne Blei und füge nacheinander Platten hinzu.','Vergleiche die Raten nach Abzug der Nullrate mit einer Exponentialfunktion.'],
-      ['R − R0 = A · 2^(−x/D)'],'Jede weitere Halbwertsdicke D halbiert die verbleibende Intensität.',['x in mm','N','R','R − R0']),
-    v('fensterrohr','Fensterzählrohr für α und β','Wie unterscheiden sich die Reichweiten?',
-      ['Vergleiche Alpha und Beta bei 1 cm Abstand.','Vergrößere den Abstand bei fester Messzeit. Bestimme zuerst die Nullrate.'],
-      ['R = N / t'],'Das dünne Eintrittsfenster lässt auch Alpha-Teilchen zum Zählgas gelangen.',['Art','d in cm','N','R in 1/s'])],
-  spur7:[v('nebelspur','Nebelkammer nach Wilson','Was verrät die Form einer Teilchenspur?',
-    ['Löse eine Expansion aus. Halte die sichtbaren Spuren im Bild fest.','Vergleiche Dicke, Länge und Krümmung der Spuren von Alpha- und Beta-Teilchen.'],
-    ['Dampf → Tröpfchen'],'An Ionen kondensiert der übersättigte Dampf zu sichtbaren Tröpfchen.',['Teilchen','Länge','Breite','Form'])],
-  ablenk7:[v('ablenkkammer','Ablenkkammer für Nuklearstrahlen','Welche Teilchen werden im Magnetfeld abgelenkt?',
-    ['Blende die Bahnen ein. Erhöhe die Feldstärke und beobachte den Auftreffort.','Kehre das Feld um und vergleiche α, β⁻ und γ.'],
-    ['F = |q| v B','r = p / (|q| B)'],'Bei gleicher Flugrichtung krümmen sich die Bahnen entgegengesetzter Ladungen zu verschiedenen Seiten.',['Art','B in mT','Richtung','Ablenkung'])],
+  zaehler7:ZAEHLKERN,spur7:NEBELKERN,ablenk7:ABLENKKERN,
   roehren7:[
     v('muellerroehre','Müller-Röntgenröhre im Schnitt','Wo entsteht die Röntgenstrahlung?',
       ['Starte die Animation. Verfolge die Elektronen von der Glühwendel bis zum Teller.','Stelle zwei Spannungen ein. Lies im Spektrum die kleinste Wellenlänge ab.'],

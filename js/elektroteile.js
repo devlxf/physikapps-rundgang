@@ -9,7 +9,7 @@ import { insFach, fototeil } from './fachkoerper.js';
 
 const { PI, sin, cos } = Math;
 neueMaterialien({
-  esKiste: { color: '#3a55cf', roughness: .45 }, esKisteHell: { color: '#a9cfe2', roughness: .45 }, esKlar: { color: '#e4eef2', transparent: true, opacity: .3, roughness: .1 }, esGold: { color: '#a89b78', metalness: .6, roughness: .34 },
+  esKiste: { color: '#3a55cf', roughness: .45 }, esKlar: { color: '#e4eef2', transparent: true, opacity: .3, roughness: .1 }, esGold: { color: '#a89b78', metalness: .6, roughness: .34 },
   esPorzellan: { color: '#b9bcae', roughness: .28 }, esGrafit: { color: '#55534f', roughness: .45, metalness: .35 }, esKarton: { color: '#d8c9a4', roughness: .85 }, esHolz: { color: '#c98f3f', roughness: .6 }, esBernstein: { color: '#cdb53f', transparent: true, opacity: .82, roughness: .2 }, esStyropor: { color: '#f4f4f0', roughness: .95 },
   esElektrode: { color: '#6b3a26', roughness: .5 }, esTuerkis: { color: '#2a7f9c', roughness: .5 }, esStahl: { color: '#5d6268', roughness: .32, metalness: .5 }, esWasser: { color: '#9fd0e6', transparent: true, opacity: .45, roughness: .05 },
   esAufdruck: flaeche(420, 160, '#d8c9a4', g => { g.fillStyle = '#efeee8'; g.fillRect(20, 8, 380, 60); g.fillRect(0, 84, 420, 64); schrift(g, 'PHYWE', 200, 40, 52, '#111', 900); schrift(g, 'PHYWE  PHYWE', 210, 118, 52, '#111', 900); }, { roughness: .85 }),

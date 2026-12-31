@@ -32,7 +32,6 @@ export const LABORNETZ={
   fotozelle7:mit(L(.4,-.258,.33),g(-.35,.05,-.287),g(-.11,.05,-.287),g(.12,.05,-.266),g(.44,.05,-.206)),
   balmerplatz:netz(g(-.463,.05,-.043)),
   gonio7:mit(L(-.28,-.2),lampe(0,.02,-.04,{an:0,p:[-.06,.02,0],n:[-1,0]}),lampe(0,.02,-.045,{an:1,p:[0,.02,-.045]})),
-  zaehler7:netz(g(.336,.05,-.145)),
   roehren7:i=>i?i===2?mit(L(0,-.2),roehre,g(.35,.09,-.165)):i===4?mit(L(.05,-.262),roehre,g(.3,.05,-.12)):i>4?mit(L(.05,-.262),roehre,g(.34,.05,-.143)):netz(roehre):null,
   rotorspiegel:netz(g(-.403,.026,-.15)),
   rotorlinks:netz(g(-.403,.026,-.15)),

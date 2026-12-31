@@ -55,7 +55,6 @@ export function unwucht(s) { s.zyl('chrom', .0042, .009, .0035, -SCHEIBE.u, 0, {
 // Kotflügel: vom Pfosten zwei Bögen nach innen (länger) und außen (kürzer). Punkt: [x, y, Normale x, y, Anteil bis zum Ende, Arm]
 const bogen = (dx, dy, n, arm, v) => { const r = (dx * dx + dy * dy) / 2 / dy, w = 2 * atan2(dy, dx); return reihe(n + 1).map(i => { const t = w * i / n; return [v * r * sin(t), -r * (1 - cos(t)), v * sin(t), cos(t), i / n, arm]; }); };
 export const KOTFLUEGEL = [1, -1].map(v => { const innen = bogen(.0762, .0405, 18, 1, v), aussen = bogen(.065, .0247, 16, 4, -v), P = [...aussen.slice(1).reverse(), ...innen]; return (v > 0 ? P : P.reverse()).map(([x, y, nx, ny, q, arm]) => [x - v * RAD.x, y + POST, nx, ny, q, arm]); });
-export const LAENGE = { 1: .0905, 4: .0712 };
 class Streifen { // Blechstreifen, dessen Enden schwingen: innen, aussen = Auslenkung in m
   constructor(P, b = KB, d = .0009) { this.P = P; this.b = b; this.d = d; const n = P.length, g = this.g = new THREE.BufferGeometry(), ix = []; for (const a of ['position', 'normal', 'color']) g.setAttribute(a, new THREE.BufferAttribute(new Float32Array(n * 24), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 16), 2)); for (let i = 0; i < n - 1; i++) for (const k of [0, 2, 4, 6]) { const a = 8 * i + k, c = a + 8; ix.push(a, a + 1, c, a + 1, c + 1, c); } g.setIndex(ix); this.setze(0, 0); }
   setze(innen, aussen) {

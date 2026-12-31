@@ -17,11 +17,11 @@ neueMaterialien({
 // Ergänzt die Station A um Geräte mit Frontplatte und lebendigen Anzeigen
 export function ausruesten(A) {
   // Gerät aus fronten.js. ort(x, y): Punkt auf der Front in mm, als Anfang eines Kabels
-  A.geraet = (name, x, z, w = 0) => {
-    const m = FRONT[name], c = cos(w), s = sin(w), g = A.gruppe(() => {}, x, 0, z); g.rotation.y = w; A.teil(name, x, 0, z, w);
+  A.geraet = (name, x, z, w = 0, y = 0) => { // y: steht auf einem anderen Gerät
+    const m = FRONT[name], c = cos(w), s = sin(w), g = A.gruppe(() => {}, x, y, z); g.rotation.y = w; A.teil(name, x, y, z, w);
     const hin = (mx, my, d) => [(mx - m.b / 2) / 1000, (m.fuss + m.h - my) / 1000, m.t / 2000 + d];
     return { g,
-      ort(mx, my, d = .006) { const [u, v, q] = hin(mx, my, d); return [x + u * c + q * s, v, z - u * s + q * c]; },
+      ort(mx, my, d = .006) { const [u, v, q] = hin(mx, my, d); return [x + u * c + q * s, y + v, z - u * s + q * c]; },
       // Zeigerinstrument neu zeichnen: Feld [x, y, b, h] in mm, zeige(0…1)
       skala([X, Y, b, h], zahlen, einheit = '', opt = {}) {
         const k = Math.min(8, 900 / b), tex = leinwand(Math.round(b * k), Math.round(h * k), () => {}), [u, v, q] = hin(X + b / 2, Y + h / 2, .0016), G = tex.image.getContext('2d'); let alt = null;
@@ -39,7 +39,7 @@ export function ausruesten(A) {
   // Statisches Voltmeter 0 bis 7 kV
   A.kilovolt = (x, z, w = 0) => { const g = A.gruppe(s => voltmeter(s, false), x, 0, z); g.rotation.y = w; const zeig = A.dreh(s => s.kasten('schwarz', .002, .092, .001, 0, .066, 0), 0, .1, .076, g); return { zeige: u => zeig(winkel(klemm(Math.abs(u), 0, 7.2))), kopf: [x, .33, z] }; };
   // Bewegliche Leitung, die durchhängt: wird nur neu gebaut, wenn sich ein Ende spürbar bewegt
-  A.schnur = (farbe, r = .0019) => { let netz = null, alt = '', da = true; const f = (...p) => { const k = p.map(q => q.map(v => v.toFixed(3)).join()).join('|'); if (k !== alt) { alt = k; if (netz) A.W.entferne(netz); netz = A.gruppe(s => leitung(s, farbe, [p[0]], p.slice(1, -1), [p[p.length - 1]], r)); } netz.visible = da; }; f.da = v => { da = v; if (netz) netz.visible = v; return v; }; return f; };
+  A.schnur = (farbe, r = .0019) => { let netz = null, alt = '', da = true; const f = (...p) => { const k = p.map(q => q.map(v => v.toFixed(3)).join()).join('|'); if (k !== alt) { alt = k; if (netz) A.W.entferne(netz); netz = A.gruppe(s => A.legen(s, farbe, p[0], p.slice(1, -1), p[p.length - 1], r)); } netz.visible = da; }; f.da = v => { da = v; if (netz) netz.visible = v; return v; }; return f; };
   A.ausgeruestet = true; return A;
 }
 // ---------------------------------------------------------------- Stative

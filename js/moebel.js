@@ -10,7 +10,7 @@ import { feuerloescher } from './feuerloescher.js';
 import { pumpenrolltisch } from './vakuum.js';
 import { fensterplatz } from './arbeitsplatz.js';
 import { gaerballon } from './gaerglas.js';
-import { hakenleiste } from './anorak.js';
+import { garderobenhaken } from './daunenjacke.js';
 import { korpus, blende, ipadtisch } from './rollcontainer.js';
 import { stelle } from './laborgeraete.js';
 
@@ -76,20 +76,21 @@ const tastenfeld = () => leinwand(1720, 520, (g, B, H) => { // Tasten mit heller
 // Papierkorb nach Foto 120554: schwarzer, kaum kegeliger Eimer mit klarem Beutel. Der Beutel liegt innen in langen Falten an, ist über
 // den Rand geschlagen und hängt außen bauschig bis unter die halbe Höhe, unten ungleich lang. Darin liegt zerknülltes Papier
 const beutel = {}; // alle Beutel sind gleich gefaltet, die Falten müssen nur einmal gerechnet werden
-function papierkorb(s, grau=false) {
+// art 1: grauer Eimer mit weißem Beutel neben den Türen, art 2: hoher weißer Eimer unter dem Waschbecken in A313 (Foto 122040), fast leer
+function papierkorb(s, art=0) {
   const H = .36, R = y => .121 + .025 * y / H, zu = zufall(21), reihe = (n, a, b) => Array.from({ length: n }, () => [zu() * 2 * PI, a + (b - a) * zu(), zu(), zu()]), lang = reihe(24, .05, .13), kurz = reihe(60, .05, .14);
-  s.dazu(grau?'korbwand':'korbschwarz', new THREE.LatheGeometry([[0, .004], [R(0) - .004, .004], [R(0), .008], [R(0), .02], [R(H) - .001, H - .008], [R(H) + .003, H - .006], [R(H) + .004, H], [R(H) + .001, H + .003], [R(H) - .003, H], [R(H) - .004, H - .01], [R(0) - .003, .012], [0, .012]].map(p => new THREE.Vector2(...p)), 72));
+  s.dazu(['korbschwarz','korbwand','korbweiss'][art], new THREE.LatheGeometry([[0, .004], [R(0) - .004, .004], [R(0), .008], [R(0), .02], [R(H) - .001, H - .008], [R(H) + .003, H - .006], [R(H) + .004, H], [R(H) + .001, H + .003], [R(H) - .003, H], [R(H) - .004, H - .01], [R(0) - .003, .012], [0, .012]].map(p => new THREE.Vector2(...p)), 72));
   const ab = (a, p) => Math.abs(((a - p + 3 * PI) % (2 * PI)) - PI), grat = (d, w) => { const q = 1 - d / w; return q > 0 ? q * q * (3 - 2 * q) : 0; };
   const innen = (a, t) => lang.reduce((v, [p, w, q, r]) => v + grat(ab(a + .25 * t * (r - .5), p), w * (1 - .45 * t)) * (.35 + q), 0); // lange Falten laufen nach unten zusammen
   const aussen = (a, t) => kurz.reduce((v, [p, w, q, r]) => { const y = (t - r) / (.16 + .2 * q); return Math.abs(y) < 1 ? v + grat(ab(a + (t - r) * (q - .5) * 1.6, p), w) * (1 - y * y) * (q > .3 ? 1 : -.7) : v; }, 0);
   const tuch = (n, m, U, V, fn) => { const p = [], uv = [], ix = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { p.push(...fn(i / n, j / m * 2 * PI)); uv.push(j / m * U, 1 - i / n * V); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
   const saum = a => .2 + .026 * Math.sin(a + 2.2) + .012 * Math.sin(3 * a) + .005 * Math.sin(11 * a + 1); // wie weit der Beutel außen herunterhängt
-  s.dazu(grau?'beutelweiss':'beutelklar', beutel.aussen ||= tuch(30, 220, 1, .8, (t, a) => { const y = H + .005 - t * saum(a), r = R(Math.max(0, y)) + .0055 + .012 * Math.sin(Math.min(1, t * 1.3) * PI * .62) + .0085 * Math.min(1, t * 4) * Math.max(-.8, Math.min(1.15, aussen(a, t))); return [r * Math.sin(a), y, r * Math.cos(a)]; }));
-  s.dazu(grau?'beutelweiss':'beutelinnen', beutel.innen ||= tuch(18, 200, 1, .5, (t, a) => { const y = H + .005 - t * (H - .035), r = R(Math.max(0, y)) - .006 - .02 * t * t * t - .009 * Math.min(1, .25 + t * 2) * innen(a, t); return [r * Math.sin(a), y, r * Math.cos(a)]; }));
+  s.dazu(['beutelklar','beutelweiss','beutelmatt'][art], beutel.aussen ||= tuch(30, 220, 1, .8, (t, a) => { const y = H + .005 - t * saum(a), r = R(Math.max(0, y)) + .0055 + .012 * Math.sin(Math.min(1, t * 1.3) * PI * .62) + .0085 * Math.min(1, t * 4) * Math.max(-.8, Math.min(1.15, aussen(a, t))); return [r * Math.sin(a), y, r * Math.cos(a)]; }));
+  s.dazu(['beutelinnen','beutelweiss','beutelmatt'][art], beutel.innen ||= tuch(18, 200, 1, .5, (t, a) => { const y = H + .005 - t * (H - .035), r = R(Math.max(0, y)) - .006 - .02 * t * t * t - .009 * Math.min(1, .25 + t * 2) * innen(a, t); return [r * Math.sin(a), y, r * Math.cos(a)]; }));
   { const n = 180, p = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, w = .0005 * (Math.sin(17 * a) + Math.sin(29 * a + 1)); p.push([(R(H) + .001 + w) * Math.sin(a), H + .0045 + w * .8, (R(H) + .001 + w) * Math.cos(a)]); } s.rohr('beutelrand', [...p, p[0]], .0036, 6); }
   const zettel = (m, b, l, knick, x, y, z, ...dreh) => { const g = new THREE.PlaneGeometry(b, l, 1, 8), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const v = q.getY(i) / l + .5; q.setZ(i, knick * (v > .55 ? (v - .55) * 1.6 : .12 * Math.sin(v * 5))); } g.computeVertexNormals(); s.dazu(m, g, x, y, z, ...dreh); };
   // Geknüllte Blätter mit unregelmäßigen, scharf gefalteten Facetten.
-  for(let i=0;i<24;i++){
+  for(let i=0;i<(art===2?9:24);i++){
     const a=2.4*i,r=.074*Math.sqrt(zu()),g=new THREE.IcosahedronGeometry(.043,1),p=g.attributes.position;
     for(let j=0;j<p.count;j++){
       const x=p.getX(j),y=p.getY(j),z=p.getZ(j),k=.92+.23*Math.sin(350*x+230*y+190*z+i);
@@ -98,7 +99,7 @@ function papierkorb(s, grau=false) {
     g.computeVertexNormals();
     s.dazu('korbzettel',g,r*Math.cos(a),.058+.008*i,r*Math.sin(a),a,i,.6);
   }
-  s.dazu(grau?'korbwand':'korbschwarz',new THREE.TorusGeometry(.144,.005,10,72),0,H-.008,0,PI/2);
+  s.dazu(['korbschwarz','korbwand','korbweiss'][art],new THREE.TorusGeometry(.144,.005,10,72),0,H-.008,0,PI/2);
   zettel('korbzettel', .085, .12, .05, .03, .15, .035, -1.05, .35, .3); zettel('korbzettel', .07, .07, .02, .035, .032, .025, -PI / 2 + .12, 0, .8);
 }
 // Klare Folie: Zellen mit eigener Neigung, die das Licht verschieden spiegeln, dazwischen helle Knicke. lang streckt die Zellen nach unten
@@ -123,6 +124,7 @@ neueMaterialien({
   hahngrau: { color: '#d4d6d4', roughness: .42 }, hahngriff: { color: '#a5a89f', roughness: .55, flatShading: true }, hahnkappe: { color: '#d6d2bd', roughness: .5 }, gashahn: { color: '#ecd566', roughness: .5, flatShading: true },
   korbwand: {color:'#8a9197',roughness:.5,side:THREE.DoubleSide},
   beutelweiss: {color:'#fafaf8',roughness:.4,side:THREE.DoubleSide},
+  korbweiss: {color:'#eceeef',roughness:.5,side:THREE.DoubleSide}, beutelmatt: {color:'#f6f9fb',transparent:true,opacity:.5,roughness:.22,depthWrite:false,side:THREE.DoubleSide,spiegelstaerke:1.2},
   korbschwarz: { color: '#17181a', roughness: .45, side: THREE.DoubleSide }, beutelklar: { map: folie(false), transparent: true, roughness: .24, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 1.3, glasrand: .3 }, beutelinnen: { map: folie(true), transparent: true, roughness: .22, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 1.2 },
   beutelrand: { color: '#dfe6ea', transparent: true, opacity: .26, roughness: .15, depthWrite: false, spiegelstaerke: 1.6 }, korbzettel: { color: '#efeee9', roughness: .9, side: THREE.DoubleSide }
 });
@@ -283,8 +285,7 @@ const ART = {
       .kasten('petrol',.054,.078,.009,.19,1.15,.126).kasten(w,.105,.018,.16,.19,1.27,.12)
       .zyl('alu',.012,.025,.19,1.06,.108);
     s.kasten('papier',.13,.02,.056,.132,.881,.05).zyl('rot',.033,.017,.19,.898,.052,{n});
-    if(raum!=='A315')s.zyl('hellgrau',.115,.34,-.24,.17,.22,{r2:.135,n,offen:true}).zyl('schwarz',.114,.004,-.24,.015,.22,{n})
-      .dazu('papier',new THREE.TorusGeometry(.135,.009,8,36),-.24,.34,.22,PI/2);
+    if(raum!=='A315'){const B=s.basis.clone();s.basis.multiply(new THREE.Matrix4().makeScale(1.08,1.24,1.08).setPosition(-.18,0,.29));papierkorb(s,2);s.basis.copy(B);}
     if(raum==='A315') s.kasten('papier',.3,.2,.004,-.3,1.92,.024);
     else {
       s.kasten('gruen',.236,.25,.04,.176,1.99,.04);
@@ -337,13 +338,13 @@ const ART = {
     const kabel = (m, r, y0, y1, dick = .0042, k = 0) => netzkabel.push({m,x:r-.05-b/2,y0,y1,dick,k});
     kabel('schwarz', .1, .92, .9); kabel('schwarz', .13, .52, .95, .0036, 1); kabel('schwarz', .155, .97, .93, .0036); // einzelne lange neben der Tür
     kabel('schwarz', .2, .89, .89, .0024, 'tastkopf');
-    for (const r of [.555,.605]) kabel('schwarz', r, 1.18, .82, .0045, 'leiste');
+    for (const r of [.555,.605]) kabel('schwarz', r, r < .58 ? 1.0 : .93, r < .58 ? 1.46 : 1.4, .0045, 'leiste');
     kabel('grau', .63, .88, .84, .004);
     for (const [r, n, u] of [[.81, 5, .74], [.88, 4, .68], [.955, 4, .72], [1.02, 4, .7]]) for (let i = 0; i < n; i++) kabel('schwarz', r + (i - n / 2) * .009, u + zw(-.05, .1), u + zw(-.02, .26), .0044); kabel('schwarz', .91, .42, .72, .0044, 1);
     for (const [r, n, u] of [[1.09, 4, .72], [1.175, 3, .78]]) for (let i = 0; i < n; i++) kabel(i % 2 ? 'hellgrau' : 'weiss', r + (i - n / 2) * .01, u + zw(-.05, .1), u + zw(0, .28), .0042);
   },
   verbandkasten() {},                                                // erstehilfe.js
-  tuerkorb(s) { papierkorb(s,true); },
+  tuerkorb(s) { papierkorb(s, 1); },
   papierkorb(s) { papierkorb(s); },
   aufschrank313(s) { // Die beiden herausnehmbaren Geräte stehen in prandtl.js.
     // Der schwarze Kasten zur h-Bestimmung steht in hanlage.js, das Tafelgerät mit den zwei Kraftmessern in statik.js, weil beide für Versuche herunterkommen
@@ -386,9 +387,7 @@ export const baueArt = (s, m, raum, ziel, art = m.art) => ART[art](s, m, raum, z
 export function baueMoebel(ziel) {
   const s = {};
   for (const m of MOEBEL) { if (BEWEGLICH.has(m.art) || m.art === 'tafel') continue; /* bauen beweglich.js, pult.js und tafel.js */ const q = s[m.raum] ||= new Sammler(m.raum); q.ort(m.x, m.y || 0, m.z, m.dreh); if (!ART[m.art]) { console.warn('Möbel?', m.art); continue; } ART[m.art](q, m, m.raum, ziel); }
-  // Garderobe und Kabel an der Wand in A315
-  const q = s.A315; q.ort(1.9, 0, RAEUME.A315.z1, 180); q.kasten('metall', .55, .05, .012, 0, 1.85, .006).kasten('metall', .5, .04, .012, .65, 1.6, .006);
-  q.rohr('schwarz', [[.55, 1.5, .03], [.7, 1.58, .03], [.85, 1.5, .03]], .012, 6).kasten('schwarz', .32, .012, .012, .7, 1.49, .03);
+  const q = s.A315; // Kabel, Blechleisten und Kleiderbügel am Fenster: wandkabel.js
   // Weißer Brüstungskanal unter den Hängeschränken, mit zwei Doppelsteckdosen
   const k315 = KANAL315;
   q.ort(k315.x, k315.y, k315.z, 180);
@@ -406,7 +405,7 @@ export function baueMoebel(ziel) {
         .kasten('chrom', .005, .006, .003, x, d * .0175, .059);
     }
   }
-  q.ort(2.099, 1.72, 10.215, -90); hakenleiste(q); // Seitenwand des ersten Schranks: sechs Haken, zwei Jacken
+  q.ort(2.099, 1.72, 10.215, -90); garderobenhaken(q); // Seitenwand des ersten Schranks: drei Drahthaken, eine schwarz-orange Jacke
 
   // Oben auf den Hängeschränken liegen Luftkissentisch (luftkissentisch.js) und Wellenkanal (wellenkanal.js), dahinter lehnt eine dunkle Platte; links daneben die Luftkissenbahn (luftkissenbahn.js)
   q.ort(0, 2.12, 14.35, 0);

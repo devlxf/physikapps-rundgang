@@ -31,7 +31,7 @@ export const glut = T => { const t = klemm((T - 750) / 3150, 0, 1); return [min(
 // ---------------------------------------------------------------- Aufbau: Lampe links, Schirm rechts, dahinter Vorschaltwiderstand und Messgeräte
 const LX = -.5, LZ = .1, AY = .222, LI = -.24, GI = -.1, SX = .55, IA = [-.02, -.2], IV = [.27, -.2], VW = [-.36, -.24], SB = .3, SH = .3;
 neueMaterialien({
-  kbkohle: { color: '#232326', roughness: .85 }, kbrahmen: { color: '#26292d', roughness: .5 }, kbfuss: { color: '#565c62', roughness: .5, metalness: .4 }, kbschirm: { color: '#f1f0ea', roughness: .95 }, kblinse: { color: '#e4f1f5', roughness: .04, transparent: true, opacity: .42, depthWrite: false, spiegelstaerke: 2 }, kbgitter: { color: '#cfd4dc', roughness: .2, metalness: .3, transparent: true, opacity: .55 },
+  kbrahmen: { color: '#26292d', roughness: .5 }, kbfuss: { color: '#565c62', roughness: .5, metalness: .4 }, kbschirm: { color: '#f1f0ea', roughness: .95 }, kblinse: { color: '#e4f1f5', roughness: .04, transparent: true, opacity: .42, depthWrite: false, spiegelstaerke: 2 }, kbgitter: { color: '#cfd4dc', roughness: .2, metalness: .3, transparent: true, opacity: .55 },
   kbwarnung: front(520, 150, '#f3c51d', [['UV-Strahlung!', 262, 48, 46, '#17181a', 800], ['Nie direkt in den Bogen sehen', 262, 106, 29, '#17181a', 700]]), bereich300v: front(640, 92, '#fffae7', [['−', 80, 45, 73], ['300 V', 535, 45, 55]]),
 });
 const fuss = (s, x, z, h) => s.zyl('kbfuss', .045, .014, x, .007, z, { n: 40 }).zyl('metall', .005, h - .014, x, (h + .014) / 2, z, { n: 18 });

@@ -12,6 +12,11 @@ export function dipollicht(w,d) {
   const p=(55*cos(w*RAD)/d)**2;
   return p/(1+p);
 }
+// Gleichstrom der Hochfrequenzdiode im Empfangsdipol in mA. Schwache Signale wachsen mit der Leistung, starke langsamer
+export function diodenstrom(w,d) {
+  const p=(32*cos(w*RAD)/d)**2;
+  return 3*p/(1+p);
+}
 export function pendelschritt(p,dt) {
   // Gekoppelte Stabpendel mit konzentrierten Massen und horizontaler Feder als Ersatz für den Koppelfaden.
   const l=.75,m=p.laenge/100;

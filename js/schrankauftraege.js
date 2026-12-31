@@ -1,6 +1,7 @@
 // Versuche mit den Geräten aus den Glasschränken 2 bis 5 in A313: Aufgaben, Startwerte und Rechnungen, ohne Grafik.
 // Aufbauten nach den Fotos aus dem Unterricht. Sie stehen in ladungsversuche.js, kapazitaetsversuche.js, induktionsversuche.js, kraftversuche.js und sicherheitsversuche.js.
 import { KAPAZ2, INDUKT2, PIEZO, MAGNET, POTENTIAL, STRAHLUNG } from './schrankauftraege2.js';
+import { DREH3, HOERGRENZE } from './schrankauftraege3.js';
 const { PI, sqrt, exp, log, max, min, abs, sin, atan, sign } = Math;
 const auf = (id, titel, frage, schritte, formeln, merk, spalten, teile, schrank) => ({ id, titel, frage, schritte, formeln, merk, spalten, teile, schrank: [].concat(schrank) });
 const S2 = 'A313-2', S3 = 'A313-3', S4 = 'A313-4', S5 = 'A313-5';
@@ -107,7 +108,7 @@ export const INDUKT = [
     ['U_{ind} = - ΔΦ / Δt', 'P = U_{ind}^{2} / R'], 'In der Platte entstehen Wirbelströme. Sie bremsen die Bewegung, die sie erzeugt, und erwärmen das Metall. Schlitze unterbrechen die Strombahnen.', ['Körper', 'I / A', 'Schwingungen bis zum Stillstand'], ['mfPendelplatte', 'mfUkern', 'mfSpule', 'vsKonstanter'], [S4, S2]),
   auf('scheibenbremse', 'Wirbelstrombremse an der Aluminiumscheibe', 'Wie bremst man eine drehende Scheibe, ohne sie zu berühren?',
     ['Wirf die Scheibe an und stoppe, wann ihre Drehzahl auf die Hälfte gesunken ist: erst ohne, dann mit Magnetfeld.', 'Hänge ein Gewichtsstück an den Faden. Es zieht mit gleichbleibender Kraft an der Scheibe. Vergleiche die Drehzahl mit und ohne Magnetfeld.', 'Nimm ein schwereres Gewichtsstück und danach mehr Strom. Wie ändert sich die Enddrehzahl?'],
-    ['M_{Brems} ~ B^{2} ω', 'ω(t) = ω_{0} e^{-k t}', 'm g r = k J ω_{Ende}'], 'Je schneller sich die Scheibe dreht, desto stärker sind die Wirbelströme und die Bremswirkung. Zieht das Gewichtsstück mit gleichbleibender Kraft, dreht sich die Scheibe schneller, bis beide Drehmomente gleich groß sind. Im Stillstand gibt es keine Bremskraft mehr. Deshalb brauchen Züge zusätzlich eine normale Bremse.', ['Antrieb', 'I / A', 'n in 1/s', 'Halbwertszeit / s'], ['mfScheibe', 'mfUkern', 'mfSpule', 'vsKonstanter'], [S4, S2]),
+    ['M_{Brems} ~ B^{2} ω', 'ω(t) = ω_{0} e^{-k t}', 'm g r = k J ω_{Ende}'], 'Je schneller sich die Scheibe dreht, desto stärker sind die Wirbelströme und die Bremswirkung. Zieht das Gewichtsstück mit gleichbleibender Kraft, dreht sich die Scheibe schneller, bis beide Drehmomente gleich groß sind. Im Stillstand gibt es keine Bremskraft mehr. Deshalb brauchen Züge zusätzlich eine normale Bremse.', ['Antrieb', 'I / A', 'ω in 1/s', 'Halbwertszeit / s'], ['mfScheibe', 'mfUkern', 'mfSpule', 'vsKonstanter'], [S4, S2]),
   auf('wirbelrohr', 'Magnet fällt durch ein Kupferrohr', 'Warum fällt ein Magnet im Kupferrohr so langsam?',
     ['Lass zuerst das Stahlstück durch das Kupferrohr fallen und stoppe die Zeit. Nimm dann den Magneten.', 'Veranstalte ein Wettrennen: Lass zwei gleiche Magnete zugleich in das Kupferrohr und in das Rohr mit Schlitz fallen.', 'Kühle das Kupferrohr. Was sagt die neue Fallzeit über den Widerstand von Kupfer aus?'],
     ['m g = k v', 't = s / v', 't_{frei} = √(2 s / g)'], 'Der fallende Magnet erzeugt im Rohr Ringströme. Sie bremsen ihn, bis er mit gleichbleibender Geschwindigkeit sinkt.', ['Rohr', 'Körper', 't / s'], ['mfKupferrohr', 'mfFallmagnet'], S4),
@@ -118,6 +119,7 @@ export const INDUKT = [
     ['Schalte das Netzgerät ein und erhöhe langsam die Spannung für den Sender. Ab wann leuchtet das Gas in der Kugel?', 'Sieh von der Seite und in Richtung der Ringachse auf die Kugel. Welche Form und Lage hat das Leuchten?', 'Erhöhe die Frequenz des Senders. Wie viel Spannung brauchst du jetzt bis zum ersten Leuchten?'],
     ['U_{ind} = - ΔΦ / Δt', 'U_{ind} ~ f I'], 'Der hochfrequente Strom im Kupferring erzeugt ein schnell wechselndes Magnetfeld. Um dieses Feld herum entsteht ein ringförmiges elektrisches Feld. Es beschleunigt Elektronen im Gas auf einer Kreisbahn.', ['U / V', 'f / MHz', 'Leuchten'], ['ringentladung'], S5),
   ...INDUKT2,
+  ...DREH3,
 ];
 export const RINGE = [{ n: 'geschlossen', R: 5.4e-5 }, { n: 'geschlitzt', R: 1e3 }, { n: 'tiefgekühlt', R: 7.6e-6 }], RINGM = { m: .011, L: 1.05e-7, k: .0147, h0: .055, hmax: 1.1 };
 // Kraft auf den Ring im 50-Hz-Feld bei der Höhe h: nur der Anteil des Ringstroms zählt, der dem Feld nacheilt
@@ -186,4 +188,4 @@ export const NETZ = { U: 230, koerper: 1000, lampe: 60, LS: 16, FI: .03, schleif
 export const FUESSE = [{ n: 'Barfuß', R: 0 }, { n: 'Schuhe', R: 47000 }, { n: 'Isoliermatte', R: 1e7 }];
 export const koerperstrom = (fuss, hand) => NETZ.U / NETZ.koerper * (hand ? 1 : 0) + (hand ? 0 : NETZ.U / (NETZ.koerper + FUESSE[fuss].R));   // A
 export const wirkung = I => I < .0005 ? 'nicht spürbar' : I < .01 ? 'Kribbeln, Schreck' : I < .03 ? 'Muskelkrampf' : I < .1 ? 'Herzkammerflimmern möglich' : 'lebensgefährlich';
-export const SCHRANKVERSUCHE = [...LADUNG, ...KAPAZ, ...INDUKT, ...KRAFT, ...SICHER, ...MAGNET, ...POTENTIAL, ...STRAHLUNG];
+export const SCHRANKVERSUCHE = [...LADUNG, ...KAPAZ, ...INDUKT, ...KRAFT, ...SICHER, ...MAGNET, ...POTENTIAL, ...STRAHLUNG, ...HOERGRENZE];

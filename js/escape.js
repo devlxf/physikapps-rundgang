@@ -30,7 +30,7 @@ import { stelleFreiBereit } from './grundzustand.js';
 
 const $ = s => document.querySelector(s), PI = Math.PI, klemm = (x, a, b) => Math.min(b, Math.max(a, x)), sanft = t => t * t * (3 - 2 * t), zahl = (x, n = 2) => x.toFixed(n).replace('.', ','), wahl = l => l[Math.floor(Math.random() * l.length)];
 const UHR = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, RUHE = 300; // Sekunden ohne Eingabe
-neueMaterialien({ truhe: { color: '#5d3a1e', roughness: .55 }, truhedunkel: { color: '#3a2412', roughness: .7 }, beschlag: { color: '#c39a45', metalness: .75, roughness: .32 }, samt: { color: '#7a1420', roughness: 1 }, goldschluessel: { color: '#ffd35a', metalness: .6, roughness: .25, emissive: '#c98a10', emissiveIntensity: .35 } });
+neueMaterialien({ truhe: { color: '#5d3a1e', roughness: .55 }, beschlag: { color: '#c39a45', metalness: .75, roughness: .32 }, samt: { color: '#7a1420', roughness: 1 }, goldschluessel: { color: '#ffd35a', metalness: .6, roughness: .25, emissive: '#c98a10', emissiveIntensity: .35 } });
 let app = null; const griffe = [];
 
 // ---------------------------------------------------------------- Level

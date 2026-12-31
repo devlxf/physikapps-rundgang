@@ -1,6 +1,7 @@
 // Zweiter Teil der Schrankversuche: Aufgaben, Startwerte und Rechnungen, ohne Grafik. Die Zahlen folgen den Anleitungen von
 // Leybold und Neva und dem eigenen Arbeitsblatt zu den Äquipotenziallinien. Aufbauten: potentialversuch.js, magnetversuche.js,
 // induktionsgeraete.js, nevaversuche.js, piezoversuch.js und strahlungsversuche.js.
+import { FELD3, MODELL3 } from './schrankauftraege3.js';
 const { PI, sqrt, exp, max, min, abs, sin, cos, tan, atan2, hypot } = Math;
 const auf = (id, titel, frage, schritte, formeln, merk, spalten, teile, schrank) => ({ id, titel, frage, schritte, formeln, merk, spalten, teile, schrank: [].concat(schrank) });
 const S2 = 'A313-2', S4 = 'A313-4', S6 = 'A313-O3';
@@ -59,16 +60,11 @@ export const MAGNET = [
   auf('torsionswaage', 'Torsionsdrehwaage mit Drahtwinkel im Spulenfeld', 'Wie stark ist das Magnetfeld in einer Spule, wenn man es mit einem Draht abtastet?',
     ['Eiche zuerst die Waage: Setze den Schwingstab ein, stoße ihn an und stoppe die Zeit für 5 Schwingungen. Berechne daraus D.', 'Hänge den Drahtwinkel ein. Sein kurzes Stück steckt in der Spule. Schalte beide Ströme ein und lies den Lichtzeiger ab.', 'Verdopple den Spulenstrom und danach den Strom im Drahtwinkel. Berechne aus dem Ausschlag die Flussdichte B.'],
     ['D = 4 π^{2} J / T^{2}', 'M = D α = B I s r', 'B = μ_{0} n I_{Sp} / l'], 'Auf das kurze Drahtstück quer zum Feld wirkt eine Kraft und verdrillt die Torsionsdrähte. Der Lichtzeiger macht den winzigen Winkel sichtbar.', ['I_{Sp} / A', 'I_{Draht} / A', 'Skala / cm', 'B / mT'], ['mfDrahtwinkel'], S4),
+  ...FELD3, ...MODELL3,
 ];
 // Zwei Pole je Stabmagnet: Kraft zwischen den Polen, q in Einheiten von N·m²
 export const POLKRAFT = 1.2e-4;
 export const polkraft = (r, q = 1) => POLKRAFT * q / (r * r + 6e-5);
-// Magnet: x, z, w (Richtung des Nordpols), l halber Polabstand. Kraft und Drehmoment von A auf B in der Tischebene, h: Höhenunterschied
-export function wechselwirkung(A, B, h = 0) {
-  let fx = 0, fz = 0, m = 0; for (const a of [1, -1]) for (const b of [1, -1]) { const ax = A.x + a * A.l * cos(A.w), az = A.z - a * A.l * sin(A.w), rx = b * B.l * cos(B.w), rz = -b * B.l * sin(B.w), dx = B.x + rx - ax, dz = B.z + rz - az, r = sqrt(dx * dx + dz * dz + h * h), F = a * b * polkraft(r), x = F * dx / r, z = F * dz / r; fx += x; fz += z; m += rz * x - rx * z; } return { x: fx, z: fz, m };
-}
-// Feld eines Stabmagneten aus zwei Punktpolen auf der x-Achse bei ±a, in willkürlicher Einheit
-export function stabfeld(x, y, z, a) { let bx = 0, by = 0, bz = 0; for (const s of [1, -1]) { const u = x - s * a, r2 = u * u + y * y + z * z + 2e-5, k = s / (r2 * sqrt(r2)); bx += k * u; by += k * y; bz += k * z; } return [bx, by, bz]; }
 export const ORTE = [{ n: 'Heidenheim', i: 65 }, { n: 'Nordkap', i: 78 }, { n: 'Äquator (Kenia)', i: -23 }, { n: 'magnetischer Äquator', i: 0 }, { n: 'Kapstadt', i: -65 }, { n: 'magnetischer Nordpol', i: 90 }];
 // Winkel der Nadel, wenn die Ebene des Teilkreises um das Azimut a (Grad) aus der Nord-Süd-Richtung gedreht ist
 export const nadelneigung = (ort, a) => { const i = ORTE[ort].i * PI / 180, w = a * PI / 180; return atan2(sin(i), cos(i) * cos(w)) * 180 / PI; };

@@ -93,7 +93,7 @@ export function hallschrank(app,s){
   o(1,4,.68,.2,.11,'ofDrehspule','Spulen auf Holzbrett');
   o(1,11,.8,.22,.12,'ofHallsilber','Hall-Effekt an Silber · Leybold 586 81',['hallsilber']);
   o(1,7,.965,.25,.2,'ofRelais','Relais unter Glas');
-  u(2,7,.16,.23,.28,null,null,['helmholtz']);
+  u(2,7,.16,.25,.28,null,'Experimentierständer mit Helmholtz-Spulen · Leybold 555 05 und 555 06',['helmholtzpaar']);
   u(2,null,.375,.4,.14,'ofDiode','Demonstrations-Diode · Leybold 555 07',['diode555']);
   u(2,2,.47,.27,.25,'ofKupferspulen','Kupferspulen');
   u(2,5,.36,.13,.07,'ofSpulengelb','Zwei kleine Spulen');

@@ -82,6 +82,7 @@ M('hfnetz', s => {
   s.dazu('anthrazit', rundkasten(.0128, .0128, .004, .0012, 3), X(290), Y(188), z + .001).dazu('hfTasterot', rundkasten(.0104, .0104, .004, .001, 3), X(290), Y(188), z + .003);
   zeigerknopf(s, X(272), Y(420), z, .75); zeigerknopf(s, X(640), Y(420), z, .75);
   for (const x of [-.0465, -.0255, .026, .047]) { ring(s, 'schwarz', .0052, .0011, x, .047, z + .0014); buchse(s, 'schwarz', x, .047, z); }
+  for (const x of [-.0062, .0097]) { ring(s, 'schwarz', .0048, .001, x, .0337, z + .0014); buchse(s, 'schwarz', x, .0337, z); } // Heizspannung 6,3 V~
   s.rohr('schwarz', [[-.03, .06, -z], [-.03, .062, -z - .012], [-.05, .03, -z - .016], [-.09, .008, -z + .01], [-.1, .005, .02]], .0032, 26, 9);
 });
 M('hfquelle', s => {

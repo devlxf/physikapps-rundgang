@@ -84,7 +84,6 @@ export function schranke(s, nr) {
   const y = STRAHL + .028; lage(s, [0, y, -.041], [0, -PI / 2, 0], a => lage(a, [0, 0, 0], [0, 0, -PI / 2], q => MODELLE.m_gabel.baue(q, 0, {}))); s.dazu('schlittennr' + nr, new THREE.PlaneGeometry(.014, .014), 0, y + .012, .0383);
   s.zyl('kunstschwarz', .034, .034, 0, .017, -.165, { n: 44 }).zyl('schwarz', .036, .004, 0, .002, -.165, { n: 44 }).zyl('chrom', .005, .285, 0, .16, -.165, { n: 22 }).kasten('muffengrau', .026, .026, .028, 0, y + .012, -.165).zyl('klemmschwarz', .008, .01, .022, y + .012, -.165, { ...quer, n: 8 }).zyl('chrom', .0045, .115, 0, y + .012, -.103, { ...tief, n: 18 }).kasten('klemmschwarz', .018, .018, .012, 0, y + .012, -.047);
 }
-export const ZEITMESSER = { hoch: .058, vorn: .0545 };
 export { timerort, timer };
 
 // ---------------------------------------------------------------- Einzeln zum Ansehen und Abstellen

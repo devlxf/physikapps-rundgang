@@ -3,6 +3,7 @@ import { gasaufgabe } from './modellgas.js';
 import { magnetaufgabe } from './spulenenergie.js';
 import { STE } from './stephysik.js';
 import { ATOM } from './atomauftraege.js';
+import { RAUCHKERN } from './kernauftraege.js';
 
 function skizze(S,id){
   if(id==='pyknometer'||id==='dilatometer'){
@@ -90,13 +91,38 @@ function skizze(S,id){
     for(const a of [-1,1])S.p(.44,.31,1.02,.31+a*.24,'rot').p(.44,.31,1.02,.31+a*.16,'blau');
     S.t(.76,.25,'α').t(1.13,.31,'2l');return;
   }
-  if(['ablenkkammer','nebelspur'].includes(id)){
-    S.box(.07,.26,.12,.1).p(.2,.31,.98,.31,'gelb').t(1.07,.31,'γ');
-    for(const [a,f,t] of [[-.12,'rot','α'],[.24,'blau','β^-']]){
-      S.s(Array.from({length:36},(_,i)=>[.2+.76*i/35,.31+a*(i/35)**2]),f).t(1.07,.31+a,t);
-    }return;
+  if(id==='nebelspur'){ // Kammer von oben: zwei Reichweiten, rechts die Tröpfchen an den Ionen
+    S.k(.31,.31,.25).p(.02,.31,.13,.31).k(.14,.31,.014,'rot');
+    for(const [w,l] of [[-.62,.3],[-.4,.21],[-.2,.31],[.02,.2],[.22,.31],[.42,.21],[.6,.29]])S.l([[.16,.31],[.16+l*Math.cos(w),.31+l*Math.sin(w)]],'gelb',{dick:1.5});
+    S.p(.66,.22,1.12,.22,'gelb');for(let i=0;i<7;i++){const x=.7+i*.062;S.k(x,.24+(i%2)*.03,.012,'blau').punkt(x,.24+(i%2)*.03,'rot');}
+    S.t(.9,.15,'α',.055,'gelb').t(.9,.38,'Ion',.044,'rot').t(.92,.47,'Tröpfchen',.044,'blau').t(.31,.605,'Kammer von oben',.042);return;
+  }
+  if(id==='ablenkkammer'){ // enger Kanal zwischen zwei Platten
+    S.l([[.28,.24],[.84,.24]],'rot',{dick:1.8}).l([[.28,.38],[.84,.38]],'blau',{dick:1.8}).t(.56,.19,'+ + + + +',.046,'rot').t(.56,.46,'- - - - -',.046,'blau');
+    S.box(.04,.26,.12,.1).t(.1,.2,'Quelle',.042).box(.94,.24,.16,.14).t(1.0,.19,'Zählrohr',.042);
+    S.p(.18,.31,.92,.31,'gelb').s(Array.from({length:20},(_,i)=>[.18+.44*i/19,.31+.068*(i/19)**2]),'gelb').t(.72,.295,'?',.05,'gelb');
+    S.p(.88,.25,.88,.37,'weiss',{doppelt:true}).t(.885,.445,'d',.045);for(const x of [.4,.56,.72])S.k(x,.55,.02,'gruen').punkt(x,.55,'gruen');S.t(.9,.57,'B',.055,'gruen').t(.24,.57,'U',.055,'rot');return;
+  }
+  if(id==='ablenkfilter'){ // links Kräftegleichgewicht, rechts Kreisbogen durch versetzte Spalte
+    S.l([[.06,.14],[.56,.14]],'rot',{dick:1.8}).l([[.06,.46],[.56,.46]],'blau',{dick:1.8}).t(.3,.1,'+ + + +',.046,'rot').t(.3,.545,'- - - -',.046,'blau');
+    S.k(.27,.3,.022,'gelb').t(.27,.314,'+',.036,'gelb').p(.3,.3,.5,.3,'gelb').t(.47,.27,'v',.046,'gelb').p(.27,.33,.27,.43,'rot').t(.37,.41,'Q E',.044,'rot').p(.27,.27,.27,.17,'gruen').t(.39,.21,'Q v B',.044,'gruen');
+    S.l([[.7,.1],[.7,.38]],'weiss',{dick:1.6}).l([[.7,.42],[.7,.52]],'weiss',{dick:1.6}).l([[1.1,.1],[1.1,.26]],'weiss',{dick:1.6}).l([[1.1,.3],[1.1,.52]],'weiss',{dick:1.6});
+    S.s(Array.from({length:24},(_,i)=>{const x=i/23;return [.62+.54*x,.4-.12*(x*1.02)**2];}),'gelb').t(.9,.29,'r',.05,'gelb').t(.9,.59,'versetzte Spalte',.04);return;
+  }
+  if(id==='rauchkammer'){ // seitliche Beleuchtung, daneben das Bild im Okular
+    S.k(.07,.42,.035,'gelb').t(.07,.34,'Lampe',.04,'gelb').l([[.2,.33],[.215,.42],[.2,.51]],'blau').l([[.2,.33],[.185,.42],[.2,.51]],'blau');
+    S.l([[.1,.41],[.2,.36],[.42,.42]],'gelb').l([[.1,.43],[.2,.48],[.42,.42]],'gelb').box(.32,.35,.22,.14).t(.43,.56,'Rauch',.042);
+    for(const [x,y] of [[.39,.4],[.42,.45],[.46,.39],[.49,.44],[.43,.41]])S.punkt(x,y,'weiss');
+    S.box(.39,.17,.08,.14).l([[.41,.17],[.41,.05],[.45,.05],[.45,.17]]).p(.43,.33,.43,.02,'gelb').t(.27,.13,'Mikroskop',.04);
+    S.k(.88,.31,.25);S.l([[.76,.4],[.8,.33],[.77,.29],[.85,.31],[.83,.22],[.9,.26],[.94,.19],[.92,.31],[1.0,.33],[.96,.41],[1.02,.44]],'gelb');for(const [x,y] of [[.76,.4],[.8,.33],[.77,.29],[.85,.31],[.83,.22],[.9,.26],[.94,.19],[.92,.31],[1.0,.33],[.96,.41],[1.02,.44]])S.punkt(x,y,'rot');
+    S.d(.76,.4,1.02,.44,'blau').t(.88,.5,'s',.05,'blau');return;
   }
   if(['kernrate','bleischutz','fensterrohr'].includes(id)){
+    if(id==='kernrate'){ // Halbleiterdetektor vor dem Alpha-Strahler, Impulse verschiedener Höhe
+      S.box(.04,.2,.1,.14).t(.09,.15,'α',.05,'gelb');for(const [l,y] of [[.34,.22],[.36,.25],[.33,.29],[.35,.32]])S.p(.15,.27+(y-.27)*.6,.15+l,y,'gelb');
+      S.box(.62,.18,.045,.18,'gruen').box(.665,.23,.1,.08).t(.7,.13,'Detektor',.044,'gruen').p(.15,.43,.61,.43,'blau',{doppelt:true}).t(.38,.52,'r',.055,'blau');
+      S.l([[.84,.5],[1.14,.5]]);for(const [x,h] of [[.88,.26],[.94,.13],[1.0,.25],[1.06,.14],[1.11,.27]])S.l([[x-.012,.5],[x,.5-h],[x+.016,.5]],'gelb');S.d(.84,.31,1.14,.31,'rot').t(1.0,.6,'Schwelle',.044,'rot');return;
+    }
     S.box(.03,.23,.14,.12).p(.18,.29,.69,.29,'gelb').box(.7,.22,.38,.14).t(.89,.15,'Zählrohr').t(.1,.17,'Q');
     if(id==='bleischutz')S.box(.36,.09,.13,.37,'blau').t(.42,.54,'Pb');
     else S.p(.18,.45,.69,.45,'blau',{doppelt:true}).t(.44,.53,'r');return;
@@ -117,6 +143,6 @@ const index={'₀':'0','₁':'1','₂':'2','₃':'3','ₘ':'m','ₗ':'L','ᵣ':'
 export const kreide=t=>t.replace(/[₀₁₂₃ₘₗᵣₓₑₐₙ]+/gu,s=>'_{'+[...s].map(c=>index[c]).join('')+'}')
   .replace('ᵢ','_{i}').replace('Û','\\hat{U}').replace('U₋','\\bar{U}').replace('√2','\\sqrt{2}').replace('√(L C)','\\sqrt{L C}').replace('√U_{A}','\\sqrt{U_{A}}')
   .replace(/√\(([^()]*)\)/g,'\\sqrt{$1}').replaceAll('²','^2').replaceAll('∼','proportional').replaceAll('ℓ','l').replaceAll('−','-');
-export const ATOMTAFEL=Object.fromEntries([...Object.values(ATOM).flat(),...STE,...WAERME,magnetaufgabe,gasaufgabe].map(v=>[v.id,{
+export const ATOMTAFEL=Object.fromEntries([...Object.values(ATOM).flat(),...RAUCHKERN,...STE,...WAERME,magnetaufgabe,gasaufgabe].map(v=>[v.id,{
   s:S=>skizze(S,v.id),f:v.formeln.map(kreide),m:kreide(v.merk),tab:v.spalten.map(kreide)
 }]));

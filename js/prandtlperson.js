@@ -21,7 +21,7 @@ neueMaterialien({
   alexGummi:{color:'#4b3d4c',roughness:.9},
   alexHaut:{color:'#c08a73',roughness:.74},
   alexNaht:{color:'#2b3446',roughness:.94},
-  alexHose:{color:'#141c2a',roughness:.95},
+  
   alexSohle:{color:'#ddd9c9',roughness:.88},
   alexLeder:{color:'#9b998e',roughness:.78},
   alexSenkel:{color:'#525664',roughness:.95}

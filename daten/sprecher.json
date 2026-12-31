@@ -312,11 +312,13 @@
   "kaliumh": "Fünf Farben aus der Quecksilberlampe, fünf Gegenspannungen. Trag sie auf, und du findest eine der wichtigsten Konstanten der Physik.",
   "rydberg": "Wasserstoff leuchtet nur in ganz bestimmten Farben. Dahinter steckt eine einzige Zahl. Vermiss die Linien und berechne sie.",
   "goniometer": "Jedes Gas leuchtet mit seinem eigenen Muster aus Linien. Schwenk das Fernrohr und finde heraus, welches Gas in der Röhre steckt.",
-  "kernrate": "Abstand ist der einfachste Schutz vor Strahlung. Miss, wie stark die Zählrate sinkt, wenn du das Zählrohr wegschiebst.",
+  "kernrate": "Alpha-Teilchen sind schnell, und trotzdem hält sie schon die Luft auf. Schieb den Detektor Stück für Stück weg. Wo kommt nichts mehr an?",
   "bleischutz": "Eine Bleiplatte nach der anderen. Bei welcher Dicke kommt nur noch die Hälfte der Gammastrahlung durch?",
   "fensterrohr": "Alpha und Beta kommen verschieden weit. Mit dem dünnen Fenster des Zählrohrs kannst du beide erwischen.",
-  "nebelspur": "In dieser Kammer hinterlassen unsichtbare Teilchen Spuren aus Nebel. Kurz und dick oder lang und dünn: Wer war hier unterwegs?",
-  "ablenkkammer": "Drei Strahlungsarten fliegen durch ein Magnetfeld. Nicht alle lassen sich ablenken. Und nicht alle in dieselbe Richtung.",
+  "nebelspur": "Ein Wolltuch, ein Gummiball und ein paar Tropfen: Mehr brauchst du nicht, um einzelne Teilchen fliegen zu sehen. Schau genau hin. Sind alle Spuren gleich lang?",
+  "rauchkammer": "Rauch sieht von weitem ganz ruhig aus. Unter dem Mikroskop zappelt jedes einzelne Teilchen. Wer schubst es da eigentlich ständig an?",
+  "ablenkkammer": "Zwei Platten, dazwischen nur ein schmaler Kanal. Bringst du Alpha- und Beta-Teilchen darin aus der Bahn? Und bei wem geht es leichter?",
+  "ablenkfilter": "Elektrisches Feld gegen Magnetfeld: Nur wer genau die richtige Geschwindigkeit hat, fliegt geradeaus. Wie schnell sind Alpha-Teilchen wirklich?",
   "muellerroehre": "Eine Röntgenröhre im Schnitt. Verfolge die Elektronen bis zu dem Punkt, an dem die Röntgenstrahlung entsteht.",
   "malteserkreuz": "Ein Metallkreuz steht im Weg der Elektronen und wirft einen Schatten. Was verrät er über ihre Bahn?",
   "gasdruck": "Pump die Luft aus der Röhre und beobachte das Leuchten. Es verändert sich mit jedem Schritt.",
@@ -455,7 +457,13 @@
   "uvschirm": "Rot, Gelb, Grün, Blau, Violett, und dann ist Schluss? Der Leuchtschirm zeigt dir, ob das Spektrum dort wirklich aufhört.",
   "zinksulfid": "Dieser Schirm speichert Licht und gibt es langsam wieder ab. Seltsam ist nur: Mit unsichtbarem Licht kann man das Leuchten auslöschen. Schau genau hin.",
   "strahlungswuerfel": "Alle vier Seiten dieses Würfels sind gleich heiß. Strahlen sie auch gleich viel Wärme ab? Stell eine Vermutung auf und dreh den Würfel.",
-  "hallgermanium": "In diesem Fenster sitzt ein winziger Kristall aus Germanium. Schalte den Magneten ein und achte auf die Spannung. Was geschieht, wenn der Kristall heiß wird?"
+  "hallgermanium": "In diesem Fenster sitzt ein winziger Kristall aus Germanium. Schalte den Magneten ein und achte auf die Spannung. Was geschieht, wenn der Kristall heiß wird?",
+  "erdfeldkompass": "Wie stark ist das Magnetfeld der Erde? Dafür genügen ein Kompass und eine Spule. Lass den Strom langsam wachsen, bis die Nadel genau auf fünfundvierzig Grad steht.",
+  "helmholtzpaar": "Zwei gleiche Spulen, und dazwischen fährt eine Hallsonde hindurch. Finde den Abstand, bei dem das Magnetfeld in der Mitte möglichst gleichmäßig ist.",
+  "kaefiglaeufer": "Dieser Käfig ist aus Aluminium, kein Magnet zieht ihn an. Trotzdem setzt er sich in Bewegung, wenn sich der Magnet um ihn dreht. Holt er ihn jemals ein?",
+  "gluehdrahtroehre": "Diese Pfeife ist so hoch, dass viele Erwachsene sie nicht mehr hören. Ein glühender Draht im Glasrohr zeigt dir den Ton trotzdem. Achte auf helle und dunkle Stellen.",
+  "graphitschwebe": "Vier kleine Magnete und ein dünnes Plättchen aus Graphit. Lege es vorsichtig in die Mitte und schau genau von der Seite hin. Was hält es dort?",
+  "magnetmodell": "Hundertsiebzehn kleine Magnetnadeln spielen Eisen. Bring sie durcheinander und sieh zu, wie sie sich ordnen. Danach erhöhst du ganz langsam den Strom."
  },
  "sprich": {
   "handyebene": "Im Händi steckt ein Sensor für Beschleunigung. Lass es auf dem Wagen die Rampe hinunterfahren und sieh dir an, was er aufzeichnet.",
@@ -793,7 +801,9 @@
   "bleischutz": "bleischutz.mp3",
   "fensterrohr": "fensterrohr.mp3",
   "nebelspur": "nebelspur.mp3",
+  "rauchkammer": "rauchkammer.mp3",
   "ablenkkammer": "ablenkkammer.mp3",
+  "ablenkfilter": "ablenkfilter.mp3",
   "muellerroehre": "muellerroehre.mp3",
   "malteserkreuz": "malteserkreuz.mp3",
   "gasdruck": "gasdruck.mp3",
@@ -932,6 +942,12 @@
   "uvschirm": "uvschirm.mp3",
   "zinksulfid": "zinksulfid.mp3",
   "strahlungswuerfel": "strahlungswuerfel.mp3",
-  "hallgermanium": "hallgermanium.mp3"
+  "hallgermanium": "hallgermanium.mp3",
+  "erdfeldkompass": "erdfeldkompass.mp3",
+  "helmholtzpaar": "helmholtzpaar.mp3",
+  "kaefiglaeufer": "kaefiglaeufer.mp3",
+  "gluehdrahtroehre": "gluehdrahtroehre.mp3",
+  "graphitschwebe": "graphitschwebe.mp3",
+  "magnetmodell": "magnetmodell.mp3"
  }
 }

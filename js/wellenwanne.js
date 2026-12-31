@@ -45,7 +45,7 @@ export class Wasser {
 const WX = .13, WZ = -.02, YT = WW.fuss + WW.h + .012, GX = -.42, GZ = .08, NX = -.42, NZ = -.24, LY = .98; // Wanne, Glasboden, Betriebsgerät, Leiste, Lampe
 const SB = SICHT[0] * WA.dx, SH = SICHT[1] * WA.dx, SCHIRM = [SB * WA.V, SH * WA.V, WW.fuss + WW.h / 2 + .004, WW.t / 2 + .0042]; // beleuchtetes Feld im Wasser und auf der Scheibe
 const ort = (x, y) => [WX - SB / 2 + x, WZ - SH / 2 + y];          // Bild (x nach rechts, y nach unten) → Wanne von oben: hinten ist oben
-neueMaterialien({ wwwasser: { color: '#dfeef2', roughness: .06, transparent: true, opacity: .3, depthWrite: false, spiegelstaerke: 1.6 }, wwglas: { color: '#c6e2df', roughness: .05, transparent: true, opacity: .45, depthWrite: false, glasrand: .6 }, wwmarke: { color: '#d8232f', roughness: .5 }, wwschlauch: { color: '#cfd3d2', roughness: .4 } });
+neueMaterialien({ wwwasser: { color: '#dfeef2', roughness: .06, transparent: true, opacity: .3, depthWrite: false, spiegelstaerke: 1.6 }, wwglas: { color: '#c6e2df', roughness: .05, transparent: true, opacity: .45, depthWrite: false, glasrand: .6 }, wwschlauch: { color: '#cfd3d2', roughness: .4 } });
 const gestell = (s, offen) => {
   stelle(s, WX, WZ, 0, s => { wannenkoerper(s, offen); s.kasten('wlsaeule', .02, LY - .3, .016, 0, (LY + .3) / 2, -WW.t / 2 - .02).kasten('metall', .03, .02, .012, 0, .315, -WW.t / 2 - .012).kasten('schwarz', .016, .016, .02, 0, .315, -WW.t / 2 - .034); lage(s, [0, LY - .02, -.06], [0, 0, 0], lampenkasten); s.zyl('wlhell', .018, .003, 0, LY - .021, -.02, { n: 30 }); });
   stelle(s, GX, GZ, .3, wannengeraet); leiste(s, NX, NZ, .26); leitung(s, 'schwarz', [[GX - .02, .04, GZ - .11], [GX - .03, .02, GZ - .13]], [[GX - .06, .004, -.12]], netzstecker(s, NX - .07, NZ));

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { KANAL315 } from './plan.js';
 import { Laborplatz, werte, anzeige, diagramm, verbindung } from './laborplatz.js';
 import { knopf,tasten } from './messgeraete.js';
-import { Aufbau,zahl,klemm,leuchten } from './versuchsaufbau.js';
+import { Aufbau,zahl,klemm,leuchten,leiste } from './versuchsaufbau.js';
 import { saele } from './terminals.js';
 import { leinwand,mat } from './material.js';
 import { bildschirm } from './lichtbank.js';
@@ -14,10 +14,13 @@ import { laptop, laptopSchirm, CASSY } from './laborgeraete.js';
 import { pumpe } from './vakuum.js';
 import { teile } from './lehrmittel.js';
 import { ATOM } from './atomauftraege.js';
-import { roentgen7,haube7,analyse7,polschuh7,fallensteuerung,zaehlarm7,bank7,messplatz7,roehrenzubehoer,roehrchen,gonioBasis,fernrohr7,birne7,kreuz7 } from './atomgeraete.js';
+import { roentgen7,haube7,zaehlarm7,bank7,messplatz7,roehrenzubehoer,roehrchen,gonioBasis,fernrohr7,birne7,kreuz7 } from './atomgeraete.js';
+import { glimmrohr } from './glimmlicht.js';
+import { verdunkle } from './licht.js';
+import { GERAEUSCH as Ton } from './ton.js';
 import { strahlanimation,maleStrahlspektrum,grenzwelle,SCHRITTE } from './roentgenprinzip.js';
 import { rad,e,kristalle,wellenlaenge,zaehlrate,hg,farbe,frequenz,grenzspannung,fotostrom,steigung,
-  neuesIon,paulSchritt,schattenbild,balmer,gitterwinkel,abstand,sinus,rydberg,impulsrate } from './atomphysik.js';
+  neuesIon,paulSchritt,schattenbild,balmer,gitterwinkel,abstand,sinus,rydberg } from './atomphysik.js';
 
 const {sin,cos,PI,abs}=Math;
 const reihe=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -391,135 +394,10 @@ class Gonio extends Atomplatz{
     T.beugung([0,.172,.081],[.087*sin(a),.172,.081+.087*cos(a)],this.an,farbe(this.lambda));
   }
 }
-class Zaehler extends Atomplatz{
-  constructor(a){
-    const t=['aqNEVA','aqDetektor','aqSet'];
-    super(a,'zaehler7',[6.56,22.55],[t,[...t,'aqBlei7'],['aqNEVA','aqFenster','aqSet']]);
-  }
-  felderFuer(i){
-    Object.assign(this,{typ:i===2?0:2,cm:i===2?1:6,mm:0,dauer:5});
-    this.null();this.info('Die Nullrate wird bei entferntem Präparat gemessen. Die Abstände beziehen sich auf das Eintrittsfenster. Der Modellabstand zum Zentrum ist um 1 cm größer.','Die Abschwächung ist energieabhängig. Das Modell nimmt für γ eine Halbwertsdicke von 6 mm Blei an.');
-    const set=k=>v=>{this[k]=v;this.null();};
-    return [tasten(knopf(()=>this.an?'Anhalten':'Messung starten',()=>{if(this.sek>=this.dauer)this.null();this.an=!this.an;},true),knopf('Reset',()=>this.null())),
-      this.sicht(['Aufbau','Zählrohr']),this.wahl('Präparat','typ',['α','β⁻','γ','ohne'],set('typ')),
-      this.regler('Abstand','cm',1,27,.5,'cm',1,set('cm')),...(i===1?[this.regler('Blei','mm',0,24,1,'mm',0,set('mm'))]:[]),
-      this.regler('Torzeit','dauer',1,30,1,'s',0,set('dauer')),
-      werte(['Impulse',()=>this.n],['Zeit',()=>zahl(this.sek,1)+' s'],['Rate',()=>zahl(this.rate,2)+' / s']),
-      ...this.notizen(this.v.spalten,()=>i===1?[this.mm,this.n,zahl(this.rate,2),zahl(this.rate-1.4,2)]:[i?['α','β⁻','γ','–'][this.typ]:zahl(this.cm+1,1),i?zahl(this.cm,1):zahl(this.sek,1),this.n,zahl(this.rate,2)],()=>!this.sek)];
-  }
-  null(){this.n=0;this.sek=0;this.an=false;this.rest=Math.log(Math.max(1e-12,Math.random()));this.blitz=0;}
-  get rate(){return this.sek?this.n/this.sek:0;}
-  blick(){return this.nah?this.ausschnitt(-.022,.052,.045,.58,.23,0,.61):super.blick();}
-  bauen(W,T){
-    W.teil('aqNEVA',.336,0,-.045);
-    T.fenster=W.teil('aqFenster',.097,.03,.066);
-    T.sonde=W.teil('aqDetektor',.066,.028,.066);
-    T.anzeige=ziffern(W,.108,.336,.108,.057);
-    T.blei=W.teil('aqBlei7',-.255,0,-.129);
-    T.platte=W.gruppe(s=>s.kasten('aqBlei',.001,.147,.084,0,.074,.066));
-    W.gruppe(s=>{
-      s.kasten('labguss',.5,.026,.097,-.061,.014,.066);
-      bild(s,'aqSkala',.47,.019,-.061,.016,.115);
-      s.rohr('schwarz',[[.179,.053,.066],[.216,.019,.118],[.302,.008,.155],[.35,.017,.089],[.35,.031,.047]],.0026);
-    });
-    T.probe=W.gruppe(s=>s.kasten('labguss',.031,.051,.056,-.016,.027,0).zyl('aqMessing',.017,.026,-.013,.053,0,quer),0,0,.066);
-    T.stiel=W.gruppe(s=>s.zyl('chrom',.004,.095,-.016,-.016,0),0,0,0,T.probe);
-    T.sondenkabel=W.gruppe(s=>s.rohr('schwarz',[[.032,.033,.115],[.13,.027,.154],[.174,.054,.066],[.181,.053,.066]],.0023));
-    T.puls=W.punkt(.038,'#ff5533',.34,.075,.058);
-    this.griffX(T.probe,'cm',1,27,-100,'Präparat verschieben',[.05,.08,.063],[0,.04,0],x=>{this.null();this.cm=Math.max(this.mm/10+.2,x);});
-  }
-  zeigen(T,dt){
-    this.cm=Math.max(this.mm/10+.2,this.cm);
-    if(this.an){
-      const t=Math.min(dt,this.dauer-this.sek);
-      this.sek+=t;this.rest+=t*(this.typ===3?1.4:impulsrate(this.typ,this.cm,this.mm));
-      while(this.rest>=0){this.n++;this.blitz=.07;this.rest+=Math.log(Math.max(1e-12,Math.random()));}
-      if(this.sek>=this.dauer)this.an=false;
-    }
-    this.blitz-=dt;T.puls.visible=this.blitz>0;T.anzeige(String(this.n).padStart(5,'0'));
-    T.fenster.visible=this.art===2;
-    T.sonde.visible=T.sondenkabel.visible=T.stiel.visible=!T.fenster.visible;
-    T.probe.position.y=T.fenster.visible?0:.074;
-    T.probe.visible=this.typ!==3;T.probe.position.x=.019-this.cm/100;
-    T.blei.visible=this.art===1;T.platte.visible=this.mm>0;T.platte.scale.x=this.mm||1;T.platte.position.x=.018-this.mm/2000;
-  }
-}
-class Nebel extends Atomplatz{
-  constructor(a){super(a,'spur7',[2.86,22.55],[['aqNebel']]);}
-  expansion(){this.zeit=0;this.an=true;this.halt=false;this.startwinkel=Math.random()*2*PI;}
-  felderFuer(){
-    this.halt=false;this.startwinkel=0;this.info('Der Blasebalg löst die Expansion aus. Die hellen Punkte markieren die kondensierten Tröpfchen. Die Spuren sind schematisch.');
-    return [tasten(knopf('Expansion',()=>this.expansion(),true),knopf(()=>this.halt?'Weiter':'Standbild',()=>this.halt=!this.halt)),this.sicht(['Kammer','Von oben']),
-      werte(['α',()=>'kurze, dichte Spur'],['β⁻',()=>'dünne, geknickte Spur'])];
-  }
-  blick(){return this.ausschnitt(0,.15,0,this.nah?.204:.38,this.nah?.213:.3,0,this.nah?1.55:.68);}
-  bauen(W,T){
-    T.glass=W.teil('aqNebel',0,.156,0);T.glass.rotation.x=PI;
-    W.gruppe(s=>{
-      s.zyl('labguss',.097,.009,0,.005,0);
-      for(const a of seiten)s.zyl('chrom',.004,.132,.075*a,.07,0);
-    });
-    T.spuren=reihe(6,i=>reihe(i%2?34:24,j=>W.punkt(i%2?.0036:.0064,i%2?'#b7dfff':'#fffced',0,.157,0)));
-    this.griff(T.glass,[.15,.135,.15],[0,.077,0],()=>'Expansion',()=>this.expansion());
-  }
-  zeigen(T,dt){
-    if(this.halt)this.zeit-=dt;
-    T.glass.scale.y=1-(this.an?.17*Math.exp(-this.zeit*10):0);
-    for(const [i,l] of T.spuren.entries()){
-      const a=i*PI/3+this.startwinkel;
-      l.forEach((p,j)=>{
-        const t=this.zeit-.16*i-j*.009,r=.008+j*(i%2?.0017:.00116),s=i%2?.003*sin(j*.47)+.0003*j:0;
-        p.visible=this.an&&t>0&&t<5;p.material.opacity=klemm(1.3-t/4,0,1);
-        p.position.set(r*cos(a)-s*sin(a),.157,r*sin(a)+s*cos(a));
-      });
-    }
-  }
-}
-class Ablenkung extends Atomplatz{
-  constructor(a){super(a,'ablenk7',[2.86,18],[['aqKammer','aqMagnet']]);}
-  felderFuer(){
-    this.B=65;this.info('Schematische Bahnradien für drei unterschiedliche Impulse. Die α-Ablenkung ist zur besseren Sichtbarkeit vergrößert.','In der Draufsicht ist der obere Polschuh ausgeblendet. Beim Umpolen tauschen Nordpol (rot) und Südpol (grün) ihre Plätze.');
-    return [tasten(knopf(()=>this.an?'Bahnen ausblenden':'Bahnen einblenden',()=>this.an=!this.an,true),knopf('Feld umkehren',()=>this.B=-this.B)),
-      this.regler('Magnetfeld','B',-100,100,1,'mT'),this.sicht(['Kammer','Von oben']),
-      werte(['α · rot',()=>zahl(1000*this.z(0,1),1)+' mm'],['β⁻ · blau',()=>zahl(1000*this.z(1,1),1)+' mm'],['γ · gelb',()=>'0 mm']),
-      ...this.protokoll(()=>['α / β⁻',this.B,this.B>0?'↑ / ↓':this.B<0?'↓ / ↑':'–',zahl(this.z(1,1)*1000,1)])];
-  }
-  z(i,u){const k=[-.0005,.00245,0][i]*this.B;return .213*k*u*u/(1+Math.sqrt(1-(k*u)**2));}
-  blick(){return this.ausschnitt(-.024,.075,0,.682,.39,this.nah?0:-.43,this.nah?1.56:.72);}
-  bauen(W,T){
-    W.gruppe(analyse7);W.teil('aqMagnet',-.268,0,0);
-    T.pole=[-1,0,1].map(richtung=>[false,true].map(oben=>
-      W.gruppe(s=>polschuh7(s,oben,!richtung?'metall':(richtung>0)===oben?'rot':'gruen'))));
-    T.bahnen=[0xff6655,0x498aff,0xffdc49].map(c=>reihe(25,()=>verbindung(W,c,.0014)));
-    T.punkte=[0xff6655,0x498aff,0xffdc49].map(c=>W.eben(new THREE.SphereGeometry(.0025,12,8),leuchten({color:c})));
-  }
-  zeigen(T){
-    T.pole.forEach((paar,k)=>paar.forEach((teil,oben)=>{
-      teil.visible=k-1===Math.sign(this.B)&&!(oben&&this.nah);
-    }));
-    T.bahnen.forEach((l,i)=>{
-      const p=u=>[-.068+.213*u,.097,this.z(i,u)];
-      T.punkte[i].visible=this.an;
-      T.punkte[i].position.set(...p(1));
-      l.forEach((f,j)=>f(p(j/l.length),p((j+1)/l.length),this.an));
-    });
-  }
-}
 const druck=['10','3','1','0,3','0,03','0,001'];
 const zustand=['Glimmfaden','Leuchtsäule','enge Schichten','weite Schichten','Wandfluoreszenz','fast dunkel'];
-function saeule(W,querlage,x,y){
-  const hell=reihe(24,i=>W.eben(new THREE.CylinderGeometry(.011,.011,.006,18),
-    leuchten({color:0xff7ab9}),x,y,0));
-  return (an,druck)=>{
-    hell.forEach((p,j)=>{
-      const a=(j-11.5)*(querlage?.0128:.0087);
-      if(querlage){p.rotation.z=PI/2;p.position.x=a;}else p.position.y=y+a;
-      p.visible=an&&(druck<2||druck===2&&j%2===0||druck===3&&j%4===0||druck===4&&j>19);
-      p.scale.set(druck===0?.19:1,druck<2?2.16:1,druck===0?.19:1);
-      p.material.color.set(druck===4?'#97ff95':j<3?'#a384ff':'#ff86b4');
-    });
-  };
-}
+// Schwarze Pappe hinter den Röhren, damit das Leuchten auch im hellen Raum zu sehen ist
+const pappe=(b,h,z)=>s=>{s.kasten('schwarz',b,h,.002,0,h/2,z);for(const v of seiten)s.kasten('schwarz',.002,.05,.05,v*b*.36,.025,z-.025);};
 class Roehren extends Atomplatz{
   constructor(a){
     super(a,'roehren7',[2.86,19.1],[['aqMuell'],['aqMalta'],['aqEntladung'],['aqCross'],['aqMalta'],['aqMalta'],['aqMalta']]);
@@ -539,7 +417,7 @@ class Roehren extends Atomplatz{
         ...(i===1?['Der Stabmagnet liegt rechts neben der Röhre auf Höhe des Kreuzes.']:[]));
       const notiz=()=>i===1?[this.kreuz?'ja':'nein',zahl(this.kv,1),this.kreuz?'Schatten':'hell']:
         [zahl(this.kv,1),i===4?this.modus===2?'isoliert':zahl(-this.vorspannung,1):zahl(this.feld,1),i===4?this.arm:zahl(i===5?this.bild.winkel/rad:102*this.bild.fokus,1)];
-      return [tasten(this.schalter),this.sicht(['Aufbau','Leuchtschirm','Seitenansicht']),
+      return [tasten(this.schalter,this.dunkel),this.sicht(['Aufbau','Leuchtschirm','Seitenansicht']),
         this.wahl('Kreuz','kreuz',['Wegklappen','Aufrichten']),
         this.regler('Beschleunigung','kv',1,5,.1,'kV',1),
         ...(i===1?[this.wahl('Stabmagnet','magnet',['weg','Nordpol','Südpol'])]:[]),
@@ -555,12 +433,12 @@ class Roehren extends Atomplatz{
       this.druck=0;this.pumpzeit=0;
       return [tasten(this.schalter,knopf(()=>this.auto?'Pumpe stoppen':'Abpumpen',()=>{
         if(this.druck===5)this.druck=0;this.auto=!this.auto;this.pumpzeit=0;
-      })),this.sicht(['Aufbau','Entladung']),this.wahl('Druck in hPa','druck',druck,j=>{this.auto=false;this.druck=j;}),
+      }),this.dunkel),this.sicht(['Aufbau','Entladung']),this.wahl('Druck in hPa','druck',druck,j=>{this.auto=false;this.druck=j;}),
       werte(['Beobachtung',()=>this.an?zustand[this.druck]:'aus']),
       ...this.protokoll(()=>[druck[this.druck],this.an?this.druck===4?'grün':this.druck===5?'dunkel':'rosa':'aus',zustand[this.druck]])];
     }
     if(i===0){
-      this.info('Die Röhre ist ein Anschauungsstück. Sie ist unbrauchbar gemacht und bekommt keine Hochspannung. Die Animation zeigt nur, was früher im Betrieb geschah. Teilchen und Wellenzüge sind stark vergrößert und verlangsamt.',
+      this.erhelle();this.info('Die Röhre ist ein Anschauungsstück. Sie ist unbrauchbar gemacht und bekommt keine Hochspannung. Die Animation zeigt nur, was früher im Betrieb geschah. Teilchen und Wellenzüge sind stark vergrößert und verlangsamt.',
         'Bremsstrahlung: Ein Atomkern lenkt das Elektron ab und bremst es. Die abgegebene Energie trägt ein Photon fort. Höchstens ist das die ganze Energie e · U.',
         'Charakteristische Strahlung: Ein Elektron schlägt ein anderes aus der innersten Schale von Wolfram. Dafür braucht es mindestens 69,5 keV. Ein Elektron von außen füllt die Lücke und sendet dabei ein Photon aus.',
         'Der Teller dreht sich, damit sich die Hitze auf eine Brennbahn verteilt. Sein schräger Rand lässt die Strahlung zur Seite hinaus.');
@@ -573,15 +451,19 @@ class Roehren extends Atomplatz{
         {art:'bild',name:'Spektrum der Strahlung',b:340,h:156,zeichne:(g,b,h)=>maleStrahlspektrum(g,b,h,this.kv)},
         ...this.protokoll(()=>[this.kv,this.kv,zahl(grenzwelle(this.kv),1)])];
     }
-    return [tasten(this.schalter),this.sicht(['Aufbau','Detail']),
+    return [tasten(this.schalter,this.dunkel),this.sicht(['Aufbau','Röhren','Nahaufnahme']),
       ...([this.wahl('Röhre · Druck in hPa','druck',druck),werte(['Beobachtung',()=>this.an?zustand[this.druck]:'aus']),
         ...this.protokoll(()=>[this.druck+1,druck[this.druck],zustand[this.druck]])])];
   }
+  get dunkel(){return knopf(()=>this.hell?'Raum erhellen':'Raum verdunkeln',()=>this.hell?this.erhelle():this.verdunkle());}
+  verdunkle(){if(this.hell)return;this.hell=verdunkle(this.raum,0);Ton.lampe();Ton.rollo(2);this.app.unruhe(3000);}
+  erhelle(){if(!this.hell)return;this.hell(0);this.hell=null;Ton.lampe();Ton.rollo(2);this.app.unruhe(3000);}
   get arm(){const {arm,saum}=this.bild;return saum<Infinity?zahl(arm,1):'kein Elektronenbild';}
   blick(){
     if(this.art===0)return this.nah===1?this.ausschnitt(-.022,.166,0,.085,.062,-.08,.2):this.nah===2?this.ausschnitt(.147,.2,.02,.17,.145,-.3,.2):this.ausschnitt(.03,.16,0,.5,.36,-.2,.2);
     const i=this.typ,y=[.16,this.art>=5?.134:.075,.048,.155][i];
     if(this.nah===1&&i===1)return this.ausschnitt(0,y,.145,.176,.164,0,.01,.09);
+    if(this.nah===2&&i===3)return this.ausschnitt((this.druck-2.5)*.046,.164,0,.16,.27,0,.04,.1);
     if(this.nah===2)return this.ausschnitt(0,y,0,.485,.32,1.52,.12);
     if(!this.nah&&i)return this.ausschnitt(i===2?.015:this.art>=4?-.036:-.158,.113,0,i===2?1.39:this.art>=4?1.21:1.04,.52,i===1?.44:-.18,.34);
     return this.ausschnitt(0,y,0,[.52,.52,.62,.56][i],[.43,.31,.26,.45][i],this.nah?0:-.31,this.nah?.12:.32);
@@ -626,8 +508,9 @@ class Roehren extends Atomplatz{
       }
       g.restore();tex.needsUpdate=true;
     };
-    T.rohr=saeule(W,true,0,.048);T.cross=reihe(6,j=>saeule(W,false,(j-2.5)*.046,.164));
-    T.pfeil=W.gruppe(s=>s.kasten('rot',.026,.007,.024,0,.02,.055));
+    T.rohr=glimmrohr(W,0,.048,0,.021,.318,true);T.cross=reihe(6,j=>glimmrohr(W,(j-2.5)*.046,.164,0,.0162,.214));
+    T.pappen=[W.gruppe(pappe(.44,.17,-.075)),W.gruppe(pappe(.33,.33,-.075))];
+    T.pfeil=W.gruppe(s=>s.zyl('rot',.0075,.016,0,.0255,.0265,{r2:.0004,rx:-PI/2,n:28}));
   }
   zeigen(T,dt){
     const typ=this.typ;
@@ -649,7 +532,7 @@ class Roehren extends Atomplatz{
     if(this.modus===2)this.auf=this.an&&this.kreuz?Math.min(this.kv,this.auf+(this.kv*1.02-this.auf)*Math.min(1,dt*1.5)):0;
     T.kreuz.rotation.x=this.kreuz?0:-PI/2;T.kreuz.position.y=this.kreuz?.075:.028;
     if(typ===1)T.schirm();
-    T.rohr(typ===2&&this.an,this.druck);T.cross.forEach((f,j)=>f(typ===3&&this.an,j));
+    T.rohr(typ===2&&this.an,this.druck,dt);T.cross.forEach((f,j)=>f(typ===3&&this.an,j,dt));T.pappen.forEach((p,j)=>p.visible=typ===j+2);
     T.pfeil.visible=typ===3;T.pfeil.position.x=(this.druck-2.5)*.046;
   }
 }
@@ -658,7 +541,7 @@ class Paulfalle extends Atomplatz {
   felderFuer(){
     Object.assign(this,{q:.48,a:0,tempo:0,spur:1,ion:neuesIon()});
     const neu=k=>v=>{this[k]=v;this.ion=neuesIon();};
-    this.info('Idealisiertes Modell in Zeitlupe. q beschreibt die Stärke des Wechselfelds, a den Gleichanteil. Beide Parameter sind dimensionslos. Eine Periode entspricht im Modell π Zeiteinheiten.',
+    this.info('Das Hochspannungsgerät PHYWE liefert 5 kV Wechselspannung mit 50 Hz. Das LEYBOLD-Gerät 522 37 liefert den Gleichanteil. Im Schulversuch schweben geladene Staubkörner statt einzelner Ionen in der Falle.','Idealisiertes Modell in Zeitlupe. q beschreibt, wie stark das Wechselfeld auf das Teilchen wirkt. Es hängt von Spannung, Ladung und Masse ab. a beschreibt den Gleichanteil. Beide Parameter sind dimensionslos. Eine Periode entspricht im Modell π Zeiteinheiten.',
       'Das Feld fokussiert abwechselnd axial und radial. Die Ringfarbe zeigt die Phase. Die Spur stellt die letzten sechs Perioden in der Vorderansicht dar.',
       'Ein Treffer an der Modellgrenze beendet den Flug. Jede Regleränderung setzt das Ion an denselben Startpunkt.');
     return [tasten(knopf(()=>this.an?'Anhalten':this.ion.verloren?'Neu starten':'Start',()=>{
@@ -682,12 +565,9 @@ class Paulfalle extends Atomplatz {
     if(this.spur){g.strokeStyle='#77dbff';g.beginPath();for(const [x,y] of p.spur)g.lineTo(170+1.5*x,76-1.5*y);g.stroke();}
     g.fillStyle=p.verloren?'#ff8466':'#fff496';g.beginPath();g.arc(170+p.x*1.5,76-p.y*1.5,4,0,2*PI);g.fill();
   }
-  blick(){return this.nah?this.ausschnitt(0,.154,0,.235,.17,.28,this.nah===2?1.52:.17):this.ausschnitt(-.097,.123,0,.724,.395,.13,.275);}
+  blick(){return this.nah?this.ausschnitt(0,.154,0,.235,.17,.28,this.nah===2?1.52:.17):this.ausschnitt(0,.12,0,1.02,.46,.08,.3);}
   bauen(W,T){
-    W.gruppe(fallensteuerung,-.285,0,.015);
-    T.led=W.eben(new THREE.SphereGeometry(.0036,12,10),leuchten({color:'#69fb9c'}),-.359,.098,.104);
-    T.ausgang=W.gruppe(s=>s.kasten('weiss',.002,.01,.002,0,.007,0),-.248,.054,.12);
-    T.offset=W.gruppe(s=>s.kasten('weiss',.002,.01,.002,0,.007,0),-.307,.054,.12);
+    W.teil('vs5kV',-.3,0,-.03);W.teil('vsHv3kV',.3,0,-.03);W.gruppe(s=>leiste(s,-.03,-.23,.252)); // beide aus A313, Schrank 2
     W.gruppe(s=>{
       s.kasten('aqSockel',.271,.027,.194,0,.014,0).kasten('labblech',.264,.004,.187,0,.03,0);
       for(const d of seiten){
@@ -700,8 +580,13 @@ class Paulfalle extends Atomplatz {
       }
       for(const d of seiten)ring(s,'aqMessing',.067,.006,0,.152+d*.006,0,PI/2);
       s.zyl('beige',.019,.043,0,.051,0).zyl('metall',.019,.016,0,.276,0);
-      s.rohr('rot',[[-.211,.099,.106],[-.201,.093,.149],[-.163,.015,.137],[-.152,.012,-.018],[-.125,.152,-.045],[-.047,.152,-.044]],.0024)
-        .rohr('schwarz',[[-.211,.071,.106],[-.209,.027,.169],[-.147,.009,.127],[-.089,.024,.021],[-.103,.033,-.042]],.0024);
+      const hv=(m,x,y,z)=>{s.zyl(m,.0055,.034,x,y,z+.012,{...tief,n:16});return [[x,y,z+.028],[x,y-.004,z+.05]];},F=.0855;
+      for(const [m,P] of [ // Wechselspannung an den Ring, der andere Pol an beide Endkappen, die Gleichspannung liegt zwischen den Kappen und Erde
+        ['rot',[...hv('rot',-.263,.097,F),[-.235,.03,.17],[-.175,.012,.14],[-.15,.02,.03],[-.128,.13,-.03],[-.112,.152,-.045]]],
+        ['schwarz',[...hv('schwarz',-.339,.097,F),[-.33,.012,.19],[-.2,.004,.2],[-.04,.004,.165],[.05,.004,.16],[.185,.004,.17],[.262,.016,.15],...hv('schwarz',.3015,.027,F+.002).reverse()]],
+        ['schwarz',[...hv('schwarz',.3465,.027,F+.002),[.34,.006,.18],[.24,.004,.13],[.17,.02,.02],[.128,.14,-.035],[.112,.152,-.045]]]
+      ])s.rohr(m,P,.0024,60);
+      for(const [x,y] of [[-.3,.06],[.3,.05]])s.rohr('schwarz',[[x,y,-.146],[x*.96,y*.7,-.19],[x*.6,.004,-.22],[x*.4-.012,.03,-.235],[x*.235-.03,.075,-.236],[x*.235-.03,.06,-.23]],.0031,40).zyl('schwarz',.017,.024,x*.235-.03,.05,-.23,{r2:.014,n:22});
     });
     T.phase=W.eben(new THREE.TorusGeometry(.069,.0024,8,64),leuchten({}),0,.152,0);T.phase.rotation.x=PI/2;
     T.ion=W.eben(new THREE.SphereGeometry(.0036,20,14),leuchten({color:'#fff792'}));T.glanz=W.punkt(.042,'#ffb134',0,0,0,T.ion);
@@ -713,7 +598,6 @@ class Paulfalle extends Atomplatz {
     const p=this.ion;
     if(this.an)paulSchritt(p,dt*PI*(this.tempo?.75:3),this.a,this.q);
     if(p.verloren)this.an=false;
-    T.led.visible=this.an;T.ausgang.rotation.z=2-4*this.q/1.3;T.offset.rotation.z=-8*this.a;
     T.ion.position.set(p.x/1000,.152+p.y/1000,p.z/1000);
     T.glanz.visible=!p.verloren;T.ion.material.color.set(p.verloren?'#ff7755':'#fff792');
     T.phase.material.color.set(this.q?Math.cos(2*PI*p.schritte/128)>0?'#e95441':'#449eff':'#62686f');
@@ -722,4 +606,4 @@ class Paulfalle extends Atomplatz {
     g.setDrawRange(0,p.spur.length);g.attributes.position.needsUpdate=true;
   }
 }
-export const ATOMPLAETZE=[Paulfalle,Roentgen,Kalium,Balmer,Gonio,Zaehler,Nebel,Ablenkung,Roehren];
+export const ATOMPLAETZE=[Paulfalle,Roentgen,Kalium,Balmer,Gonio,Roehren];

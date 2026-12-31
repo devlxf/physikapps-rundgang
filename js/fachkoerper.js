@@ -73,4 +73,3 @@ export function zeigeRahmen(app, z) {
   const g = !lehr.hand && z?.koerper ? z.teil?.bogen.s.drin.children[0] : null; if (g === um) return; um = g; rahmen.removeFromParent(); app.unruhe(); if (!g) return;
   const p = g.geometry.parameters; rahmen.scale.set(p.width + .006, p.height + .006, p.depth + .006); rahmen.position.copy(g.position); g.parent.add(rahmen);
 }
-export const blickrichtung = s => DREH[s.plan.blick];

@@ -13,7 +13,7 @@ import { werkbank, zahl, klemm, leitung, leiste, netzstecker, stecker } from './
 import { stelle } from './laborgeraete.js';
 import { rundkasten } from './moebel.js';
 import { diagramm } from './diagramm.js';
-import { tng235, tngzeiger } from './stromwaage.js';
+import { TNG, tng235, tngzeiger } from './stromwaage.js';
 import { GERAEUSCH as Ton, summen } from './ton.js';
 
 const { PI, sin, cos, atan2, hypot, abs, min, max, sqrt, exp, round, sign } = Math;
@@ -58,10 +58,10 @@ MODELLE.pohl = { baue: s => stelle(s, -.075, 0, 0, s => { gestellPR(s); const A 
 
 const NG = [-.34, -.05], DX = .06, DZ = .02; // Netzgerät und Drehpendel im Aufbau
 MODELLE.pohlplatz = { baue: s => {
-  stelle(s, NG[0], NG[1], 0, tng235); stelle(s, DX, DZ, 0, gestellPR); leiste(s, -.34, -.27, .24); netzstecker(s, -.34, -.27); leitung(s, 'schwarz', [[-.34, .062, -.27], [-.34, .08, -.262]], [[-.31, .07, -.2]], [[-.3, .04, -.165], [-.3, .04, -.15]], .003); const F = NG[1] + .1;
+  stelle(s, NG[0], NG[1], 0, q => tng235(q)); stelle(s, DX, DZ, 0, gestellPR); leiste(s, -.34, -.27, .24); netzstecker(s, -.34, -.27); leitung(s, 'schwarz', [[-.34, .062, -.27], [-.34, .08, -.262]], [[-.31, .07, -.2]], [[-.3, .04, -.165], [-.3, .04, -.15]], .003); const F = NG[1] + .1;
   const st = (m, x) => stecker(s, m, NG[0] + x, .036, F); // vom Ausgang 1 zum Motor, vom Ausgang 2 zur Bremse, beides hinter dem Drehpendel entlang
-  for (const [m, x, i] of [['rot', -.11, 0], ['blau', -.085, 1]]) { const z = -.012 + (i ? -1 : 1) * .011 + DZ; s.zyl(m, .0046, .03, DX + MX + .066, .075, z, { ...quer, n: 16 }); leitung(s, m, st(m, x), [[NG[0] + x + .02, .003, F + .07 + i * .012], [-.17 + i * .012, .003, F + .07], [-.165 + i * .01, .003, -.08], [-.1, .003, -.12 - i * .012], [.2, .003, -.125 - i * .012], [.4 + i * .01, .003, -.07]], [[DX + MX + .08, .075, z], [DX + MX + .105, .07, z]]); }
-  for (const [m, x, i] of [['rot', .06, 0], ['blau', .085, 1]]) { const X = DX + (i ? .013 : -.013); s.zyl(m, .0046, .03, X, .046, DZ - .078, { ...tief, n: 16 }); leitung(s, m, st(m, x), [[NG[0] + x + .02, .003, F + .045 + i * .01], [-.185 + i * .008, .003, F + .02], [-.188 + i * .008, .003, -.06], [-.12, .003, -.13 - i * .01], [X - .05, .003, -.15 - i * .01]], [[X, .046, DZ - .09], [X, .04, DZ - .115]]); }
+  for (const [m, x, i] of [['rot', TNG.rot1, 0], ['blau', TNG.blau1, 1]]) { const z = -.012 + (i ? -1 : 1) * .011 + DZ; s.zyl(m, .0046, .03, DX + MX + .066, .075, z, { ...quer, n: 16 }); leitung(s, m, st(m, x), [[NG[0] + x + .02, .003, F + .07 + i * .012], [-.17 + i * .012, .003, F + .07], [-.165 + i * .01, .003, -.08], [-.1, .003, -.12 - i * .012], [.2, .003, -.125 - i * .012], [.4 + i * .01, .003, -.07]], [[DX + MX + .08, .075, z], [DX + MX + .105, .07, z]]); }
+  for (const [m, x, i] of [['rot', TNG.rot2, 0], ['blau', TNG.blau2, 1]]) { const X = DX + (i ? .013 : -.013); s.zyl(m, .0046, .03, X, .046, DZ - .078, { ...tief, n: 16 }); leitung(s, m, st(m, x), [[NG[0] + x + .02, .003, F + .045 + i * .01], [-.185 + i * .008, .003, F + .02], [-.188 + i * .008, .003, -.06], [-.12, .003, -.13 - i * .01], [X - .05, .003, -.15 - i * .01]], [[X, .046, DZ - .09], [X, .04, DZ - .115]]); }
 }, schatten: [.45] };
 
 // Spiralfeder als Vierkantband, wird in jedem Bild zwischen Radnabe und Hebel neu gelegt

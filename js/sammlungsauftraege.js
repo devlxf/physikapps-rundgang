@@ -4,7 +4,6 @@
 const {PI,sqrt,exp,log10,max,min,round,sin,cos,abs,tanh}=Math;
 const auf=(id,titel,frage,schritte,formeln,merk,spalten,teile,schrank,mehr={})=>({id,titel,frage,schritte,formeln,merk,spalten,teile,schrank:[].concat(schrank),...mehr});
 export const P0=1013;                                     // hPa
-export const TORR=1.33322;                                // hPa je Torr (mm Quecksilbersäule)
 const N2=['A313-N2'],O3=['A313-O3'],O4=['A313-O4'],O5=['A313-O5'],Z2=['A315-O2'];
 
 // ---------------------------------------------------------------- Luftdruck, Dampf und Temperatur
@@ -21,9 +20,9 @@ export const DRUCK=[
   auf('dampfdruck','Dampfdruck verschiedener Flüssigkeiten','Welche Flüssigkeit hat bei gleicher Temperatur den größten Dampfdruck?',
     ['Evakuiere die drei Rohre. Wie hoch steigt das Quecksilber?','Lass in das zweite und dritte Rohr etwas Flüssigkeit ein. Das erste bleibt als Vergleich leer.','Miss, um wie viel die Säulen gesunken sind. Erhöhe danach die Raumtemperatur.'],
     ['p_{D} = ρ g Δh'],'Der Dampfdruck hängt nur von der Flüssigkeit und der Temperatur ab, nicht von der Menge.',['ϑ / °C','Rohr 1','Rohr 2','Rohr 3'],['drDampfdruck','drehschieber'],N2),
-  auf('vakuskop','Vakuskop · Kleine Drücke messen','Wie misst man einen Druck, den kein U-Rohr mehr anzeigt?',
-    ['Schalte die Pumpe ein. Das Vakuskop bleibt dabei in Stellung I.','Drehe es in Stellung II und lies am verkürzten U-Rohr ab. Das geht von 2 bis 35 Torr.','Unter 2 Torr hilft Stellung III: Das Quecksilber presst die Restluft zusammen. Gib danach einen Wassertropfen dazu und vergleiche II mit III.'],
-    ['p_{1} V_{1} = p_{2} V_{2}','1 Torr = 1,333 hPa'],'In Stellung III wird Gas zusammengepresst, bis sein Druck messbar ist. Dampf, der dabei flüssig wird, fehlt in der Anzeige.',['t / s','Stellung','p / Torr'],['drVakuskop','drehschieber'],N2),
+  auf('vakuskop','Vakuskop · Kleine Drücke messen','Bei welchem Druck beginnt verdünnte Luft zu leuchten?',
+    ['Schalte Pumpe und Hochspannung ein und beobachte das Entladungsrohr. Das Vakuskop bleibt dabei in Stellung I.','Schließe den Absperrhahn, sobald ein dünner Faden leuchtet. Drehe das Vakuskop in Stellung II und ziehe die Höhen der beiden Quecksilberkuppen voneinander ab.','Drehe zurück in Stellung I, öffne den Hahn und pumpe weiter. Unter 2 Torr hilft Stellung III. Miss den Druck zu jeder neuen Leuchterscheinung.','Gib danach einen Wassertropfen dazu und vergleiche II mit III.'],
+    ['p_{1} V_{1} = p_{2} V_{2}','1 Torr = 1,333 hPa'],'In Stellung III wird Gas zusammengepresst, bis sein Druck messbar ist. Dampf, der dabei flüssig wird, fehlt in der Anzeige.',['Stellung','p / Torr','p / hPa','Leuchterscheinung'],['drVakuskop','drehschieber','aqZwischen','aqEntladung','phywe25'],[...N2,'A316-7']),
   auf('hgsammler','Quecksilber sicher aufsammeln','Warum darf kein einziges Tröpfchen liegen bleiben?',
     ['In der Schale liegen Tröpfchen aus einem zerbrochenen Thermometer. Klicke eine Stelle an: Der Deckel mit dem Schaumstoff drückt sich auf.','Der Schaumstoff fasst nur wenig. Schraube den Deckel auf, dann fließt das Quecksilber durch das Sieb in den Boden.','Arbeite weiter, bis nichts mehr übrig ist. Wie viel Quecksilber war es?'],
     ['m = ρ V','ρ_{Hg} = 13,5 g/cm^3'],'Quecksilber verdunstet schon bei Zimmertemperatur. Sein Dampf ist giftig, deshalb sammelt man jedes Tröpfchen ein.',['Stelle','Rest','Schaumstoff','Behälter / g'],['drHgsammler'],N2)
@@ -46,7 +45,7 @@ export const saeule=(T,luft=0)=>max(0,760-dampf(min(T,100))-luft*(760-dampf(min(
 export function vakuanzeige(stellung,luft,wasser){
   const p=luft+wasser;
   if(stellung===1)return p<2?null:p>35?null:p;
-  if(stellung===2)return luft<.01?null:luft>3?null:luft;
+  if(stellung===2)return luft<.05?null:luft>3?null:luft;
   return null;
 }
 export const HG={stellen:14,fasst:4,masse:.21};             // Gramm je Stelle

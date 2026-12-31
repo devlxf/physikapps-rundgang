@@ -81,7 +81,7 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | Luftkissentisch auf dem Hängeschrank in A315 (Versuch steht in A316) | L, „Ein Gas zum Zuschauen“ | Knopf „Versuche“ |
 | Wasserhähne in allen vier Räumen auf- und zudrehen | E auf den Griff | antippen |
 | Schmale Fenster: oben kippen, unten ganz öffnen | E auf den Flügel | antippen |
-| Oberschrank in A313 und A315 öffnen | E: Die Leiter stellt sich davor und du steigst hinauf. Gehst du weg, schließt er sich | antippen |
+| Oberschrank in A313 und A315 öffnen | E: Die Leiter stellt sich davor und du steigst hinauf. Ein weiterer Druck auf E schließt ihn erst, wenn die Türen ganz offen sind. Gehst du weg, schließt er sich | antippen |
 | Karte für den Feueralarm an den Spülen in A314 und A316 | E: nehmen und umdrehen | antippen |
 | Licht, Lamellen, Rollo, Terminals, Notaus | E oder Klick auf den Schalter | antippen |
 | Fahrbahnversuch aufbauen, Versuchsplatz öffnen | V | Knopf „Versuch aufbauen“ |
@@ -401,8 +401,10 @@ Gegenspannungen. U am Schrank zeigt die Geräteblätter.
   und beim Diaprojektor steht der orange Diakasten.
 - [Goniometer](./#/versuch/goniometer) – Vergleiche die Linien von Helium und
   Natrium. Untersuche das Leuchten bei verschiedenen Drücken an der
-  [Vakuumskala nach Cross](./#/versuch/crossskala). Bei der
-  [Entladungsröhre](./#/versuch/gasdruck) verändert die Pumpe den Gasdruck.
+  [Vakuumskala nach Cross](./#/versuch/crossskala): vom schlängelnden Faden über Säule und
+  Schichten bis zum grünen Leuchten der Glaswand. Bei der
+  [Entladungsröhre](./#/versuch/gasdruck) verändert die Pumpe den Gasdruck. Im verdunkelten
+  Raum ist beides am schönsten.
   Die [Müller-Röntgenröhre](./#/versuch/muellerroehre) lässt sich im Schnitt betrachten.
 - [Malteserkreuz](./#/versuch/malteserkreuz) – Klappe das Kreuz in den
   Elektronenstrahl und betrachte den Leuchtschirm. Untersuche, wie sich
@@ -411,11 +413,17 @@ Gegenspannungen. U am Schrank zeigt die Geräteblätter.
   [Elektronenlinse](./#/versuch/elektronenlinse). Das Schirmbild ist ein
   qualitatives Modell. Das PHYWE-Netzgerät stammt bei allen vier Versuchen
   sowie bei Cross und der Entladungsröhre aus A313.
-- [Kernstrahlung](./#/versuch/kernrate) – Variiere Abstand und
-  [Bleidicke](./#/versuch/bleischutz) mit dem Sensor des NEVA-Geräts.
-  Mit dem [Fensterzählrohr](./#/versuch/fensterrohr) vergleichst du α und β.
-  Beobachte die Spuren in der [Nebelkammer](./#/versuch/nebelspur)
-  und die Bahnen in der [Ablenkkammer](./#/versuch/ablenkkammer).
+- [Kernstrahlung](./#/versuch/kernrate) – Bestimme mit dem Halbleiterdetektor des NEVA 7140
+  die Reichweite von Alpha-Teilchen und trenne ihre Energien mit der Schwelle. Mit dem
+  [Fensterzählrohr](./#/versuch/fensterrohr) vergleichst du α und β, dazu kommt die
+  [Absorption in Blei](./#/versuch/bleischutz).
+- [Nebelkammer](./#/versuch/nebelspur) – Nebelflüssigkeit einfüllen, Deckel reiben,
+  Gummiball drücken und loslassen. Im Bild liegen zwei Reichweiten, Papier hält alles auf.
+- [Ablenkkammer](./#/versuch/ablenkkammer) – Kammer leer pumpen und α- und β-Teilchen mit
+  Hochspannung oder Magnetfeld ablenken. Mit gekreuzten Feldern und versetzten Spalten folgen
+  [Geschwindigkeit und spezifische Ladung](./#/versuch/ablenkfilter).
+- [Rauchkammer](./#/versuch/rauchkammer) – Brownsche Bewegung unter dem Mikroskop. Verfolge
+  ein Teilchen und werte die mittlere quadratische Verschiebung aus.
 
 ## Magnetfeld und Induktion
 
@@ -464,17 +472,22 @@ Glasschränken. **E** nimmt ein Gerät heraus, **V** zeigt die passenden Versuch
   [Isolierstoffe](./#/versuch/epsilonr), [Schnellentladung](./#/versuch/schnellentladung) mit Knall
 - **Induktion**: [Ringversuch](./#/versuch/ringversuch), [Lenzsche Regel](./#/versuch/lenz), [bewegter Leiter](./#/versuch/leiterinduktion),
   [Waltenhofen-Pendel](./#/versuch/waltenhofen), [Wirbelstrombremse](./#/versuch/scheibenbremse), [Kupferrohr](./#/versuch/wirbelrohr),
-  [Fernleitung](./#/versuch/fernleitung), [Ringentladung](./#/versuch/ringentladung)
+  [Fernleitung](./#/versuch/fernleitung), [Ringentladung](./#/versuch/ringentladung),
   [Schleife im Magnetfeld](./#/versuch/flaecheninduktion) mit Motorantrieb, [Schmelzrinne](./#/versuch/schmelzrinne),
-  [Transformator selbst gewickelt](./#/versuch/trafowickeln)
+  [Transformator selbst gewickelt](./#/versuch/trafowickeln), [Käfigläufer](./#/versuch/kaefiglaeufer) im Drehfeld
 - **Magnetfelder sehen und spüren**: [Magnete zum Spielen](./#/versuch/magnetspiel), [Zylinder mit Eisenspänen](./#/versuch/feldzylinder),
-  [Inklination des Erdmagnetfelds](./#/versuch/inklination)
+  [Inklination des Erdmagnetfelds](./#/versuch/inklination), [Weißsche Bezirke im Magnetmodell](./#/versuch/magnetmodell),
+  [schwebendes Graphitplättchen](./#/versuch/graphitschwebe) (Diamagnetismus)
+- **Feld einer Spule**: [Erdmagnetfeld mit Kompass und Spule messen](./#/versuch/erdfeldkompass), [Feld zwischen zwei
+  Helmholtz-Spulen](./#/versuch/helmholtzpaar) mit dem kleinen Spulenpaar aus Oberschrank 4
 - **Kondensatoren mit den alten NEVA-Geräten**: [gleichmäßig steigende Spannung](./#/versuch/nevastrom),
   [Kapazität mit der Stoppuhr](./#/versuch/nevakapazitaet), [Plattenkondensator](./#/versuch/nevaplatten)
 - **Halleffekt und Piezoeffekt**: [Germanium](./#/versuch/hallgermanium), [Seignettesalz](./#/versuch/piezo)
 - **Kräfte im Magnetfeld**: [Leiterschaukel](./#/versuch/leiterschaukel), [Oersted](./#/versuch/oersted), Stromwaage mit der
   [Balkenwaage](./#/versuch/stromwaagealt) und mit dem [Kraftsensor](./#/versuch/stromwaageneu), [Stromzange](./#/versuch/stromzange),
   [Leiter in der Torsionsdrehwaage](./#/versuch/torsionswaage)
+- **Geräte**: Alle Versuche laufen mit Netz- und Messgeräten aus den eigenen Schränken, zum Beispiel dem weißen VOLTCRAFT
+  aus A315, dem Multimeter VC272, dem Mobile-CASSY oder der Gabellichtschranke mit Zähler
 - **Elektrische Sicherheit** mit der gelben Schale: [Berührung einer Leitung](./#/versuch/sicherschuhe),
   [Schutzleiter und Sicherung](./#/versuch/sicherschutzleiter), [FI-Schutzschalter](./#/versuch/sicherfi)
 
@@ -483,6 +496,8 @@ Glasschränken. **E** nimmt ein Gerät heraus, **V** zeigt die passenden Versuch
 - **A314, Schrank 5**: Der Setzkasten enthält Metallstreifen, Blechschere, Millimeterpapier und Papiertücher für den
   Schülerversuch [Äquipotenziallinien](./#/versuch/aequipotential). Auf dem Tisch daneben steht der Elektronikkoffer zum
   [freien Experimentieren](./#/versuch/ebfrei).
+- **A316, Schrank 3**: Die [Glühdrahtröhre](./#/versuch/gluehdrahtroehre) macht den Ton einer Galton-Pfeife sichtbar, den
+  viele nicht mehr hören. Der Raum lässt sich dafür verdunkeln.
 - **A316, Schrank 4**: [UV-Leuchtschirm](./#/versuch/uvschirm), [Zinksulfidschirm](./#/versuch/zinksulfid) und
   [Strahlungswürfel](./#/versuch/strahlungswuerfel) mit Thermosäule
 - **A316, Schrank 7**: Das Zwischenstück mit zwei Hähnen verbindet die [Entladungsröhre](./#/versuch/gasdruck) mit der Vakuumpumpe.
@@ -507,7 +522,7 @@ Alles, was in Schrank 2 von A313 und in den Oberschränken von A313 und A315 lie
 - **A313, Schrank 2** (Luftdruck, Dampf, Quecksilber): [Luftgewichtsmesser](./#/versuch/luftgewicht)
   mit der Vakuumpumpe, [drei Thermometer](./#/versuch/thermovergleich),
   [Siedekolben mit Steigrohr](./#/versuch/siedekolben), [Dampfdruckapparate](./#/versuch/dampfdruck),
-  [Vakuskop](./#/versuch/vakuskop) und [Quecksilbersammler](./#/versuch/hgsammler).
+  [Vakuskop](./#/versuch/vakuskop) an Pumpe und Entladungsrohr und [Quecksilbersammler](./#/versuch/hgsammler).
 - **A313, Oberschrank 3** (Felder): [Eisenspäne in Öl](./#/versuch/feldspaene) als Schülerversuch,
   [Flammsonde mit eigener Kartusche](./#/versuch/flammsonde) zwischen zwei Netzplatten,
   [Elektroskop nach Kolb](./#/versuch/kolbelektroskop) mit Föhn und der silberne
@@ -875,6 +890,8 @@ kannst du die beiden Schwingungsdauern aufeinander abstimmen.
 Oben in [Schrank 4](./#/a316/4) steht ein weiterer **OE1** mit denselben Teilen wie in A314.
 Mit **V** am Kasten öffnest du die Strahlenoptik. Dort kannst du unter 27 Tischversuchen wechseln.
 Die beiden Räume haben getrennte Kästen. **L** öffnet die Versuchsliste.
+Oben in der Liste lässt sich nach Raum und Thema filtern, auch wenn sie über **V** an einem Schrank geöffnet wurde.
+„Alle Räume“ zeigt sämtliche Versuche.
 
 - Untersuche an der [Wasserwanne](./#/versuch/strahlenwanne) neun Strahlen gleichzeitig.
   Schalte auf einen Strahl um und bestimme den [Grenzwinkel](./#/versuch/grenzwinkel).

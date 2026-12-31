@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as S from '../js/schrankauftraege.js';
 import * as Z from '../js/schrankauftraege2.js';
+import * as D from '../js/schrankauftraege3.js';
 const lies = p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8')), nahe = (x, y, e) => assert(Math.abs(x - y) <= e, x + ' ≠ ' + y), L = S.SCHRANKVERSUCHE, blaetter = lies('daten/blaetter.json'), titel = lies('daten/geraete.json').titel, { texte } = lies('daten/sprecher.json');
 assert(L.length >= 25); assert.equal(new Set(L.map(v => v.id)).size, L.length);
 for (const v of L) {
@@ -25,7 +26,7 @@ nahe(S.stromkraft(.085, 10, .08), .068, 1e-9); nahe(S.drahtfeld(5, .03), 3.333e-
 // Elektrische Sicherheit: barfuß 230 mA, mit Schuhen knapp 5 mA, der FI greift nur, wenn Strom zur Erde fließt
 nahe(S.koerperstrom(0, false), .23, 1e-9); nahe(S.koerperstrom(1, false), .00479, 1e-4); assert(S.koerperstrom(0, false) > S.NETZ.FI && S.koerperstrom(2, false) < S.NETZ.FI && S.koerperstrom(2, true) > .2); assert(S.NETZ.U / S.NETZ.schleife > 5 * S.NETZ.LS && S.koerperstrom(0, false) < S.NETZ.LS);
 // Neue Versuche: gleiche Regeln für Texte, dazu die Rechnungen
-for (const v of [...Z.POTENTIAL, ...Z.MAGNET, ...Z.INDUKT2, ...Z.KAPAZ2, ...Z.PIEZO, ...Z.STRAHLUNG]) {
+for (const v of [...Z.POTENTIAL, ...Z.MAGNET, ...Z.INDUKT2, ...Z.KAPAZ2, ...Z.PIEZO, ...Z.STRAHLUNG, ...D.FELD3, ...D.DREH3, ...D.MODELL3, ...D.HOERGRENZE]) {
   assert(v.titel && v.frage.endsWith('?') && v.schritte.length >= 2 && v.teile.length && v.schrank.length, v.id); for (const q of v.schrank) assert(titel[q], v.id + ': Schrank ' + q);
   assert(!/—|;/.test([v.titel, v.frage, ...v.schritte, v.merk].join(' ')), v.id + ': Satzzeichen'); assert(texte[v.id] && texte[v.id].length <= 200, v.id + ': Sprechertext'); assert(blaetter[v.id], v.id + ': Geräteblatt');
 }
@@ -39,4 +40,10 @@ nahe(Z.ladestrom(8e-6, 25), 2e-4, 1e-12); nahe(Z.ladestrom(Z.REIHE[1].C, 10), 4 
 nahe(Z.piezoladung(20) / Z.piezoladung(10), 2, 1e-9); nahe(Z.piezospannung(10), .317, .005); nahe(S.enddrehzahl(20, 1) / S.enddrehzahl(10, 1), 2, 1e-9); assert(S.enddrehzahl(20, 2) < S.enddrehzahl(20, 1)); // Bremse mit Gewicht am Faden
 assert(Z.kuerzeste(0, false) < 280 && Z.kuerzeste(2, false) > 330 && Z.kuerzeste(3, false) > 380); assert(Z.nachleuchten(0) === 1 && Z.nachleuchten(30) < .1);
 assert(Z.thermospannung(.95, 90) > 10 * Z.thermospannung(.06, 90)); nahe(Z.thermospannung(.95, 90) / Z.thermospannung(.92, 90), .95 / .92, 1e-9); assert(Math.abs(Z.thermospannung(.95, 20)) < 1e-9 && Z.abkuehlung(90, 1700, true) < Z.abkuehlung(90, 1700, false));
+// Fünfte Liste: Kompass im Spulenfeld, kleines Helmholtz-Paar, Käfigläufer, Magnetmodell, Glühdrahtröhre
+D.KOMPASS.forEach((_, i) => { nahe(D.nadelgegen(i, D.strom45(i), 0)[0] * 180 / Math.PI, 45, 1e-6); nahe(D.spulenfeld(i, D.strom45(i)), D.BERDE, 1e-12); }); nahe(D.BERDE * 1e6, 20.3, .1);
+nahe(D.paarfeld(1, 0), D.HELM * D.PAAR.n / D.PAAR.R, 1e-9); nahe(D.paarfeld(1, .01) / D.paarfeld(1, 0), 1, .001); nahe(D.paarfeld(1, 0, -1, 1), 0, 1e-12);
+for (const [f, soll] of [[1, .89], [2, 1.86], [5, 4.7]]) { const x = D.laeuferfrequenz(0, f, 1, 0); assert(x < f && Math.abs(x - soll) < .3, 'Käfig bei ' + f + ' Hz: ' + x); } assert(D.laeuferfrequenz(1, 2, 1, 0) === 0 && D.laeuferfrequenz(0, 2, 1, 14e-6) < D.laeuferfrequenz(0, 2, 1, 0));
+{ const t = Float64Array.from({ length: 117 }, (_, i) => (i * 2.399) % (2 * Math.PI)), w = new Float64Array(117), lauf = (I, s) => { for (let i = 0; i < s / .002; i++) D.nadelschritt(t, w, I * D.FELDJE, Math.PI / 4, .002); return D.magnetisierung(t, Math.PI / 4); }; assert.equal(D.NADELN.length, 117); lauf(0, 2); const voll = lauf(3, 2), rest = lauf(0, 2), um = lauf(-3, 2); assert(voll > .95 && rest > .3 && rest < .9 && um < -.95, [voll, rest, um].join(' ')); }
+{ let g = 0; for (let l = 3; l < 12; l += .01) g = Math.max(g, D.rohrresonanz(D.galton(l), D.GLUEH.c0)); nahe(g, 1, .01); nahe(D.galton(6), 10220, 10); assert(D.gluehstrom(D.GLUEH.Rmax) < .5 && D.gluehstrom(0) > D.GLUEH.durch); nahe(D.gluehstelle(700, 0, 1e4, 343, 1), 700, 1e-9); assert(D.gluehstelle(700, 343 / 4e4, 1e4, 343, 1) < 400); }
 console.log(L.length + ' Versuche in A313 und dazu die neuen aus A314 und A316 geprüft: Aufgaben, Geräteblätter, Sprechertexte und Rechnungen.');

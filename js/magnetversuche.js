@@ -9,7 +9,10 @@ import { flaeche, schrift, strich, bild, ring, seiten, reihe, tief, quer } from 
 import { zahl as n, klemm, leuchten } from './versuchsaufbau.js';
 import { Sammlungsplatz, regler, wahl, um } from './sammlungsplatz.js';
 import { ausruesten } from './schrankplatz.js';
-import { quelle } from './hallversuche.js';
+import { quelle } from './echtgeraete.js';
+import { ERDFELDVERSUCHE } from './erdfeldversuche.js';
+import { magnetmodell } from './magnetmodell.js';
+import { graphitschwebe } from './graphitversuch.js';
 import { MAGNET, POLKRAFT, ORTE, DREHWAAGE as DW, spulenfeldB, drehwinkel, schwingdauer } from './schrankauftraege2.js';
 
 const { PI, sin, cos, sqrt, abs, min, max, exp, hypot, atan2, sign, round, tan } = Math, GR = PI / 180;
@@ -195,14 +198,14 @@ const waage = {
     const cx = WX + DW.r, Sp = A.gruppe(s => { const f = (r, R) => { const q = new THREE.Shape(), l = new THREE.Path(); q.absarc(0, 0, R, 0, 2 * PI); l.absarc(0, 0, r, 0, 2 * PI, true); q.holes.push(l); return q; }; for (const [x, d, r, R, m] of [[-.075, .15, DW.c - .003, DW.c + .003, 'mvSpule'], [-.081, .006, DW.c - .004, DW.c + .012, 'mvKragen'], [.075, .006, DW.c - .004, DW.c + .012, 'mvKragen']]) s.dazu(m, new THREE.ExtrudeGeometry(f(r, R), { depth: d, bevelEnabled: false, curveSegments: 40 }).rotateY(PI / 2), cx + x, HY, WZ); for (const i of reihe(38)) ring(s, 'mfKupfer', DW.c + .0032, .0009, cx - .072 + i * .0039, HY, WZ, 0, PI / 2); s.kasten('mvKragen', .15, .008, .03, cx, HY - DW.c - .014, WZ).zyl('chrom', .006, HY - DW.c - .03, cx, (HY - DW.c - .03) / 2 + .012, WZ, { n: 20 }).zyl('labguss', .04, .016, cx, .008, WZ, { n: 36 }); for (const a of seiten) s.zyl(a > 0 ? 'rot' : 'blau', .0055, .014, cx + a * .06, HY - DW.c - .012, WZ + .02, { ...tief, n: 18 }); });
     // Skala auf Metallschiene, darunter die Leuchte
     A.gruppe(s => { s.kasten('mvLeicht', 1.02, .034, .006, 0, HY + .075, -.004).kasten('mvLeicht', 1.02, .005, .02, 0, HY + .055, .003); bild(s, 'mvLineal', 1, .04, 0, HY + .078, .0002); for (const v of seiten) s.zyl('chrom', .006, HY + .1, v * .42, (HY + .1) / 2, -.016, { n: 18 }).zyl('labguss', .045, .018, v * .42, .009, -.016, { n: 36 }); s.zyl('chrom', .006, HY + .02, .0, (HY + .02) / 2, -.04, { n: 18 }).zyl('labguss', .045, .018, 0, .009, -.04, { n: 36 }).zyl('schwarz', .018, .07, 0, HY + .015, -.02, { ...tief, n: 30 }).zyl('chrom', .012, .006, 0, HY + .015, .017, { ...tief, n: 26 }); }, WX, 0, SZ);
-    const Q = quelle(A, .45, .06, 'waage', -.35); A.leiste([.45, -.03]); A.kabel('rot', Q.buchse(0, 1), [[.36, .02, .2], [.24, .06, .24]], [cx + .06, HY - DW.c - .012, WZ + .028], .0019); A.kabel('blau', Q.buchse(0, -1), [[.34, .02, .19], [.16, .05, .25]], [cx - .06, HY - DW.c - .012, WZ + .028], .0019);
+    const Q = quelle(A, .45, .06, 'waage', -.35); A.leiste([...Q.hinten, .02]); A.kabel('rot', Q.buchse(0, 1), [[.36, .02, .2], [.24, .06, .24]], [cx + .06, HY - DW.c - .012, WZ + .028], .0019); A.kabel('blau', Q.buchse(0, -1), [[.34, .02, .19], [.16, .05, .25]], [cx - .06, HY - DW.c - .012, WZ + .028], .0019);
     const ein = A.gruppe(s => { A.legen(s, 'rot', Q.buchse(1, 1), [[.42, .012, .27], [.1, .008, .3], [WX - .1, .02, WZ + .06], [WX - .12, .3, WZ - .06], [WX - .06, .6, WZ + .03]], [WX + .02, .64, WZ + .022], .0016); A.legen(s, 'blau', Q.buchse(1, -1), [[.42, .012, .26], [.18, .012, .3], [.02, .04, .26]], [WX + .02, .1, WZ + .022], .0016); });
     const linie = f => { const m = A.eben(new THREE.BoxGeometry(1, .0012, .0012), leuchten({ color: f, opacity: .5 })); m.renderOrder = 3; return (a, b) => { const P = new THREE.Vector3(...a), R = new THREE.Vector3(...b).sub(P), l = R.length(); m.position.copy(P).addScaledVector(R, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), R.multiplyScalar(1 / l)); m.scale.set(l, 1, 1); }; }, hin = linie('#ffe9a8'), her = linie('#ffe9a8'), fleck = A.eben(new THREE.CircleGeometry(.0085, 30), leuchten({ color: '#fff27a' })), strichlein = A.eben(new THREE.PlaneGeometry(.0009, .03), leuchten({ color: '#b3261e' })); fleck.renderOrder = 4; strichlein.renderOrder = 5;
     A.klick([.3, .06, .08], [WX, HY, WZ], 'Schwingstab anstoßen', () => { p.z.om = .17 * 2 * PI / TS; p.app.unruhe(9000); }, () => !p.z.art);
     A.zeige = z => { K.rotation.y = z.w; stab.visible = !z.art; draht.visible = ein.visible = !!z.art; Sp.visible = true; const sp = [WX, HY + .045, WZ - .009], x = WX + zeiger(z) / 100, y = HY + .078; hin([WX, HY + .015, SZ + .02], sp); her(sp, [x, y, SZ + .001]); fleck.position.set(x, y, SZ + .003); strichlein.position.set(x, y, SZ + .0034); Q.zeige[0](z.art && z.an ? n(z.Isp, 1) : ''); Q.zeige[1](z.art && z.an ? n(z.Id, 2) : ''); };
   }
 };
-export const MAGNETVERSUCHE = { magnetspiel: spiel, feldzylinder: zylinder, inklination, torsionswaage: waage };
+export const MAGNETVERSUCHE = { magnetspiel: spiel, feldzylinder: zylinder, inklination, torsionswaage: waage, magnetmodell, graphitschwebe, ...ERDFELDVERSUCHE };
 export class Magnetplatz extends Sammlungsplatz {
   constructor(app) { super(app, 'magnetplatz', 'Dauermagnete und Erdmagnetfeld', MAGNET, [11.73, 5.6], .5, 'A313'); }
   get versuche() { return MAGNETVERSUCHE; }

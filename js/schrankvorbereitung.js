@@ -75,15 +75,15 @@ export function cassyFach(app,s,stapel){
 
   fest(1,.119,.205,'ggKastenNetz');fest(1,.345,.205,'ggKastenSensor');fest(1,.52,.205,'ggKastenKarten');
   stell(1,11,.119,.29,.09,'ggNetzteil','Netzteil für CASSY',['cassy'],.11,.05);
-  stell(1,10,.2935,.276,.11,'ggKraftlang','Kraftsensor für kleine Kräfte · Leybold 314 261',['cassysensor'],.1,.045);
-  stell(1,null,.4025,.307,.09,'ggKrafthaken','Kraftsensor mit Haken · Leybold',['cassysensor'],.1,.045);
-  stell(1,null,.3215,.099,.11,'ggDrehsensor','Drehbewegungssensor · Leybold',['cassysensor'],.1,.045,Math.PI/2);
-  stell(1,null,.377,.205,.052,'ggUI','Sensor für Spannung und Strom · Leybold 524 0621',['cassysensor'],.1,.045);
-  stell(1,null,.4315,.082,.05,'ggMikrovolt','Mikrovolt-Sensor · Leybold',['cassysensor'],.1,.045);
-  stell(1,null,.4285,.206,.05,'ggTimerS','Timer-Sensor mit zwei Eingängen · Leybold',['cassysensor'],.1,.045);
-  stell(1,9,.52,.095,.06,'ggTimer','Timer-Box · Leybold 524 034',['cassysensor'],.125,.005);
-  stell(1,null,.52,.145,.06,'ggStrom','Stromquellen-Box · Leybold 524 031',['cassysensor'],.125,.005);
-  stell(1,null,.52,.195,.06,'ggAmpere','30-Ampere-Box · Leybold 524 0431',['cassysensor'],.125,.005);
+  stell(1,10,.2935,.276,.11,'ggKraftlang','Kraftsensor S bis 1 N · Leybold 524 060',['cskraft1','cassysensor'],.1,.045);
+  stell(1,null,.4025,.307,.09,'ggKrafthaken','Kraftsensor S bis 50 N mit Haken · Leybold 524 042',['cskraft50','cassysensor'],.1,.045);
+  stell(1,null,.3215,.099,.11,'ggDrehsensor','Drehbewegungssensor S · Leybold 524 082',['csdreh','cassysensor'],.1,.045,Math.PI/2);
+  stell(1,null,.377,.205,.052,'ggUI','UIP-Sensor S für Spannung und Strom · Leybold 524 0621',['csuip','cassysensor'],.1,.045);
+  stell(1,null,.4315,.082,.05,'ggMikrovolt','µV-Sensor S · Leybold 524 0401',['csmikro','cassysensor'],.1,.045);
+  stell(1,null,.4285,.206,.05,'ggTimerS','Timer S mit zwei Eingängen · Leybold 524 074',['cstimer','cassysensor'],.1,.045);
+  stell(1,9,.52,.095,.06,'ggTimer','Timer-Box · Leybold 524 034',['cstimerbox','cassysensor'],.125,.005);
+  stell(1,null,.52,.145,.06,'ggStrom','Stromquellen-Box · Leybold 524 031',['csstrom','cassysensor'],.125,.005);
+  stell(1,null,.52,.195,.06,'ggAmpere','30-Ampere-Box · Leybold 524 0431',['csampere','cassysensor'],.125,.005);
   stell(1,7,.643,.205,.115,'vorMagnetsonde','Magnetfeldsonde mit Stativ',['cassysensor']);
   stell(1,12,.762,.165,.099,'vorStecker','Schale mit BNC-Steckern und Adaptern');
   stell(1,8,.882,.12,.099,'mobilcassy','Mobile-CASSY 2',['mobilcassy']);
@@ -95,7 +95,7 @@ export function cassyFach(app,s,stapel){
   for(let i=0;i<3;i++)stell(2,13+i,.375+i*.133,.21,.122,null,null,['cassy']);
   stell(2,16,.774,.21,.122,'ggPower','Power-CASSY · Leybold 524 011',['cassy']);
 
-  stell(3,19,.238,.243,.423,'vorKraftplatte','Kraftplatte · Leybold');
+  stell(3,19,.238,.243,.423,'vorKraftplatte','Kraftplatte S · Leybold 524 0421',['cskraftplatte']);
   stell(3,18,.629,.186,.244,'vorPico','PicoScope · USB-Oszilloskop im Karton');
   stell(3,20,.954,.231,.328);
 

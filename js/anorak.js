@@ -1,4 +1,4 @@
-// Jacken am fahrbaren Ständer und an der Hakenleiste in A315. Ursprung am Haken, +z zur Vorderseite.
+// Jacken am fahrbaren Ständer in A314 und A316 (die beiden in A315 stehen in daunenjacke.js). Ursprung am Haken, +z zur Vorderseite.
 import * as THREE from 'three';
 import { neueMaterialien } from './material.js';
 import { tief } from './nachbau.js';
@@ -6,7 +6,7 @@ import { tief } from './nachbau.js';
 const { PI, sin, cos, max } = Math;
 neueMaterialien({
   anoraksaum:{color:'#20242d',roughness:.75},anorakorange:{color:'#f36f13',roughness:.57},anorakrotHell:{color:'#db2432',roughness:.59},
-  anorakblau: { color: '#1f3a5f', roughness: .72 }, anorakdunkel: { color: '#16283f', roughness: .8 }, anorakgrau: { color: '#6d7479', roughness: .78 }, anorakrot: { color: '#8e2a26', roughness: .72 }, anorakgruen: { color: '#46543a', roughness: .8 }, anorakgelb: { color: '#d2a12b', roughness: .7 }, anorakschwarz: { color: '#222428', roughness: .7 }, anoraktuerkis: { color: '#2c7f86', roughness: .72 }, reissverschluss: { color: '#aeb4b8', roughness: .35, metalness: .7 },
+  anorakblau: { color: '#1f3a5f', roughness: .72 }, anorakdunkel: { color: '#16283f', roughness: .8 }, anorakgrau: { color: '#6d7479', roughness: .78 }, anorakrot: { color: '#8e2a26', roughness: .72 }, anorakgruen: { color: '#46543a', roughness: .8 }, anorakschwarz: { color: '#222428', roughness: .7 }, anoraktuerkis: { color: '#2c7f86', roughness: .72 }, reissverschluss: { color: '#aeb4b8', roughness: .35, metalness: .7 },
 });
 // stetiger Verlauf durch Stützstellen [[t, Wert], …]
 const verlauf = l => t => { let i = 1; while (i < l.length - 1 && l[i][0] < t) i++; const [a, p] = l[i - 1], [b, q] = l[i], k = Math.min(1, max(0, (t - a) / (b - a))), e = k * k * (3 - 2 * k); return p + (q - p) * e; };
@@ -22,7 +22,7 @@ export function anorak(s,x,y,stoff,futter,k=1,lang=.69,aermel=stoff,kapuze=true,
   const kante='anoraksaum';
   const form=(m,fn,n,b)=>s.dazu(m,huelle(fn,n,b).scale(breite,1,1),x,y,0);
   const naht=(m,R,fn,n=28)=>s.dazu(m,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({length:n+1},(_,i)=>{
-    const [u,v,w]=fn(i/n);return new THREE.Vector3(x+breite*u,y+v,w);
+    const [u,v,w]=fn(i/n);return new THREE.Vector3(breite*u,v,w);
   })),n,R,6),x,y,0);
   const deckel=(m,fn)=>form(m,(t,w)=>{
     const [u,v,z]=fn(w),[a,,b]=fn(w+PI);
@@ -101,8 +101,4 @@ export function anorak(s,x,y,stoff,futter,k=1,lang=.69,aermel=stoff,kapuze=true,
     .kasten('reissverschluss',.007,.014,.006,x+a,y+b-.014,c+.005)
     .kasten(aermel,.004,.026,.005,x+a,y+b-.029,c+.007);
   s.rohr(kante,[[x-.022,y-oben,.021],[x-.01,y+.003,.004],[x,y+.01,.004],[x+.01,y+.003,.004],[x+.022,y-oben,.021]],.003,6);
-}
-export function hakenleiste(s) {
-  for (let i = 0; i < 6; i++) { const x = (i - 2.5) * .08; s.zyl('chrom', .013, .004, x, 0, .002, { ...tief, n: 24 }).zyl('chrom', .0048, .045, x, .001, .024, { ...tief, n: 16 }).dazu('chrom', new THREE.SphereGeometry(.0105, 20, 14), x, .0015, .048); }
-  anorak(s, -.12, .004, 'anorakblau', 'anorakdunkel', 1, .7, 'anorakblau', true, .81); anorak(s, .12, .004, 'anorakgrau', 'anorakrot', -1.4, .72, 'anorakgrau', false, .81);
 }

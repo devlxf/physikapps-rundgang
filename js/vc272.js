@@ -41,6 +41,7 @@ export function vc272(s, x = 0, z = 0, stellung = 'OFF') {
 export const vcBuchse = (k, x = 0, z = 0) => [x + VC.buchsen[k][0], H + .0016, z + VC.buchsen[k][1]];
 // Anzeige: zeige(Wert in V oder A) schreibt so, wie es das Gerät selbst täte. art: 'V', 'mA', 'uA', 'A'; wechsel: ~ statt ⎓
 export function vcText(art, wert) { // [Ziffern, Einheit]
+  if (art === 'grad') return [abs(wert) < 1000 ? wert.toFixed(1) : wert.toFixed(0), '°C'];
   if (art === 'ohm') { if (!(wert < 6e7)) return ['OL', 'MΩ']; const [t, e] = [[600, 1, 1, 'Ω'], [6e3, 1e3, 3, 'kΩ'], [6e4, 1e3, 2, 'kΩ'], [6e5, 1e3, 1, 'kΩ'], [6e6, 1e6, 3, 'MΩ'], [6e7, 1e6, 2, 'MΩ']].filter(q => wert < q[0]).map(q => [(wert / q[1]).toFixed(q[2]), q[3]])[0]; return [t, e]; }
   const w = art === 'mA' ? wert * 1e3 : art === 'uA' ? wert * 1e6 : art === 'mV' ? wert * 1e3 : wert, a = abs(w), max = art === 'V' ? 610 : art === 'A' ? 10.2 : art === 'uA' ? 6100 : 610; if (a >= max) return ['OL', art];
   const s = { V: [[6, 3], [60, 2], [1e9, 1]], mV: [[60, 2], [1e9, 1]], mA: [[60, 2], [1e9, 1]], uA: [[600, 1], [1e9, 0]], A: [[6, 3], [1e9, 2]] }[art].find(q => a < q[0]); const t = w.toFixed(s[1]); return [+t === 0 ? t.replace('-', '') : t, art];
@@ -50,9 +51,9 @@ export function vcAnzeige(W, x, z, { art, wechsel: voreinstellung }) {
   return function zeige(wert, an = true, wechsel = voreinstellung) { // gibt true zurück, wenn sich das Bild geändert hat
     const [t, e] = an ? vcText(art, wert) : ['', ''], neu = t + e + an + wechsel; if (neu === alt) return false; alt = neu; zeige.text = t; zeige.einheit = e;
     g.fillStyle = '#0d1016'; g.fillRect(0, 0, b, h); if (an) {
-      schrift(g, e === 'uA' ? 'µA' : e, 300, 30, 34, F, 700); schrift(g, 'TRMS', 14, 30, 24, wechsel ? F : '#262c36', 700, 'left'); if (art !== 'ohm') schrift(g, wechsel ? 'AC' : 'DC', 14, wechsel ? 92 : 136, 25, F, 700, 'left'); if (t.startsWith('-')) { g.fillStyle = F; g.fillRect(14, 110, 30, 7); }
+      schrift(g, e === 'uA' ? 'µA' : e, 300, 30, 34, F, 700); schrift(g, 'TRMS', 14, 30, 24, wechsel ? F : '#262c36', 700, 'left'); if (art !== 'ohm' && art !== 'grad') schrift(g, wechsel ? 'AC' : 'DC', 14, wechsel ? 92 : 136, 25, F, 700, 'left'); if (t.startsWith('-')) { g.fillStyle = F; g.fillRect(14, 110, 30, 7); }
       const z = t.replace('-', ''); if (z === 'OL') { schrift(g, 'OL', 330, 120, 108, F, 700, 'right'); } else sieben(g, z.padStart(z.includes('.') ? 5 : 4, ' '), 74, 172, 106, F, null);
-      schrift(g, 'Auto', 60, 206, 25, F, 700, 'left'); schrift(g, '⚠ Connect terminal', 210, 250, 30, F, 700); const O = { zehn: 44, mA: 150, COM: 256, V: 362 }, an2 = art === 'V' || art === 'mV' || art === 'ohm' ? 'V' : art === 'A' ? 'zehn' : 'mA'; for (const k of [an2, 'COM']) { g.strokeStyle = F; g.lineWidth = 4; g.beginPath(); g.arc(O[k], 298, 14, 0, 7); g.stroke(); g.beginPath(); g.arc(O[k], 298, 7, 0, 7); k === 'COM' ? (g.fillStyle = F, g.fill()) : g.stroke(); } g.beginPath(); g.moveTo(O[an2], 318); g.lineTo(O[an2], 336); g.lineTo(O.COM, 336); g.lineTo(O.COM, 318); g.stroke();
+      schrift(g, 'Auto', 60, 206, 25, F, 700, 'left'); schrift(g, '⚠ Connect terminal', 210, 250, 30, F, 700); const O = { zehn: 44, mA: 150, COM: 256, V: 362 }, an2 = art === 'V' || art === 'mV' || art === 'ohm' || art === 'grad' ? 'V' : art === 'A' ? 'zehn' : 'mA'; for (const k of [an2, 'COM']) { g.strokeStyle = F; g.lineWidth = 4; g.beginPath(); g.arc(O[k], 298, 14, 0, 7); g.stroke(); g.beginPath(); g.arc(O[k], 298, 7, 0, 7); k === 'COM' ? (g.fillStyle = F, g.fill()) : g.stroke(); } g.beginPath(); g.moveTo(O[an2], 318); g.lineTo(O[an2], 336); g.lineTo(O.COM, 336); g.lineTo(O.COM, 318); g.stroke();
     } tex.needsUpdate = true; return true;
   };
 }

@@ -9,7 +9,7 @@ import { netzbild } from './elektrikbilder.js';
 
 const { PI, sin, cos, abs, min, max, sqrt } = Math;
 neueMaterialien({
-  trogglas: { color: '#dbe8ea', roughness: .04, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 1.8, glasrand: .7 }, magnetrot: { color: '#c22a22', roughness: .4 }, magnetgruen: { color: '#2b8a4a', roughness: .4 }, zunder: { color: '#2b2a2c', roughness: .5, metalness: .3 }, klingelschale: { color: '#c9ccd0', roughness: .16, metalness: .95 }, motorgrau: { color: '#9aa0a5', roughness: .45, metalness: .35 },
+  trogglas: { color: '#dbe8ea', roughness: .04, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide, spiegelstaerke: 1.8, glasrand: .7 }, magnetrot: { color: '#c22a22', roughness: .4 }, magnetgruen: { color: '#2b8a4a', roughness: .4 }, klingelschale: { color: '#c9ccd0', roughness: .16, metalness: .95 }, motorgrau: { color: '#9aa0a5', roughness: .45, metalness: .35 },
   gewichtsblock: { color: '#7d8387', roughness: .35, metalness: .7 }, galvoskale: netzbild('galvo'), menschbild: netzbild('mensch'), windrose: netzbild('rose'),
 });
 const METALL = { Cu: '#b5643f', Zn: '#b3babf', Pb: '#656a70', Fe: '#8b9196' }, frei = (raum, color, o = {}) => texturMat(null, raum, { color, roughness: .4, metalness: .5, ...o });

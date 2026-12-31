@@ -10,7 +10,7 @@ import { stabthermometer } from './druckgeraete.js';
 import { franckhertzofen,FH,nevazaehler,NZ } from './zaehlergeraete.js';
 import { ZAEHL,hgstrom,GALVA,ausschlag,daempfung,fallzeit } from './sammlungsauftraege.js';
 import { Sammlungsplatz,regler,wahl,um,achsen } from './sammlungsplatz.js';
-import { quelle } from './hallversuche.js';
+import { generator,multimeter,steckpunkt } from './echtgeraete.js';
 
 const {PI,sin,cos,exp,min,max,abs,round,floor,random}=Math,flach=PI/2;
 neueMaterialien({
@@ -20,7 +20,7 @@ neueMaterialien({
 const FARBE=['#64e8ca','#ffb066','#8dbbff','#e6a8ff','#ff9f7a'];
 const franckhertz={
   strom:true,blick:[-.02,.14,.02,1.08,.52,-.06,.26],detail:[0,.15,.03,.3,.28,-.1,.12,.08],blicke:['Aufbau','Ofen'],
-  wissen:'Die Gegenspannung beträgt 1,5 V. Das Modell rechnet mit einer Kontaktspannung von 2 V, deshalb liegt das erste Minimum nicht bei 4,9 V. Der Abstand der Minima bleibt davon unberührt. Der Ofen heizt hier viel schneller als in Wirklichkeit und wird außen heiß.',
+  wissen:'Das Betriebsgerät gibt am linken Ausgang ein Zehntel der Beschleunigungsspannung aus und am rechten eine Spannung, die dem Strom entspricht: 1 V steht hier für 1 nA. Die Gegenspannung beträgt 1,5 V. Das Modell rechnet mit einer Kontaktspannung von 2 V, deshalb liegt das erste Minimum nicht bei 4,9 V. Der Abstand der Minima bleibt davon unberührt. Der Ofen heizt hier viel schneller als in Wirklichkeit und wird außen heiß.',
   start:{an:true,soll:180,T:22,U:0,auto:false,K:[]},
   felder:(p,z)=>[
     tasten(um(p,'an','Geräte ein','Geräte aus',()=>{z.auto=false;},true),knopf(()=>z.auto?'Anhalten':'Langsam hochfahren',()=>{if(!z.auto&&z.U>=39.5)z.U=0;z.auto=!z.auto;},false,()=>!z.an),knopf('Kurven löschen',()=>{z.K=[];})),
@@ -38,13 +38,16 @@ const franckhertz={
   },
   gesperrt:z=>!z.an,zeile:(z,p)=>[n(z.T),p.liste.length+1,n(z.U,1)],
   bau(A){
-    A.gruppe(franckhertzofen);const q=quelle(A,-.36,-.05,'kopf'),mv=A.messgeraet('svNano',.32,.02,-.14);A.leiste([-.36,-.135],[0,-.08,.05],[.3,-.04]);
+    A.gruppe(franckhertzofen);const gx=-.36,gz=-.06;A.teil('fhnetz',gx,0,gz);const u2=multimeter(A,'V',.25,.05,-.1),mv=multimeter(A,'V',.4,.03,-.2),aus=(u,v)=>steckpunkt([gx+u,v,gz+.078],[0,0,1]);A.leiste([gx,-.21,.05],[0,-.08,.05]);
     const T1=A.gruppe(s=>stabthermometer(s,.22,'drAlkohol','ofFHskala',.0045),.045,FH.h+.02-.075,-.03),f=A.saeule('drAlkohol',.0013,0,.016,0,T1);
-    A.kabel('schwarz',q.buchse(0,-1),[[-.47,.01,.1],[-.12,.01,.14]],[-.05,.05,.085]);A.kabel('gruen',q.buchse(0,1),[[-.43,.01,.09],[-.12,.01,.12]],[-.03,.05,.085]);
-    A.kabel('rot',q.buchse(2,1),[[-.24,.02,.08],[-.1,.02,.1]],[.0,.05,.085]);A.kabel('blau',q.buchse(1,1),[[-.34,.01,.11],[-.08,.01,.16]],[.03,.05,.085]);
-    A.kabel('grau',mv.buchse(-1),[[.24,.01,.12],[.12,.02,.12]],[.05,.05,.085],.0028);
+    // Anschlusskabel der Röhre: ein dickes Kabel, das sich vor dem Ofen in vier Stecker teilt, daneben die abgeschirmte Messleitung
+    A.gruppe(s=>{s.zyl('schwarz',.0105,.022,gx+.043,.047,gz+.09,{...tief,n:24}).kasten('schwarz',.026,.012,.022,-.055,.014,.165);});A.kabel('schwarz',[gx+.043,.047,gz+.1],[[gx+.06,.012,.1],[-.17,.006,.15]],[-.064,.013,.165],.0036);
+    for(const [m,x,a] of [['schwarz',-.05,-.006],['gruen',-.03,-.002],['rot',0,.002],['blau',.03,.006]])A.kabel(m,[-.044,.014,.165+a],[[(x-.03)/2,.014,.16+a]],[x,.05,.085],.0017);
+    A.kabel('hellgrau',[gx+.118,.09,gz+.076],[[gx+.15,.03,.09],[-.12,.006,.215],[.03,.006,.2],[.08,.02,.14]],[.05,.05,.085],.0026);
+    A.kabel('rot',aus(-.079,.057),[[-.4,.006,.19],[-.05,.006,.235],[.16,.006,.21]],u2.buchse(1));A.kabel('blau',aus(-.079,.03),[[-.43,.006,.2],[-.05,.006,.25],[.15,.006,.225]],u2.buchse(-1));
+    A.kabel('rot',aus(.115,.057),[[-.2,.006,.16],[.02,.006,.265],[.28,.006,.235]],mv.buchse(1));A.kabel('blau',aus(.115,.03),[[-.21,.006,.18],[.02,.006,.28],[.28,.006,.25]],mv.buchse(-1));
     const glut=A.punkt(.05,'#ff7a35',0,.02,FH.t/2+.004);
-    A.zeige=z=>{const I=franckhertz.I(z);q.zeige[0](z.an?'6,3':'');q.zeige[1](z.an?'1,5':'');q.zeige[2](z.an?n(z.U,1):'');mv(z.an?n(I,2):'');f(.044+.78*.22*(.02+.96*klemm(z.T/220,0,1)));glut.visible=z.an&&z.soll>30;glut.material.opacity=.25+.2*(z.T<z.soll-1);};
+    A.zeige=z=>{const I=franckhertz.I(z);u2(z.an?n(z.U/10,2):'');mv(z.an?n(I,2):'');f(.044+.78*.22*(.02+.96*klemm(z.T/220,0,1)));glut.visible=z.an&&z.soll>30;glut.material.opacity=.25+.2*(z.T<z.soll-1);};
   }
 };
 const spiegel={
@@ -102,16 +105,16 @@ const zaehler={
   bau(A,p){
     const zx=-.38,gx=-.17,fx=.13,ux=.42;
     A.gruppe(s=>nevazaehler(s,false),zx,0,-.02);const lcd=A.screen(zx+.0125,.0765,-.02+NZ.t/2+.0016,.073,.021,true);
-    const q=quelle(A,gx,-.03,'gen');A.leiste([zx,-.11],[gx,-.12]);
+    const q=generator(A,gx,-.08);A.leiste([zx,-.11],[gx,-.2]);
     // Fallgestell: Haltemagnet oben, Lichtschranke unten, Auffangschale
     A.gruppe(s=>{s.kasten('hellgrau',.16,.018,.12,fx,.009,-.03).zyl('chrom',.0065,.95,fx+.05,.48,-.06,{n:18}).zyl('thGrund',.045,.012,fx,.024,0,{n:36,r2:.05}).kasten('schwarz',.012,.04,.024,fx-.03,.066,0).kasten('schwarz',.012,.04,.024,fx+.03,.066,0).kasten('schwarz',.072,.008,.024,fx,.05,-.012).kasten('chrom',.006,.006,.05,fx+.05,.05,-.04);});
     const magnet=A.gruppe(s=>s.zyl('kupfer',.014,.03,0,.03,0,{n:26}).zyl('metall',.006,.012,0,.009,0,{n:18}).kasten('hellgrau',.06,.008,.008,.026,.03,-.026,0,.9,0).kasten('hellgrau',.022,.022,.022,.05,.03,-.06)),ball=A.gruppe(s=>kugel(s,'chrom',.009,0,0,0,24)),licht=A.punkt(.014,'#ff4b3a',fx-.022,.07,.013);
     A.gruppe(s=>{MODELLE.stoppuhr.baue(s);s.dazu('stoppuhr',new THREE.CircleGeometry(.116,72),0,.152,.0474);},ux,0,0);const zeig=A.dreh(s=>s.kasten('weiss',.003,.092,.0008,0,.036,0).kasten('rot',.004,.03,.0009,0,-.02,0),ux,.152,.0486);
     const buchse=(x,y)=>[zx+(x-310)/620*.148,.063+(235-y)/470*.112,-.02+NZ.t/2+.006],hoch={ein:[[46,160],[122,160]],start:[[46,232],[122,232]],stopp:[[46,302],[122,302]]}; // Bildpunkte im Frontbild ogNeva
-    const K1=A.gruppe(s=>{A.legen(s,'rot',q.buchse(0,1),[[-.15,.01,.12],[-.3,.01,.16],[-.41,.05,.13]],buchse(...hoch.ein[1]),.0018);A.legen(s,'blau',q.buchse(0,-1),[[-.2,.01,.1],[-.31,.01,.13],[-.43,.05,.12]],buchse(...hoch.ein[0]),.0018);}),
+    const K1=A.gruppe(s=>{A.legen(s,'rot',q.buchse(1),[[-.1,.006,.17],[-.3,.006,.19],[-.41,.05,.13]],buchse(...hoch.ein[1]),.0018);A.legen(s,'blau',q.buchse(-1),[[-.13,.006,.15],[-.31,.006,.16],[-.43,.05,.12]],buchse(...hoch.ein[0]),.0018);}),
       K2=A.gruppe(s=>{A.legen(s,'schwarz',[fx-.036,.055,.013],[[.05,.01,.09],[-.25,.01,.16],[-.41,.03,.13]],buchse(...hoch.stopp[1]),.0018);A.legen(s,'gruen',[fx+.05,.02,-.055],[[.1,.01,.08],[-.1,.008,.17],[-.42,.05,.14]],buchse(...hoch.start[1]),.0018);});
     A.klick([.05,.08,.05],[0,0,0],'Kugel loslassen',()=>{if(p.z.art===2)zaehler.starte(p.z);},()=>p.z.art===2,ball);A.klick([.26,.28,.1],[ux,.15,0],'Stoppuhr anhalten',()=>{p.z.uhran=false;},()=>p.z.art===2);
-    A.zeige=z=>{const g=z.art===2,u=.07,o=u+z.h/100;lcd(zaehler.text(z));q.zeige[0](n(z.f));K1.visible=!g;K2.visible=g;magnet.position.set(fx,o+.009-.004,0);const y=z.fall<0||z.fall>2.4?o:max(.036,o-4.905*z.fall**2);ball.position.set(fx,y,0);licht.visible=g;zeig(-z.uhr/60*2*PI);};
+    A.zeige=z=>{const g=z.art===2,u=.07,o=u+z.h/100;lcd(zaehler.text(z));q.zeige(n(z.f));K1.visible=!g;K2.visible=g;magnet.position.set(fx,o+.009-.004,0);const y=z.fall<0||z.fall>2.4?o:max(.036,o-4.905*z.fall**2);ball.position.set(fx,y,0);licht.visible=g;zeig(-z.uhr/60*2*PI);};
   }
 };
 export const ZAEHLVERSUCHE={franckhertzhg:franckhertz,spiegelgalvanometer:spiegel,kurzzeitmesser:zaehler};

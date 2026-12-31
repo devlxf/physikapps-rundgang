@@ -6,7 +6,6 @@ import * as THREE from 'three';
 const liste = [];
 // vorrang: kleine Zahlen zuerst. brauche(): true, wenn sofort gebraucht (dann ohne Rücksicht auf die Bildrate)
 export function spaeter(tun, { vorrang = 5 } = {}) { const a = { tun, vorrang }; let i = liste.length; while (i && liste[i - 1].vorrang > vorrang) i--; liste.splice(i, 0, a); return a; }
-export const nochOffen = () => liste.length;
 // Rest der Zeit eines Bildes nutzen; mindestens eine Aufgabe, damit es immer weitergeht
 export function leerlaufSchritt(ms) {
   if (!liste.length || ms <= 0) return; const t0 = performance.now();

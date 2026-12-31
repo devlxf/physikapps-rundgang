@@ -1,4 +1,5 @@
 // A316, Schrank 6. Dieselben Baugruppen werden im Fach und auf dem Tisch verwendet.
+import './rauchgeraet.js';
 import * as THREE from 'three';
 import { MODELLE } from './modelle.js';
 import { lage } from './mechanikteile.js';
@@ -64,11 +65,10 @@ neueMaterialien({
   tgtyp:front(800,268,'#dfd9c6',[
     ['TG    72   I – 16',400,73,71],['f = 434 MHz       λ = 69,1 cm',400,161,46],['P = 0,5 W',400,221,41]
   ],g=>{g.strokeStyle='#4a4640';g.lineWidth=5;g.strokeRect(15,14,770,109);}),
-  tgnetz:front(500,610,'#bbb9aa',[['LEYBOLD',345,51,40],['NETZ',90,75,18],['HEIZUNG',143,350,18],['ANODE',357,350,18]],
-    g=>{g.strokeStyle='#333';g.lineWidth=6;g.strokeRect(12,12,476,586);}),
+  
   labnavy:{color:dunkel,roughness:.48},labpapier:{color:weiss,roughness:.55},
   usweiss:{color:'#f8f7f0',roughness:.43,side:THREE.DoubleSide},
-  hornsilber:{color:'#c2c9d1',roughness:.31,metalness:.55},
+  
   labalu:{color:'#d8dbdc',metalness:.74,roughness:.26,side:THREE.DoubleSide},
   labguss:{color:'#696e6f',metalness:.33,roughness:.75},
   labgruen:{color:'#657962',roughness:.67},labkupfer:{color:'#c87841',roughness:.34,metalness:.58},
@@ -105,11 +105,12 @@ export function kabelbogen(W,m,r=.0022,ziel=W.g) {
   // Die Biegung verändert sich nur, wenn der bewegliche Anschluss versetzt wird.
   const kabel=W.eben(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:m}),0,0,0,ziel);
   let alt;
-  return (...ort)=>{
+  const setze=(...ort)=>{
     const key=ort.join();if(key===alt)return;alt=key;
     const c=new THREE.CatmullRomCurve3(ort.map(q=>new THREE.Vector3(...q)));
     kabel.geometry.dispose();kabel.geometry=new THREE.TubeGeometry(c,44,r,7);
   };
+  setze.netz=kabel;return setze;
 }
 export function usgeraet(s,anzeige=false,griff=true) {
   s.kasten('labnavy',.196,.124,.144,0,.071,0).kasten('labpapier',.185,.111,.004,0,.071,.071);
@@ -440,4 +441,5 @@ export function optikschrank(app,s,y){
   fach(4,18,'mikroskop',1.052,-.217,'mikroskop6','Mikroskop');
   fach(4,19,'mikronetz6',.606,-.123,'mikroskop6','Netzgerät der Mikroskopbeleuchtung');
   fach(4,20,'michelson6',.258,-.221,'interferometer');
+  fach(4,null,'rauchkammer',.962,-.055,'rauchkammer','Rauchkammer für die Brownsche Bewegung · LEYBOLD 372 51',.2);
 }

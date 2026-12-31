@@ -33,10 +33,6 @@ export const gitterwinkel=(l,g=1e6/600)=>Math.asin(l/g)/rad;
 export const abstand=(l,L)=>2*L*Math.tan(gitterwinkel(l)*rad);
 export const sinus=(breite,L)=>breite/Math.hypot(breite,2*L);
 export const rydberg=(l,n)=>1e9/(l*(.25-1/n**2));
-export function impulsrate(art,cm,mm){
-  const anteil=[Math.max(0,1-(cm/4)**5)*(mm?0:1),Math.exp(-mm*6),2**(-mm/6)][art];
-  return 1.4+1700*anteil/(cm+1)**2;
-}
 export const scheinfrequenz=(f,blitz,n=32)=>f-blitz*Math.round(n*f/blitz)/n;
 
 // Paul-Falle im idealen Quadrupolfeld. Zeit τ = Ωt/2, Längen in mm.

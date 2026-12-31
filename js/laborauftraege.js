@@ -2,6 +2,8 @@ import { WAERME } from './thermodynamik.js';
 import { DRUCK,FELD,HALL,ZAEHL } from './sammlungsauftraege.js';
 import { LADUNG,KAPAZ,INDUKT,KRAFT,SICHER } from './schrankauftraege.js';
 import { MAGNET,POTENTIAL,STRAHLUNG } from './schrankauftraege2.js';
+import { HOERGRENZE } from './schrankauftraege3.js';
+import { RAUCHKERN } from './kernauftraege.js';
 import { ATOM } from './atomauftraege.js';
 import { PROJEKTION } from './projektionsauftraege.js';
 // Die Reihenfolge entspricht den Stationen im Schrank und den Messreihen in den Arbeitsblättern.
@@ -83,7 +85,7 @@ export const LABOR={
   feldplatz:FELD,
   hallplatz:HALL,
   zaehlerplatz:ZAEHL,
-  ladungsplatz:LADUNG,kapazitaetsplatz:KAPAZ,induktionsplatz:INDUKT,kraftplatz:KRAFT,sicherheitsplatz:SICHER,magnetplatz:MAGNET,potentialplatz:POTENTIAL,strahlungsplatz:STRAHLUNG,projektionsplatz:PROJEKTION,
+  ladungsplatz:LADUNG,kapazitaetsplatz:KAPAZ,induktionsplatz:INDUKT,kraftplatz:KRAFT,sicherheitsplatz:SICHER,magnetplatz:MAGNET,potentialplatz:POTENTIAL,strahlungsplatz:STRAHLUNG,hoerplatz:HOERGRENZE,rauchplatz:RAUCHKERN,projektionsplatz:PROJEKTION,
   gasplatz:[gasaufgabe],
   magnetenergieplatz:[magnetaufgabe],
   ...ATOM,
@@ -112,9 +114,9 @@ export const LABOR={
       'Verdopple die Frequenz und vergleiche die Abstände der Minima.')],
   dezimeter:[
     v('dipolpolarisation','Polarisation am Hertzschen Dipol','Wann leuchtet die Empfangslampe am hellsten?',
-      'Schalte den Sender ein. Drehe den Empfangsdipol einmal um 360°.',
-      'Vergleiche den Helligkeitsverlauf mit der Richtung des elektrischen Felds.',
-      'Vergrößere den Abstand. Ändert sich die Lage der Nullstellen?'),
+      'Schalte den Sender ein. Drehe den Empfangsdipol mit Diode einmal um 360° und trage alle 30° den Strom ein.',
+      'Wechsle zum Dipol mit Glühlampe. Vergleiche die Helligkeit mit der Richtung des elektrischen Felds.',
+      'Vergrößere den Abstand. Was zeigt das Multimeter noch, wenn die Lampe dunkel bleibt? Ändert sich die Lage der Nullstellen?'),
     v('mediumwelle','Wellenlänge im Medium','Warum leuchtet beim Eintauchen ein anderer Dipol?',
       'Schalte den 434-MHz-Sender ein und fülle Wasser bis über den unteren Dipol.',
       'Fülle weiter. Vergleiche die Lampen der beiden parallel zum Sender liegenden Dipole.',

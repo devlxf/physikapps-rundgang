@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ATOM } from '../js/atomauftraege.js';
 import { schattenbild,neuesIon,paulSchritt,kristalle,bragg,wellenlaenge,zaehlrate,hg,frequenz,grenzspannung,fotostrom,
-  steigung,h,e,abstand,sinus,balmer,rydberg,impulsrate,scheinfrequenz } from '../js/atomphysik.js';
+  steigung,h,e,abstand,sinus,balmer,rydberg,scheinfrequenz } from '../js/atomphysik.js';
 import { geradeStrecke } from '../js/laborphysik.js';
 
 const nah=(ist,soll,d=1e-8)=>assert.ok(Math.abs(ist-soll)<d,ist+' statt '+soll);
@@ -38,8 +38,6 @@ for(const L of [350,500]){
     nah(rydberg(g*sinus(breite,L),n),10967758.34,1e-6);
   }
 }
-nah((impulsrate(2,5,6)-1.4)/(impulsrate(2,5,0)-1.4),.5);
-nah(impulsrate(0,5,0),1.4);
 for(const blitz of [30,32,34])nah(scheinfrequenz(1,blitz)*60,(32-blitz)*1.875);
 const {a,f,D,E,L,laser}=geradeStrecke();
 const dist=(u,v)=>Math.hypot(...u.map((x,i)=>x-v[i]));
@@ -62,6 +60,6 @@ assert(schattenbild(3,3,0).saum===Infinity&&schattenbild(3,0,0).saum===0);
 nah(normal.groesse,schattenbild(5,0,0).groesse);
 const blaetter=JSON.parse(readFileSync(new URL('../daten/blaetter.json',import.meta.url)));
 const ids=Object.values(ATOM).flat().map(v=>v.id);
-assert.equal(new Set(ids).size,18);
+assert.equal(new Set(ids).size,19);
 for(const id of [...ids,'speichenblitz','drehspiegellinks'])assert.equal(blaetter[id]?.[3],id,id);
 console.log('Schrank 7, Stroboskop, direkter Drehspiegel und Geräteblätter geprüft.');

@@ -106,6 +106,8 @@ export const GRUPPEN = {
   magnetplatz:['Dauermagnete und Erdmagnetfeld · Schrank 4','A313','feld'],
   potentialplatz:['Elektrisches Feld auf Papier','A314','feld'],
   strahlungsplatz:['Unsichtbare Strahlung · Schrank 4','A316','quant'],
+  hoerplatz:['Schall an der Hörgrenze · Schrank 3','A316','quant'],
+  rauchplatz:['Brownsche Bewegung · Schrank 6','A316','quant'],
   sicherheitsplatz:['Elektrische Sicherheit · Schrank 5','A313','feld'],
   projektionsplatz:['Projektionen an die Wand','A316','quant'],
   gasplatz:['Kinetische Gastheorie · Modellgas','A313','mechanik'],
@@ -565,8 +567,8 @@ async function startKanal() {
 }
 
 // ---------------------------------------------------------------- Starten
-export async function starte(id, weg = null) { // weg: anderer Weg zum selben Aufbau, zum Beispiel vom Schrank aus
-  const e = (app.steuerung.raum==='A316' && lokalOE.get(id)) || versuchZu(id); if (!e) return; if (app.escape?.laeuft || app.tour?.laeuft) { app.melde('Beende zuerst die Tour oder den Escape-Room.'); return; }
+export async function starte(id, weg = null, wahl = null) { // weg: anderer Weg zum selben Aufbau, zum Beispiel vom Schrank aus; wahl: Eintrag aus der Liste (OE1 gibt es in zwei Räumen)
+  const e = wahl || (app.steuerung.raum==='A316' && lokalOE.get(id)) || versuchZu(id); if (!e) return; if (app.escape?.laeuft || app.tour?.laeuft) { app.melde('Beende zuerst die Tour oder den Escape-Room.'); return; }
   app.begruessung?.beende?.(); app.tafelfolge?.bleib(); app.ohneFang = true; for (const p of ['messplatz', 'geraeteplatz', 'wellenplatz', 'drehplatz', 'tafelplatz']) if (app[p]?.offen) app[p].schliesse(); if (lehr.hand) {
     const geraet=app[e.start.geraet];
     lehr.legeZurueck(lehr.hand, !!geraet && (lehr.hand.geraet?.von===geraet || geraet.einzeln?.includes(lehr.hand)));
@@ -592,32 +594,40 @@ export const schritt = () => { if (jetzt || gemalt) male(); };
 export const auftrag = G => gemalt && jetzt?.da === G ? jetzt.e.id : ''; // Kennung der Aufgabe, die gerade zu diesem Aufbau gehört
 
 // ---------------------------------------------------------------- Liste: oben Bereiche und Suche, darunter die Karten nach Kapiteln
-let bereich = 'mechanik';
 function karte(e, kasten) {
   const lokal = kasten && (aufbauAusFach(e) || e.start.bahn || e.id === 'kondensator');
   return el('button', { className: 'versuch', onclick: () => { app.ohneFang = true; $('#versuche').close();
     if (kasten) ausFach(e.id, kasten);
-    else starte(e.id); } }, el('b', { textContent: e.titel }), el('span', { textContent: e.frage }), el('small', { textContent: lokal ? app.steuerung.raum : e.raum }));
+    else starte(e.id, null, e); } }, el('b', { textContent: e.titel }), el('span', { textContent: e.frage }), el('small', { textContent: lokal ? app.steuerung.raum : e.raum }));
 }
 const karten = (liste, kasten) => Object.entries(GRUPPEN).flatMap(([g, [titel]]) => { const l = liste.filter(e => e.gruppe === g); return l.length ? [el('h3', { textContent: titel }), el('div', {}, ...l.map(e => karte(e, kasten)))] : []; });
 const glatt = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), findet = (e, worte) => { const t = glatt([e.titel, e.frage, GRUPPEN[e.gruppe][0], BEREICHE[GRUPPEN[e.gruppe][2]], e.raum].join(' ')); return worte.every(w => t.includes(w)); };
 // Aus welchen Schränken kommt das Material? Genannt in VERSUCHE oder am Schrank, in dem die Teile des Aufbaus liegen
-const herkunft = e => e.orte ||= (e.id==='schallpaar'||e.gruppe==='steplatz'||GRUPPEN[e.gruppe]&&['waermeplatz','druckplatz','feldplatz','hallplatz','zaehlerplatz','ladungsplatz','kapazitaetsplatz','induktionsplatz','kraftplatz','sicherheitsplatz','magnetplatz','potentialplatz','strahlungsplatz','projektionsplatz'].includes(e.gruppe))?new Set(e.schrank):new Set([...e.schrank || [], ...(app[e.start.geraet]?.einzeln || []).flatMap(t => { const b = (t.kiste || t).bogen, id = b?.schrank?.id || b?.s?.id; return id ? [id] : []; })]);
+const herkunft = e => e.orte ||= (e.id==='schallpaar'||e.gruppe==='steplatz'||GRUPPEN[e.gruppe]&&['waermeplatz','druckplatz','feldplatz','hallplatz','zaehlerplatz','ladungsplatz','kapazitaetsplatz','induktionsplatz','kraftplatz','sicherheitsplatz','magnetplatz','potentialplatz','strahlungsplatz','hoerplatz','rauchplatz','projektionsplatz'].includes(e.gruppe))?new Set(e.schrank):new Set([...e.schrank || [], ...(app[e.start.geraet]?.einzeln || []).flatMap(t => { const b = (t.kiste || t).bogen, id = b?.schrank?.id || b?.s?.id; return id ? [id] : []; })]);
 const imRaum = raum => raum==='A316' ? VERSUCHE.map(e=>lokalOE.get(e.id)||e) : VERSUCHE;
-const ausSchrank = id => imRaum(id.split('-')[0]).filter(e => herkunft(e).has(id)), hier = () => imRaum(app.steuerung.raum).filter(e => e.raum === app.steuerung.raum), GROSS = 40; // Bereiche mit vielen Versuchen stehen in der Raumliste nur als Knopf
-// wo: Kennung eines Schranks wie A314-4 zeigt, was mit seinem Material geht; { bereich, titel, kasten } öffnet einen Bereich, kasten: Teil, das man auch einfach nehmen kann.
+const ausSchrank = id => imRaum(id.split('-')[0]).filter(e => herkunft(e).has(id)), inRaum = r => imRaum(r).filter(e => e.raum === r), RAUMFOLGE = ['A313', 'A314', 'A315', 'A316'];
+// Zwei Reihen Knöpfe grenzen die Liste ein: oben der Ort (dieser Schrank, einer der vier Räume, alle Räume), darunter das Thema.
+// wo: Kennung eines Schranks wie A314-4 zeigt, was mit seinem Material geht; { bereich, titel, kasten } öffnet ein Thema, kasten: Teil, das man auch einfach nehmen kann.
 // Ohne Angabe beginnt die Liste mit den Versuchen des Raums, in dem man gerade steht
 export function zeige(wo = null) {
-  const o = typeof wo === 'string' ? { schrank: wo } : wo || {}, D = $('#versuche'), mein = o.ids ? o.ids.map(versuchZu) : o.gruppe ? VERSUCHE.filter(e => e.gruppe === o.gruppe) : o.schrank ? ausSchrank(o.schrank) : [], nur = mein.length ? mein : null, L = $('#versuche .liste'), F = $('#versuche .filter'), suche = $('#versuche input'), raum = app.steuerung.raum, da = nur ? [] : hier(), S = nur && schraenke.find(s => s.id === o.schrank);
-  $('#versuche h2').textContent = o.titel || (nur ? `Versuche aus diesem Schrank${S ? ' · ' + S.titel.replace(/^.*?: /, '') : ''}` : 'Versuche'); bereich = o.bereich || (da.length ? 'hier' : bereich === 'hier' ? 'mechanik' : bereich);
-  const knopfzeile = () => (o.kasten?.geraet || o.ids && o.kasten?.modell) && !o.kasten.draussen && !o.kasten.fort ? [el('button', { className: 'alle', textContent: o.ids ? 'Nur das Gerät herausnehmen' : 'Nur den Kasten herausnehmen', onclick: () => { D.close(); lehr.nimm(o.kasten); } })] : [];
-  const zaehle = k => (nur || da).filter(e => GRUPPEN[e.gruppe][2] === k).length, wechsle = k => { suche.value = ''; bereich = k; ordne(); };
+  const o = typeof wo === 'string' ? { schrank: wo } : wo || {}, D = $('#versuche'), L = $('#versuche .liste'), suche = $('#versuche input'), raum = app.steuerung.raum, S = o.schrank && schraenke.find(s => s.id === o.schrank);
+  const nur = o.ids ? o.ids.map(versuchZu) : o.gruppe ? VERSUCHE.filter(e => e.gruppe === o.gruppe) : o.schrank ? ausSchrank(o.schrank) : [];
+  const orte = { ...nur.length && { fach: [S ? 'Dieser Schrank' : 'Diese Auswahl', nur] }, ...Object.fromEntries(RAUMFOLGE.map(r => [r, [r === raum ? `Hier in ${r}` : r, inRaum(r)]])), alle: ['Alle Räume', VERSUCHE] };
+  let ort = nur.length ? 'fach' : o.bereich || !orte[raum]?.[1].length ? 'alle' : raum, thema = o.bereich || '';
+  const imFach = () => ort === 'fach' || !!o.bereich && ort === 'alle' && thema === o.bereich;
+  const nehmen = () => imFach() && (o.kasten?.geraet || o.ids && o.kasten?.modell) && !o.kasten.draussen && !o.kasten.fort ? [el('button', { className: 'alle', textContent: o.ids ? 'Nur das Gerät herausnehmen' : 'Nur den Kasten herausnehmen', onclick: () => { D.close(); lehr.nimm(o.kasten); } })] : [];
+  const reihe = (art, wahl, liste, tun) => $('#versuche .' + art).replaceChildren(...liste.map(([k, t, n]) => { const b = el('button', { value: k, onclick: () => tun(k) }, t, el('small', { textContent: n })); b.setAttribute('aria-pressed', k === wahl); return b; }));
   const ordne = () => {
-    const worte = glatt(suche.value).split(/\s+/).filter(Boolean), viele = nur ? nur.length < 60 ? [] : Object.keys(BEREICHE).filter(k => zaehle(k) > GROSS) : bereich !== 'hier' ? [] : Object.keys(BEREICHE).filter(k => zaehle(k) > GROSS), l = worte.length ? (nur || VERSUCHE).filter(e => findet(e, worte)) : nur ? nur.filter(e => !viele.includes(GRUPPEN[e.gruppe][2])) : (bereich === 'hier' ? da.filter(e => !viele.includes(GRUPPEN[e.gruppe][2])) : VERSUCHE.filter(e => GRUPPEN[e.gruppe][2] === bereich));
-    for (const b of F.children) b.setAttribute('aria-pressed', !worte.length && b.value === bereich); F.hidden = !!nur;
-    L.replaceChildren(...worte.length ? [] : knopfzeile(), ...worte.length || !viele.length ? [] : [el('h3', { textContent: 'Aus den Schülerkästen' }), el('div', {}, ...viele.map(k => el('button', { className: 'versuch', onclick: () => nur ? zeige({ bereich: k, kasten: o.kasten || true }) : wechsle(k) }, el('b', { textContent: BEREICHE[k] }), el('span', { textContent: `${zaehle(k)} Versuche ansehen` }), el('small', { textContent: raum }))))], ...karten(l, o.kasten || !!o.schrank), ...l.length ? [] : [el('p', { textContent: 'Dazu gibt es keinen Versuch. Probiere ein anderes Wort.' })], ...nur ? [el('button', { className: 'alle', textContent: 'Alle Versuche im Rundgang zeigen', onclick: () => { D.close(); app.ohneFang = false; zeige(); } })] : []); D.scrollTop = 0;
+    const worte = glatt(suche.value).split(/\s+/).filter(Boolean), trifft = e => !worte.length || findet(e, worte), da = orte[ort][1], bei = k => da.filter(e => GRUPPEN[e.gruppe][2] === k).length; if (thema && !bei(thema)) thema = '';
+    const l = da.filter(e => (!thema || GRUPPEN[e.gruppe][2] === thema) && trifft(e)), drin = new Set(l.map(e => e.id)), sonst = worte.length ? VERSUCHE.filter(e => !drin.has(e.id) && findet(e, worte)) : [];
+    reihe('ort', ort, Object.entries(orte).filter(([, [, v]]) => v.length).map(([k, [t, v]]) => [k, t, v.length]), k => { ort = k; ordne(); });
+    reihe('thema', thema, [['', 'Alle Themen', da.length], ...Object.entries(BEREICHE).map(([k, t]) => [k, t, bei(k)]).filter(q => q[2])], k => { thema = k; ordne(); });
+    $('#versuche h2').textContent = imFach() && o.titel ? o.titel : ort === 'fach' ? `Versuche aus diesem Schrank${S ? ' · ' + S.titel.replace(/^.*?: /, '') : ''}` : ort === 'alle' ? thema ? BEREICHE[thema] : 'Alle Versuche' : 'Versuche in ' + ort;
+    // Nur Karten aus dem Schrank bauen hier im Raum auf, alle anderen führen an ihren Stammplatz
+    const kasten = imFach() && (o.kasten || !!o.schrank);
+    L.replaceChildren(...worte.length ? [] : nehmen(), ...karten(l, kasten), ...sonst.length ? [el('h3', { className: 'weitere', textContent: 'Treffer an anderer Stelle' }), ...karten(sonst)] : [], ...l.length || sonst.length ? [] : [el('p', { textContent: 'Dazu gibt es keinen Versuch. Probiere ein anderes Wort.' })]); D.scrollTop = 0;
   };
-  F.replaceChildren(...[...da.length ? [['hier', `Hier in ${raum}`]] : [], ...Object.entries(BEREICHE)].map(([k, t]) => el('button', { value: k, textContent: t, onclick: () => wechsle(k) }))); suche.value = ''; suche.oninput = ordne; ordne(); if (!D.open) app.zeige(D);
+  suche.value = ''; suche.oninput = ordne; ordne(); if (!D.open) app.zeige(D);
 }
 export const hatVersuche = z => { const id = z?.schrank?.plan.id; return !!id && VERSUCHE.some(e => herkunft(e).has(id)); };
 export const ausAdresse = () => { const m = location.hash.match(/^#\/?versuch\/([a-z][a-z0-9-]*)$/i); return m && versuchZu(m[1].toLowerCase()) ? m[1].toLowerCase() : null; };

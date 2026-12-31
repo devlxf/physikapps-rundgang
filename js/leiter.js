@@ -19,7 +19,7 @@ const LEHNT = lehnt(), VOR = LEHNT.fuss + .27; // Abstand der Augen vom Schrank
 
 class Leiter {
   constructor(app, m) {
-    Object.assign(this, { app, raum: m.raum, haken: { x: m.x, z: m.z, w: (m.dreh || 0) * PI / 180, y: .05, neig: 0 }, s: null, fahrt: null, mensch: null, drauf: false, platz: null, ruhe: 0 });
+    Object.assign(this, { app, raum: m.raum, haken: { x: m.x, z: m.z, w: (m.dreh || 0) * PI / 180, y: .05, neig: 0 }, s: null, fahrt: null, mensch: null, drauf: false, platz: null, ruhe: 0, offenSeit: 0 });
     const g = this.g = new THREE.Group(), n = new Sammler(m.raum); g.rotation.order = 'YXZ'; leitermodell(n); n.fertig(g, q => mat(q, m.raum)); for (const c of g.children) c.raycast = () => {}; gruppe(app.welt, m.raum).add(g); this.lege(this.haken);
     sperren.push((x, z) => { const P = this.platz; if (!P || this.fahrt) return false; const dx = x - P.mx, dz = z - P.mz, u = dx * P.nx + dz * P.nz, v = dx * P.nz - dz * P.nx; return u > -.1 && u < LEHNT.fuss + .2 && abs(v) < .42; });
   }
@@ -35,6 +35,7 @@ class Leiter {
     this.s = s; this.drauf = false; this.ruhe = 0; s.wartet = () => !(this.s === s && this.platz === P && !this.fahrt); schalte(s, 1); this.geh(P.ziel, P, alt !== s ? alt : null);
     const dx = s.mitte.x - P.x, dz = s.mitte.z - P.z; this.mensch = { t: 0, x: St.x, z: St.z, gier: St.gier, neig: St.neig, zu: { x: P.x, z: P.z, gier: atan2(-dx, -dz), neig: atan2(s.mitte.y - .06 - AUGE - STUFE, hypot(dx, dz)) } }; this.app.unruhe(4000); return true;
   }
+  fertig(s) { return this.s !== s || !this.fahrt && !this.mensch && s.offen >= 1 && performance.now() - this.offenSeit > 400; } // liegt die Leiter an und steht der Schrank offen?
   geh(ziel, platz, nach = null) { // vom jetzigen Ort im Bogen durch den Raum: vor den Schränken entlang; nach: erst wenn dieser Schrank zu ist
     const a = this.p, H = this.haken, vorn = p => { const P = platz || this.platz; return P ? [p.x + (P.mx + P.nx * .5 - p.x) * abs(P.nx), p.z + (P.mz + P.nz * .5 - p.z) * abs(P.nz)] : [p.x, p.z]; }, A = vorn(a), B = vorn(ziel);
     const c = new THREE.CatmullRomCurve3([[a.x, a.z], A, B, [ziel.x, ziel.z]].filter((p, i, l) => !i || hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > .02).map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal'), lang = c.getLength(); this.platz = platz;
@@ -49,6 +50,7 @@ class Leiter {
     }
     if (M && !(F && F.t < .72)) { // erst wenn die Leiter steht, geht es hinauf
       M.t = min(1, M.t + dt / .75); const k = weich(M.t); St.x = M.x + (M.zu.x - M.x) * k; St.z = M.z + (M.zu.z - M.z) * k; St.gier = weg(M.gier, M.zu.gier, k); St.neig = M.neig + (M.zu.neig - M.neig) * k; St.vx = St.vz = 0; bewegt = true; if (M.t > .55) this.drauf = true; if (M.t >= 1) this.mensch = null; }
+    if (!this.s || this.s.offen < 1) this.offenSeit = performance.now(); // seit wann die Türen ganz offen stehen
     if (this.s && !this.mensch) {
       const P = this.platz; if (this.drauf && (!this.s.soll || hypot(St.x - P.x, St.z - P.z) > .42)) { this.drauf = false; if (this.s.soll) schalte(this.s, 0); }
       if (!this.drauf && !this.fahrt && this.s && this.s.offen === 0 && !this.s.soll) { this.ruhe += dt; bewegt = true; if (this.ruhe > .25) { this.s.wartet = null; this.geh(this.haken, null); } }
@@ -58,8 +60,9 @@ class Leiter {
 }
 export function richteLeiternEin(app) {
   app.leitern = MOEBEL.filter(m => m.art === 'leiter').map(m => new Leiter(app, m));
-  // Klick auf einen Oberschrank: davor die Leiter. Ohne Platz bleibt er zu
-  obenauf.tun = s => { const L = app.leitern.find(l => l.raum === s.plan.raum); if (!L) return false; if (s.soll) { schalte(s, 0); return true; } if (!L.oeffne(s)) app.melde('Vor diesem Schrank ist kein Platz für die Leiter. Schiebe das Möbel davor beiseite.', 4500); return true; };
+  // Klick auf einen Oberschrank: davor die Leiter. Ohne Platz bleibt er zu. Ein zweiter Klick schließt ihn erst, wenn die Leiter anliegt
+  // und die Türen ganz offen sind. Vorher war es ein versehentlicher Doppelklick
+  obenauf.tun = s => { const L = app.leitern.find(l => l.raum === s.plan.raum); if (!L) return false; if (s.soll) { if (L.fertig(s)) schalte(s, 0); return true; } if (!L.oeffne(s)) app.melde('Vor diesem Schrank ist kein Platz für die Leiter. Schiebe das Möbel davor beiseite.', 4500); return true; };
   app.aufDieLeiter = s => { const L = s.plan.y > 1.9 && app.leitern.find(l => l.raum === s.plan.raum); return !!L && L.oeffne(s); };
   return app.leitern;
 }

@@ -23,21 +23,21 @@ neueMaterialien({
   obAnalysis:front(420,560,'#8a8a80',[['Analysis',210,90,56,'#e8df3a']],g=>{g.fillStyle='#c9c040';g.beginPath();g.moveTo(80,200);g.quadraticCurveTo(200,120,340,260);g.quadraticCurveTo(250,420,120,330);g.fill();}),
   // Feldmodelle
   obAcryl:{color:'#e4f1f2',transparent:true,opacity:.26,roughness:.06,depthWrite:false},obAcrylrand:{color:'#cfe6e8',transparent:true,opacity:.7,roughness:.1},obGruen:{color:'#4fd07e',roughness:.45},
-  obLack:{color:'#8d3a22',roughness:.28,metalness:.35},obMess4:{color:'#b89a4e',roughness:.3,metalness:.6},obOel:{color:'#eef0e4',transparent:true,opacity:.42,depthWrite:false},obSpan:{color:'#1a1a1c',roughness:.6},
+  obLack:{color:'#8d3a22',roughness:.28,metalness:.35},obMess4:{color:'#b89a4e',roughness:.3,metalness:.6},obOel:{color:'#eef0e4',transparent:true,opacity:.42,depthWrite:false},
   obAufdruck:schild(420,70,'#eef0e4',[['max. 5 A / 3 sec',40]],'#26292c',500),
   obNetz:front(512,512,'#8c8a83',[],g=>{g.clearRect(0,0,512,512);g.strokeStyle='#8c8a83';g.lineWidth=3.2;for(let i=0;i<=52;i++){const a=i*512/52;g.beginPath();g.moveTo(a,0);g.lineTo(a,512);g.moveTo(0,a);g.lineTo(512,a);g.stroke();}g.globalCompositeOperation='destination-in';g.beginPath();g.arc(256,256,254,0,7);g.fill();},{transparent:true,alphaTest:.35,roughness:.5}),
   obDraht:{color:'#8f8d86',roughness:.4,metalness:.5},obSilber:{color:'#b4b8ba',roughness:.42,metalness:.38},obGuss:{color:'#9ea3a4',roughness:.5,metalness:.3},obMarmor:{color:'#e9e9e4',roughness:.35},
   obSchlauchrot:{color:'#8f2a20',roughness:.6},obOrange:{color:'#f0792a',roughness:.5},obKabelblau:{color:'#2f7fd0',roughness:.45},obGriffrot:{color:'#b51c2a',roughness:.35},
   obFolie:{color:'#5e6361',roughness:.34,metalness:.12},obKartusche:{color:'#2668b8',roughness:.35},obFlamme:{color:'#ffb23a',emissive:'#ff9a1f',transparent:true,opacity:.75,depthWrite:false},obFlammkern:{color:'#7fb4ff',emissive:'#5a94ff',transparent:true,opacity:.8,depthWrite:false},
-  obKolb:front(300,380,'#f6f5ee',[['kV',150,330,34,'#1d2226']],g=>{g.strokeStyle='#1d2226';g.lineWidth=3;for(let i=0;i<=8;i++){const a=-PI/2+.12+i*.152;g.beginPath();g.moveTo(150+cos(a)*190,290+sin(a)*190);g.lineTo(150+cos(a)*(i%2?205:215),290+sin(a)*(i%2?205:215));g.stroke();if(!(i%2)){g.font='bold 26px Arial';g.textAlign='center';g.fillStyle='#1d2226';g.fillText(i,150+cos(a)*240,298+sin(a)*240);}}}),
+  
   // Oberschrank 4 und 5
   obStyropor:{color:'#f4f4ef',roughness:.95},obHolz:{color:'#c98b46',roughness:.6},obHelbraun:{color:'#dcb27a',roughness:.62},obSchwarzglas:{color:'#14171c',roughness:.12},
   obPanel:front(720,480,'#15181f',[],g=>{for(let i=0;i<9;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#1a2438':'#182136';g.fillRect(8+i*79,8+j*117,74,112);g.fillStyle='#8f9aa8';g.fillRect(30+i*79,8+j*117,2,112);g.fillRect(58+i*79,8+j*117,2,112);}}),
   obNeva:front(620,420,'#dfe3e4',[['NEVA',90,44,26,'#17191c'],['Magnetfeldmeßgerät',290,46,30,'#17191c',600],['7310',540,46,30,'#c1272d'],['Meßbereich',190,330,22,'#17191c',500],['Nullpunkt',380,330,22,'#17191c',500],['Hallsonde',100,392,22,'#17191c',500],['Ausgang',520,170,22,'#17191c',500]],g=>{g.strokeStyle='#17191c';g.lineWidth=3;g.beginPath();g.arc(520,110,24,0,7);g.stroke();g.beginPath();g.moveTo(506,124);g.lineTo(534,96);g.stroke();g.font='bold 19px Arial';g.textAlign='center';g.fillStyle='#17191c';['10⁻³ T','10⁻² T','10⁻¹ T','1 T'].forEach((t,i)=>g.fillText(t,[92,132,248,288][i],[232,158,158,232][i]));}),
   obTuerkis:{color:'#2b6b73',roughness:.5},obBall:{color:'#f05a28',roughness:.5},obMilch:{color:'#e6e8e2',transparent:true,opacity:.85,roughness:.4},
   obHallgrau:front(360,260,'#e8e9e4',[['Hall-Effekt',180,40,32,'#17191c'],['06415.00',180,232,22,'#17191c',500],['PHYWE',300,232,22,'#17191c'],['I max 5 A',70,232,20,'#17191c',500]]),
-  obBiSilber:{color:'#d9dde0',roughness:.16,metalness:.55},obAluplatte:{color:'#c9ced1',roughness:.35,metalness:.4},obSpulgrau:{color:'#8c9396',roughness:.5},
-  obSpulbild:front(300,260,'#8c9396',[['250',240,60,44,'#17191c']],g=>{g.fillStyle='#5b6164';for(let i=0;i<9;i++)g.fillRect(24,30+i*23,150,10);}),
+  obBiSilber:{color:'#d9dde0',roughness:.16,metalness:.55},obAluplatte:{color:'#c9ced1',roughness:.35,metalness:.4},
+  
   obBlau555:{color:'#cdd0cc',roughness:.45},obKathode:{color:'#c9cdd0',roughness:.3,metalness:.5},obGlut:{color:'#ff9a3c',emissive:'#ff7a1a'},
   obDiodenschild:schild(400,70,'#e9e6da',[['555 07 · U_A max. 500 V',34]],'#17191c',600),obTriodenschild:schild(400,70,'#e9e6da',[['555 08 · U_A max. 500 V',34]],'#17191c',600),
   obAluriffel:front(512,160,'#c3c7c9',[],g=>{g.fillStyle='#aeb3b6';for(let i=0;i<20;i++)g.fillRect(0,i*8,512,3);}),obEinlage:{color:'#5a5d62',roughness:1},

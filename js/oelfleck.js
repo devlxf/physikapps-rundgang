@@ -26,7 +26,7 @@ export const stueck = (stoff, ml, S) => round(ml * S[stoff].jeMl), lage = (stoff
 // ---------------------------------------------------------------- Teile
 const SX = -.25, SZ = .07, DX = -.01, DZ = -.2, ARM = hypot(SX - DX, SZ - DZ), W1 = atan2(SX - DX, SZ - DZ), W0 = .17, YS = .038, YB = .13, PX = .29, PZ = .06, MX = .38, MZ = -.165, MR = .036; // Schale, Stativstange, Drehwinkel über der Schale und über dem Becherglas, Wasserstand, Auslauf, Papier, Messbecher
 let tafel; neueMaterialien({
-  buerettefuss: { color: '#6d7378', roughness: .5 }, oelwasser: { map: () => tafel ||= leinwand(1000, 750, () => {}), roughness: .12 }, koerner: { color: '#ffffff', roughness: .42 }, benzin: { color: '#dfe7d8', roughness: .05, transparent: true, opacity: .55, depthWrite: false },
+  buerettefuss: { color: '#6d7378', roughness: .5 }, koerner: { color: '#ffffff', roughness: .42 }, benzin: { color: '#dfe7d8', roughness: .05, transparent: true, opacity: .55, depthWrite: false },
   oellineal: { map: () => leinwand(1500, 140, (g, b, h) => { g.fillStyle = '#f3e7a8'; g.fillRect(0, 0, b, h); g.fillStyle = '#1b1d20'; for (let i = 0; i <= 300; i++) g.fillRect(i * 5 - .7, 0, 1.6, i % 10 ? i % 5 ? 26 : 38 : 54); for (let i = 1; i < 30; i++) schrift(g, String(i), i * 50, 80, 30, '#1b1d20', 700); }), roughness: .4 },
 });
 const flaechen = { dose: [.13, -.2, 'oelsaeure'], benzin: [.195, -.21, 'leichtbenzin'], sporen: [.27, -.2, 'sporendose'] };

@@ -57,8 +57,11 @@ function birne(s,x,y,z,r){
   for(const a of seiten)s.zyl('metall',.0007,r*1.41,x+a*r*.23,y+r*1.64,z);
   s.kasten('kupfer',r*.46,.001,.001,x,y+2.34*r,z);
 }
-for(const i of reihe(8))M('R'+i,s=>{
-  const z=.178,m=i===6?'hammergrau':i===1?'vorAlu':'samBlech',d=.118-.032*i;
+// Schiebewiderstand i, Achse längs z. laeufer(s): der Schieber allein, er gleitet von z = −LAUF bis +LAUF
+export const LAUF=.118;
+export const laeufer=s=>s.kasten('aqMessing',.02,.04,.026,0,.144,0).kasten('schwarz',.026,.018,.036,0,.17,0).kasten('rot',.019,.003,.025,0,.18,0);
+export function schiebewiderstand(s,i){
+  const z=.178,m=i===6?'hammergrau':i===1?'vorAlu':'samBlech';
   for(const a of seiten){
     s.kasten(m,.096,.151,.006,0,.0755,a*z).kasten(m,.04,.05,.006,0,.162,a*z);
     for(const k of seiten)s.kasten(m,.051,.035,.006,.02*k,.155,a*z,0,0,k*.81);
@@ -70,10 +73,10 @@ for(const i of reihe(8))M('R'+i,s=>{
   }
   s.zyl('anthrazit',.043,z*2,0,.081,0,{...tief,n:28});
   for(let j=-38;j<=38;j++)s.zyl(i%3?'metall':'vorAlu',.044,.0021,0,.081,j*.0045,{...tief,n:16});
-  s.kasten('chrom',.012,.011,2*z,0,.156,0).kasten('aqMessing',.02,.04,.026,0,.144,d)
-    .kasten('schwarz',.026,.018,.036,0,.17,d).kasten('rot',.019,.003,.025,0,.18,d);
+  s.kasten('chrom',.012,.011,2*z,0,.156,0);
   bild(s,'samOhm'+i,.073,.018,0,.14,z+.0039);
-});
+}
+for(const i of reihe(8))M('R'+i,s=>{schiebewiderstand(s,i);const alt=s.basis.clone();s.basis.multiply(new THREE.Matrix4().makeTranslation(0,0,LAUF-.032*i));laeufer(s);s.basis.copy(alt);});
 M('Glimm',s=>{
   s.kasten('samHolz',.164,.011,.115,0,.006,0);
   for(const a of seiten){

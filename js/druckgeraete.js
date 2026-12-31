@@ -25,8 +25,9 @@ neueMaterialien({
   drLeybold:schild(520,110,'#8aa05e',[['LEYBOLD · 160 23',52]],'#22301a'),
   drSkala150:teilung(-10,150,1,3),drSkala100:teilung(0,100,1,4),drSkalaTief:teilung(-200,30,2,3),
   drSkalaMm:teilung(0,100,1,3),ofFHskala:teilung(0,220,2,3),drSkala160:teilung(-60,160,2,4,'#1b2126','#fdfcf4',1),
-  drTorr:front(170,1200,'#fbfaf3',[],g=>{g.fillStyle='#1b2126';g.font='bold 46px Arial';g.textAlign='right';for(let i=0;i<=35;i++){const y=1160-32*i;g.fillRect(0,y,i%5?34:64,5);if(!(i%5))g.fillText(i,160,y+16);}}),
-  drFein:front(170,1200,'#fbfaf3',[],g=>{g.fillStyle='#a02a1e';g.font='bold 46px Arial';g.textAlign='right';for(const p of [.01,.05,.1,.2,.5,1,1.5,2,2.5,3]){const y=1160-1120*Math.sqrt(p/3);g.fillRect(0,y,60,5);g.fillText(String(p).replace('.',','),162,y+16);}}),
+  vkFett:{color:'#d9c98e',transparent:true,opacity:.6,roughness:.3},
+  vkTorr:front(204,1155,'#f6f8f6',[],g=>{g.fillStyle='#1b2126';g.font='bold 50px Arial';g.textAlign='center';for(let i=0;i<=35;i++){const y=1102-30*i,l=i%5?30:46;g.fillRect(0,y-2,l,4);g.fillRect(204-l,y-2,l,4);if(!(i%5))g.fillText(i,102,y+17);}}),
+  vkFein:front(186,1455,'#f6f8f6',[],g=>{g.fillStyle='#a02a1e';g.font='bold 46px Arial';g.textAlign='right';for(const p of [.05,.1,.2,.5,1,1.5,2,2.5,3]){const y=60+1335*Math.sqrt(p/3);g.fillRect(126,y-2.5,60,5);g.fillText(String(p).replace('.',','),116,y+16);}}),
   drBraun:{color:'#3a2a22',roughness:.35},drSchwamm:{color:'#5e6a70',roughness:1},drWeiss:{color:'#fbfbf8',roughness:.32},
   drAlkohol:{color:'#d23b2c',roughness:.2},drFluessig:{color:'#8fcbe6',transparent:true,opacity:.6,depthWrite:false},
   drHandschuh:{color:'#e8d9a8',roughness:.9},drGefahr:front(200,200,'#fff',[],g=>{g.save();g.translate(100,100);g.rotate(PI/4);g.fillStyle='#d9281e';g.fillRect(-66,-66,132,132);g.fillStyle='#fff';g.fillRect(-52,-52,104,104);g.restore();g.fillStyle='#111';g.beginPath();g.arc(100,86,24,0,7);g.fill();g.fillRect(88,104,24,18);g.fillStyle='#fff';g.beginPath();g.arc(91,84,6,0,7);g.arc(109,84,6,0,7);g.fill();g.fillStyle='#111';g.save();g.translate(100,128);g.rotate(.45);g.fillRect(-32,-4,64,8);g.rotate(-.9);g.fillRect(-32,-4,64,8);g.restore();}),
@@ -88,20 +89,28 @@ M('Dampfdruck',s=>lage(s,[0,.088,-.02],[flach,0,0],s=>{ // zerlegt: drei Rohre h
     for(const x of [.392,.458])s.zyl('thRand',.006,.018,x,.028,z,{...tief,n:12}).kasten('thRand',.004,.018,.004,x,.036,z+.009);}
   s.kasten('metall',.9,.004,.012,0,.024,-.08).kasten('papier',.9,.001,.01,0,.0265,-.08);}),.75);
 
-// ---------------------------------------------------------------- Vakuskop Leybold 160 23: verkürztes U-Rohr und Kompressionsmanometer
-// Stellung I liegt, II und III drehen den Glaskörper um den Schliff. Schliffachse z, Körper in der xy-Ebene.
-export function vakuskop(s,voll=true){
-  const z=0;s.zyl('thRand',.0095,.032,0,0,-.02,{rx:PI/2,r2:.0075,n:20}).zyl('thGlas',.0125,.03,0,0,-.05,{rx:PI/2,n:20});
-  glasrohr(s,[[0,0,-.004],[0,-.02,0],[-.004,-.05,0],[-.02,-.064,z],[-.034,-.05,z],[-.034,.02,z],[-.034,.1,z]],.0055);
-  kugel(s,'thGlas',.0225,-.034,.116,z,24);glasrohr(s,[[-.034,.136,z],[-.02,.152,z],[0,.146,z],[.012,.128,z],[.012,.06,z],[.012,-.03,z]],.0038);
-  glasrohr(s,[[.03,.15,z],[.03,.06,z],[.03,-.03,z],[.021,-.04,z],[.012,-.03,z]],.0038);kugel(s,'thRand',.0042,.03,.151,z,12);
-  s.kasten('drWeiss',.032,.176,.002,.021,.058,-.0065);bild(s,'drTorr',.012,.16,.0135,.058,-.0052);bild(s,'drFein',.012,.16,.0285,.058,-.0052);
-  s.kasten('metall',.05,.006,.004,0,-.026,-.008).kasten('metall',.05,.006,.004,0,.128,-.008);
-  if(voll){kugel(s,'kbHg',.0165,-.034,.111,z,20);s.zyl('kbHg',.0034,.05,-.034,.075,z,{n:12});}
+// ---------------------------------------------------------------- Vakuskop C nach Gaede, Leybold 160 23 (Gerätekarte, Bilder 1 bis 4)
+// Stellung II: U-Rohr unten, Körper in der xy-Ebene, Drehachse z durch den Nullpunkt. Der Kernschliff zeigt nach −z.
+export const VK={r:.0175,auf:-.006,zu:-.0222,u:-.104,deckel:-.042,null:-.077,fein:-.031,kappe:.026,knick:.0705,topf:.105,eng:.0026,weit:.0056};
+const VKGEF=[[.0044,-.0345],[.0052,-.031],[.011,-.0275],[.0162,-.0245],[.0175,-.0205],[.0175,.0215],[.0162,.0252],[.0105,.0278],[.004,.0302],[.003,.0335]];
+export function vakuskop(s){
+  drehteil(s,'thGlas',VKGEF,0,0,0,0,0,0,44);
+  // Hals und Kernschliff NS 14,5 nach hinten, gegenüber die Ausbauchung
+  drehteil(s,'thGlas',[[.0056,.013],[.0054,.024],[.0062,.029],[.0072,.03]],0,0,0,-flach,0,0,30);drehteil(s,'thGlas',[[.0073,.0295],[.0074,.031],[.0061,.0655],[.0056,.066]],0,0,0,-flach,0,0,30);s.zyl('vkFett',.0073,.012,0,0,-.0365,{...tief,n:30,offen:true});kugel(s,'thGlas',.0062,0,-.004,.0158,20);
+  // abgekürztes Barometer: offener Schenkel am Gefäß, geschlossener daneben
+  const {auf,zu,u,deckel,fein,kappe,knick,topf,eng,weit}=VK,m=(auf+zu)/2,R=(auf-zu)/2;
+  glasrohr(s,[[auf*.2,-.029,0],[auf*.7,-.038,0],[auf,-.047,0],[auf,-.07,0],[auf,u,0],...reihe(7).map(i=>{const a=-(i+1)*PI/8;return [m+R*Math.cos(a),u+R*Math.sin(a),0];}),[zu,u,0],[zu,-.075,0],[zu,deckel,0]],.0046);kugel(s,'thGlas',.0046,zu,deckel,0,18);
+  // Kompressions-Manometer: weites Röhrchen oben geschlossen, daneben das enge mit der Skala
+  glasrohr(s,[[0,.03,0],[0,.045,0],[-.0002,.062,0],[-.0035,.0695,0],[-.011,.0712,0],[-.02,.0712,0],[fein,.0712,0]],.0031);
+  drehteil(s,'thGlas',[[eng+.0008,.0615],[eng+.0014,.066],[weit,.0705],[weit,topf-.005],[weit*.7,topf-.0014],[.0004,topf]],fein,0,0,0,0,0,26);drehteil(s,'thGlas',[[.0003,kappe-.0026],[eng*.8,kappe-.0014],[eng+.0008,kappe+.0014],[eng+.0008,.0618]],fein,0,0,0,0,0,24);
+  bild(s,'vkTorr',.0068,.0385,m,(deckel+VK.null)/2,-.0012);bild(s,'vkFein',.0062,.0485,fein+.0072,(kappe+knick)/2,-.0008,0,0,PI);
 }
-M('Vakuskop',s=>{ // im geöffneten Holzkästchen
-  s.kasten('samHolz',.13,.006,.27,0,.003,0);for(const a of seiten)s.kasten('samHolz',.13,.04,.006,0,.02,a*.132).kasten('samHolz',.006,.04,.27,a*.062,.02,0);s.kasten('drGruenbox',.118,.012,.258,0,.012,0);
-  lage(s,[0,.031,.06],[-flach,0,0],q=>vakuskop(q));bild(s,'drLeybold',.09,.019,0,.021,.1354);},.36);
+// Quecksilber im Gefäß als Segment auf der Seite, die gerade unten liegt. x0: Spiegel im gekippten Gerät
+export function hgsegment(x0,laenge){const r=VK.r-.0012,a=Math.acos(x0/r),f=new THREE.Shape();f.absarc(0,0,r,-a,a,false);return new THREE.ExtrudeGeometry(f,{depth:laenge,bevelEnabled:false,curveSegments:24}).rotateX(flach).translate(0,laenge/2,0);}
+M('Vakuskop',s=>{ // im geöffneten Holzkästchen, der Schliff zeigt zur Seite
+  s.kasten('samHolz',.13,.006,.27,0,.003,0);for(const a of seiten)s.kasten('samHolz',.13,.046,.006,0,.023,a*.132).kasten('samHolz',.006,.046,.27,a*.062,.023,0);s.kasten('drGruenbox',.118,.012,.258,0,.012,0);for(const z of [-.064,.05])s.kasten('drGruenbox',.05,.018,.02,-.034,.024,z);
+  const B=s.basis.clone();s.basis.multiply(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,-1,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(-1,0,0).negate()).setPosition(-.034,.0365,0));
+  vakuskop(s);s.dazu('kbHg',hgsegment(.0065,.041));s.basis.copy(B);bild(s,'drLeybold',.09,.019,0,.024,.1354);},.36);
 
 // ---------------------------------------------------------------- Quecksilbersammler Leybold 306 82
 export function hgsammler(s,offen=0){ // offen: Deckel liegt daneben

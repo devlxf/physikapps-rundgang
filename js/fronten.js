@@ -7,8 +7,8 @@ import { bild, flaeche, schrift, tief, quer, seiten, ring } from './nachbau.js';
 
 const { PI, sin, cos } = Math, PX = 3.2;
 neueMaterialien({
-  vsNachtblau: { color: '#20233a', roughness: .5 }, vsPhywe: { color: '#35598a', roughness: .5 }, vsGraublau: { color: '#3d4f66', roughness: .55 }, vsHammer: { color: '#8d8d88', roughness: .5, metalness: .25 },
-  vsGraubraun: { color: '#6d6962', roughness: .6 }, vsCreme: { color: '#e4e2d8', roughness: .55 }, vsRot: { color: '#d5382f', roughness: .5 }, vsAnthrazit: { color: '#26282b', roughness: .55 }, vsAluplatte: { color: '#c9cac6', roughness: .4, metalness: .35 },
+  vsNachtblau: { color: '#20233a', roughness: .5 }, vsGraublau: { color: '#3d4f66', roughness: .55 }, vsHammer: { color: '#8d8d88', roughness: .5, metalness: .25 },
+  vsGraubraun: { color: '#6d6962', roughness: .6 }, vsCreme: { color: '#e4e2d8', roughness: .55 }, vsRot: { color: '#d5382f', roughness: .5 }, vsAnthrazit: { color: '#26282b', roughness: .55 }, 
   vsRauch: { color: '#9aa4ab', transparent: true, opacity: .5, roughness: .2 }, vsLicht: { color: '#ff9d2e', emissive: '#7a3400', roughness: .4 }, vsGruenlicht: { color: '#36d264', emissive: '#0b5a22', roughness: .4 },
 });
 export const helfer = g => {

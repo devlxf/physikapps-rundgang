@@ -5,12 +5,14 @@ import { MODELLE } from './modelle.js';
 import { neueMaterialien } from './material.js';
 import { bild, ring, drehteil, seiten, quer, tief, schrift } from './nachbau.js';
 import { front, buchse, drehknopf } from './versuchsaufbau.js';
+import { TNG, tng235 } from './stromwaage.js';
 import { lage } from './mechanikteile.js';
 import { fototeil, insFach } from './fachkoerper.js';
 import { teile } from './lehrmittel.js';
 import { lampe, quelle } from './hallwachs.js';
 import { dreifuss } from './schranklabor.js';
 import { muellerroehre } from './roentgenprinzip.js';
+import './kerngeraete.js';
 const {PI,sin,cos}=Math;
 const M=(id,baue)=>MODELLE[id]={baue,blick:.58,schatten:[.34]};
 const label=(t,f='#e9e9df',c='#172232')=>front(760,116,f,[[t,380,58,50,c]]);
@@ -21,7 +23,6 @@ neueMaterialien({
   aqSockel:{color:'#154678',metalness:.4},aqBalg:{color:'#cf5624',roughness:.7},aqMoos:{color:'#989754'},
   aqBlei:{color:'#545861',metalness:.64},aqKiste:{color:'#ed5d1c'},aqMessing:{color:'#bc9859',metalness:.65},
   aqKenn:label('LEYBOLD   554 61'),aqPhoto:label('K   ·   LEYBOLD 558 77','#252528','#fff'),
-  aqMess:label('NEVA   7140    Kernstrahlung'),
   ...Object.fromEntries(Array.from({length:16},(_,i)=>['aqGrad'+i,front(128,72,'#e1e3dc',[[String(i*10),64,37,48]])])),
   aqRegler:front(400,340,'#929ca4',[['LEYBOLD',63,314,17],['0 … 1 V',200,84,20]],g=>{
     for(let i=-12;i<=12;i++){const a=i*.142;g.fillStyle='white';g.fillRect(200+75*sin(a),184-75*cos(a),3,6);}
@@ -29,25 +30,12 @@ neueMaterialien({
   aqSensor:front(540,250,'#98a3ad',[['SENSOR',270,32,22],['LEYBOLD',71,224,20],['V',465,45,20]],g=>{
     g.fillStyle='#dedfd8';g.fillRect(185,60,170,126);g.fillRect(0,200,540,50);
   }),
-  aqLabor:label('TELEROPA     LABORNETZGERÄT     TNG 235','#171819','#f3f5f4'),
-  aqKlein:front(230,150,'#ecebe0',[['V',117,91,28]],g=>{
-    g.strokeStyle='#28282d';g.lineWidth=3;g.beginPath();g.arc(115,155,121,-2.36,-.78);g.stroke();
-    g.beginPath();g.moveTo(115,150);g.lineTo(53,45);g.stroke();
-    for(let i=-10;i<=10;i++)g.fillRect(115+132*sin(i*.073),155-132*cos(i*.073),2,i%5?7:13);
-  }),
   aqVolt:front(800,1000,'#1b1b31',[['PHYWE',672,50,24],['0',92,370,54],['0,5',400,222,60],['1',708,370,54],['V',183,638,48],['⎓',598,638,52],['PHYWE',104,947,38]],g=>{
     g.fillStyle='#f6f7ec';g.fillRect(12,10,776,576);g.fillRect(13,905,774,83);g.fillRect(123,596,120,67);g.fillRect(539,596,120,67);
     g.strokeStyle='#222429';g.lineWidth=3;g.beginPath();g.arc(400,826,538,-PI/2-.65,-PI/2+.65);g.stroke();
     g.save();g.translate(400,826);g.rotate(-.63);for(let i=0;i<=40;i++){g.fillStyle='#252532';g.fillRect(-2,-572,4,i%4?12:29);g.rotate(.0315);}g.restore();
   }),
-  aqGas:label('PHYWE    Vakuumskala nach Cross'),aqRyd:label('PHYWE    Spektralröhren'),
-  aq559:label('LEYBOLD   559 22     ·     Ablenkkammer'),
-  aqFalle:front(740,470,'#27384a',[['PAUL-FALLE',169,50,37,'#fafbf5'],['RF',372,50,29,'#80e2e4'],['a',283,387,38,'#eee'],['q',518,387,38,'#eee'],['I / O',68,387,24,'#eee']],g=>{
-    g.fillStyle='#13242d';g.fillRect(174,100,471,116);
-    g.strokeStyle='#77d7e4';g.lineWidth=4;g.beginPath();
-    for(let i=0;i<440;i++)g.lineTo(190+i,158+38*sin(i*PI/72));g.stroke();
-    g.fillStyle='#ccd2c9';g.fillRect(0,420,740,52);
-  }),
+  aqGas:front(1100,100,'#e9e9df',[['PHYWE    Vakuumskala nach Cross',550,52,52,'#172232']]),aqRyd:label('PHYWE    Spektralröhren'),
   aqKupfer:{color:'#bb5a29',metalness:.5},
   aqSpule:label('Spulenstrom   ·   A'),
   aqHe:label('He  ·  Helium','#9ccbee'),aqNa:label('Na  ·  Natrium','#ffcb50'),
@@ -180,17 +168,7 @@ export function messplatz7(s){
   quelle(s,-.35,-.163);
   s.zyl('schwarz',.019,.043,-.346,.075,-.016,tief).zyl('metall',.014,.014,-.346,.075,.011,tief);
   const x=-.109;
-  gehaeuse(s,x,0,.255,.147,.238,'schwarz');
-  s.kasten('schwarz',.253,.144,.006,x,.078,-.034);
-  bild(s,'aqLabor',.24,.022,x,.135,-.03);
-  for(let i=0;i<4;i++){
-    const u=x+(i-1.5)*.061;
-    bild(s,'aqKlein',.055,.037,u,.104,-.03);
-    for(const a of seiten)buchse(s,a<0&&i%2===0?'rot':'schwarz',u+a*.013,.03,-.03);
-    drehknopf(s,u,.062,-.03,.008);
-  }
-  for(const a of seiten)for(let i=0;i<18;i++)s.kasten('anthrazit',.003,.001,.174,x+a*(.023+.0053*i),.1476,-.157);
-  s.rohr('schwarz',[[x,.148,-.224],[x,.164,-.20],[x,.164,-.118],[x,.148,-.088]],.008);
+  lage(s,[x,0,-.134],[],q=>tng235(q));
   const v=.128;
   lage(s,[v,0,-.151],[],q=>MODELLE.aqNetz.baue(q));
   gehaeuse(s,v,.178,.187,.184,.22);
@@ -214,7 +192,7 @@ export function messplatz7(s){
     s.rohr(m,[[a[0],a[1],a[2]+.03],...p,[b[0],b[1],b[2]+.03]],.0022);};
   for(const a of seiten){
     const m=a<0?'rot':'blau';
-    weg(m,[v+a*.013,.235,-.031],[x-.0915+a*.013,.03,-.03],
+    weg(m,[v+a*.013,.235,-.031],[x+(a<0?TNG.rot1:TNG.blau1),TNG.y,-.032],
       [[v+a*.013,.227,.023],[.065+a*.015,.056,.055],[-.051+a*.014,.007,.084],[-.18+a*.017,.011,.061]]);
     weg(m,[v+.056,.041-a*.011,-.034],[u+a*.011,.028,-.033],
       [[.212,.021,.044+a*.01],[.296,.006,.064+a*.01],[.35+a*.011,.012,.048]]);
@@ -223,30 +201,7 @@ export function messplatz7(s){
   s.rohr('rot',[[-.148,.33,hgBankZ],[-.14,.344,.173],[-.106,.278,.149],[-.074,.042,.122],[.068,.011,.092],[.072,.052,.009],[.072,.052,-.032]],.0027);
   s.rohr('schwarz',[[-.148,.158,.217],[-.115,.039,.249],[-.073,.008,.196],[-.099,.009,.105],[-.02,.007,.072],[.072,.014,.045],[.072,.03,-.032]],.0024);
 }
-M('aqNEVA',s=>{
-  instrument7(s,'labblech',.169,.159,.178,'aqMess');
-  s.kasten('schwarz',.11,.032,.006,0,.108,.094);
-  for(let j=0;j<4;j++)s.kasten('beige',.018,.018,.009,.024*j-.036,.108,.099);
-});
-M('aqDetektor',s=>{
-  s.zyl('labguss',.031,.04,0,.02,0,{r2:.022,n:36}).zyl('chrom',.004,.055,0,.067,0)
-    .zyl('schwarz',.005,.028,.02,.031,0,quer).kasten('labblech',.049,.037,.039,0,.099,0)
-    .zyl('chrom',.008,.021,-.035,.099,0,quer).zyl('anthrazit',.006,.003,-.046,.099,0,quer)
-    .zyl('chrom',.004,.017,0,.125,0).zyl('metall',.009,.005,0,.135,0);
-  s.rohr('schwarz',[[.022,.099,0],[.056,.083,.01],[.072,.009,.034],[.009,.004,.064],[-.034,.005,.049]],.002);
-});
-M('aqFenster',s=>{
-  s.zyl('schwarz',.019,.124,0,.023,0,quer).zyl('metall',.02,.024,-.065,.023,0,quer)
-    .zyl('labglas',.0145,.002,-.078,.023,0,quer).zyl('chrom',.008,.026,.072,.023,0,quer);
-  for(let j=0;j<6;j++)s.zyl('anthrazit',.020,.003,.026+.005*j,.023,0,quer);
-});
 M('aqMuell',muellerroehre);
-M('aqNebel',s=>{
-  s.zyl('anthrazit',.084,.034,0,.018,0,{n:56}).zyl('aqGlas',.068,.022,0,.043,0,{n:56});
-  for(let j=0;j<8;j++)s.zyl('chrom',.005,.01,.074*sin(j*PI/4),.038,.074*cos(j*PI/4));
-  drehteil(s,'aqBalg',[[.014,.045],[.017,.067],[.043,.1],[.044,.12],[.037,.141],[.022,.151],[.001,.156]],0,0,0);
-  s.zyl('metall',.011,.048,.095,.019,0,quer);
-});
 M('aqBlei7',s=>{for(let i=0;i<5;i++)s.kasten('aqBlei',.053,.023,.09,.055*((i%3)-1)+.022*(i>2),.012+.024*(i>2),0);});
 M('aqBank',s=>{
   s.kasten('metall',.752,.035,.038,0,.022,0);
@@ -307,17 +262,6 @@ export function roehrenzubehoer(W,T,pumpe){
     s.rohr('rot',[[.38,.049,.056],[.372,.03,.11],[.27,.006,.1],[.122,.013,-.092],[0,.076,-.11]],.0024);
   });
 }
-export function fallensteuerung(s){
-  s.kasten('beige',.192,.134,.167,0,.074,0).kasten('anthrazit',.189,.127,.006,0,.074,.083);
-  bild(s,'aqFalle',.183,.12,0,.074,.0863);
-  for(const a of seiten){
-    for(const z of [-.064,.064])s.zyl('schwarz',.009,.008,a*.083,.004,z);
-    for(let i=0;i<9;i++)s.kasten('labblech',.003,.001,.079,a*(.022+.007*i),.1415,-.016);
-  }
-  s.kasten('schwarz',.016,.025,.006,-.074,.054,.088).kasten('rot',.012,.019,.004,-.074,.055,.092);
-  for(const x of [-.022,.037])drehknopf(s,x,.054,.087,.014,'labblech');
-  buchse(s,'rot',.074,.099,.087);buchse(s,'schwarz',.074,.071,.087);
-}
 export function kreuz7(s){
   for(let i=0;i<4;i++)lage(s,[],[0,0,i*PI/2],q=>{
     for(const a of seiten){
@@ -340,7 +284,7 @@ M('aqEntladung',s=>{
 });
 // Zwischenstück 554 00: kreuzförmiges Glasstück mit Absperrhahn (unten), Kernschliff für die Röhre (oben), Belüftungshahn mit
 // Schlauchwelle (links) und Hülse für das Vakuskop mit Blindstopfen (rechts). Nullpunkt in der Kreuzung, Kernschliff nach +y
-export function zwischenstueck(s){
+export function zwischenstueck(s,stopfen=true){
   const G=(p,w,y=0,x=0)=>drehteil(s,'aqGlas',p.map(([r,h])=>[r/1000,h/1000]),x,y,0,0,0,w,36),K=s.basis.clone(),dreh=PI/2;
   G([[10.2,-14],[9.6,0],[10.2,14],[7.6,24],[7.3,50],[7.6,53],[10.6,54],[8.2,100],[7.4,101]],0);          // nach oben: Kernschliff
   G([[10.2,12],[7.6,24],[7.4,58],[12.2,78],[12.2,86],[9.8,92],[12.8,134],[14.6,136],[14.6,138]],PI);       // nach unten: Hülse NS 19
@@ -351,7 +295,8 @@ export function zwischenstueck(s){
   s.zyl('aqGlas',.0125,.03,0,-.047,0,{...tief,n:32}).zyl('aqMessing',.0084,.036,0,-.047,.001,{...tief,n:28});
   s.dazu('aqSchliff',new THREE.CapsuleGeometry(.0042,.036,6,16),-.055,.034,0,0,0,PI/2).zyl('aqSchliff',.0042,.012,-.055,.029,0)
     .dazu('aqSchliff',new THREE.CapsuleGeometry(.0042,.036,6,16),0,-.047,.028,0,0,.25).zyl('aqSchliff',.0042,.012,0,-.047,.022,tief)
-    .zyl('aqSchliff',.0098,.04,.084,0,0,{rz:-PI/2,r2:.0086,n:30}).zyl('aqSchliff',.0125,.012,.115,0,0,{...quer,n:30}).zyl('aqSchliff',.0098,.042,0,.077,0,{n:30,r2:.0082});
+    .zyl('aqSchliff',.0098,.042,0,.077,0,{n:30,r2:.0082});
+  if(stopfen)s.zyl('aqSchliff',.0098,.04,.084,0,0,{rz:-PI/2,r2:.0086,n:30}).zyl('aqSchliff',.0125,.012,.115,0,0,{...quer,n:30});
 }
 M('aqZwischen',s=>{const B=s.basis.clone();s.basis.multiply(new THREE.Matrix4().makeRotationX(-PI/2).setPosition(0,.0148,0));zwischenstueck(s);s.basis.copy(B);},.42);
 M('aqCross',s=>{
@@ -362,7 +307,7 @@ M('aqCross',s=>{
     s.zyl('aqGlas',.0175,.241,x,.164,0,{n:28});
     for(const a of seiten)s.zyl('chrom',.01,.018,x,.164+a*.117,0).zyl('metall',.005,.047,x,.164+a*.121,0);
   }
-  bild(s,'aqGas',.206,.031,0,.0201,.036,-PI/2);
+  bild(s,'aqGas',.17,.0155,0,.0201,.044,-PI/2);
 });
 export function roehrchen(s,x,y,z){
   s.zyl('aqGlas',.004,.096,x,y,z);
@@ -408,67 +353,6 @@ for(const [id,etikett,r] of [['aqStrahler','aqHe',.022],['aqNatrium','aqNa',.03]
   for(const a of seiten)s.zyl('metall',r+.001,.005,0,.172+a*.08,0);
   bild(s,etikett,.106,.017,0,.026,.054);
 });
-// Leybold 559 22. In der Schale liegen die Kammer mit Kondensator und die
-// mit versetztem Spalt, dazu Haltestab, Austrittsfenster und Polschuhe.
-export function kammer7(s,kondensator=false){
-  const y=.097;
-  // Die Stirnringe haben freie Bohrungen. Die Bahn bleibt im Schnitt sichtbar.
-  for(const a of seiten){
-    const x=-.009+a*.081;
-    ring(s,'alu',.048,.005,x,y,0,0,PI/2);
-    ring(s,'anthrazit',.042,.002,x-a*.004,y,0,0,PI/2);
-    s.dazu('labguss',new THREE.RingGeometry(a>0?.006:.009,.048,48),x+a*.002,y,0,0,a*PI/2);
-    for(let i=0;i<8;i++){
-      const w=i*PI/4;
-      s.zyl('chrom',.002,.007,x+a*.003,y+.04*sin(w),.04*cos(w),{...quer,n:6});
-    }
-  }
-  s.dazu('aqGlas',new THREE.CylinderGeometry(.047,.047,.162,56,1,true),-.009,y,0,0,0,PI/2);
-  s.zyl('aqMessing',.006,.102,-.121,y,0,quer).zyl('schwarz',.011,.019,-.172,y,0,quer)
-    .zyl('alu',.011,.031,-.072,y,0,quer).zyl('aqMessing',.008,.021,.081,y,0,quer)
-    .zyl('schwarz',.004,.003,.092,y,0,quer);
-  // Saugstutzen und Isolierdurchführung
-  s.zyl('metall',.007,.106,-.054,y,-.089,tief).zyl('schwarz',.01,.021,-.054,y,-.127,tief);
-  for(let j=0;j<4;j++)s.zyl('chrom',.008,.003,-.054,y,-.143+j*.005,tief);
-  if(kondensator){
-    for(const a of seiten)s.kasten('aqMessing',.087,.025,.002,-.008,y,a*.009);
-    s.zyl('beige',.009,.05,.028,y,.05,tief).zyl('metall',.004,.021,.028,y,.082,tief);
-  }else for(const x of [-.04,-.0075,.025])for(const a of seiten)
-    s.kasten('aqMessing',.002,.033,.019,x,y,.0115*a);
-}
-M('aqKammer',s=>{
-  s.kasten('labblech',.385,.009,.29,0,.005,0);
-  for(const a of seiten){
-    s.kasten('labguss',.385,.019,.005,0,.014,a*.144).kasten('labguss',.005,.019,.29,a*.19,.014,0);
-    lage(s,[.018,-.012,a*.079],[0,a>0?0:PI],q=>{
-      const basis=q.basis;q.basis=basis.clone().scale(new THREE.Vector3(.58,.58,.58));kammer7(q,a<0);q.basis=basis;
-    });
-    s.zyl('metall',.028,.036,-.145,.028,a*.067,{r2:.016,n:36});
-  }
-  for(const x of [.101,.128,.155])s.zyl('aqMessing',.005,.189,x,.022,0,tief);
-  bild(s,'aq559',.122,.017,-.103,.015,.147);
-});
-export function polschuh7(s,oben,farbe){
-  const y=oben?.097:-.097;
-  if(oben)s.kasten('labguss',.064,.019,.131,.009,.17,-.032);
-  s.zyl('metall',.035,.013,.009,.097+y*.60,0,{r2:.035,n:40});
-  s.zyl(farbe,.033,.005,.009,.097+y*.51,0,{n:40});
-}
-export function analyse7(s){
-  s.kasten('labblech',.433,.013,.226,0,.007,0);
-  s.kasten('anthrazit',.397,.002,.112,0,.014,.028);
-  for(const x of [-.142,.081])s.zyl('labguss',.025,.014,x,.021,0).zyl('chrom',.005,.063,x,.057,0)
-    .zyl('schwarz',.013,.018,x,.09,0,quer);
-  // Unteres Joch und Rückenteil. Das obere Polstück ist in der Draufsicht abnehmbar.
-  s.kasten('labguss',.064,.019,.131,.009,.024,-.032)
-    .kasten('labguss',.064,.145,.024,.009,.099,-.083);
-  for(const a of seiten)s.zyl('metall',.0035,.16,-.009,.097+.031*a,-.036,quer);
-  kammer7(s);
-  // Schirm mit Millimetermarken für den schematisch verlängerten Strahlengang.
-  s.kasten('labguss',.013,.148,.165,.154,.089,0).kasten('anthrazit',.003,.107,.136,.146,.094,0);
-  for(let i=-12;i<=12;i++)s.kasten('papier',.001,i%5?.005:.012,.0006,.144,.123,.005*i);
-  bild(s,'aq559',.14,.021,0,.0159,.092,-PI/2);
-}
 M('aqMagnet',s=>{for(const a of seiten)s.kasten(a>0?'rot':'gruen',.022,.024,.094,a*.031,.013,0);
   s.kasten('metall',.086,.024,.022,0,.013,-.051);});
 M('aqSet',s=>{s.kasten('aqMoos',.333,.023,.223,0,.012,0);
@@ -488,9 +372,9 @@ export function atomschrank(app,s,y){
   set(0,null,'aqNetz','Gegenspannung und Messverstärker','kaliumh',.983,-.135);
   set(1,11,'aqMuell','Röntgenröhre · Müller / Philips','muellerroehre',.106,-.133);
   set(1,8,'aqNEVA','Kernstrahlungsmessgerät NEVA 7140','kernrate',.36,-.18);
-  set(1,null,'aqDetektor','NEVA · Halbleiterdetektor auf Stativ','kernrate',.548,-.153);
   set(1,9,'telx7','Schulröntgengerät · Leybold 554 61','kristallanalyse',.93,-.235);
   for(const [j,x] of [[17,.14],[18,.394]])set(2,j,'aqNebel','Nebelkammer NEVA 7121','nebelspur',x,-.15,PI);
+  set(2,null,'aqNebelmittel','Nebelflüssigkeit und Strahlerstift zur Nebelkammer','nebelspur',.265,-.05,.2);
   set(2,19,'aqMagnet','Hufeisenmagnet','ablenkkammer',.745,-.05);
   set(2,15,'aqEntladung','Entladungsröhre · Leybold 554 16','gasdruck',.873,-.378);
   set(2,null,'aqZwischen','Zwischenstück mit zwei Hähnen · Leybold 554 00','gasdruck',.632,-.2,.06);

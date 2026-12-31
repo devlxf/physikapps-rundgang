@@ -6,11 +6,12 @@ import { stangen, netzkabel } from './moebel.js';
 import { MOEBEL, RAEUME } from './plan.js';
 import { MODELLE } from './modelle.js';
 import { neueMaterialien, bild as foto } from './material.js';
-import { spaeter } from './leerlauf.js';
 import { bild, flaeche, schrift, strich, tief, quer, seiten } from './nachbau.js';
+import { kabelende, haengekabel, messleitung, kabelring, blechleisten, MESS } from './wandkabel.js';
 import * as lehr from './lehrmittel.js';
 
-const PI=Math.PI, grad=PI/180, farben={gelb:'gelb',blau:'blau',rot:'rot',schwarz:'schwarz',gruen:'grün',weiss:'weiß'};
+const FENSTERLEISTE=[1.05,1.86,-.59]; // Mitte der Kabelleiste (x im Raum), Höhe, Abstand der Bügelleiste nach links
+const PI=Math.PI, grad=PI/180, farben={grau:'grau',hellgrau:'grau',gelb:'gelb',blau:'blau',rot:'rot',schwarz:'schwarz',gruen:'grün',weiss:'weiß'};
 neueMaterialien({
   wandfoto:{map:()=>foto('assets/bilder/kabelwand.webp',{raum:'A315'}),transparent:true,depthWrite:false,roughness:.7},
   fachnummer:flaeche(768,82,'#183760',g=>schrift(g,'HANDYGARAGE',384,41,48,'#ecf6ff',700)),
@@ -51,53 +52,6 @@ function werkzeug(s,typ) {
     }
     s.zyl('griffgelb',.036,.035,0,.234,0,tief).zyl('schwarz',.012,.042,0,.234,0,tief);
   }
-}
-function kabelende(s,m,art,x,y,z) {
-  if(art==='leiste') {
-    s.kasten(m,.044,.32,.043,x,y-.16,z);
-    for(let i=0;i<3;i++) s.zyl('anthrazit',.017,.006,x,y-.055-.102*i,z+.02,tief);
-  } else if(art==='tastkopf'){
-    s.zyl(m,.008,.18,x,y-.09,z).zyl('rot',.009,.12,x,y-.102,z).zyl('metall',.002,.03,x,y-.19,z);
-  } else if(art==='netz'){
-    s.zyl(m,.018,.034,x,y-.017,z,{r2:.012});
-    for(const v of seiten) s.zyl('metall',.0024,.019,x+v*.0095,y-.043,z,{n:7});
-  } else if(art==='geraet') s.kasten(m,.026,.05,.019,x,y-.025,z);
-  else {
-    const hv=art==='hv';
-    s.zyl(m,hv ? .008 : .005,hv ? .075 : .03,x,y-(hv ? .0375 : .015),z);
-    s.zyl('metall',.002,.017,x,y-(hv ? .083 : .038),z);
-    if(hv) s.zyl('rot',.011,.008,x,y-.058,z);
-  }
-}
-// Die Kabel hängen vor einer hellen Wand. Eine Alpha-Maske aus der Helligkeit
-// lässt zwischen den Leitungen die echte Raumwand der Simulation durchscheinen.
-function kabeltextur(name) {
-  const tex=foto('assets/bilder/'+name+'.webp',{mitwarten:false,zeichnen:true});
-  const maske=new THREE.CanvasTexture(document.createElement('canvas'));
-  tex.fertig.then(()=>spaeter(()=>{
-    if(!tex.image)return;
-    const c=maske.image,ctx=c.getContext('2d');
-    c.width=tex.image.width;c.height=tex.image.height;ctx.drawImage(tex.image,0,0);
-    const a=ctx.getImageData(0,0,c.width,c.height),p=a.data;
-    for(let i=0;i<p.length;i+=4) {
-      const x=i/4%c.width/c.width;
-      const grenze=155+31*x;
-      // Unten rechts ragt der Feuerlöscher in die Aufnahme der Netzleitungen.
-      const y=Math.floor(i/4/c.width)/c.height;
-      p[i+1]=name==='netzleitungen' && x>.663 && y>.844 ? 0 : (grenze-p[i+1])*6;
-    }
-    ctx.putImageData(a,0,0);maske.needsUpdate=true;
-  },{vorrang:1}));
-  neueMaterialien({[name]:{map:()=>tex,alphaMap:maske,transparent:true,depthWrite:false,roughness:.7}});
-}
-// Die vier Ecken der Aufnahme liegen wegen der Perspektive auf einem Trapez.
-function streifen(name,breite,l,r,oben,unten,versatz,i,n,b,h) {
-  const geo=new THREE.PlaneGeometry(b,h),uv=geo.attributes.uv;
-  for(let j=0;j<4;j++) {
-    const u=(i+uv.getX(j))/n, v=1-uv.getY(j);
-    uv.setXY(j,(l+u*(r-l)+versatz*v)/breite,1-(oben+(unten-oben)*v)/450);
-  }
-  return s=>s.dazu(name,geo);
 }
 function rolle(s,{m,dick,k,y0,y1}) {
   const n=Math.max(1,Math.round(-(y0+y1)/.61)),r=Math.max(.06,-(y0+y1)/(n*PI*2)), h=.024;
@@ -234,28 +188,19 @@ export function baueWandteile(app) {
     }
     a.zeichne();
   }
-  kabeltextur('netzleitungen');kabeltextur('messleitungen');
+  // Netzkabel und Steckdosenleisten neben der Tür zu A314
   const ost=halter(app,'A315',8.5,10.615,-90);
-  const belegung=[
-    // erster Index, Anzahl, Mitte und Breite in m, Höhe, Ausschnitt im Foto
-    [0,4,-.538,.132,1.56,14,47,56,399,6],
-    [4,3,-.117,.145,1.05,96,134,40,279,-2],
-    [7,18,.249,.294,1.67,159,238,24,445,-19],
-    [25,7,.466,.158,1.35,238,288,16,374,-29]
-  ];
-  for(const [j,n,x,w,h,l,r,o,u,d] of belegung)for(let i=0;i<n;i++) {
-    const {m,dick,k,y0,y1}=netzkabel[j+i],b=w/n;
-    ost.leitung(x+(i+.5)*b-w/2,2.079,b,h,{m,dick,k,y0:y0-2.075,y1:y1-2.075},
-      streifen('netzleitungen',320,l,r,o,u,d,i,n,b,h));
-  }
+  netzkabel.forEach((e,i)=>{
+    const f={...e,y0:e.y0-2.08,y1:e.y1-2.08},h=-Math.min(f.y0,f.y1)+.06;
+    ost.leitung(e.x,2.09,e.k==='leiste'?.05:.02,h,f,s=>haengekabel(s,f,h/2,i));
+  });
   ost.zeichne();
-  const sued=halter(app,'A315',1.9,RAEUME.A315.z1,180);
-  for(const [n,x,w,h,l,r,u,d,m] of [[18,-.21,.31,1.33,91,193,441,-12,'schwarz'],[8,.1,.132,.57,193,250,211,-9,'weiss']]){
-    for(let i=0;i<n;i++)sued.leitung(x+(i+.5)*w/n,1.87,w/n,h,{m,dick:.003,k:'mess',y0:-h,y1:-h*.93},
-      streifen('messleitungen',270,l,r,27,u,d,i,n,w/n,h));
-  }
-  sued.leitung(.5,1.61,.213,.548,{m:'gruen',dick:.003,k:'mess',y0:-.32,y1:-.34},
-    streifen('messleitungen',270,27,93,135,320,0,0,1,.213,.548));
+  // Hinten am Fenster: Messleitungen, grüner Kabelring und Bügel
+  const [xk,yk,xb]=FENSTERLEISTE,sued=halter(app,'A315',xk,RAEUME.A315.z1,180);
+  MESS.forEach((q,i)=>sued.leitung(q[2],yk,.012,q[1],{m:q[0]==='wkHaut'?'weiss':q[0]==='grau'?'grau':'schwarz',dick:.0026,k:'mess',y0:-q[1],y1:-q[1]*.93},
+    s=>messleitung(s,q,q[1]/2,i)));
+  sued.haenge('Netzwerkkabel · grün','wandkabel',{m:'gruen',dick:.0026,k:'mess',y0:-1.4,y1:-1.4},[xb+.225,yk-.55,.05],[.2,.46,.03],s=>kabelring(s,.225));
+  const fest=new Sammler('A315');blechleisten(fest.ort(0,yk,0),xb);fest.fertig(sued.ort);
   sued.zeichne();
   const st=halter(app,'A315',8.5,13.95,-90);
   for(const e of stangen){

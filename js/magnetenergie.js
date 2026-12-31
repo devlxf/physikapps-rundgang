@@ -2,22 +2,17 @@ import { Laborplatz,werte,anzeige,diagramm } from './laborplatz.js';
 import { zehner,instrument,tasten,knopf } from './messgeraete.js';
 import { neueMaterialien } from './material.js';
 import { bild,seiten,quer,tief } from './nachbau.js';
-import { zahl,front,stecker,leitung,buchse,drehknopf } from './versuchsaufbau.js';
+import { zahl,front,stecker,leitung,buchse } from './versuchsaufbau.js';
 import { teile } from './lehrmittel.js';
+import { TNG,tng235,tngzeiger } from './stromwaage.js';
 import { strom,energie,dauer } from './spulenenergie.js';
 
 const X=-.335,Z=-.022,M=-.176,N=.349,S=-.197,P=.219;
 neueMaterialien({
   magLack:{color:'#dda468',roughness:.48},
   magAmp:front(640,92,'#fffae7',[['−',80,45,73],['100 mA',514,45,48]]),
-  magTrafo:front(540,370,'#171819',[['LEYBOLD',270,54,51,'white'],['5000          5000',270,139,32,'#eee'],
-    ['630 H',270,224,43,'white'],['280 Ω',270,278,34,'white'],['0,125 A',270,332,25,'#ddd']]),
-  magVolt:front(920,52,'#151616',[['VOLTCRAFT    LABORNETZGERÄT    TNG 335',460,27,37,'white']]),
-  magWert:front(256,126,'#eeeadd',[['V',128,90,29]],g=>{
-    g.save();g.translate(128,133);for(let i=-15;i<=15;i++){
-      g.save();g.rotate(i*.06);g.fillRect(0,-110,2,i%5?7:16);g.restore();
-    }g.restore();
-  })
+  magTrafo:front(540,370,'#171819',[['LEYBOLD',270,54,51,'white'],['5100          5100',270,139,32,'#eee'],
+    ['630 Hy',270,224,43,'white'],['280 Ω',270,278,34,'white'],['0,125 A',270,332,25,'#ddd']])
 });
 // Vorderansicht und Leitungsanschlüsse nach Aufbau-Energie-in-Spule.jpg.
 function spule(s){
@@ -38,35 +33,18 @@ function spule(s){
     buchse(s,'schwarz',a*.044,.178,-.053);
   }
 }
-function quelle(s){
-  s.kasten('anthrazit',.26,.137,.23,0,.076,0).kasten('schwarz',.253,.132,.007,0,.076,.116);
-  bild(s,'magVolt',.238,.013,0,.132,.12);
-  for(const a of seiten){
-    for(const b of seiten)s.kasten('schwarz',.025,.008,.021,.104*a,.004,b*.084);
-    for(let i=0;i<15;i++)s.kasten('schwarz',.064,.001,.004,a*.078,.145,i*.011-.079);
-    for(const b of seiten){
-      const x=.061*a+.03*b;
-      bild(s,'magWert',.054,.037,x,.096,.12);
-    }
-    for(let j=0;j<2;j++){
-      drehknopf(s,.064*a+.012+j*.026,.034,.12,.011);
-      buchse(s,j?'blau':'rot',a*.064-.051+j*.022,.022,.12);
-    }
-  }
-  s.rohr('schwarz',[[0,.144,-.088],[0,.164,-.074],[0,.164,.074],[0,.144,.088]],.008);
-}
 function leitungen(s){
   function oben(m,x,y,z){
     s.zyl(m,.0046,.019,x,y+.009,z);
     return [[x,y+.018,z],[x,y+.036,z]];
   }
-  const pos=stecker(s,'rot',N-.115,.022,M+.125);
+  const pos=stecker(s,'rot',N+TNG.rot1,TNG.y,M+.1);
   leitung(s,'rot',pos,[[.228,.006,.014],[.086,.005,.038],[-.032,.006,.01]],stecker(s,'rot',-.051,.02,M+.069));
   leitung(s,'rot',pos,[[.241,.009,.064],[.208,.005,.187],[.122,.013,.133]],oben('rot',.061,.035,.12));
   leitung(s,'rot',stecker(s,'rot',-.084,.02,M+.069),[[-.133,.008,.029],[-.235,.036,.074]],stecker(s,'rot',X+.044,.207,Z-.047));
   leitung(s,'blau',stecker(s,'blau',X-.044,.207,Z-.047),[[-.456,.115,.049],[-.453,.005,.153],[-.35,.007,.203]],oben('blau',S-.065,.031,P));
   leitung(s,'rot',oben('rot',S+.065,.031,P-.021),[[-.165,.046,.128],[-.113,.011,.078]],oben('rot',-.061,.035,.12));
-  leitung(s,'blau',oben('blau',S+.065,.031,P+.021),[[-.07,.014,.261],[.147,.006,.261],[.282,.004,.19],[.286,.004,.063]],stecker(s,'blau',N-.093,.022,M+.125));
+  leitung(s,'blau',oben('blau',S+.065,.031,P+.021),[[-.07,.014,.261],[.147,.006,.261],[.282,.004,.19],[.286,.004,.063]],stecker(s,'blau',N+TNG.blau1,TNG.y,M+.1));
 }
 export class Magnetenergie extends Laborplatz{
   constructor(app){
@@ -110,8 +88,8 @@ export class Magnetenergie extends Laborplatz{
     W.gruppe(spule,X,0,Z);
     W.gruppe(s=>zehner(s,false,false,{bereich:'magAmp'}),0,0,M);
     T.zeige=instrument(W,0,0,M);
-    W.gruppe(quelle,N,0,M);
-    T.nadeln=Array.from({length:4},(_,i)=>W.gruppe(s=>s.kasten('anthrazit',.0008,.029,.0004,0,.0145,0),N-.091+.061*i,.078,M+.1206));
+    W.gruppe(s=>tng235(s),N,0,M);
+    T.nadeln=tngzeiger(W,N,M);
     W.teil('samGlimm',0,0,.12);
     T.licht=W.punkt(.113,'#ff6826',0,.038,.12);
     T.kern=W.punkt(.031,'#ffcc6a',0,.037,.12);
@@ -132,6 +110,6 @@ export class Magnetenergie extends Laborplatz{
     T.licht.material.opacity=hell*1.65;T.kern.material.opacity=hell*3;
     T.hebel.rotation.y=this.an?-.64:.64;
     T.zeige(this.I*100);
-    T.nadeln.forEach((g,i)=>g.rotation.z=.84-1.68*[this.u/30,this.an?this.I/.1:0,0,0][i]);
+    T.nadeln([this.u/30,this.an?this.I/3:0,0,0]);
   }
 }

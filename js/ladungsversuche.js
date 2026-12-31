@@ -11,12 +11,13 @@ import { BALL, ball } from './elektroteile.js';
 import { GERAEUSCH } from './ton.js';
 import { Sammlungsplatz, regler, wahl, um } from './sammlungsplatz.js';
 import { PIEZOVERSUCHE } from './piezoversuch.js';
+import { messkette } from './echtgeraete.js';
 import { ausruesten, dreifuss, tonnenfuss, muffe, querstange, laengsstange, querlineal, blitz } from './schrankplatz.js';
 import { LADUNG, BALLM, HALBKUGEL, ELEKTRODEN, GLOCKEN, G, KC, kugelladung, pendelschritt, efeld, glockentakt } from './schrankauftraege.js';
 
 const { PI, sin, cos, sqrt, exp, min, max, abs, hypot, atan2, round, random } = Math, flach = PI / 2;
 neueMaterialien({
-  lvAnzeige: front(420, 60, '#22405f', [['Messverstärker  nC', 210, 40, 30, '#fff']], null, { roughness: .45 }), lvGlocke: { color: '#d9a441', roughness: .25, metalness: .75 }, lvOel: { color: '#e6d9a0', transparent: true, opacity: .4, roughness: .05 },
+  lvGlocke: { color: '#d9a441', roughness: .25, metalness: .75 }, lvOel: { color: '#e6d9a0', transparent: true, opacity: .4, roughness: .05 },
   lvLicht: { color: '#f7f6ee', emissive: '#8f8d80', roughness: .4 },
 });
 // Hochspannungsquelle hinten links, mit Anzeige
@@ -57,13 +58,13 @@ const paar = {
 };
 // ---------------------------------------------------------------- Ball als Pendel im Kondensator
 const pendel = {
-  strom: true, blick: [0, .4, 0, 1.1, .86, -.12, .08], details: [[.0, .19, .05, .5, .34, -.1, .12]], blicke: ['Aufbau', 'Platten'],
-  wissen: 'Der Faden ist 1 m lang und isoliert. Berührt der Ball eine Platte, nimmt er bei 20 kV und 10 cm Abstand ungefähr 15 nC auf. Der angezeigte Strom ist über mehrere Sekunden gemittelt. Bei jedem Stoß geht ein Teil der Bewegungsenergie verloren.',
+  strom: true, blick: [.09, .4, 0, 1.36, .92, -.12, .09], details: [[.0, .19, .05, .5, .34, -.1, .12]], blicke: ['Aufbau', 'Platten'],
+  wissen: 'Der Faden ist 1 m lang und isoliert. Berührt der Ball eine Platte, nimmt er bei 20 kV und 10 cm Abstand ungefähr 15 nC auf. Der angezeigte Strom ist über mehrere Sekunden gemittelt. Der Messverstärker macht aus dem winzigen Strom eine Spannung bis 10 V. Sein Drehknopf steht je nach Stromstärke auf 10⁻⁸, 10⁻⁷ oder 10⁻⁶ Ampere je Volt. Bei jedem Stoß geht ein Teil der Bewegungsenergie verloren.',
   start: { U: 20, d: 10, an: false, x: 0, v: 0, q: 0, I: 0, n: 0, uhr: -1, erg: 0, klack: 0 },
   felder: (p, z) => [
     tasten(um(p, 'an', 'Spannung ein', 'Spannung aus', null, true), knopf('Ball anstoßen', () => { z.v += .55; }), knopf(() => z.uhr >= 0 ? 'Zählt …' : '10 s zählen', () => { z.uhr = 0; z.n = 0; }, false, () => z.uhr >= 0)),
     regler(p, 'Spannung', 'U', 0, 25, 1, 'kV'), { ...regler(p, 'Plattenabstand', 'd', 6, 20, 1, 'cm'), stelle: v => { z.d = v; z.x = klemm(z.x, -v / 200 + BALL, v / 200 - BALL); } },
-    werte(['Stoppuhr', () => z.uhr >= 0 ? n(z.uhr, 1) + ' s' : '10,0 s'], ['Berührungen', () => z.uhr >= 0 ? z.n : z.erg])
+    werte(['Stoppuhr', () => z.uhr >= 0 ? n(z.uhr, 1) + ' s' : '10,0 s'], ['Berührungen', () => z.uhr >= 0 ? z.n : z.erg], ['Strom', () => n(z.I, 0) + ' nA'])
   ],
   takt(z, dt) {
     for (let t = 0; t < dt; t += .001) { const h = min(.001, dt - t), q = abs(z.q), s = pendelschritt(z, z.an ? z.U : 0, z.d / 100, h); if (s) { if (abs(z.v) > .03) { z.klack = 1; if (z.uhr >= 0) z.n++; } z.I += (q + abs(z.q)) * 1e9 / 4; } }
@@ -74,11 +75,11 @@ const pendel = {
     ausruesten(A); const hv = quelle(A, -.47, -.12), cy = .19, zp = .02; A.leiste([-.44, -.37, .05], [.42, -.1]);
     A.gruppe(s => { dreifuss(s, .24, -.18, 1.28, 2.4); muffe(s, .24, 1.23, -.18); querstange(s, -.012, .27, 1.23, -.18); laengsstange(s, 0, 1.23, -.19, zp + .012, 'spWeiss', .005); querlineal(s, 0, .02, .19, .5); });
     const P = seiten.map(a => { const g = A.gruppe(s => { const B = s.basis; s.basis = B.clone().multiply(new THREE.Matrix4().makeRotationY(a < 0 ? 0 : PI)); kondplatte(s, .13); s.basis = B; s.basis = B.clone().multiply(new THREE.Matrix4().makeTranslation(a * .036, -cy, 0)); plattenfuss(s, cy); s.basis = B; }, 0, cy, zp); A.zieh([.05, .28, .26], [0, 0, 0], 'Plattenabstand ändern', { entlang: [1, 0, 0], beginn: () => p.z.d, zieh: (d, v) => { p.z.d = round(klemm(v + a * d * 200, 6, 20)); } }, g); return g; });
-    const b = A.gruppe(s => ball(s, 0, 0, 0)), faden = A.draht('#e9e4d2', .0006), nano = A.messgeraet('svNano', .42, -.02, -.25), leit = [A.schnur('rot'), A.schnur('blau'), A.schnur('blau')];
+    const b = A.gruppe(s => ball(s, 0, 0, 0)), faden = A.draht('#e9e4d2', .0006), nano = messkette(A, [.37, .0, -.2], [.6, .03, -.35], ['0', '2', '4', '6', '8', '10'], 'V', 2.1), leit = [A.schnur('rot'), A.schnur('blau'), A.schnur('blau')];
     A.klick([.06, .06, .06], [0, 0, 0], 'Ball anstoßen', () => { p.z.v += .55; }, null, b);
     A.zeige = z => {
       P[0].position.x = -z.d / 200; P[1].position.x = z.d / 200; const y = 1.225 - sqrt(max(.1, 1.035 ** 2 - z.x ** 2)); b.position.set(z.x, y, zp); faden([0, 1.225, zp], [z.x, y + BALL, zp]);
-      hv.zeige(z.an, z.U); nano(n(z.I, 0)); leit[0](hv.plus, [-.36, .02, .04], [-z.d / 200 - .06, cy, zp]); leit[1]([z.d / 200 + .06, cy, zp], [.27, .02, .08], nano.buchse(-1)); leit[2](nano.buchse(1), [.44, .005, .14], [.1, .004, .26], [-.4, .004, .16], hv.minus);
+      hv.zeige(z.an, z.U); { const b = z.I < 95 ? 0 : z.I < 950 ? 1 : 2; nano(z.I / [100, 1000, 1e4][b]); nano.bereich([2.1, 1.85, 1.6][b]); } leit[0](hv.plus, [-.36, .02, .04], [-z.d / 200 - .06, cy, zp]); leit[1]([z.d / 200 + .06, cy, zp], [.24, .02, .1], nano.ein); leit[2](nano.masse, [.34, .005, .17], [.1, .004, .26], [-.4, .004, .16], hv.minus);
     };
   }
 };
@@ -119,7 +120,7 @@ const glocken = {
 const RH = .07, zeichen = z => { const Qk = z.Qk, zu = z.auf < .02; return { innen: zu ? -Qk : 0, aussen: zu ? z.Qh + Qk : z.Qh }; };
 const infl = {
   blatt: 'halbkugeln',
-  strom: true, blick: [0, .2, 0, 1.2, .6, -.05, .22], details: [[0, .21, .06, .46, .3, 0, .1]], blicke: ['Aufbau', 'Kugel und Halbkugeln'],
+  strom: true, blick: [.08, .19, 0, 1.36, .62, -.05, .22], details: [[0, .21, .06, .46, .3, 0, .1]], blicke: ['Aufbau', 'Kugel und Halbkugeln'],
   wissen: 'Die Kugel hat 4,8 cm Radius und trägt bei 10 kV ungefähr 53 nC. Beim Messen wird die Ladung ganz in den Becher übertragen und danach im Modell wieder zurückgegeben. Rote Punkte stehen für fehlende, blaue für zusätzliche Elektronen.',
   start: { U: 10, Qk: 0, Qh: 0, auf: 1, ziel: 1, mess: 0, zeig: true, tat: 'Anfang', lade: 0 },
   felder: (p, z) => [
@@ -134,14 +135,14 @@ const infl = {
   bau(A, p) {
     ausruesten(A); const hv = quelle(A, -.47, -.12), y = .21; A.gruppe(s => { kugel(s, 'esGold', HALBKUGEL.r, 0, y, 0, 48); s.zyl('acryl', .0055, y - HALBKUGEL.r - .02, 0, (y - HALBKUGEL.r + .02) / 2, 0, { n: 18 }); tonnenfuss(s, 0, 0); s.kasten('spGrauguss', .56, .01, .05, 0, .005, 0); });
     const H = seiten.map(a => { const g = A.gruppe(s => { const B = s.basis; s.basis = B.clone().multiply(new THREE.Matrix4().makeRotationZ(-a * flach)); s.dazu('esGold', new THREE.SphereGeometry(RH, 52, 22, 0, 2 * PI, .09, flach - .09), 0, 0, 0).dazu('messing', new THREE.SphereGeometry(RH - .0015, 52, 22, 0, 2 * PI, .09, flach - .09).scale(-1, 1, 1), 0, 0, 0); ring(s, 'esGold', RH - .0006, .0014, 0, 0, 0, flach); s.basis = B; s.zyl('acryl', .0055, .09, a * (RH + .043), 0, 0, { ...quer, n: 16 }).zyl('chrom', .008, .012, a * (RH + .004), 0, 0, { ...quer, n: 18 }).zyl('chrom', .0055, y - .02, a * (RH + .092), -y / 2, 0, { n: 14 }).kasten('spGrauguss', .05, .02, .062, a * (RH + .092), -y + .018, 0); muffe(s, a * (RH + .092), 0, 0); }, 0, y, 0); A.klick([.1, .16, .16], [a * .06, 0, 0], 'Halbkugeln schließen oder öffnen', () => { p.z.ziel = p.z.ziel ? 0 : 1; }, null, g); return g; });
-    A.teil('faradaybecher', .36, 0, .14); const mess = A.messgeraet('lvAnzeige', .42, -.08, -.2); A.kabel('blau', [.38, .034, .19], [[.46, .004, .16]], mess.buchse(1));
+    A.teil('faradaybecher', .36, 0, .14); const mess = messkette(A, [.33, -.13, -.05], [.56, -.09, -.25], ['−120', '−60', '0', '60', '120'], 'nC', .6); A.kabel('blau', [.38, .034, .19], [[.33, .004, .14]], mess.masse, .0018);
     const loeffel = A.gruppe(s => { s.zyl('acryl', .0035, .16, .09, 0, 0, { ...quer, n: 12 }).zyl('chrom', .013, .002, 0, 0, 0, { ...quer, n: 24 }); }), stab = A.gruppe(s => { s.zyl('rot', .006, .12, 0, .06, 0, { n: 16 }).zyl('chrom', .002, .03, 0, -.012, 0, { n: 10 }); }), leit = A.schnur('rot');
     A.kabel('blau', hv.minus, [[-.52, .01, .06], [-.4, .004, .2]], [-.24, .012, .02]);
     const kr = reihe(14).map(i => { const h = 1 - 2 * (i + .5) / 14, w = i * 2.4, q = sqrt(1 - h * h); return [h, q * cos(w), q * sin(w)]; }), PK = kr.map(() => A.punkt(.016, '#ff5040', 0, 0, 0)), PI_ = kr.map(() => A.punkt(.014, '#4aa0ff', 0, 0, 0)), PA = kr.map(() => A.punkt(.016, '#ff5040', 0, 0, 0)), farbe = Q => Q > 0 ? '#ff4a38' : '#3d8dff';
     A.zeige = z => {
       const o = weich(z.auf) * .115 + .001; H[0].position.x = -o; H[1].position.x = o; const q = zeichen(z), max_ = 60;
       const setze = (P, Q, r, geteilt) => P.forEach((s, i) => { const [a, b, c] = kr[i]; s.visible = z.zeig && i < Math.ceil(min(1, abs(Q) / max_) * 14 - .01) && abs(Q) > .4; s.material.color.set(farbe(Q)); s.position.set(a * r + (geteilt ? Math.sign(a) * o : 0), y + b * r, c * r); });
-      setze(PK, z.Qk, HALBKUGEL.r + .002, false); setze(PI_, q.innen, RH - .006, true); setze(PA, q.aussen, RH + .003, true); hv.zeige(true, z.U); const l = infl.lies(z); mess(l === null ? '---' : n(l + 0, 0));
+      setze(PK, z.Qk, HALBKUGEL.r + .002, false); setze(PI_, q.innen, RH - .006, true); setze(PA, q.aussen, RH + .003, true); hv.zeige(true, z.U); const l = infl.lies(z); mess(.5 + (l || 0) / 240);
       const t = z.lade > 0 ? sin(PI * z.lade) : 0, sx = -.2 + .2 * t, sy = .05 + (y + .055) * t; stab.position.set(sx, sy, .16 - .16 * t); leit(hv.plus, [-.4, .02, .08], [sx, sy + .13, .16 - .16 * t]); loeffel.position.set(...(z.mess ? [(z.mess * 2 - 3) * (o + RH + .002), y + .02, .03] : [HALBKUGEL.r + .002, y, .0])); loeffel.rotation.y = z.mess === 1 ? PI - .4 : -.3; loeffel.visible = z.mess > 0 || z.auf > .4;
     };
   }

@@ -6,7 +6,7 @@ import { Laborplatz,verbindung } from './laborplatz.js';
 import { MODELLE } from './modelle.js';
 import { display,knopf } from './messgeraete.js';
 import { tief,seiten,bild } from './nachbau.js';
-import { klemm,zahl,leitung,leiste,netzstecker,front } from './versuchsaufbau.js';
+import { klemm,zahl,leitung,leiste,netzstecker } from './versuchsaufbau.js';
 import { neueMaterialien } from './material.js';
 import { teile as lehrmittel } from './lehrmittel.js';
 import { zuleitung,amNetz } from './netzanschluss.js';
@@ -30,12 +30,8 @@ export function achsen(g,h,x,y,b=340){
     punkt(a,b2,farbe='#ffd069',r=3.8){g.fillStyle=farbe;g.beginPath();g.arc(X(a),Y(b2),r,0,7);g.fill();}};
 }
 // ---------------------------------------------------------------- Station auf der Matte
-const kasten={roughness:.45};
 neueMaterialien({
-  svGrau:{color:'#d9dcda',roughness:.5},svBlau:{color:'#22405f',roughness:.45},svKunststoff:{color:'#e9e4cf',transparent:true,opacity:.82,roughness:.3},
-  svMikro:front(420,60,'#22405f',[['Mikrovoltmeter  µV',210,40,30,'#fff']],null,kasten),svMilli:front(420,60,'#22405f',[['Milliamperemeter  mA',210,40,30,'#fff']],null,kasten),
-  svVolt:front(420,60,'#22405f',[['Voltmeter  V',210,40,30,'#fff']],null,kasten),svVoltW:front(420,60,'#22405f',[['Voltmeter  V ~',210,40,30,'#fff']],null,kasten),
-  svNano:front(420,60,'#22405f',[['Messverstärker  nA',210,40,30,'#fff']],null,kasten),svAmpere:front(420,60,'#22405f',[['Amperemeter  A',210,40,30,'#fff']],null,kasten)
+  svGrau:{color:'#d9dcda',roughness:.5},svKunststoff:{color:'#e9e4cf',transparent:true,opacity:.82,roughness:.3}
 });
 export function station(W,p){
   const g=W.gruppe(()=>{}),eben=(geo,m,x=0,y=0,z=0,ziel=g)=>W.eben(geo,m,x,y,z,ziel);
@@ -49,19 +45,9 @@ export function station(W,p){
     saeule(m,r,x,y,z,ziel=g){const q=W.gruppe(s=>s.zyl(m,r,1,0,.5,0,{n:16}),x,y,z,ziel);return h=>{q.visible=h>1e-5;q.scale.y=Math.max(1e-5,h);};},
     // Zeiger um eine Achse in z-Richtung
     dreh(fn,x,y,z,ziel=g){const q=W.gruppe(fn,x,y,z,ziel);return w=>{q.rotation.z=w;};},
-    // Digitales Tischinstrument. Liefert die Anzeige und merkt sich die Buchsen für kabel()
-    messgeraet(schild,x,z,w=0){
-      const q=W.gruppe(s=>{
-        s.kasten('svGrau',.15,.084,.1,0,.05,0).kasten('svBlau',.146,.08,.003,0,.05,.0505);bild(s,schild,.12,.0172,0,.078,.0523);
-        s.kasten('schwarz',.116,.034,.001,0,.051,.0523);for(const a of seiten)s.zyl(a>0?'rot':'schwarz',.0055,.012,a*.045,.021,.056,{...tief,n:18});
-        for(const a of seiten)for(const c of seiten)s.zyl('schwarz',.008,.008,a*.06,.004,c*.036,{n:14});
-      },x,0,z,g);
-      q.rotation.y=w;const zeige=display({eben:(geo,m,X,Y,Z)=>W.eben(geo,m,X,Y,Z,q)},0,.051,.0532,.108,.029,true);
-      const c=Math.cos(w),s=Math.sin(w);zeige.buchse=a=>[x+a*.045*c+.063*s,.021,z-a*.045*s+.063*c];return zeige;
-    },
     // Laborkabel: von, Zwischenpunkte, nach. Buchsen vorn: zuerst ein kurzes Stück heraus, dann hängen lassen
     kabel(farbe,von,weg,nach,r=.0021){return A.gruppe(s=>A.legen(s,farbe,von,weg,nach,r));},
-    legen:(s,farbe,von,weg,nach,r=.0021)=>leitung(s,farbe,[von],weg,[nach],r),
+    legen:(s,farbe,von,weg,nach,r=.0021)=>leitung(s,farbe,von.steck?von.steck(s,farbe):[von],weg,nach.steck?nach.steck(s,farbe):[nach],r), // Buchsen aus echtgeraete.js zeichnen ihren Stecker mit
     // Steckdosenleiste mit den Netzkabeln der Geräte: Liste von [x, z] an der Geräterückwand
     leiste(...geraete){A.gruppe(s=>{leiste(s,-.075,-.194,.252);geraete.forEach(([x,z,y=.022],i)=>{const u=-.075+[0,1,-1][i]*.0706;
       leitung(s,'schwarz',[[x,y,z],[x,.013,z-.028]],[[(x+u)/2+.02*Math.sign(x-u),.006,Math.min(-.236,z-.05)],[u+.022*Math.sign(x-u||1),.03,-.246]],netzstecker(s,u,-.194),.0033);});});},
@@ -98,7 +84,7 @@ export class Sammlungsplatz extends amNetz(Laborplatz){
   stumm(){dauerton(0,0,'platz');} // Dauerton eines Versuchs endet beim Wechseln, Schließen und Abbauen
   geschlossen(){super.geschlossen();this.stumm();}
   raeumeEin(){this.stumm();super.raeumeEin();}
-  blick(){const V=this.V,b=this.nah?(V.details?.[this.nah-1]||V.detail):V.blick;return this.ausschnitt(...typeof b==='function'?b(this.z):b);}
+  blick(){const V=this.V,b=this.nah?(V.details?.[this.nah-1]||V.detail):V.blick;return {...this.ausschnitt(...typeof b==='function'?b(this.z):b),...V.nahgrenze&&{nahgrenze:V.nahgrenze}};}
   bauen(W,T){T.W=W;T.szenen=[];T.netz=zuleitung(W);}
   zeigen(T,dt){
     if(!T?.szenen)return;
