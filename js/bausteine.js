@@ -33,12 +33,15 @@ function zeichen(g, t, w) { // Schaltzeichen eines Bauteils um die Mitte, 256er 
   } g.restore();
   g.fillStyle = '#d9e2ec'; if (t.text) { const senk = w % 2; if (senk && t.text.length > 4) { g.save(); g.rotate(-PI / 2); schrift(g, t.text, 0, -70, 36, '#d9e2ec', 700); g.restore(); } else senk ? schrift(g, t.text, 76, -58, 36, '#d9e2ec', 700) : schrift(g, t.text, 0, t.bild === 'poti' && w === 0 ? -56 : t.art === 'lampe' ? 84 : -74, 36, '#d9e2ec', 700); } if ((t.bild || t.art) === 'motor') schrift(g, 'M', 0, 4, 60, '#d9e2ec', 700); if (t.name) schrift(g, t.name, -84, -84, 38, '#fff', 800); if ((t.bild || t.art) === 'npn') schrift(g, 'BC337', 74, 84, 26, '#d9e2ec', 700);
 }
+export function symbol(g, q) { // Zeichen auf der Deckplatte um die Mitte, 256er Maß: Bauteil oder Leitung
+  if (q.teil) { if (q.teil.bild !== 'leer') zeichen(g, q.teil, q.w); return; }
+  g.strokeStyle = g.fillStyle = LINIE; g.lineWidth = 14; const auf = q.buchse === '#'; for (const [k, x, y] of [['l', -1, 0], ['r', 1, 0], ['o', 0, -1], ['u', 0, 1]]) if (q.leitung.includes(k)) { g.beginPath(); g.moveTo(auf ? x * 62 : -x * 7, auf ? y * 62 : -y * 7); g.lineTo(x * 132, y * 132); g.stroke(); } if (q.leitung.length > 2 && !q.buchse) { g.beginPath(); g.arc(0, 0, 25, 0, 7); g.fill(); }
+}
 function planbild(zellen, b, h) {
   return leinwand(b * ZELL, h * ZELL, (g, B, H) => {
     g.fillStyle = '#4455a8'; g.fillRect(0, 0, B, H); let z = 11; for (let i = 0; i < 6000; i++) { z = z * 16807 % 2147483647; const x = z % B; z = z * 16807 % 2147483647; g.fillStyle = i % 2 ? 'rgba(10,20,80,.05)' : 'rgba(170,190,255,.05)'; g.fillRect(x, z % H, 3, 3); }
     for (const q of zellen) {
-      g.save(); g.translate((q.s + .5) * ZELL, (q.z + .5) * ZELL); g.scale(ZELL / 256, ZELL / 256); g.beginPath(); g.rect(-134, -134, 268, 268); g.clip(); if (q.teil) { if (q.teil.bild !== 'leer') zeichen(g, q.teil, q.w); g.restore(); continue; }
-      g.strokeStyle = g.fillStyle = LINIE; g.lineWidth = 14; const auf = q.buchse === '#'; for (const [k, x, y] of [['l', -1, 0], ['r', 1, 0], ['o', 0, -1], ['u', 0, 1]]) if (q.leitung.includes(k)) { g.beginPath(); g.moveTo(auf ? x * 62 : -x * 7, auf ? y * 62 : -y * 7); g.lineTo(x * 132, y * 132); g.stroke(); } if (q.leitung.length > 2 && !q.buchse) { g.beginPath(); g.arc(0, 0, 25, 0, 7); g.fill(); } g.restore();
+      g.save(); g.translate((q.s + .5) * ZELL, (q.z + .5) * ZELL); g.scale(ZELL / 256, ZELL / 256); g.beginPath(); g.rect(-134, -134, 268, 268); g.clip(); symbol(g, q); g.restore();
     }
   });
 }

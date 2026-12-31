@@ -26,8 +26,8 @@ export function dreheRad(z, dt, { offen = 4, wechsel = false, zulauf = false }) 
 
 // ---------------------------------------------------------------- Teile
 const DY = .056, SCHALE = .163, VOLL = .0032;                      // Höhe der Düsen, Innenradius der Schale, Wasser bis zur Warnung in m³
-neueMaterialien({ blechweiss: { color: '#e9e8e0', roughness: .4 }, schalengrau: { color: '#7d8084', roughness: .5, metalness: .3 }, schalenwasser: { color: '#9cc4d6', roughness: .04, metalness: .1, transparent: true, opacity: .5 } });
-const schale = s => { drehteil(s, 'schalengrau', [[0, .004], [.09, .004], [.092, .006], [SCHALE, .006], [SCHALE + .003, .062], [SCHALE + .007, .066], [SCHALE + .009, .062], [SCHALE + .006, .003], [SCHALE, 0], [0, 0]], 0, 0, 0, 0, 0, 0, 72); s.zyl('metall', .012, .012, 0, .01, 0, { n: 24 }).zyl('chrom', .003, .29, 0, .15, 0, { n: 14 }); };
+neueMaterialien({ blechweiss: { color: '#e9e8e0', roughness: .4 }, snschale: { color: '#7d8084', roughness: .5, metalness: .3 }, schalenwasser: { color: '#9cc4d6', roughness: .04, metalness: .1, transparent: true, opacity: .5 } });
+const schale = s => { drehteil(s, 'snschale', [[0, .004], [.09, .004], [.092, .006], [SCHALE, .006], [SCHALE + .003, .062], [SCHALE + .007, .066], [SCHALE + .009, .062], [SCHALE + .006, .003], [SCHALE, 0], [0, 0]], 0, 0, 0, 0, 0, 0, 72); s.zyl('metall', .012, .012, 0, .01, 0, { n: 24 }).zyl('chrom', .003, .29, 0, .15, 0, { n: 14 }); };
 function zylinder(s) { // Nullpunkt: Achse am Boden der Schale
   const u = DY - .012, o = u + SR.H + .022; drehteil(s, 'blechweiss', [[.006, u], [SR.r + .001, u], [SR.r + .001, o], [SR.r + .0024, o + .0012], [SR.r - .0004, o + .0006], [SR.r - .0004, u + .002], [.006, u + .002]], 0, 0, 0, 0, 0, 0, 48); s.kasten('blechweiss', .06, .0025, .012, 0, o - .004, 0).zyl('messing', .0055, .012, 0, o + .003, 0, { n: 20 }).zyl('blechweiss', .006, SR.H, 0, u + SR.H / 2, 0, { n: 16 });
   s.kasten('rot', .0008, .16, .012, SR.r + .0012, u + .13, 0); s.kasten('rot', .012, .0012, .012, SR.R - .02, DY + .0068, 0);

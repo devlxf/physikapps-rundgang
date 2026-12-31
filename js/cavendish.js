@@ -14,6 +14,7 @@ import { werkbank, zahl, klemm, weich, schein, leuchten } from './versuchsaufbau
 import { diagramm } from './diagramm.js';
 import { schraenke, schalte } from './schrank.js';
 import { GERAEUSCH as Ton } from './ton.js';
+import { amTerminal } from './bodenkabel.js';
 
 const { PI, sin, cos, abs, hypot, atan2, round, min, max } = Math;
 // ---------------------------------------------------------------- Rechnung (auch von werkzeuge/pruefe_cavendish.mjs benutzt)
@@ -80,7 +81,10 @@ MODELLE.cavendish = { baue: s => laserstativ(s, .031), schatten: [.12] };
 // ---------------------------------------------------------------- Der Versuch
 const METHODEN = ['Beschleunigung', 'Endausschlag', 'Schwingung'], RAFFER = [1, 10, 60], ALLE = [0, 10, 30];
 const minuten = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} min`;
-export class Cavendish extends Bodenplatz {
+export class Cavendish extends amTerminal(Bodenplatz) {
+  leuchtet = true;                                                    // der Laser; ohne Strom fehlt der Punkt an der Tafel
+  netzweg() { return [[.04, .01, .287], [.02, .008, .3]]; }
+  zieheKabel(dt) { if (!this.stromAus('leuchtet') && this.strom) this.leuchtet = true; return super.zieheKabel(dt); }
   titel = 'Gravitationsdrehwaage nach Cavendish';
   get art() { return this.methode; }                                  // für das Tafelbild
   wissen = '<li><b>Aufbau</b> · Zwei kleine Bleikugeln hängen an einem dünnen Band. Zwei große Kugeln ziehen sie an. Der Spiegel am Balken lenkt den Laserpunkt an der Tafel ab.</li><li><b>Beschleunigungsmethode</b> · Direkt nach dem Umschwenken bewegen sich die kleinen Kugeln gleichmäßig beschleunigt. Trage den Weg S gegen t² auf. Nur die ersten 90 Sekunden taugen dafür, danach bremst das Band.</li><li><b>Endausschlagsmethode</b> · Warte, bis der Punkt wieder ruht. S ist der Abstand der beiden Ruhelagen. Die Schwingungsdauer brauchst du auch.</li><li><b>Schwingungsmethode</b> · Du musst nicht bis zur Ruhe warten: Aus drei Umkehrpunkten nacheinander folgt die neue Ruhelage (x₁ + 2·x₂ + x₃) : 4.</li><li><b>Lichtzeiger</b> · Dreht sich der Spiegel um einen Winkel, dreht sich der Strahl um das Doppelte.</li><li><b>Zu klein gemessen?</b> · Jede große Kugel zieht auch an der entfernten kleinen Kugel, und zwar in die falsche Richtung. Das macht 7 bis 8 % aus.</li>';
@@ -106,12 +110,12 @@ export class Cavendish extends Bodenplatz {
   schwenke() { if (this.liste.at(-1)?.t !== null || this.liste.at(-1).lage !== this.ziel) this.notiere(true); this.ziel = 1 - this.ziel; this.faehrt = true; this.uhr = null; this.nullstand = this.skala; this.naechste = ALLE[this.von] || 0; Ton.rutscht(); this.app.unruhe(900); }
   get stand() { return ausschlag(this.z[0]); }                      // Weg des Lichtpunkts in m, von der Mitte aus
   get skala() { return round((60 + this.stand * 100) * 10) / 10; }  // abgelesen in cm, auf den Millimeter
-  notiere(vorher = false) { this.liste.push({ lage: this.ziel, t: vorher || this.uhr === null ? null : this.uhr, x: this.skala, null: this.nullstand ?? this.skala }); if (this.liste.length > 260) this.liste.shift(); if (!vorher) Ton.riegel(); }
+  notiere(vorher = false) { if (!this.leuchtet) return; this.liste.push({ lage: this.ziel, t: vorher || this.uhr === null ? null : this.uhr, x: this.skala, null: this.nullstand ?? this.skala }); if (this.liste.length > 260) this.liste.shift(); if (!vorher) Ton.riegel(); }
   get punkte() { const i = this.liste.findLastIndex(q => q.t === null); return this.liste.slice(i + 1).filter(q => q.t !== null).map(q => [q.t, abs(q.x - q.null)]); }
   tasten = { KeyL: () => { if (!this.faehrt) this.schwenke(); } };
   leer(an) { if (an) this.notiere(); }
   tipp() {
-    if (this.faehrt) return 'Die Bleikugeln schwenken langsam herum. Sie dürfen das Gehäuse nicht berühren.'; if (this.uhr === null) return 'Notiere zuerst den Stand des Laserpunkts. Schwenke dann die großen Bleikugeln um.';
+    if (!this.leuchtet) return 'Der Laser hat keinen Strom. Schalte die Steckdosen am Bedienfeld ein.'; if (this.faehrt) return 'Die Bleikugeln schwenken langsam herum. Sie dürfen das Gehäuse nicht berühren.'; if (this.uhr === null) return 'Notiere zuerst den Stand des Laserpunkts. Schwenke dann die großen Bleikugeln um.';
     if (this.methode === 0) return this.uhr < 100 ? 'Notiere jetzt alle 10 Sekunden, wo der Punkt steht. Die Leertaste geht schneller.' : 'Nach anderthalb Minuten wird die Kurve flacher. Für die Beschleunigung zählen nur die ersten Punkte.'; if (this.methode === 1) return this.uhr < 3000 ? 'Der Punkt schwingt noch. Warte, bis er ruht, und notiere dann die neue Ruhelage.' : 'Der Punkt ruht. Wie weit liegen die beiden Ruhelagen auseinander?';
     return 'Notiere jeden Umkehrpunkt. Zwischen zwei Umkehrpunkten liegt eine halbe Schwingungsdauer.';
   }
@@ -139,15 +143,15 @@ export class Cavendish extends Bodenplatz {
   }
   zeige() {
     const T = this.T; if (!T?.arm) return; T.arm.rotation.y = -this.arm; T.balken.rotation.y = -this.z[0]; const [x, y, z] = this.punktOrt, zt = .0003 * sin(this.wackeln * 9.1) + .0002 * sin(this.wackeln * 23.7), X = x - this.stand + zt; // Der Spiegel dreht sich um phi, der Strahl zur anderen Seite um 2·phi
-    T.punkt.position.set(X, y, z - .004); T.hof.position.set(X, y, z - .012);
-    T.strahl.forEach((n, i) => { n.visible = this.strahl; if (!this.strahl) return; const a = new THREE.Vector3(...(i ? [X, y, z] : this.von)), b = new THREE.Vector3(...this.spiegelOrt), d = b.clone().sub(a); n.scale.z = d.length(); n.position.copy(a).addScaledVector(d, .5); n.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize()); });
+    T.punkt.position.set(X, y, z - .004); T.hof.position.set(X, y, z - .012); T.punkt.visible = T.hof.visible = T.fleck.visible = this.leuchtet;
+    T.strahl.forEach((n, i) => { n.visible = this.strahl && this.leuchtet; if (!n.visible) return; const a = new THREE.Vector3(...(i ? [X, y, z] : this.von)), b = new THREE.Vector3(...this.spiegelOrt), d = b.clone().sub(a); n.scale.z = d.length(); n.position.copy(a).addScaledVector(d, .5); n.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize()); });
   }
   aktualisiere(dt) {
     this.wackeln += dt; const f = this.faehrt ? 1 : RAFFER[this.raffer]; if (this.faehrt) { const e = LAGE[this.ziel], v = (LAGE[1] - LAGE[0]) / 3.2, war = this.arm; this.arm += klemm(e - this.arm, -v * dt, v * dt); if ((war - PI / 2) * (this.arm - PI / 2) <= 0 && this.uhr === null) this.uhr = 0; else if (this.uhr !== null) this.uhr += dt; rechne(this.z, dt, this.arm); if (this.arm === e) { this.faehrt = false; Ton.riegel(); } }
     else { let rest = dt * f; const s = ALLE[this.von]; while (rest > 0) { const bis = s && this.uhr !== null && this.naechste ? min(rest, max(1e-6, this.naechste - this.uhr)) : rest; rechne(this.z, bis, this.arm); if (this.uhr !== null) this.uhr += bis; rest -= bis; if (s && this.uhr !== null) { if (!this.naechste) this.naechste = (Math.floor(this.uhr / s) + 1) * s; else if (this.uhr >= this.naechste - 1e-5) { this.uhr = this.naechste; this.naechste += s; if (this.liste.length < 250) this.notiere2(); } } } }
     this.zeige(); return true;
   }
-  notiere2() { this.liste.push({ lage: this.ziel, t: this.uhr, x: this.skala, null: this.nullstand ?? this.skala }); }
+  notiere2() { if (!this.leuchtet) return; this.liste.push({ lage: this.ziel, t: this.uhr, x: this.skala, null: this.nullstand ?? this.skala }); }
 }
 // Stelle im Schrank: x von links, Regalboden, z von der Vorderkante nach hinten (auch fachinhalt.js)
 export const WAAGENPLATZ = [.585, 1.347, -.385];

@@ -24,7 +24,7 @@ const skala = m => ({ roughness: .34, metalness: .55, map: () => leinwand(4096, 
 }) });
 neueMaterialien({
   lkskala0: skala(0), lkskala1: skala(1), schlittenschwarz: { color: '#1d1f22', roughness: .36, metalness: .5 }, schlauchgrau: { color: '#7d868c', roughness: .55 }, muffegrau: { color: '#8f989d', roughness: .5 },
-  geblaesegrau: { color: '#cfd1cc', roughness: .5 }, spulenblau: { color: '#26365f', roughness: .45 }, eisen: { color: '#6d7176', roughness: .42, metalness: .8 }, kastencreme: { color: '#e9e4d2', roughness: .5 },
+  geblaesegrau: { color: '#cfd1cc', roughness: .5 }, lkspule: { color: '#26365f', roughness: .45 }, lkeisen: { color: '#6d7176', roughness: .42, metalness: .8 }, kastencreme: { color: '#e9e4d2', roughness: .5 },
   geblaesefront: { roughness: .48, map: () => leinwand(900, 860, (g, b, h) => { g.fillStyle = '#d3d5d0'; g.fillRect(0, 0, b, h); schrift(g, 'Gebläse', 62, 78, 34, '#1c1f22', 600, 'left'); schrift(g, '11206.93', b - 62, 78, 30, '#1c1f22', 600, 'right'); g.strokeStyle = '#1c1f22'; g.lineWidth = 5; for (let i = 0; i <= 6; i++) { const a = (-135 + i * 45) * PI / 180, x = 450 + Math.sin(a) * 100, y = 335 - Math.cos(a) * 100; strich(g, x, y, 450 + Math.sin(a) * 122, 335 - Math.cos(a) * 122); schrift(g, i, 450 + Math.sin(a) * 158, 335 - Math.cos(a) * 158, 40, '#1c1f22', 600); } }) },
   spulentext: { roughness: .5, map: () => leinwand(256, 256, g => { g.fillStyle = '#26365f'; g.fillRect(0, 0, 256, 256); schrift(g, '400 Wdg.', 128, 128, 46, '#e8ebf0', 700); }) },
   schlittennr1: { roughness: .5, map: () => leinwand(128, 128, g => { g.fillStyle = '#d63a2f'; g.fillRect(0, 0, 128, 128); schrift(g, 1, 64, 70, 104, '#ffffff', 800); }) }, schlittennr2: { roughness: .5, map: () => leinwand(128, 128, g => { g.fillStyle = '#2b6fc4'; g.fillRect(0, 0, 128, 128); schrift(g, 2, 64, 70, 104, '#ffffff', 800); }) },
@@ -40,15 +40,15 @@ export function bahn(s, { spule = true, band = true, fuesse = true } = {}) {
   if (fuesse) s.kasten('alu', .034, .012, .18, -.82, .044, 0).zyl('schwarz', .013, .038, .82, .0195, 0, { n: 26 }).kasten('alu', .034, .012, .05, .82, .044, 0); if (fuesse) for (const v of seiten) s.zyl('metall', .004, .05, -.82, .026, v * .078, { n: 14 }).zyl('schwarz', .014, .01, -.82, .056, v * .078, { n: 10 }).zyl('schwarz', .011, .006, -.82, .003, v * .078, { n: 24 });
   // Reiter am Anfang mit Eisenkern der Startvorrichtung, am Ende mit Anschlag; beide tragen eine Gabel mit Gummiband
   for (const [x, v] of [[-.988, 1], [.989, -1]]) { s.kasten('alu', .016, .034, .03, x, FIRST + .009, 0); for (const w of seiten) s.kasten('alu', .016, .004, .04, x, FIRST - .013, w * .017, w * PI / 4).zyl('metall', .003, .012, x, FIRST - .022, w * .034, { rx: w * PI / 4, n: 12 }); gummigabel(s, x + v * .0125, STECK, v, band); }
-  s.zyl('eisen', .009, .1, -1.04, STECK, 0, { ...quer, n: 26 }); if (spule) spulenkoerper(s, -1.052, STECK - .034);
+  s.zyl('lkeisen', .009, .1, -1.04, STECK, 0, { ...quer, n: 26 }); if (spule) spulenkoerper(s, -1.052, STECK - .034);
 }
 export function spulenkoerper(s, x = 0, y = 0, z = 0) { // 400 Windungen, auf den Eisenkern geschoben
-  for (const v of seiten) s.kasten('spulenblau', .004, .068, .068, x + v * .026, y + .034, z); s.kasten('kupfer', .048, .056, .056, x, y + .034, z).kasten('spulenblau', .05, .012, .068, x, y + .066, z); bild(s, 'spulentext', .036, .036, x, y + .034, z + .0286); for (const v of seiten) s.zyl(v < 0 ? 'blau' : 'rot', .005, .008, x + v * .014, y + .075, z, { n: 18 });
+  for (const v of seiten) s.kasten('lkspule', .004, .068, .068, x + v * .026, y + .034, z); s.kasten('kupfer', .048, .056, .056, x, y + .034, z).kasten('lkspule', .05, .012, .068, x, y + .066, z); bild(s, 'spulentext', .036, .036, x, y + .034, z + .0286); for (const v of seiten) s.zyl(v < 0 ? 'blau' : 'rot', .005, .008, x + v * .014, y + .075, z, { n: 18 });
 }
 
 // ---------------------------------------------------------------- Steckelemente: x = Stirnseite des Schlittens, v = Richtung nach außen
 export const element = {
-  halter(s, x, y, v) { stecker4(s, x + v * .003, y, -v); s.kasten('eisen', .004, .032, .012, x + v * .005, y, 0); for (const w of seiten) s.kasten('eisen', .009, .007, .012, x + v * .0095, y + w * .0125, 0); },
+  halter(s, x, y, v) { stecker4(s, x + v * .003, y, -v); s.kasten('lkeisen', .004, .032, .012, x + v * .005, y, 0); for (const w of seiten) s.kasten('lkeisen', .009, .007, .012, x + v * .0095, y + w * .0125, 0); },
   gabel(s, x, y, v) { gummigabel(s, x + v * .004, y, v, false); },
   platte(s, x, y, v) { stecker4(s, x + v * .002, y, -v); s.kasten('alublank', .002, .026, .026, x + v * .0035, y, 0); },
   nadel(s, x, y, v) { stecker4(s, x + v * .003, y, -v); s.dazu('metall', new THREE.ConeGeometry(.0016, .026, 14), x + v * .017, y, 0, 0, 0, -v * PI / 2); },
@@ -92,9 +92,8 @@ const M = (name, baue, mehr = {}) => { MODELLE[name] = { baue, schatten: [.36], 
 // Zeitmesser aus A314-4: ein einzelner und zwei aufeinander (im Schrank stehen sie gestapelt)
 M('timer21', s => timer(s, false, true), { schatten: [.45] }); M('timer21paar', s => { timer(s, false, true); lage(s, [.004, .13, -.003], [0, .02, 0], q => timer(q, false, true)); }, { schatten: [.45] });
 M('lkbahn', s => bahn(s, { spule: false }), { laengs: true, heim: { hoch: 1.04, z: PI / 2 }, schatten: [.4] });
-// Hochkant wie auf dem Foto: Der First zeigt zur Tür, das U-Profil zum Schrank. Unten ein Holzklotz (Annahme),
-// die Füße sind abgeschraubt, sonst steckten sie im Schrank
-export const KLOTZ = .2; M('lkbahnhoch', s => { s.kasten('holzhell', .11, KLOTZ, .11, MITTE, KLOTZ / 2, 0); lage(s, [0, KLOTZ + 1.04, 0], [0, 0, -PI / 2], q => bahn(q, { spule: false, band: false, fuesse: false })); });
+// Hochkant auf dem Boden, ohne die breiten Stellfüße. Das U-Profil ist 2,08 m lang.
+M('lkbahnhoch',s=>lage(s,[0,1.04,0],[0,0,-PI/2],q=>bahn(q,{spule:false,band:false,fuesse:false})));
 M('lkschlitten', (s, _, o) => lage(s, [0, AUF, 0], [0, 0, 0], q => schlitten(q, o))); M('lkhalter', s => element.halter(s, 0, .016, 1)); M('lkblende25', s => s.kasten('blende', .025, .05, .0012, 0, .031, 0).kasten('blende', .02, .006, .012, 0, .004, 0).zyl('metall', .0018, .01, 0, .003, 0, { n: 10 })); M('lkspule', s => spulenkoerper(s));
 M('lkgeblaese', s => geblaese(s), { schatten: [.5] });
 M('lkschlauch', s => { const p = reihe(64).map(i => { const a = i / 63 * 4.4 * PI, r = .125 + .012 * Math.sin(i * .9); return [r * Math.cos(a), .021 + i / 63 * .062 + .006 * Math.sin(i * 1.7), r * .8 * Math.sin(a)]; }); s.dazu('schlauchgrau', wellschlauch(p), 0, 0, 0); for (const [i, k] of [[0, 1], [63, 62]]) { const a = new THREE.Vector3(...p[i]), b = new THREE.Vector3(...p[k]).sub(a).normalize().multiplyScalar(-.05).add(a); s.rohr('muffegrau', [p[i], [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2], b.toArray()], .0205, 24); } }, { schatten: [.4] });

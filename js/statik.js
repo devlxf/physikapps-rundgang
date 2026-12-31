@@ -40,7 +40,7 @@ function zifferblatt(g, x, y, R, wert = null) {
 }
 const schild = (b, h, grund, rand, text, farbe, zeichne) => ({ map: () => leinwand(b, h, g => { g.fillStyle = rand; g.fillRect(0, 0, b, h); g.fillStyle = grund; g.beginPath(); g.roundRect(14, 14, b - 28, h - 28, 20); g.fill(); zeichne(g); schrift(g, text, b * .62, h * .7, 44, farbe, 700); }), roughness: .5 });
 neueMaterialien({
-  meterstab: { map: () => leinwand(2000, 140, (g, b, h) => { g.fillStyle = '#dcb67c'; g.fillRect(0, 0, b, h); g.fillStyle = '#2a211a'; for (let i = 0; i <= 200; i++) g.fillRect(i * 10 - 1, h - (i % 10 ? 22 : 46), i % 10 ? 1.6 : 3, i % 10 ? 22 : 46); for (let i = 1; i < 20; i++) schrift(g, 100 - i * 5, i * 100, 48, i % 2 ? 34 : 46, '#2a211a', 700); }), roughness: .6 },
+  ststab: { map: () => leinwand(2000, 140, (g, b, h) => { g.fillStyle = '#dcb67c'; g.fillRect(0, 0, b, h); g.fillStyle = '#2a211a'; for (let i = 0; i <= 200; i++) g.fillRect(i * 10 - 1, h - (i % 10 ? 22 : 46), i % 10 ? 1.6 : 3, i % 10 ? 22 : 46); for (let i = 1; i < 20; i++) schrift(g, 100 - i * 5, i * 100, 48, i % 2 ? 34 : 46, '#2a211a', 700); }), roughness: .6 },
   statikblau: { color: '#5b7f98', roughness: .42 }, statikschiene: { color: '#22479a', roughness: .4 }, statikrot: { color: '#9c2a35', roughness: .5 }, statikgrau: { color: '#a9ada4', roughness: .55 }, statikcreme: { color: '#d9ceb4', roughness: .55 }, statikrohr: { color: '#c9c6bd', roughness: .3, metalness: .75 }, statikgelb: { color: '#e8c93b', roughness: .5 },
   statikgriff: { color: '#8f7c5e', roughness: .8 }, statikholz: { color: '#d2a469', roughness: .6 }, statikinnen: { color: '#b9824a', roughness: .75 }, strassengrau: { color: '#6d7880', roughness: .8 }, statikkugel: { color: '#cf2b2b', roughness: .25 },
   statikskala: { map: () => leinwand(512, 512, g => { g.fillStyle = '#5b7f98'; g.fillRect(0, 0, 512, 512); zifferblatt(g, 256, 256, 256); }), roughness: .4 },
@@ -87,7 +87,30 @@ MODELLE.dynamometer = { baue: s => { // so steht es oben auf dem Schrank: rote S
   s.zyl('statikcreme', .026, .034, -.232, .272, ZT + .03, { ...tief, n: 40 }).zyl('schwarz', .008, .01, -.232, .272, ZT + .05, { ...tief, n: 18 }); lage(s, [-.232, .272, ZT + .054], [0, 0, .7], q => q.kasten('schwarz', .012, .05, .006, 0, -.02, 0)); s.kasten('statikgelb', .034, .005, .002, -.285, .258, ZT + .004, 0, 0, .3).kasten('statikgelb', .026, .005, .002, .262, .222, ZT + .004, 0, 0, -.5);
 }, schatten: [.3] };
 const XT = -.29, XK = .345, ZK = .0;                                // Mitte der Tafel und des offenen Koffers auf dem Tisch
-MODELLE.statikplatz = { baue: s => { stelle(s, XT, 0, 0, tafel); stelle(s, XK, ZK, 0, q => kofferkasten(q, true)); }, schatten: [.3] };
+// Zwei Schraubzwingen greifen unter die vordere Tischkante. Die Streben
+// sitzen an der Längsschiene zwischen den Stativstangen.
+function gestell(s){
+  for(const v of seiten){
+    const x=v*.30;
+    s.zyl('statikrohr',.008,.602,x,.307,0,{n:24})
+      .kasten('statikblau',.038,.023,.064,x,.012,0)
+      .kasten('statikblau',.035,.10,.018,x,-.028,.041)
+      .kasten('statikblau',.035,.018,.062,x,-.073,.018)
+      .zyl('metall',.006,.074,x,-.08,.005)
+      .zyl('schwarz',.014,.006,x,-.04,.005)
+      .zyl('statikrot',.008,.07,x,-.11,.005,quer);
+    for(const y of [.052,.58])s.kasten('schwarz',.026,.03,.03,x,y,0)
+      .zyl('metall',.006,.034,x,y,0,tief);
+  }
+  s.kasten('statikschiene',.63,.023,.014,0,.58,0)
+    .kasten('statikblau',.61,.015,.015,0,.052,0);
+  bild(s,'statikwinkel',.6,.02,0,.58,.0073);
+}
+MODELLE.statikplatz = { baue: s => {
+  // Maßstab auf dem Tisch hält den Ursprung für beide Varianten gleich.
+  s.kasten('statikholz',.59,.004,.03,XT,.002,-.19);
+  for(let i=0;i<59;i++)s.kasten('schwarz',.0009,.0004,i%5?.005:.012,XT-.29+i*.01,.0042,-.18);
+   stelle(s, XK, ZK, 0, q => kofferkasten(q, true)); }, schatten: [.3] };
 
 export class Statik extends Messplatz {
   titel = 'Kräfte in Konstruktionen';
@@ -95,7 +118,11 @@ export class Statik extends Messplatz {
   constructor(app) {
     freistehend(app, { modell: 'dynamometer', name: 'Tafelgerät mit zwei Kraftmessern zum Statikbaukasten', raum: 'A313', ort: [13.34, 2.055, .33], u: ['statik'] });
     super(); const koffer = t => /^Statikbaukasten/.test(t.n) && !t.geraet, brett = t => t.modell === 'dynamometer', einer = lehr.teile.find(koffer);
-    this.richteEin(app, { name: 'Statikbaukasten mit Tafelgerät', kurz: 'Statikversuch', modell: 'statikplatz', mass: [1.26, .64, .44], stamm: ['A314', 1.55, 4.25], leiste: [0, 0, 0], teile: t => koffer(t) || brett(t), einzeln: t => brett(t) || t === einer }); this.t.u = ['statik']; this.beginne(); const nur = (f, ...a) => ({ ...f, wenn: () => a.includes(this.art) });
+    this.richteEin(app, { name: 'Statikbaukasten', kurz: 'Statikversuch', modell: 'statikplatz', mass: [1.26, .64, .44], stamm: ['A314', 1.55, 4.25], leiste: [0, 0, 0], teile: t => koffer(t) || brett(t), einzeln: t => t === einer });
+    this.koffer=einer;
+    this.brett=lehr.teile.find(brett);
+    this.t.stellmass=this.t.mass.clone();
+    this.t.griffmass=[1.24,.63,.54]; this.t.u = ['statik']; this.beginne(); const nur = (f, ...a) => ({ ...f, wenn: () => a.includes(this.art) });
     this.felder = [
       this.wahl('Konstruktion', 'art', BAU, i => this.wechsle(i)), { ...this.regler('Last', 'm', 0, 5, .5, 'kg', 1), sprung: .5 },
       nur(this.regler('Stäbe gegen die Senkrechte', 'w0', 20, 60, 5, '°'), SCHIENE), nur(this.regler('Strebe gegen die Waagrechte', 'w1', 30, 50, 5, '°'), AUSLEGER), nur(this.regler('Streben gegen die Straße', 'w2', 30, 60, 5, '°'), BRUECKE), nur(this.regler('Strebe 1 steigt zur Wand um α', 'w3', 0, 20, 5, '°'), TAFEL), nur(this.regler('Strebe 2 fällt zur Wand um β', 'u3', 15, 40, 5, '°'), TAFEL),
@@ -107,6 +134,26 @@ export class Statik extends Messplatz {
     ];
   }
   verbinde() {} zieheKabel() { return false; }                     // braucht keinen Strom
+  baueAuf(teil){
+    const direkt=teil?.modell==='dynamometer';
+    if(this.steht&&this.raum!==this.app.steuerung.raum)this.abbauen();
+    this.montage(direkt);
+    return super.baueAuf(teil);
+  }
+  montage(mitTafel){
+    this.mitTafel=mitTafel;
+    this.einzeln=[this.koffer,...(mitTafel?[this.brett]:[])].filter(Boolean);
+    if(this.steht){
+      lehr.verwende([this.brett],mitTafel,true);
+      this.zeige();
+      if(this.app.geraeteplatz.geraet===this)this.app.geraeteplatz.passe(true);
+    }
+  }
+  raeumeEin(){super.raeumeEin();this.montage(false);}
+  stelleAuf(ort,...rest){
+    this.kante=(ort.rt?.t||.65)/2-.032;
+    return super.stelleAuf(ort,...rest);
+  }
   beginne() { Object.assign(this, { art: AUSLEGER, m: 2, w0: 40, w1: 45, w2: 45, w3: 15, u3: 30, p1: 0, p2: 0, hand: 0, z: [0, 0], liste: [] }); }
   wechsle(i) { this.art = i; this.p1 = this.p2 = 0; Ton.plopp(.4); if (this.offen) this.app.geraeteplatz.passe(true); this.app.unruhe(1200); }
   get offen() { return this.app.geraeteplatz?.geraet === this; }
@@ -118,11 +165,14 @@ export class Statik extends Messplatz {
     if (this.zuviel) return 'Ein Kraftmesser ist am Anschlag. Nimm weniger Last oder stelle die Stäbe steiler.'; if (!this.m) return 'Hänge eine Last an und beobachte, in welche Richtung die Zeiger ausschlagen.';
     const G = this.m * g0, d = abweichung(G, [this.p1, this.p2], ...this.F_.winkel); return !this.p1 && !this.p2 ? 'Konstruiere zuerst: Stelle die Pfeile F₁ und F₂ so ein, dass die Diagonale im roten Ring endet.' : d < .04 ? 'Dein Parallelogramm passt. Lies jetzt die Kraftmesser ab und vergleiche sie mit deinen Pfeilen.' : 'Noch zeigt die Diagonale nicht in den roten Ring. Ändere die Pfeile, auch negative Werte sind erlaubt.';
   }
-  blick() { return { mitte: this.welt(-.2, .3, ZT + .04), w: this.t.ort.g, a: .12, b: .16, breite: .95, hoch: .74, von: .5, bis: 2 }; }
+  blick() { return { mitte: this.welt(-.2, .28, this.mitTafel ? ZT+.04 : this.kante+.026), w: this.t.ort.g, a: .12, b: .16, breite: 1.06, hoch: .87, von: .5, bis: 2 }; }
 
   // ------------------------------------------------------------ Aufbau
   baueTeile(g, k, raum) {
     const W = werkbank(g, k, raum), T = this.T = {}, leer = (x, y, z, ziel = g) => { const G = new THREE.Group(); G.position.set(x, y, z); ziel.add(G); return G; }; T.alles = leer(XT, 0, ZT + .055);
+    T.tafel=W.gruppe(tafel,XT,0,0);
+    T.stativ=W.gruppe(gestell,XT,0,this.kante);
+    T.brueckenlager=seiten.map(v=>W.gruppe(s=>s.kasten('statikblau',.04,.018,.038,0,0,0),0,0,0,T.alles));
     T.stab = [0, 1].map(() => { const G = leer(0, 0, 0, T.alles), innen = W.gruppe(s => s.zyl('statikrohr', .0034, 1, .5, 0, 0, { ...quer, n: 16 }), 0, 0, 0, G); W.gruppe(gabel, 0, 0, 0, G); const A = leer(0, 0, 0, G), M = leer(0, 0, 0, A); W.gruppe(anschluss, 0, 0, 0, A); W.gruppe(dose, 0, 0, 0, M); const Z = W.gruppe(nadel, 0, 0, 0, M), aussen = W.gruppe(s => s.zyl('statikrohr', .0048, 1, .5, 0, 0, { ...quer, n: 18 }), 0, 0, 0, G), huelse = W.gruppe(s => s.zyl('statikrohr', .0074, .014, 0, 0, 0, { ...quer, n: 22 }), 0, 0, 0, G); return { G, A, M, Z, innen, aussen, huelse }; });
     T.knoten = W.gruppe(knoten, 0, 0, 0, T.alles); T.lager = [0, 1].map(() => W.gruppe(lager, 0, 0, 0, T.alles)); T.reiter = [0, 1].map(() => W.gruppe(s => s.kasten('schwarz', .036, .03, .034, 0, .002, -.02).zyl('metall', .004, .03, 0, 0, -.004, { ...tief, n: 14 }).kasten('statikgelb', .004, .036, .002, 0, .026, -.0125), 0, 0, 0, T.alles));
     T.strasse = W.gruppe(s => { s.kasten('strassengrau', .68, .016, .06, 0, ST.strasse - .034, 0); for (const i of reihe(9)) s.kasten('weiss', .04, .0008, .005, (i - 4) * .074, ST.strasse - .0258, .012); for (const v of seiten) s.kasten('statikblau', .02, ST.strasse - .04, .05, v * .33, (ST.strasse - .04) / 2, 0); }, 0, 0, 0, T.alles); T.fuss = [0, 1].map(() => W.gruppe(s => s.kasten('statikblau', .034, .012, .036, 0, -.02, 0).kasten('statikblau', .012, .02, .03, 0, -.008, 0).zyl('metall', .004, .036, 0, 0, 0, { ...tief, n: 14 }), 0, 0, 0, T.alles));
@@ -132,6 +182,12 @@ export class Statik extends Messplatz {
   }
   zeige() {
     const T = this.T; if (!T) return; const { K, P, winkel, lang } = this.F_, a = this.art, an = (n, ja) => { n.visible = !!ja; };
+    T.tafel.visible=!!this.mitTafel;
+    T.stativ.visible=!this.mitTafel;
+    T.alles.position.z=this.mitTafel?ZT+.055:this.kante+.026;
+    T.brueckenlager.forEach((g,i)=>{
+      g.visible=!this.mitTafel&&a===BRUECKE;g.position.set(P[i][0],ST.strasse-.024,0);
+    });
     T.stab.forEach((q, i) => { const d = DOSE[a][i], ab = d + RU; q.G.position.set(K[0], K[1], 0); q.G.rotation.z = winkel[i]; q.A.position.x = d; q.innen.scale.x = d - RU; q.M.rotation.z = -winkel[i]; q.Z.rotation.z = -klemm(this.z[i], -63, 63) * JE; q.aussen.position.x = ab; q.aussen.scale.x = max(.001, lang[i] - ab); q.huelse.position.x = ab + .02; }); T.knoten.position.set(K[0], K[1], 0);
     P.forEach(([x, y], i) => { T.lager[i].position.set(x, y, 0); an(T.lager[i], a === AUSLEGER || a === TAFEL); T.reiter[i].position.set(x, y, 0); an(T.reiter[i], a === SCHIENE); T.fuss[i].position.set(x, y, 0); an(T.fuss[i], a === BRUECKE); }); an(T.strasse, a === BRUECKE); T.last.forEach((q, i) => { an(q, i === a && this.m > 0); q.position.set(K[0], K[1], .012); }); T.scheiben.forEach((q, i) => { an(q, a === SCHIENE && i < this.m * 2); q.position.set(K[0], K[1], .012); });
   }

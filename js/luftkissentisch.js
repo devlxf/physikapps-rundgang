@@ -1,7 +1,10 @@
 // Luftkissentisch PHYWE 11204.88 auf dem Overheadprojektor in A316 (Bedienungsanleitung 72-F2): Magnetscheiben
-// schweben auf Luft und stoßen sich ab, ohne sich zu berühren. Der Projektor wirft sie an die Wand neben der Tür.
+// schweben auf Luft und stoßen sich ab, ohne sich zu berühren. Der Projektor wirft sie auf die Tafel oder an die Wand.
 // Der Tisch liegt sonst in A315 oben auf dem Hängeschrank, das Gebläse darin. Ein Foto mit langer Belichtung
 // macht aus der Bewegung Spuren: Ihre Länge verrät die Geschwindigkeit.
+import { freierBoden } from './lehrmittel.js';
+import { beamer } from './beamer.js';
+import { folien, zeichneFolie } from './ohpfolien.js';
 import * as THREE from 'three';
 import { leinwand, neueMaterialien, mat } from './material.js';
 import { MODELLE } from './modelle.js';
@@ -37,31 +40,32 @@ export function energie(P, o = {}) { // je Masse einer Scheibe
 }
 
 // ---------------------------------------------------------------- Teile
-const ABBILD = 5, ORT = { x: 6.18, z: RAEUME.A316.z0 + 1.89 }, KOPF = OHP.y + OHP.kopf, WAND = [0, 1.92, RAEUME.A316.z0 + .014 - ORT.z], FELD = .285, OBEN = OHP.y + .031, MARKE = FELD * ABBILD; // Vergrößerung 5-fach
+const ABBILD = 5, ORT = { x: 6.24, z: 16.69, g: 0 }, KOPF = OHP.y + OHP.kopf, WAND = [0, 1.92, RAEUME.A316.z0 + .014 - ORT.z], FELD = .285, OBEN = OHP.y + .031, MARKE = FELD * ABBILD; // Vergrößerung 5-fach
 const zufall = () => sqrt(-2 * log(1 - random())) * cos(2 * PI * random()), FARBE = { b: '#3d6fd8', g: '#3aa556' };
 neueMaterialien({
   duesen: { map: () => leinwand(1024, 1024, (g, b) => { g.clearRect(0, 0, b, b); g.fillStyle = 'rgba(40,46,52,.55)'; for (let i = 0; i < 31; i++) for (let j = 0; j < 31; j++) { g.beginPath(); g.arc((i + .5) / 31 * b, (j + .5) / 31 * b, 4.2, 0, 7); g.fill(); } }), transparent: true, depthWrite: false, roughness: .3 },
-  pukblau: { color: '#2f62cf', roughness: .25, transparent: true, opacity: .62 }, pukgruen: { color: '#2f9a4c', roughness: .25, transparent: true, opacity: .62 }, tischgrau: { color: '#b9bec1', roughness: .42, metalness: .3 }, barriere: { color: '#2a2d31', roughness: .6 }, plexi: { color: '#dfe9ea', roughness: .12, transparent: true, opacity: .3 },
+  pukblau: { color: '#2f62cf', roughness: .25, transparent: true, opacity: .62 }, pukgruen: { color: '#2f9a4c', roughness: .25, transparent: true, opacity: .62 }, tischgrau: { color: '#b9bec1', roughness: .42, metalness: .3 }, barriere: { color: '#2a2d31', roughness: .6 }, ltplexi: { color: '#dfe9ea', roughness: .12, transparent: true, opacity: .3 },
 });
 export function luftkissentisch(s, y = 0) { // Kammer mit Düsen, Rahmen, drei Stellschrauben, Anschluss mit Schieber links
-  s.kasten('plexi', .272, .02, .272, 0, y + .018, 0).kasten('duesen', .226, .0002, .226, 0, y + .0283, 0); for (const v of seiten) s.kasten('tischgrau', .3, .024, .014, 0, y + .017, v * .143).kasten('tischgrau', .014, .024, .272, v * .143, y + .017, 0);
+  s.kasten('ltplexi', .272, .02, .272, 0, y + .018, 0).kasten('duesen', .226, .0002, .226, 0, y + .0283, 0); for (const v of seiten) s.kasten('tischgrau', .3, .024, .014, 0, y + .017, v * .143).kasten('tischgrau', .014, .024, .272, v * .143, y + .017, 0);
   for (const [x, z] of [[-.158, 0], [.158, -.1], [.158, .1]]) s.kasten('tischgrau', .022, .012, .026, x * .97, y + .017, z).zyl('metall', .0035, .036, x, y + .018, z, { n: 14 }).zyl('schwarz', .0085, .009, x, y + .038, z, { n: 20 });
   s.zyl('tischgrau', .0165, .05, -.172, y + .02, .085, { ...quer, n: 26 }).zyl('schwarz', .0142, .001, -.1975, y + .02, .085, { ...quer, n: 24 });
   for (const v of seiten) s.kasten('barriere', .226, .007, .006, 0, y + .0325, v * .1145); s.kasten('barriere', .006, .007, .222, -.1145, y + .0325, 0);
 }
 const puk = (s, art) => s.zyl(art === 'g' ? 'pukgruen' : 'pukblau', .008, .0016, 0, .0018, 0, { n: 30 }).zyl('metall', .0026, .006, 0, .0056, 0, { n: 16 });
-MODELLE.luftkissentisch = { baue: s => s.kasten('plexi', .28, .0014, .28, 0, OHP.y + .0012, 0), schatten: [0] };
+MODELLE.luftkissentisch = { baue: s => s.kasten('ltplexi', .28, .0014, .28, 0, OHP.y + .0012, 0), schatten: [0] };
 
 export class Luftkissentisch extends Bodenplatz {
-  titel = 'Luftkissentisch auf dem Overheadprojektor';
+  get titel(){return this.modus?'Overheadprojektor · Tafelbilder':'Luftkissentisch auf dem Overheadprojektor';}
+  get v(){return {id:this.modus?'ohpfolie':this.lage===2?'pukstoss':'luftkissentisch'};}
   wissen = '<li><b>Scheiben</b> · Jede Scheibe trägt einen kleinen Magneten. Alle sind gleich gepolt und stoßen sich ab. Blau und Grün haben dieselbe Masse.</li><li><b>In Gang bringen</b> · Stelle das Gebläse mindestens auf Stufe 3 und stoße die Scheiben an. Im Wandbild kannst du auch gezielt an eine Stelle pusten.</li><li><b>Foto</b> · Lange belichtet wird aus jeder Bewegung eine Spur. Teile ihre Länge durch die Belichtungszeit.</li><li><b>Schieber</b> · Er sperrt die Luft schlagartig ab. Alle Scheiben bleiben liegen, wo sie gerade sind.</li><li><b>Nur ein Modell</b> · Teilchen in einem Gas sind viel schneller, viel kleiner und bewegen sich in drei Richtungen. Und sie kommen nie von selbst zur Ruhe.</li>';
-  ort = { raum: 'A316', x: ORT.x, z: ORT.z, g: 0, stellen: [[ORT.x, ORT.z], [ORT.x, ORT.z + .45], [ORT.x, ORT.z - .6]], radius: .34, nachbarn: [], nur: 'Der Overheadprojektor steht in A316. Baue den Luftkissentisch dort auf.', voll: 'Vor der Wand neben der Tür steht etwas. Schiebe es weg oder drücke auf „Möbel ordnen“.' };
+  ort = { raum: 'A316', x: ORT.x, z: ORT.z, g: ORT.g, stellen: [[ORT.x, ORT.z]], radius: .34, nachbarn: [], nur: 'Der Overheadprojektor steht in A316. Baue den Luftkissentisch dort auf.', voll: 'An dieser Stelle steht etwas im Weg. Schiebe es weg oder drücke auf „Möbel ordnen“.' };
   constructor(app) {
     super(); this.richteEin(app, { name: 'Luftkissentisch auf dem Projektor', kurz: 'Luftkissentisch', modell: 'luftkissentisch', mass: [.62, 1.2, .5], teile: t => t.modell === 'lkgeblaese', einzeln: t => /^lk(geblaese|schlauch)$/.test(t.modell || ''), leiste: [0, 0, 0] }); this.t.u = ['luftkissentisch']; this.beginne();
     // Heimatplatz: oben auf dem Hängeschrank in A315, daneben die Platte mit dem Magnetgitter
-    const s = new Sammler('A315'), h = this.oben = new THREE.Group(); luftkissentisch(s, 0); const A = s.basis; s.basis = A.clone().multiply(new THREE.Matrix4().makeRotationY(.1).setPosition(-.3, 0, .01)); s.kasten('plexi', .25, .005, .25, 0, .02, 0).kasten('barriere', .012, .014, .25, -.12, .009, 0).kasten('barriere', .012, .014, .25, .12, .009, 0); for (const i of reihe(5)) for (const j of reihe(5)) if (i !== 2 || j !== 2) s.zyl('metall', .0032, .009, (i - 2) * .042, .027, (j - 2) * .042, { n: 14 }); s.basis = A;
+    const s = new Sammler('A315'), h = this.oben = new THREE.Group(); luftkissentisch(s, 0); const A = s.basis; s.basis = A.clone().multiply(new THREE.Matrix4().makeRotationY(.1).setPosition(-.3, 0, .01)); s.kasten('ltplexi', .25, .005, .25, 0, .02, 0).kasten('barriere', .012, .014, .25, -.12, .009, 0).kasten('barriere', .012, .014, .25, .12, .009, 0); for (const i of reihe(5)) for (const j of reihe(5)) if (i !== 2 || j !== 2) s.zyl('metall', .0032, .009, (i - 2) * .042, .027, (j - 2) * .042, { n: 14 }); s.basis = A;
     s.fertig(h, n => mat(n, 'A315')); h.position.set(6.6, 2.12, 14.36); for (const n of h.children) n.raycast = () => {}; gruppe(app.welt, 'A315').add(h); schrankgriff(this, [.66, .12, .34], [-.13, .05, 0], 'A315', 'Luftkissentisch: Versuch in A316 aufbauen', ['luftkissentisch']); 
-    this.felder = [
+    const versuch = [
       { art: 'bild', name: 'Bild an der Wand: Tippe hinein und puste die Scheiben dort weg', b: 340, h: 340, zeichne: (g, b) => { this.male(); g.drawImage(this.tafel, 0, 0, b, b); }, klick: (x, y) => this.puste((340 - x) / 340, 1 - y / 340) },
       { art: 'regler', name: 'Gebläse', min: 0, max: 6, stufe: 1, lies: () => this.luft, stelle: v => { this.luft = v; Ton.rad(); }, text: v => v ? 'Stufe ' + v : 'aus' },
       tasten(knopf('Anstoßen', () => this.stosse(), true), knopf(() => this.zu ? 'Schieber öffnen' : 'Luft absperren', () => { this.zu = !this.zu; Ton.riegel(); })),
@@ -71,10 +75,23 @@ export class Luftkissentisch extends Bodenplatz {
       this.regler('Neigung (Stellschrauben)', 'neigung', 0, 1.5, .1, '°', 1),
       this.wahl('Belichtungszeit', 'zeit', ['0,2 s', '0,5 s', '1 s']), tasten(knopf('Foto von der Wand', () => this.knipse(), false, () => !!this.knips)),
       { art: 'bild', name: 'Foto von der Wand', b: 340, h: 372, zeichne: (g, b, h) => this.foto(g, b, h), wenn: () => !!this.spuren },
-      tasten(knopf(() => this.lampe ? 'Projektor aus' : 'Projektor ein', () => { this.lampe = !this.lampe; Ton.lampe(); }), knopf(() => this.hell ? 'Raum erhellen' : 'Raum verdunkeln', () => this.hell ? this.erhelle() : this.verdunkle())),
+      tasten(knopf(() => this.lampe ? 'Projektor aus' : 'Projektor ein', () => this.lampeSchalten()), knopf(() => this.hell ? 'Raum erhellen' : 'Raum verdunkeln', () => this.hell ? this.erhelle() : this.verdunkle())),
     ];
+    const fo=f=>Object.assign(f,{wenn:()=>!!this.modus});
+    this.felder=[
+      this.wahl('Auflage','modus',['Luftkissentisch','Tafelbild auf Folie'],i=>this.wechsel(i)),
+      this.wahl('Projektion','seite',['Fensterseite','Neben der Tafel','Seitenwand'],i=>this.verschiebe(i,0)),
+      this.regler('Wagen verschieben','versatz',-18,18,1,'cm',0,x=>this.verschiebe(this.seite,x)),
+      this.wahl('Blick','ansicht',['Übersicht','Wandbild','Projektor'],i=>{this.ansicht=i;this.app.geraeteplatz.passe(true);}),
+      fo({art:'liste',name:'Tafelbild',get gruppen(){return [['Versuche',folien(app)]];},lies:()=>this.folie,stelle:id=>{this.folie=id;this.zeige();}}),
+      fo(this.wahl('Folie','blatt',['Skizze und Formeln','Messprotokoll'])),
+      fo({art:'bild',name:'Projektorfolie',b:340,h:130,zeichne:g=>{if(this.T)g.drawImage(this.T.folie.image,0,0,340,130);}}),
+      ...versuch.slice(0,-1).map(f=>({...f,wenn:()=>!this.modus&&(!f.wenn||f.wenn())})),versuch.at(-1)
+    ];
+    this.ort.moebel=[this.wagen];
+    this.wagen.aktion.geraet={raum:'A316',knopf:'Overheadprojektor benutzen',hole:()=>this.baueAuf()};
   }
-  beginne() { Object.assign(this, { luft: 0, zu: false, lage: 0, blau: 12, gruen: 3, laenge: 22.5, wand: HALB, trenn: 0, neigung: 0, zeit: 1, lampe: true, spuren: null, knips: null, alt: '' }); this.legeAuf(); }
+  beginne() { Object.assign(this, { modus:0,seite:1,ansicht:0,versatz:0,folie:'induktion',blatt:0,letzteFolie:'',luft: 0, zu: false, lage: 0, blau: 12, gruen: 3, laenge: 22.5, wand: HALB, trenn: 0, neigung: 0, zeit: 1, lampe: true, spuren: null, knips: null, alt: '' }); this.legeAuf();if(this.steht&&this.t.ort?.x!=null)this.positioniere(); }
   legeAuf() { // Scheiben mit etwas Abstand hinlegen
     const P = this.P = [], breit = (this.wand ?? HALB) + HALB; if (this.lage === 2) { P.push({ x: 1.5, y: 0, vx: 0, vy: 0, art: 'b' }, { x: -8.5, y: 1.1, vx: 0, vy: 0, art: 'g' }); this.trenn = 0; return; }
     const alle = [...reihe(this.blau).map(() => 'b'), ...reihe(this.gruen).map(() => 'g')]; if (this.lage === 1) this.trenn = 1; for (const art of alle) { let best = null, weit = -1; for (let i = 0; i < 60; i++) { let x = -HALB + .9 + random() * (breit - 1.8); if (this.lage === 1) x = art === 'b' ? -HALB + .9 + random() * (HALB - 1.8) : .9 + random() * max(.5, breit - HALB - 1.8); const y = (random() - .5) * 2 * (HALB - .9), d = P.reduce((m, p) => min(m, hypot(p.x - x, p.y - y)), 9); if (d > weit) { weit = d; best = { x, y, vx: 0, vy: 0, art }; } } P.push(best); }
@@ -83,7 +100,7 @@ export class Luftkissentisch extends Bodenplatz {
   stosse() { if (this.lage === 2) { this.legeAuf(); Object.assign(this.P[1], { vx: 17, vy: 0 }); } else for (const p of this.P) { p.vx = p.vx * .6 + 9.5 * zufall(); p.vy = p.vy * .6 + 9.5 * zufall(); } Ton.plopp(.25); this.app.unruhe(1500); }
   puste(u, v) { const x = (u - .5) * FELD * 100, y = (v - .5) * FELD * 100; for (const p of this.P) { const dx = p.x - x, dy = p.y - y, d = hypot(dx, dy) || .1, k = 24 * exp(-((d / 4.5) ** 2)); p.vx += dx / d * k; p.vy += dy / d * k; } Ton.zischt(.25, .1); this.app.unruhe(1500); }
   knipse() { this.knips = { rest: [.2, .5, 1][this.zeit], dauer: [.2, .5, 1][this.zeit] }; this.spuren = this.P.map(p => ({ art: p.art, p: [[p.x, p.y]] })); this.fotowand = this.wand; this.fototrenn = this.trenn; Ton.riegel(); }
-  leer(an) { if (an) this.stosse(); }
+  leer(an) { if (an) { if(this.modus)this.blatt=1-this.blatt;else this.stosse(); } }
   baueAuf() { if (!this.t.draussen && this.app.steuerung.raum !== 'A316') return this.app.versuchsliste.starte('luftkissentisch');
     if (!this.t.draussen && kanal.steht && kanal.raum === 'A316' && abs(kanal.T.x - ORT.x) < 2 && abs(kanal.T.z - ORT.z) < 1.4 && kanal.abbauen(true)) this.app.melde('Wellenkanal: abgebaut, damit der Projektor vor der Wand stehen kann.', 4500); return super.baueAuf(); } // Vom Schrank in A315 gleich hinüber zum Projektor
   geheHin() { this.app.steuerung.setze(4.05, ORT.z + 2.6, Math.atan2(4.05 - ORT.x, 2.6 - WAND[2]), .02); this.app.unruhe(1500); }
@@ -91,30 +108,104 @@ export class Luftkissentisch extends Bodenplatz {
   erhelle() { if (!this.hell) return; this.hell(0); this.hell = null; Ton.lampe(); Ton.rollo(2); this.app.unruhe(); }
   geschlossen() { super.geschlossen(); this.app.unruhe(); }
   tipp() {
+    if(this.modus)return 'Wähle ein Tafelbild und wechsle zwischen Skizze und Messprotokoll. Die Seitenwand erreichst du durch Drehen des Wagens.';
     const v = this.P.reduce((a, p) => a + hypot(p.vx, p.vy), 0) / (this.P.length || 1); if (!this.lampe) return 'Ohne Lampe bleibt die Wand dunkel.'; if (!this.luft) return 'Die Scheiben liegen auf. Schalte zuerst das Gebläse ein.'; if (this.luft < 3) return 'Der Druck reicht noch nicht, die Scheiben schleifen. Stelle das Gebläse mindestens auf Stufe 3.'; if (this.zu) return 'Momentaufnahme: Wie viele Scheiben liegen links, wie viele rechts?';
     if (this.lage === 2) return v < 1 ? 'Stoße die grüne Scheibe an und fotografiere mit 1 s Belichtung.' : 'Miss im Foto den Winkel zwischen den beiden Bahnen nach dem Stoß.'; if (v < 1) return 'Die Scheiben schweben. Stoße sie an oder puste ins Bild.'; if (this.neigung) return 'Der Tisch ist geneigt. Wo sind jetzt die meisten Scheiben, und wo sind sie am schnellsten?'; return this.spuren ? 'Vergleiche die Spuren: Sind alle Scheiben gleich schnell?' : 'Berühren sich die Scheiben beim Stoß? Schau genau hin und mach ein Foto.';
   }
-  blick() { return { mitte: this.welt(-.02, 1.52, -.7), w: 0, a: -.42, b: .3, breite: 2.1, hoch: 2.35, von: 1, bis: 4.2 }; }
-
+  // Der vordere Gang verbindet die Fensterseite rechts vom Lehrer mit der
+  // Türseite. Der Kopf strahlt lokal in -z. Zuerst wird der Strahl in
+  // Raumkoordinaten geschnitten, dann die Bildfläche zurück ins Gerät gedreht.
+  ziel(seite,cm){
+    const d=cm/100;
+    return [[.96+d,17.08,-.94],[ORT.x+d,ORT.z,ORT.g],[6.44,16.96+d,-PI/2]][seite];
+  }
+  verschiebe(seite,cm){
+    if(!freierBoden('A316',[this.ziel(seite,cm)],this.ort.radius,[this.t,this.wagen])){
+      this.app.melde(this.ort.voll);
+      return;
+    }
+    this.seite=seite;this.versatz=cm;this.positioniere();
+  }
+  richteAus(){
+    const m=this.wagen,o=this.t.ort,T=this.T;
+    if(!this.steht||!T||o?.x==null)return;
+    const [x,z,w]=this.ziel(this.seite,this.versatz);
+    if(m.x!==x||m.z!==z||m.w!==w)setze(m,x,z,w);
+    m.aktion.raeume.length=0;
+    Object.assign(o,{x,z,g:w});this.t.koerper.position.set(x,o.y,z);this.t.koerper.rotation.y=w;
+    const seitlich=this.seite===2,dist=seitlich?(8.483-x)/-sin(w):(z-(this.seite===0?15.04:14.82))/cos(w);
+    const yaw=(seitlich?-PI/2:0)-w;
+    // Zwischen Tafelschiene und Tür bleiben auch bei voller Verschiebung freie Ränder.
+    const breite=this.seite===1?1.44:2.08;
+    const b=this.modus?breite:MARKE,h=this.modus?breite*.97/2.55:MARKE;
+    const hoehe=this.seite===1&&!this.modus?2.23:1.94;
+    T.bild.rotation.y=yaw;T.bild.position.set(0,hoehe,-dist);T.bild.scale.set(b/MARKE,h/MARKE,1);
+    const kegel=T.licht[2].geometry,p=kegel.attributes.position;
+    for(const [i,[u,v]] of [[-1,-1],[1,-1],[1,1],[-1,1]].entries())
+      p.setXYZ(i+4,u*b/2*cos(yaw),hoehe+v*h/2,-dist-u*b/2*sin(yaw));
+    p.needsUpdate=true;kegel.computeBoundingSphere();
+    this.bildmitte=new THREE.Vector3(x-sin(w)*dist,hoehe,z-cos(w)*dist);
+    this.abstand=dist;
+    // Bei einer Projektion auf die Tafel hat der Overheadprojektor Vorrang.
+    const B=beamer.A316;
+    if(this.seite===0 && this.lampe && B.an){this.beamerPause=true;B.schalte(false);}
+    if(this.seite!==0||!this.lampe)this.gibBeamerFrei();
+  }
+  gibBeamerFrei(){
+    if(this.beamerPause){this.beamerPause=false;beamer.A316.schalte(true);}
+  }
+  lampeSchalten(){this.lampe=!this.lampe;this.richteAus();Ton.lampe();}
+  positioniere(){
+    this.richteAus();this.zeige();this.app.geraeteplatz.passe(true);this.app.unruhe(900);
+  }
+  wechsel(i){
+    this.modus=i;this.luft=0;this.knips=null;this.alt='';this.lampe=true;
+    this.positioniere();
+    if(this.app.geraeteplatz.geraet===this)this.app.geraeteplatz.neu(true);
+  }
+  maleFolie(){
+    const key=this.folie+'-'+this.blatt;
+    if(this.letzteFolie===key)return;
+    const v=this.app.versuchsliste.versuchZu(this.folie);
+    if(!v)return;
+    zeichneFolie(this.T.folie.image,v,this.blatt);
+    this.T.folie.needsUpdate=true;this.letzteFolie=key;
+  }
+  blick() {
+    if(!this.bildmitte)return {mitte:this.welt(0,1.52,-.7),w:0,a:-.42,b:.3,breite:2.1,hoch:2.35,von:1,bis:4.2};
+    const mitte=this.bildmitte.clone();
+    if(this.ansicht===2)return {mitte:this.welt(-.07,.91,0),w:this.t.ort.g,a:.48,b:.54,breite:1.04,hoch:1.08,von:.7,bis:2.4};
+    if(this.ansicht===1)return {mitte,w:this.seite===2?-PI/2:0,a:0,b:0,breite:2.26,hoch:1.66,von:1.05,bis:4.5};
+    const fenster=this.seite===0;
+    mitte.lerp(this.welt(0,.8,0),fenster?.54:.45);
+    return {mitte,w:0,a:[.06,-.56,-1][this.seite],b:fenster?.21:.13,
+      breite:fenster?4.82:3.9,hoch:3.3,von:2.9,bis:4.5};
+  }
   // ------------------------------------------------------------ Aufbau
   get wagen() { return this.wagen_ ||= moebel.find(T => T.plan.art === 'projektorwagen'); }
   baueTeile(g, k, raum) {
-    const W = werkbank(g, k, raum), T = this.T = {}; T.tisch = W.gruppe(s => luftkissentisch(s), 0, OHP.y + .003, 0); T.kurz = W.gruppe(s => s.kasten('barriere', .006, .007, .218, 0, .0325, 0), 0, 0, 0, T.tisch); T.trenn = W.gruppe(s => { s.kasten('plexi', .05, .002, .27, 0, .041, 0).kasten('barriere', .005, .005, .224, 0, .0375, 0); }, 0, 0, 0, T.tisch); T.trennauf = W.gruppe(s => { s.kasten('plexi', .05, .002, .27, 0, .041, 0).kasten('barriere', .005, .005, .172, 0, .0375, -.026); }, 0, 0, 0, T.tisch);
+    const W = werkbank(g, k, raum), T = this.T = {}; T.tisch = W.gruppe(s => luftkissentisch(s), 0, OHP.y + .003, 0); T.kurz = W.gruppe(s => s.kasten('barriere', .006, .007, .218, 0, .0325, 0), 0, 0, 0, T.tisch); T.trenn = W.gruppe(s => { s.kasten('ltplexi', .05, .002, .27, 0, .041, 0).kasten('barriere', .005, .005, .224, 0, .0375, 0); }, 0, 0, 0, T.tisch); T.trennauf = W.gruppe(s => { s.kasten('ltplexi', .05, .002, .27, 0, .041, 0).kasten('barriere', .005, .005, .172, 0, .0375, -.026); }, 0, 0, 0, T.tisch);
     T.puks = { b: reihe(30).map(() => W.gruppe(s => puk(s, 'b'), 0, .0284, 0, T.tisch)), g: reihe(10).map(() => W.gruppe(s => puk(s, 'g'), 0, .0284, 0, T.tisch)) }; T.schieber = W.gruppe(s => s.kasten('rot', .006, .022, .02, 0, .012, 0).kasten('metall', .002, .02, .026, 0, -.004, 0), -.156, .03, .085, T.tisch);
     // Gebläse auf dem Boden links neben dem Wagen, Schlauch hinauf zum Tisch, Netzleitungen zur Wand
-    const G = [-.62, .16]; W.gruppe(s => { geblaese(s, G[0], G[1], true); const a = [G[0] + GEBLAESE.aus[0], .008 + GEBLAESE.aus[1], G[1] + GEBLAESE.t / 2 + .02], e = [-.2, OHP.y + .023, .085]; s.dazu('schlauchgrau', wellschlauch([a, [a[0], a[1] + .02, a[2] + .12], [a[0] + .1, .25, a[2] + .2], [a[0] + .08, .6, a[2] + .12], [-.42, .84, .16], [-.27, .81, .09], e]), 0, 0, 0).zyl('muffegrau', .0205, .04, -.215, OHP.y + .023, .085, { ...quer, n: 26 });
-      const z0 = WAND[2]; s.kasten('weiss', .16, .082, .012, .62, .3, z0 + .008); for (const v of seiten) s.zyl('hellgrau', .021, .002, .62 + v * .037, .3, z0 + .0148, { ...tief, n: 26 }).zyl('schwarz', .018, .03, .62 + v * .037, .3, z0 + .03, { ...tief, n: 24 });
-      s.rohr('schwarz', [[.583, .3, z0 + .045], [.57, .16, z0 + .09], [.5, .006, z0 + .2], [.1, .005, z0 + .7], [-.45, .005, -.35], [G[0], .006, G[1] - .2], [G[0], .06, G[1] - .11]], .0036, 8).rohr('schwarz', [[.657, .3, z0 + .045], [.66, .14, z0 + .1], [.62, .006, z0 + .28], [.52, .005, -.7], [.4, .008, -.3], [.36, .2, -.27], [.29, .5, -.255], [.2, .62, -.2]], .0036, 8); });
+    const G = [-.62, .16]; T.pumpe=W.gruppe(s => { geblaese(s, G[0], G[1], true); const a = [G[0] + GEBLAESE.aus[0], .008 + GEBLAESE.aus[1], G[1] + GEBLAESE.t / 2 + .02], e = [-.2, OHP.y + .023, .085]; s.dazu('schlauchgrau', wellschlauch([a, [a[0], a[1] + .02, a[2] + .12], [a[0] + .1, .25, a[2] + .2], [a[0] + .08, .6, a[2] + .12], [-.42, .84, .16], [-.27, .81, .09], e]), 0, 0, 0).zyl('muffegrau', .0205, .04, -.215, OHP.y + .023, .085, { ...quer, n: 26 });
+      // Steckleiste am Fuß des Wagens, auch bei gedrehtem Aufbau.
+      s.kasten('weiss',.162,.035,.075,.08,.019,-.34);
+      for(const v of seiten)s.zyl('schwarz',.018,.027,.08+v*.039,.043,-.34);
+      s.rohr('schwarz',[[.041,.055,-.34],[.035,.068,-.41],[-.25,.006,-.4],[-.47,.007,-.34],[G[0],.006,G[1]-.2],[G[0],.06,G[1]-.11]],.0036,8)
+        .rohr('schwarz',[[.119,.055,-.34],[.157,.081,-.334],[.36,.2,-.27],[.29,.5,-.255],[.2,.62,-.2]],.0036,8);
+    });
     T.knopf = W.gruppe(s => s.zyl('hellgrau', .017, .016, 0, 0, .008, { ...tief, n: 30 }).kasten('schwarz', .003, .014, .001, 0, .008, .0165), G[0] + GEBLAESE.knopf[0], .008 + GEBLAESE.knopf[1], G[1] + GEBLAESE.t / 2);
     // Licht: beleuchtete Fläche, Kegel zum Kopf, Bündel zur Wand, Bild
     const kegel = (a, b, op) => { const p = [], ix = []; for (const q of [a, b]) p.push(...q.flat()); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; ix.push(i, j, i + 4, j, j + 4, i + 4); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setIndex(ix); return W.eben(q, schein({ color: '#fff3d6', opacity: op, side: THREE.DoubleSide })); }, r = FELD / 2, m = MARKE / 2, l = .035;
     T.licht = [W.eben(new THREE.PlaneGeometry(FELD, FELD).rotateX(-PI / 2), schein({ color: '#fff1cf', opacity: .5 }), 0, OHP.y + .0022, 0), kegel([[-r, OBEN, -r], [r, OBEN, -r], [r, OBEN, r], [-r, OBEN, r]], [[-l, KOPF - .03, -l], [l, KOPF - .03, -l], [l, KOPF - .03, l], [-l, KOPF - .03, l]], .07), kegel([[-l, KOPF, -.13], [l, KOPF, -.13], [l, KOPF + .05, -.13], [-l, KOPF + .05, -.13]], [[-m, WAND[1] - m, WAND[2]], [m, WAND[1] - m, WAND[2]], [m, WAND[1] + m, WAND[2]], [-m, WAND[1] + m, WAND[2]]], .022)];
-    this.tafel ||= Object.assign(document.createElement('canvas'), { width: 768, height: 768 }); T.wand = new THREE.CanvasTexture(this.tafel); T.wand.colorSpace = THREE.SRGBColorSpace; T.wand.anisotropy = 8; T.bild = W.eben(new THREE.PlaneGeometry(MARKE, MARKE), leuchten({ map: T.wand, opacity: .93 }), ...WAND); this.alt = '';
-    this.griff(g, [.26, .05, .26], [0, OHP.y + .04, 0], 'Scheiben anstoßen', () => this.stosse()); this.griff(g, [.05, .06, .06], [-.16, OHP.y + .04, .085], () => this.zu ? 'Schieber öffnen' : 'Luft absperren', () => { this.zu = !this.zu; Ton.riegel(); }); this.griff(g, [.24, .24, .24], [G[0], .12, G[1]], () => this.luft ? 'Gebläse ausschalten' : 'Gebläse auf Stufe 4 stellen', () => { this.luft = this.luft ? 0 : 4; Ton.rad(); }); this.griff(g, [.2, .12, .28], [0, KOPF + .02, 0], () => this.lampe ? 'Projektor ausschalten' : 'Projektor einschalten', () => { this.lampe = !this.lampe; Ton.lampe(); });
-    this.zeige();
+    this.tafel ||= Object.assign(document.createElement('canvas'), { width: 768, height: 768 }); T.wand = new THREE.CanvasTexture(this.tafel); T.wand.colorSpace = THREE.SRGBColorSpace; T.wand.anisotropy = 8; T.bild = W.eben(new THREE.PlaneGeometry(MARKE, MARKE), leuchten({ map: T.wand, opacity: .99 }), ...WAND); this.alt = '';
+    this.griff(g, [.26, .05, .26], [0, OHP.y + .04, 0], ()=>this.modus?'Folie wenden':'Scheiben anstoßen', () => this.modus?this.blatt=1-this.blatt:this.stosse()); this.griff(g, [.05, .06, .06], [-.16, OHP.y + .04, .085], () => this.zu ? 'Schieber öffnen' : 'Luft absperren', () => { this.zu = !this.zu; Ton.riegel(); }); this.griff(g, [.24, .24, .24], [G[0], .12, G[1]], () => this.luft ? 'Gebläse ausschalten' : 'Gebläse auf Stufe 4 stellen', () => { this.luft = this.luft ? 0 : 4; Ton.rad(); }); this.griff(g, [.2, .12, .28], [0, KOPF + .02, 0], () => this.lampe ? 'Projektor ausschalten' : 'Projektor einschalten', () => this.lampeSchalten());
+    T.folie=leinwand(1530,582,()=>{});
+    T.blatt=W.eben(new THREE.PlaneGeometry(.266,.102).rotateX(-PI/2),leuchten({map:T.folie,opacity:.94}),0,OHP.y+.004,0);
+    this.letzteFolie='';this.zeige();
   }
-  stelleAuf(...w) { const M = this.wagen; this.wagenheim ||= [M.x, M.z, M.w]; setze(M, ORT.x, ORT.z, 0); M.aktion.raeume.length = 0; return super.stelleAuf(...w); }
-  raeumeEin() { if (this.steht && this.wagenheim) { setze(this.wagen, ...this.wagenheim); this.wagenheim = null; } summen(0, 110, 'geblaese'); super.raeumeEin(); }
+  stelleAuf(...w) { const M = this.wagen; this.wagenheim ||= [M.x, M.z, M.w]; const danach=w[2];w[2]=()=>{this.richteAus();danach?.();}; return super.stelleAuf(...w); }
+  raeumeEin() { this.gibBeamerFrei(); if (this.steht && this.wagenheim) { setze(this.wagen, ...this.wagenheim); this.wagenheim = null; } summen(0, 110, 'geblaese'); super.raeumeEin(); }
   // Grund des Wandbilds: heller Kasten, Düsen, Rahmen. Das Bild steht seitenrichtig für alle, die auf die Wand schauen
   grund() {
     const c = Object.assign(document.createElement('canvas'), { width: 768, height: 768 }), g = c.getContext('2d'), k = 768 / (FELD * 100), m = 384; const l = g.createRadialGradient(m, m, 60, m, m, 560); l.addColorStop(0, '#fffdf4'); l.addColorStop(.7, '#f6efd9'); l.addColorStop(1, '#d9cfb2'); g.fillStyle = l; g.fillRect(0, 0, 768, 768);
@@ -131,11 +222,16 @@ export class Luftkissentisch extends Bodenplatz {
     g.fillStyle = '#132232'; g.fillRect(0, b, b, h - b); g.fillStyle = '#e8eef2'; g.fillRect(16, b + 14, 5 * k, 3); for (const x of [16, 16 + 5 * k]) g.fillRect(x - 1, b + 9, 2, 13); schrift(g, '5 cm auf dem Tisch', 26 + 5 * k, b + 16, 12, '#dfe8ee', 600, 'left'); schrift(g, this.knips ? 'belichtet …' : 'belichtet: ' + ['0,2 s', '0,5 s', '1 s'][this.fotozeit ?? this.zeit], b - 12, b + 16, 12, '#dfe8ee', 600, 'right');
   }
   zeige() {
-    const T = this.T; if (!T) return; let b = 0, g = 0; for (const n of [...T.puks.b, ...T.puks.g]) n.visible = false; for (const p of this.P) { const n = p.art === 'b' ? T.puks.b[b++] : T.puks.g[g++]; if (!n) continue; n.visible = true; n.position.set(p.x / 100, .0284, p.y / 100); }
+    const T = this.T; if (!T) return;
+    T.tisch.visible=T.pumpe.visible=T.knopf.visible=!this.modus;T.blatt.visible=!!this.modus;
+    T.bild.material.map=this.modus?T.folie:T.wand;
+    if(this.modus)this.maleFolie();
+    let b = 0, g = 0; for (const n of [...T.puks.b, ...T.puks.g]) n.visible = false; for (const p of this.P) { const n = p.art === 'b' ? T.puks.b[b++] : T.puks.g[g++]; if (!n) continue; n.visible = true; n.position.set(p.x / 100, .0284, p.y / 100); }
     T.kurz.position.x = this.wand / 100 + .0015; T.trenn.visible = this.trenn === 1; T.trennauf.visible = this.trenn === 2; T.tisch.rotation.x = -this.neigung * PI / 180; T.schieber.position.y = this.zu ? .018 : .03; T.knopf.rotation.z = (135 - this.luft * 45) * PI / 180; for (const n of T.licht) n.visible = this.lampe; T.bild.visible = this.lampe; this.male();
   }
   aktualisiere(dt) {
-    const M = this.wagen; if (hypot(M.x - ORT.x, M.z - ORT.z) > .005 || abs(M.w) > .005) { if (M.x === M.plan.x && M.z === M.plan.z) this.wagenheim = [M.x, M.z, M.w]; setze(M, ORT.x, ORT.z, 0); M.aktion.raeume.length = 0; }
+    if(this.t.ort?.x!=null && (this.wagen.x!==this.t.ort.x||this.wagen.z!==this.t.ort.z||this.wagen.w!==this.t.ort.g))this.richteAus();
+    if(this.modus){summen(0,110,'geblaese');this.zeige();return false;}
     const war = this.wand; this.wand += klemm(this.laenge - 11.2 - this.wand, -6 * dt, 6 * dt); if (this.wand < war) for (const p of this.P) if (p.x > this.wand - .35) { p.x = this.wand - .35; p.vx = min(p.vx, -4); }
     const luft = this.zu ? 0 : this.luft, o = { wand: this.wand, trenn: this.trenn, neigung: this.neigung, luft }, n = Math.ceil(dt / .0012), h = dt / n; let v = 0;
     for (let i = 0; i < n; i++) { schritt(this.P, h, o); const F = this.knips; if (F) { F.rest -= h; if (i % 4 === 0 || F.rest <= 0) this.P.forEach((p, j) => this.spuren[j]?.p.push([p.x, p.y])); if (F.rest <= 0) { this.fotozeit = this.zeit; this.knips = null; } } }

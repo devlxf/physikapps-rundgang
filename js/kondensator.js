@@ -19,12 +19,13 @@ import * as lehr from './lehrmittel.js';
 import { schrift, strich, flaeche, reihe, seiten } from './nachbau.js';
 import { sieben } from './roehre.js';
 import { ps2403, psBuchse, psAnzeige } from './laborgeraete.js';
-import { stecker as gerade, werkbank } from './versuchsaufbau.js';
+import { netzkabel, stecker as gerade, werkbank } from './versuchsaufbau.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
 const PI = Math.PI, { sin, cos, exp, abs, round } = Math, klemm = (x, a, b) => Math.min(b, Math.max(a, x)), zahl = (x, n = 0) => x.toFixed(n).replace('.', ',').replace('-', '−');
 export const SCHALTUNG = { U: 5, R: 47e3, C: 470e-6 }; const TAU = SCHALTUNG.R * SCHALTUNG.C, RAFFER = 8; // Zeitraffer in der Tour
 const P = .0525, OBEN = .028, KAPPE = .0046, NETZ = [.045, -.1]; // Raster der Bausteine, Oberkante, Dicke der blauen Deckplatte, Mitte der Netzgerätefront
+const STROM = [NETZ[0] + .147, .044, NETZ[1] - .262, [1, -.6]];                 // Netzbuchse hinten am Netzgerät
 
 // ---------------------------------------------------------------- Die beiden Schaltungen
 // Baustein: [Spalte, Reihe, Leitungen zur Mitte (l r o u), Bauteil]. ':d' = um 180 Grad gedreht
@@ -84,7 +85,7 @@ function fest(s, stufe) {
     s.kasten('rot', .0095, .0022, .0075, x - .023, MY + .0008, z - .0275).kasten('schwarz', .0095, .0022, .0075, x + .023, MY + .0008, z - .0275).zyl('schwarz', .0202, .005, x + KNOPF[0], MY + .0025, z + KNOPF[1], { n: 48, r2: .0194 }).kasten('schwarz', .0085, .0056, .038, x + KNOPF[0], MY + .0068, z + KNOPF[1], 0, -a).kasten('papier', .0012, .0003, .008, x + KNOPF[0] + sin(a) * .0145, MY + .0098, z + KNOPF[1] - cos(a) * .0145, 0, -a);
     for (const k in BUCHSEN) { const [u, v] = BUCHSEN[k]; s.zyl(k === 'COM' ? 'schwarz' : 'rot', .004, .0012, x + u, MY + .0007, z + v, { n: 22 }).zyl('schwarz', .0024, .0014, x + u, MY + .0008, z + v, { n: 16 }); } }
   // Labornetzgerät hinter der Schaltung, verbunden mit Ausgang A
-  ps2403(s, ...NETZ, { ohne: [0] }); { const aus = (m, pol) => gerade(s, m, ...psBuchse('A', pol, ...NETZ)), B = ([u, v], m, w) => stecker(s, m, X + u, OBEN + .003, Z + v, w), M = (k, m, w) => stecker(s, m, X + L.messer[0] + BUCHSEN[k][0], MY + .0012, Z + L.messer[1] + BUCHSEN[k][1], w);
+  ps2403(s, ...NETZ, { ohne: [0] }); s.kasten('schwarz', .026, .019, .02, STROM[0], .035, STROM[2] - .006); { const aus = (m, pol) => gerade(s, m, ...psBuchse('A', pol, ...NETZ)), B = ([u, v], m, w) => stecker(s, m, X + u, OBEN + .003, Z + v, w), M = (k, m, w) => stecker(s, m, X + L.messer[0] + BUCHSEN[k][0], MY + .0012, Z + L.messer[1] + BUCHSEN[k][1], w);
     if (!stufe) { leitung(s, 'leitblau', aus('leitblau', 'minus'), [[.036, .008, -.042], [.09, .012, -.05]], B([3 * P, 0], 'leitblau', PI + .35)); leitung(s, 'leitrot', aus('leitrot', 'plus'), [[.09, .006, -.052], [.17, .003, -.045], [.206, .0021, .02], [.212, .0021, .085], [.206, .006, .13]], B([3 * P, 3 * P], 'leitrot', PI / 2 + .25)); leitung(s, 'leitblau', M('COM', 'leitblau', -PI / 2 + .15), [[-.14, .02, .118], [-.151, .003, .07], [-.146, .0021, .01], [-.118, .0021, -.03], [-.07, .006, -.044], [-.034, .03, -.034]], B([0, 0], 'leitblau', PI + .3)); leitung(s, 'leitrot', M('V', 'leitrot', .1), [[-.07, .012, .172], [-.05, .0022, .19], [-.02, .006, .187]], B([0, 2 * P], 'leitrot', -.35)); }
     else { leitung(s, 'leitrot', aus('leitrot', 'plus'), [[.0, .014, -.045]], B([0, 0], 'leitrot', PI - .5)); leitung(s, 'leitblau', aus('leitblau', 'minus'), [[-.05, .006, -.05], [-.105, .0025, -.02], [-.12, .0021, .07], [-.117, .005, .14]], B([0, 3 * P], 'leitblau', -PI / 2 - .3)); leitung(s, 'leitrot', M('mA', 'leitrot', -.2), [[.226, .012, .216], [.194, .03, .205], [.15, .046, .15]], B([3 * P - .0096, P], 'leitrot', .62)); leitung(s, 'leitblau', M('COM', 'leitblau', -.75), [[.178, .046, .165], [.146, .044, .118]], B([3 * P + .0096, P], 'leitblau', 1.05)); } }
 }
@@ -112,7 +113,8 @@ class Kondensatorversuch {
   get knopf() { return 'Laden und messen'; }
   get meine() { return this.werte.filter(w => w.art === this.t.stufe); }
   get ziel() { return this.laden ? SCHALTUNG.U : 0; }
-  get strom() { return this.zu ? (this.ziel - this.u) / SCHALTUNG.R : 0; }
+  get versorgt() { return !this.zuleitung || this.zuleitung.strom; }  // führt das Terminal Strom?
+  get strom() { return this.zu && (this.versorgt || !this.laden) ? (this.ziel - this.u) / SCHALTUNG.R : 0; }
   get raffung() { return this.app.tour?.laeuft ? RAFFER : this.schnell ? 5 : 1; }
   wissen = '<li><b>Ladekurve:</b> Schließe den Schalter und notiere alle fünf Sekunden die Spannung. Steigt sie gleichmäßig? Welchem Wert nähert sie sich?</li><li><b>Zeitkonstante:</b> Nach der Zeit <i>τ</i> = <i>R</i> · <i>C</i> sind 63 % der Endspannung erreicht. Lies <i>τ</i> aus deinem Diagramm ab und vergleiche mit dem Produkt aus 47 kΩ und 470 µF.</li><li><b>Ladestrom:</b> Stecke auf Stromstärke um. Warum hilft die Stromanzeige am Netzgerät hier nicht weiter? Wie groß ist sie im ersten Moment, und warum wird sie kleiner, während die Spannung am Kondensator wächst?</li><li><b>Entladen:</b> Lege den Umschalter um. In welche Richtung fließt der Strom jetzt? Woran erkennst du das an der Anzeige?</li><li><b>Gespeicherte Ladung:</b> Die Fläche unter der Kurve der Stromstärke ist die Ladung, die auf den Kondensator geflossen ist. Vergleiche mit <i>C</i> · <i>U</i>.</li>';
   tipp() {
@@ -131,7 +133,7 @@ class Kondensatorversuch {
   zeige(dt) { // Hebel kippen, Anzeige etwa dreimal in der Sekunde erneuern wie am echten Gerät
     const L = PLAN[this.t.stufe], soll = [this.laden === L.ladenVorn ? 1 : -1, this.zu ? 1 : -1]; let neu = false; soll.forEach((z, i) => { if (this.hebel[i] !== z) { this.hebel[i] = dt ? klemm(z, this.hebel[i] - dt * 16, this.hebel[i] + dt * 16) : z; neu = true; } }); this.B.um.rotation.x = this.hebel[0] * .42; this.B.schalter.rotation.z = -this.hebel[1] * .42;
     if (this.licht !== this.t.licht) { this.licht = this.t.licht; this.B.lcd.material = this.schirmmat?.[this.licht] || ((this.schirmmat ||= {})[this.licht] = texturMat(this.schirm, this.licht, { roughness: .22 })); neu = true; }
-    if (this.netz.zeige(true, SCHALTUNG.U, abs(this.strom))) neu = true; this.takt += dt; if (this.takt > .33 || !this.text) { this.takt = 0; const w = this.lies(), t = (this.t.stufe && this.strom * 1e6 < -.5 ? '-' : ' ') + w; if (t !== this.text) { this.text = t; neu = true; const g = this.schirm.image.getContext('2d'); g.fillStyle = '#a9b19c'; g.fillRect(0, 0, 376, 156); g.fillStyle = 'rgba(40,48,40,.16)'; g.fillRect(0, 0, 376, 8); g.fillRect(0, 0, 7, 156); sieben(g, t.padStart(this.t.stufe ? 4 : 5, ' '), this.t.stufe ? 86 : 86, 128, 96, '#1d221e', null); this.schirm.needsUpdate = true; } } return neu;
+    if (this.netz.zeige(this.versorgt, SCHALTUNG.U, abs(this.strom))) neu = true; this.takt += dt; if (this.takt > .33 || !this.text) { this.takt = 0; const w = this.lies(), t = (this.t.stufe && this.strom * 1e6 < -.5 ? '-' : ' ') + w; if (t !== this.text) { this.text = t; neu = true; const g = this.schirm.image.getContext('2d'); g.fillStyle = '#a9b19c'; g.fillRect(0, 0, 376, 156); g.fillStyle = 'rgba(40,48,40,.16)'; g.fillRect(0, 0, 376, 8); g.fillRect(0, 0, 7, 156); sieben(g, t.padStart(this.t.stufe ? 4 : 5, ' '), this.t.stufe ? 86 : 86, 128, 96, '#1d221e', null); this.schirm.needsUpdate = true; } } return neu;
   }
   get anzeige() { return +this.text.trim().replace(/\s/g, ''); }
 
@@ -158,9 +160,16 @@ class Kondensatorversuch {
   stoppeNeu() { this.uhr = 0; this.stoppt = true; this.reihe = (this.reihe || 0) + 1; }
   stecke(i) { const t = this.t; if (t.stufe === i) return; const offen = this.app.geraeteplatz.geraet === this; if (offen) this.meldeGriffe(false); lehr.stelleUm(t, i); if (offen) { lehr.gibGriffFrei(t); this.meldeGriffe(true); } Ton.rad(); }
   notiere() { if (!this.stoppt) return; this.werte.push({ art: this.t.stufe, t: this.uhr, v: this.anzeige, reihe: this.reihe }); if (this.werte.length > 160) this.werte.shift(); }
+  // Netzkabel zum Deckenterminal oder zur Wandsteckdose; in der Führung und im Escape-Room bleibt das Terminal oben
+  ziehe(dt) {
+    const a = this.app; if (a.escape?.laeuft || a.tour?.laeuft || !this.t.ort?.rt) return false;
+    if (this.zuleitung?.innen !== this.innen) { this.zuleitung?.loese(); this.zuleitung = netzkabel(this.t, this.innen, STROM); } const N = this.zuleitung; if (!N.anschluss) N.verbinde(1.6);
+    const war = this.hell, neu = N.zieheKabel(dt); this.hell = N.strom; if (war && !this.hell) a.melde('Das Terminal führt keinen Strom. Schalte die Steckdosen am Bedienfeld ein.', 4500); return neu;
+  }
   schritt(dt) {
+    if (!this.t.draussen && this.zuleitung) { this.zuleitung.loese(1.6); this.zuleitung = null; }
     const t = this.t; if (!t.draussen && this.geliehen) this.leihe(false); if (!t.draussen || !t.koerper || !this.B) return false; if (this.k && !this.k.draussen && t.ort !== 'heim') { this.abbauen(); return false; } // Koffer weggeräumt: Die Bausteine gehören hinein
-    const T = Math.min(dt, .25) * this.raffung; if (this.zu) this.u += (this.ziel - this.u) * (1 - exp(-T / TAU)); if (this.stoppt) this.uhr += T; return this.zeige(dt) && this.app.steuerung.raum === t.raum;
+    const T = Math.min(dt, .25) * this.raffung; if (this.zu && (this.versorgt || !this.laden)) this.u += (this.ziel - this.u) * (1 - exp(-T / TAU)); if (this.stoppt) this.uhr += T; const zog = this.ziehe(dt); return (this.zeige(dt) || zog) && this.app.steuerung.raum === t.raum;
   }
   diagramm(g, b, h) { // nur, was selbst abgelesen wurde
     const I = this.t.stufe, W = this.meine, x0 = 38, x1 = b - 10, y1 = 20, y0 = h - 24, neg = I && W.some(w => w.v < 0), oben = I ? 120 : 6, unten = neg ? -120 : 0, bis = [60, 120, 180, 300, 600].find(t => W.every(w => w.t <= t)) || 1200, X = t => x0 + (x1 - x0) * t / bis, Y = v => y0 - (y0 - y1) * (v - unten) / (oben - unten); g.fillStyle = '#14171a'; g.fillRect(0, 0, b, h); g.lineWidth = 1;

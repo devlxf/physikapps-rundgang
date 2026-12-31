@@ -25,7 +25,7 @@ const C = .268, BLICKW = .92, G = { b: .2, t: .2, vorn: .07, hinten: .11 }, A = 
 const pult = (u, v, n = 0) => [(u - .5) * .188, G.hinten - v * (G.hinten - G.vorn) + n * cos(A) + .0008, -G.t / 2 + v * G.t + n * sin(A)], KNOPF = [.13, .53], SU = [.45, .62], ST = [.655, .62], LED = [.15, .235]; // Punkte auf der schrägen Frontplatte
 
 neueMaterialien({
-  millischwarz: { color: '#1d1e20', roughness: .55, metalness: .15 }, millirot: { color: '#d8432f', roughness: .5 }, mikrograu: { color: '#dcddd8', roughness: .4 }, kammergrau: { color: '#4c5157', roughness: .5 }, platteblank: { color: '#c9cbcc', roughness: .28, metalness: .75 }, oel: { color: '#8a4a1c', roughness: .15, transparent: true, opacity: .85 }, kistenblau: { color: '#1f4584', roughness: .5 },
+  millischwarz: { color: '#1d1e20', roughness: .55, metalness: .15 }, millirot: { color: '#d8432f', roughness: .5 }, mikrograu: { color: '#dcddd8', roughness: .4 }, kammergrau: { color: '#4c5157', roughness: .5 }, platteblank: { color: '#c9cbcc', roughness: .28, metalness: .75 }, mkoel: { color: '#8a4a1c', roughness: .15, transparent: true, opacity: .85 }, kistenblau: { color: '#1f4584', roughness: .5 },
   millipult: flaeche(950, 1020, '#d3d5d6', g => {
     const S = '#26292c', X = u => u * 950, Y = v => v * 1020, L = (...p) => { g.beginPath(); p.forEach(([u, v], i) => i ? g.lineTo(X(u), Y(v)) : g.moveTo(X(u), Y(v))); g.stroke(); }, uhr = (u, v, t) => { g.beginPath(); g.arc(X(u), Y(v), 32, 0, 7); g.stroke(); L([u, v - .02], [u, v], [u + .018, v]); schrift(g, t, X(u + .055), Y(v + .025), 30, S, 600); }, erde = (u, v) => { L([u, v], [u, v + .035]); L([u - .022, v + .035], [u + .022, v + .035]); };
     g.strokeStyle = S; g.lineWidth = 5; for (const [u, t] of [[.045, '−'], [.275, '+']]) schrift(g, t, X(u), Y(.07), 46, S, 600); g.fillStyle = '#2a0b10'; g.fillRect(X(.03), Y(.175), X(.24), Y(.12)); schrift(g, 'V', X(.315), Y(.25), 54, S, 600); schrift(g, '0…600 V', X(.15), Y(.375), 40, S, 500); for (let i = 0; i <= 10; i++) { const a = PI * (.75 + i * .15); strich(g, X(KNOPF[0]) + cos(a) * 82, Y(KNOPF[1]) + sin(a) * 82, X(KNOPF[0]) + cos(a) * 98, Y(KNOPF[1]) + sin(a) * 98); }
@@ -65,11 +65,12 @@ function knopf(s, fest) { const alt = s.basis.clone(); if (fest) s.basis.multipl
 const hebel = (s, [u, v], an = 0) => s.dazu('schwarz', new THREE.BoxGeometry(.0095, .011, .009), ...pult(u, v + (an ? -.03 : .03), .006), A);
 function kiste(s) { // blaue Lagerkiste mit Öl, Kabeln und Anleitung
   const b = .135, h = .08, t = .34; s.kasten('kistenblau', b, .004, t, 0, .003, 0).kasten('kistenblau', .004, h, t, -b / 2, h / 2, 0).kasten('kistenblau', .004, h, t, b / 2, h / 2, 0).kasten('kistenblau', b, h, .004, 0, h / 2, -t / 2).kasten('kistenblau', b, h * .5, .004, 0, h * .25, t / 2).kasten('kistenblau', b + .006, .006, .012, 0, h * .5, t / 2 + .003).kasten('kistenblau', b + .008, .005, .008, 0, h, -t / 2);
-  s.zyl('oel', .018, .035, -.035, .0235, .125, { n: 28 }).zyl('schlauch', .019, .055, -.035, .034, .125, { n: 28, offen: true }).zyl('folienweiss', .019, .016, -.035, .069, .125, { r2: .009, n: 28 }).zyl('rot', .0065, .012, -.035, .083, .125, { n: 18 }).zyl('rot', .0022, .026, -.032, .1, .125, { n: 12, r2: .0014, rz: -.2 });
+  s.zyl('mkoel', .018, .035, -.035, .0235, .125, { n: 28 }).zyl('schlauch', .019, .055, -.035, .034, .125, { n: 28, offen: true }).zyl('folienweiss', .019, .016, -.035, .069, .125, { r2: .009, n: 28 }).zyl('rot', .0065, .012, -.035, .083, .125, { n: 18 }).zyl('rot', .0022, .026, -.032, .1, .125, { n: 12, r2: .0014, rz: -.2 });
   s.kasten('papier', .068, .001, .1, .028, .03, .105, .16, .12).kasten('papier', .066, .001, .095, .025, .035, .1, .2, .05).kasten('anthrazit', .045, .02, .1, -.03, .03, -.1, .1, .2); s.rohr('schwarz', reihe(40).map(i => [.022 + cos(i * .45) * .03, .012 + i * .0009, -.03 + sin(i * .45) * .045]), .0026, 7);
 }
 neueMaterialien({ lampenloch: { color: '#0a0a0b', roughness: 1 } });
 MODELLE.millikan = { baue: s => { geraet(s); const A = s.basis.clone(); s.basis.multiply(new THREE.Matrix4().makeTranslation(...BALL)); ball(s); s.basis.copy(A); }, schatten: [.4] };
+MODELLE.millikankiste = { baue: kiste, schatten: [.45] };
 MODELLE.millikannetz = { baue: s => betriebsgeraet(s), schatten: [.45] };
 function aufbau(s) {
   stelle(s, ...GE, 0, geraet); stelle(s, ...NG, 0, n => betriebsgeraet(n, false)); stelle(s, ...KI, .08, kiste); const [x, z] = GE, [a, b] = NG, H = b - G.t / 2;

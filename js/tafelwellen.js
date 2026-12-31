@@ -55,6 +55,16 @@ const kundt = S => { // Rohr mit Schieber, Lautsprecher und Mehlhäufchen
   const y = .22, h = .075, x = .2, X = 1.0; S.l([[.1, y - h], [X, y - h]], 'weiss', { dick: 1.5 }).l([[.1, y + h], [X, y + h]], 'weiss', { dick: 1.5 }).l([[x, y - h], [x, y + h]], 'rot', { dick: 3 }).l([[.02, y], [x, y]], 'rot', { dick: 1.8 }); S.l([[1.05, y - .03], [1.05, y + .03], [1.1, y + .07], [1.1, y - .07], [1.05, y - .03]], 'blau', { dick: 1.4 }); const L = .32, n = 2.5; for (const v of [1, -1]) S.s(reihe(36, t => [x + L * n * t, y - v * (h - .012) * sin(PI * n * t)]), 'blau', .8);
   for (let i = 0; i < 3; i++) for (let j = -4; j < 5; j++) { const u = x + L * (i + .5) + j * .021; if (u < X - .01) S.l([[u, y + h - .004], [u, y + h - .004 - .034 * cos(j / 4.6 * PI / 2)]], 'gelb', { dick: 1.1 }); } for (let i = 0; i < 3; i++) S.punkt(x + L * i, y, 'gruen', .01); mass(S, x, x + L, .39, ''); S.t(x + L / 2, .475, '\\frac{λ}{2}', .05, 'gruen').t(x + L, .53, 'Knoten: hier ruht die Luft', .042, 'gruen', 'l').t(x + L * .5, .6, 'Rippen aus Korkmehl: Bauch', .042, 'gelb', 'l').t(1.12, .1, 'Ton', .042, 'blau');
 };
+const hoerweg = S => {
+  S.l([[.17,.085],[1.04,.085]], 'weiss', { dick: 3 });
+  for (const [x,farbe,t] of [[.22,'blau','s_1'],[.99,'rot','s_2']]) {
+    S.l([[x-.035,.09],[x-.063,.145],[x+.063,.145],[x+.035,.09]],farbe,{dick:2})
+      .l([[x,.145],[.75,.51]],farbe,{dick:1.6})
+      .t((x+.75)/2+(x<.5?-.08:.08),.32,t,.052,farbe);
+  }
+  S.p(.07,.51,1.14,.51,'gruen',{doppelt:true}).punkt(.75,.51,'gelb',.013)
+    .t(.75,.61,'Hörort',.047,'gelb').t(.61,.041,'90 cm',.043,'weiss');
+};
 const quincke = S => { // zwei Wege, einer ausziehbar
   const y = .25, h = .14, x = .55; S.l([[x, y - h], [.22, y - h]], 'blau', { dick: 2 }).b(.22, y, h, 90, 270, 'blau', 2).l([[.22, y + h], [x, y + h]], 'blau', { dick: 2 }).l([[x, y - h], [.9, y - h]], 'rot', { dick: 2 }).b(.9, y, h, 90, -90, 'rot', 2).l([[.9, y + h], [x, y + h]], 'rot', { dick: 2 }); S.b(.98, y, h, 80, -80, 'rot', .6).p(.9, y, 1.12, y, 'rot').t(.86, y + .015, 's', .055, 'rot', 'r');
   S.p(x, y - h - .13, x, y - h - .01, 'gelb').t(x + .03, y - h - .06, 'Ton', .044, 'gelb', 'l').p(x, y + h + .01, x, y + h + .13, 'gelb').t(x + .03, y + h + .1, 'Ohr', .044, 'gelb', 'l').t(.3, y + .015, 'Weg 1', .044, 'blau').t(.62, y + .015, 'Weg 2', .044, 'rot', 'l'); S.t(.02, .62, 'Weg 2 ist um 2s länger als Weg 1.', .044, 'gruen', 'l');
@@ -83,6 +93,7 @@ export const WELLENBILD = {
   wanneinterferenz: { s: wanneinterferenz, f: ['g · sin α = n · λ'], l: ['rot|Richtungen der Verstärkung', 'gelb|g: Abstand der Öffnungen', 'gruen|α: Winkel zur Mitte'], m: 'Berg auf Berg verstärkt, Berg auf Tal löscht aus. Das zeigt: Hier überlagern sich Wellen.', tab: ['g in mm', 'f in Hz', 'α in °', 'λ in cm'] },
   wannebrechung: { s: wannebrechung, f: ['\\frac{sin α}{sin β} = \\frac{c_1}{c_2} = \\frac{λ_1}{λ_2}'], l: ['blau|tiefes Wasser: schnell, große Wellenlänge', 'rot|flaches Wasser: langsam, kleine Wellenlänge', 'weiss|Die Frequenz bleibt gleich.'], m: 'Wo die Welle langsamer läuft, knickt sie zum Lot hin ab. So ist es auch beim Licht im Glas.', tab: ['α in °', 'β in °', 'λ_1 in cm', 'λ_2 in cm'] },
   kundt: { s: kundt, f: ['c = f · λ'], l: ['rot|Abstimmschieber', 'gruen|von Knoten zu Knoten: halbe Wellenlänge', 'blau|So stark schwingt die Luft.'], m: 'Der Schall läuft in Luft bei jeder Tonhöhe gleich schnell, bei 20 °C mit 343 m/s.', tab: ['f in Hz', 'Bäuche', 'Strecke in cm', 'λ in m', 'c in m/s'] },
+  hoerweg: { s: hoerweg, f: ['λ = \\frac{c}{f}', 'Δs = |s_2 - s_1|', 'leise: Δs = \\frac{λ}{2}, \\frac{3λ}{2}, ...'], l: ['blau|Weg 1', 'rot|Weg 2', 'gruen|Gehweg'], m: 'Bei gleicher Polung ist der Ton in der Mitte laut. Umpolen macht ihn dort leise.', tab: ['f in Hz', 'λ in cm', 'Δs in cm', 'laut / leise'] },
   quincke: { s: quincke, f: ['leise: 2 s = \\frac{λ}{2}, \\frac{3λ}{2}, ...', 'laut: 2 s = 0, λ, 2λ, ...', 'c = f · λ'], l: ['blau|fester Weg', 'rot|ausziehbarer Weg', 'gruen|s: Auszug'], m: 'Treffen ein Wellenberg und ein Wellental zusammen, löschen sie sich aus: Schall + Schall = Stille.', tab: ['f in Hz', 's_1 in cm', 's_2 in cm', 'λ in cm', 'c in m/s'] },
   monochord: { s: monochord, f: ['f = \\frac{1}{2 L} · \\sqrt{\\frac{F}{μ}}'], l: ['gruen|L: Länge der schwingenden Saite', 'rot|F: Spannkraft', 'weiss|μ: Masse je Meter Saite'], m: 'Halbe Länge oder vierfache Spannkraft: Beides verdoppelt die Frequenz.', tab: ['L in cm', 'F in N', 'f in Hz', 'f · L'], ax: ['1/L', 'f'] },
   monochordton: { s: monochordton, f: ['\\frac{f_2}{f_1} = \\frac{L_1}{L_2}'], l: ['blau|schwingender Teil der Saite', 'rot|Steg'], m: 'Zwei Töne klingen gut zusammen, wenn ihre Frequenzen im Verhältnis kleiner ganzer Zahlen stehen.', tab: ['Tonschritt', 'L in cm', '120 cm : L'] },

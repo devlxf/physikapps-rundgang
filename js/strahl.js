@@ -6,7 +6,7 @@ export class Strahl {
   constructor(k, g, raum, punkte = 16, ecken = 6, stoff = 'strahlwasser~') { // k: Körper des Lehrmittels, g: Gruppe, in deren Koordinaten die Punkte zählen
     Object.assign(this, { n: punkte, e: ecken }); const G = this.G = new THREE.BufferGeometry(), N = punkte * ecken, ix = []; for (const [a, m] of [['position', 3], ['normal', 3], ['uv', 2]]) G.setAttribute(a, new THREE.BufferAttribute(new Float32Array(N * m), m));
     for (let i = 0; i < punkte - 1; i++) for (let j = 0; j < ecken; j++) { const a = i * ecken + j, b = i * ecken + (j + 1) % ecken; ix.push(a, a + ecken, b, b, a + ecken, b + ecken); } G.setIndex(ix);
-    const m = this.netz = new THREE.Mesh(G, mat(stoff, raum)); m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = 4; m.visible = false; g.add(m); k.userData.netze.push(m);
+    const m = this.netz = new THREE.Mesh(G, mat(stoff, raum)); m.name = stoff.replace(/~$/, ''); m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = 4; m.visible = false; g.add(m); k.userData.netze.push(m);
   }
   // liste: Punkte [x, y, z], genau so viele wie im Konstruktor; r(i): Radius am Punkt i
   lege(liste, r) {

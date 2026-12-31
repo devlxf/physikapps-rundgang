@@ -5,7 +5,16 @@ import { Sammler } from './bau.js';
 import { anorak } from './anorak.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
-const JACKEN = [['anorakblau', 'anorakdunkel', 1, .78], ['anorakgelb', 'anorakschwarz', -1.4, .72], ['anorakgruen', 'anorakdunkel', 2.2, .8], ['anorakrot', 'anorakschwarz', .3, .74], ['anoraktuerkis', 'anorakgrau', -2, .7], ['anorakschwarz', 'anorakrot', 1.7, .82], ['anorakgrau', 'anorakrot', -.6, .76], ['anorakdunkel', 'anorakgelb', 2.9, .73]];
+const JACKEN = [
+  ['anorakrotHell','anorakrot',1,.67],
+  ['anorakschwarz','anorakdunkel',-1.4,.63,'anorakorange',false],
+  ['anorakgruen','anorakdunkel',2.2,.72],
+  ['anorakblau','anorakschwarz',.3,.65,'anorakblau',false],
+  ['anorakschwarz','anorakdunkel',-.4,.66,'anorakorange',false],
+  ['anorakrotHell','anorakrot',1.7,.69],
+  ['anorakgrau','anorakrot',-.6,.64,'anorakdunkel',false],
+  ['anoraktuerkis','anorakdunkel',2.9,.71],
+];
 const HAKEN = [1, 4, 7, 10].flatMap(i => [[i, 1], [i, -1]]).sort((a, b) => b[1] - a[1]), weich = t => t * t * (3 - 2 * t); // erst die Seite zum Raum, dann die zur Wand
 class Garderobe {
   constructor(app, T) {
@@ -15,7 +24,7 @@ class Garderobe {
   frei() { return HAKEN.find(([i, v]) => !this.jacken.some(j => j.i === i && j.v === v)); }
   hand() { const s = this.app.steuerung, w = s.gier; return this.T.g.worldToLocal(new THREE.Vector3(s.x - Math.sin(w) * .35, 1.5, s.z - Math.cos(w) * .35)); } // von hier kommt die Jacke, hierhin geht sie zurück
   haenge() {
-    const [i, v] = this.frei(), [stoff, futter, k, lang] = JACKEN[this.naechste++ % JACKEN.length], g = new THREE.Group(), s = new Sammler(this.T.raum), ort = new THREE.Vector3(-this.b / 2 + .08 + i * .095, 1.712, v * .154); anorak(s, 0, 0, stoff, futter, k, lang); s.fertig(g); this.T.g.add(g);
+    const [i, v] = this.frei(), [stoff, futter, k, lang, arm, kapuze] = JACKEN[this.naechste++ % JACKEN.length], g = new THREE.Group(), s = new Sammler(this.T.raum), ort = new THREE.Vector3(-this.b / 2 + .08 + i * .095, 1.695, v * .145); anorak(s, 0, 0, stoff, futter, k, lang, arm, kapuze); s.fertig(g); this.T.g.add(g);
     const j = { i, v, g, ort, w: v > 0 ? 0 : Math.PI }, m = new THREE.Mesh(new THREE.BoxGeometry(.27, lang, .13)); m.visible = false; m.position.set(0, -lang / 2 - .02, .06); m.userData.aktion = { raeume: this.T.aktion.raeume, reichweite: 2.4, text: () => 'Jacke abnehmen', tun: () => this.nimm(j) }; g.add(m); j.griff = m; this.app.griffe.push(m);
     this.jacken.push(j); this.flug.push({ j, t: 0, von: this.hand(), nach: ort, w0: j.w + .9, w1: j.w }); this.setze(this.flug.at(-1)); Ton.rutscht(); this.app.unruhe(1200);
   }

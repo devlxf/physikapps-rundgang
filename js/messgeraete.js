@@ -65,7 +65,7 @@ export function display(W,x,y,z,b,h,rot=false,rx=0) {
     if(alt===wert)return;alt=wert;
     g.fillStyle=rot?'#241820':'#b6bca5';g.fillRect(0,0,512,144);
     g.textBaseline='middle';g.font='bold 119px monospace';g.textAlign='right';
-    g.fillStyle=rot?'#ff5257':'#14201e';g.fillText(wert,482,78,456);tex.needsUpdate=true;
+    g.fillStyle=typeof rot==='string'?rot:rot?'#ff5257':'#14201e';g.fillText(wert,482,78,456);tex.needsUpdate=true;
     fl.visible=wert!=='';
   };
 }

@@ -11,14 +11,20 @@ umbauen, und zu vielen gibt es ein kurzes Geräteblatt. Tische, Stühle und Roll
 lassen sich verschieben, die Stühle auch hochstellen und vorn stapeln. Die Pulte in A314 und A316
 sind höhenverstellbar, auf den Tafeln kann man mit Kreide schreiben, auf den kleinen Whiteboards
 mit Stiften. Zu jedem Versuch erscheint im selben Raum das passende Tafelbild.
-Licht, Lamellen und Rollos werden an den Schaltern neben den Türen bedient, die
-Deckenterminals am Bedienfeld neben dem Waschbecken. Auf der Rollenfahrbahn kann
+Licht, Lamellen und Rollos werden an den Schaltern neben den Türen bedient.
+In A314 und A316 bewegt der Pfeil in der Mitte eines Deckenterminals nur dieses
+Terminal. Ein zweiter Druck stoppt es, der nächste kehrt die Richtung um.
+Das Bedienfeld neben dem Waschbecken steuert weiterhin die ganze Reihe oder alle
+Schülerterminals. Am Pult bleibt das Terminal fest.
+Bei jedem Start folgt **Automatisch · Heidenheim** dem Sonnenstand am Schulort.
+Das funktioniert auch offline. Unter **Hilfe → Tageszeit** kannst du bis zum
+nächsten Start auf **Tag** oder **Nacht** umschalten. Auf der Rollenfahrbahn kann
 man einen Versuch zur beschleunigten Bewegung aufbauen, messen und auswerten, im
 Wasserwellenkanal die Geschwindigkeit von Wellen bestimmen, und von der Drehscheibe
 fliegen nacheinander die Stopfen, wenn man die Spannung erhöht. Vakuumpumpe,
-Elektronenstrahlröhre und ein Motor mit Handkurbel laufen ebenfalls. Eine Liste mit 286
+Elektronenstrahlröhre und ein Motor mit Handkurbel laufen ebenfalls. Eine Liste mit über 400
 Versuchen, darunter viele Schülerversuche zu Mechanik, Elektronik und Optik, baut jeden davon mit einem Klick auf. Dazu gibt es eine
-geführte Tour mit Sprecher durch alle Räume und in A314 und A316 je einen Escape-Room.
+geführte Tour mit Sprecher durch alle Räume und in vier Räumen je einen Escape-Room mit drei Leveln.
 
 ## Starten
 
@@ -27,7 +33,7 @@ geführte Tour mit Sprecher durch alle Räume und in A314 und A316 je einen Esca
 Dann <http://localhost:8317> öffnen. Ein Doppelklick auf `index.html` genügt
 nicht, weil Browser Module nur über http laden.
 
-Mit „Rundgang beginnen“ oder „Geführte Tour“ begrüßt dich der Lehrer im Flur.
+Mit „Geführte Tour“ oder „Freier Rundgang“ begrüßt dich der Lehrer im Flur.
 Du kannst sofort losgehen. Bei „Schau dich ruhig um“ öffnen sich die Türen zu den vier Räumen. Die Begrüßung hat Untertitel und lässt sich wie die
 Geräusche in der Hilfe stummschalten, während der Tour auch am Tonregler oben. Beim Direktstart über `#/tour` kann der
 Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockiert.
@@ -36,8 +42,8 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 
 | | Rechner | Handy, Tablet |
 |---|---|---|
-| gehen | W A S D, mit Umschalt schneller | links Finger auflegen und schieben |
-| umsehen | Maus oder Pfeiltasten | rechts wischen |
+| gehen | W A S D, mit Umschalt schneller | links auf dem Steuerkreuz eine Richtung halten |
+| umsehen | Maus oder Pfeiltasten | gleichzeitig im Bild wischen |
 | öffnen, schließen | E oder Klick | antippen |
 | Lehrmittel nehmen, abstellen | E oder Klick | antippen, dann Tisch oder Boden antippen |
 | Lehrmittel ansehen | F, dann Maus und Mausrad | Knopf „Ansehen“, dann wischen |
@@ -60,11 +66,12 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | Fallröhren an der Tür von Schrank 2 in A314 (kommen an die Vakuumpumpe in A313) | E oder Klick auf die Röhren | antippen |
 | Schleifdraht-Messbrücke auf den Schränken in A313 | V oder E auf das Gerät | antippen |
 | Kiste „Ölfleck-Versuch“, U-Rohr und Wasserschale (Schrank 7 in A314), Bohrmaschine und Klemmblock (Schrank 3), Sperrholzplatte auf den Schränken | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
-| Magnetrollen, Kundtsches Rohr, Wellenmaschine, lange Feder, Wellenkette, Kasten mit zwei Drahtwellen, Quincke-Rohr, Zahnradsirene, Wellenwanne (Schrank 3 in A316), Monochord (oberstes Fach), Drehpendel nach Pohl, Standzylinder, Stimmgabeln, Seilwellengenerator, Resonanzmodell, Schwingungserreger, vier Pendel und Messmikrofon (Schrank 2 in A316), Loopingbahnen (auf den Schränken in A316) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
+| Magnetrollen, Kundtsches Rohr, Wellenmaschine, lange Feder, Wellenkette, Kasten mit zwei Drahtwellen, Quincke-Rohr, Lautsprecherbrett, Zahnradsirene, Wellenwanne (Schrank 3 in A316), Monochord (oberstes Fach), Drehpendel nach Pohl, Standzylinder, Stimmgabeln, Seilwellengenerator, Resonanzmodell, Schwingungserreger, vier Pendel und Messmikrofon (Schrank 2 in A316), Loopingbahnen (auf den Schränken in A316) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
 | Winkelschleifer im Karton (Schrank 1 in A316) | V, auch mit dem Karton in der Hand | Knopf „Versuch aufbauen“ |
 | Elektronikkoffer, Optikkästen und Setzkästen in A314: Versuch aussuchen | E oder Klick auf den Kasten | antippen |
 | Drehwaage nach Cavendish (Schrank 4 in A314) | V oder E auf das Gerät | antippen |
 | Schulgong ein- und ausschalten, Stundenzeiten | H, „Schulgong und Stundenzeiten“ | Knopf „Hilfe“ |
+| Tageslicht automatisch, Tag oder Nacht | H, „Tageszeit“ | „Hilfe“ → „Tageszeit“ |
 | Holzkoffer mit dem Statikbaukasten (Schrank 5 in A314), Dynamometer auf dem Schrank in A313 | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
 | Großversuche vorn am Pult in A314: Schnur mit Kräfteparallelogramm, Flaschenzug, Wasserrakete | L, Gruppe „Großversuche vorn am Pult“ | Knopf „Versuche“ |
 | Feldspulen und Spulen mit Schlitz (Schrank 4 in A313) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
@@ -107,7 +114,7 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | Geführte Tour | Startseite oder Knopf „Tour“; Leertaste hält an, Esc oder W A S D übernimmt | Startseite oder Knopf oben; ins Bild tippen übernimmt |
 | Tisch, Stuhl, Rolltisch schieben | E oder Klick, dann gehen; noch einmal E zum Loslassen | antippen, schieben, antippen |
 | Stuhl hochstellen, herunterstellen | T; herunter mit E | Knopf „Hochstellen“, dann antippen |
-| alle Stühle des Saals hoch oder herunter | G | Knopf mit dem Stuhl |
+| alle Stühle des Saals hoch oder herunter, an Versuchstischen bleiben sie unten | G | Knopf mit dem Stuhl |
 | alle Stühle vorn neben der Tafel stapeln, Sitz auf Sitz, und wieder verteilen | Umschalt + G | Knopf mit dem Stapel |
 | Jacke an die fahrbare Garderobe in A314 und A316 hängen oder abnehmen, Garderobe rollen | E auf den Holm, E unten auf das Gestell | antippen |
 | Rollcontainer in A315: Schubladen öffnen, Dinge nehmen; iPads auf dem Rolltisch daneben | E | antippen |
@@ -122,12 +129,12 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 
 Direktlinks: `…/#/a314` führt in den Raum, `…/#/a314/4` vor den geöffneten
 Schrank 4, `…/#/a315/o2` vor den Oberschrank 2. `…/#/tour` startet sofort die
-geführte Tour. Sie wiederholt sich, bis jemand übernimmt, und eignet sich so für
-einen Bildschirm am Tag der offenen Tür.
+geführte Tour. Am Ende kannst du mit „Noch einmal“ neu starten, dich selbst umsehen
+oder einen Escape-Room öffnen.
 
 Ein Sprecher begleitet die Tour, gut drei Minuten lang. Der Text steht dabei im Bild,
 und es geht erst weiter, wenn der Satz zu Ende ist. Der Regler oben stellt die Lautstärke
-bis auf null. Die Aufnahmen stammen von einer nachgebildeten Stimme. Fehlt zu einem Text die
+bis auf null. Alle 19 Stationen verwenden die persönlich eingesprochenen Originalaufnahmen. Fehlt zu einem Text die
 Aufnahme, spricht die beste deutsche Stimme des Browsers (`daten/tour.json`, Vorlage in `01_Doku/sprechertext.txt`).
 Vor jeder Tour kommt alles in den Ausgangszustand: Aufbauten, Schränke, Fenster, Licht.
 Beim freien Begehen steht am Fenstertisch in A313 der Leiterrahmen bereit, bei der Tour ist
@@ -192,7 +199,8 @@ Wellengeschwindigkeit aus c = s/t oder c = λ·f.
 
 ## Drehscheibe
 
-Auf einem Rolltisch in A315 steht eine Drehscheibe mit Stellmotor. V öffnet den
+Wähle die [Drehscheibe](./#/versuch/drehscheibe) unter **Versuche**.
+Sie ersetzt den Franck-Hertz-Aufbau auf dem Rolltisch in A315. V öffnet den
 Versuchsplatz: Ein Regler stellt die Spannung am Netzgerät von 0 bis 12 V ein, auch bei
 laufendem Motor; die Pfeiltasten ändern sie um 0,1 V, M schaltet den Motor. Wie
 schnell sich die Scheibe dreht, zeigt kein Gerät an: Man zählt am blauen Punkt die
@@ -317,21 +325,97 @@ Funkenknall ist bei beiden Hochspannungsgeneratoren über die Hilfe abschaltbar.
 
 ## Quantenphysik in A316
 
-Der [LED-Versuch](./#/led) wird am Fenstertisch hinten rechts aufgebaut. Das Voltcraft-Netzgerät stammt aus A314. Die übrigen sieben Schülergeräte bleiben
+Bei der freien Begehung in A316 zeigt der Beamer die Induktionsmessung am
+Lehrerplatz. In A314 und A316 fährt die Tafel für eine Projektion nach unten.
+Bei Versuchen mit zwei Tafelblättern schaltet sich der Beamer aus. Du kannst
+ihn danach weiter mit der Fernbedienung steuern. Die Stühle sind vorne gestapelt. Links folgen vom Pult aus
+Selbstbauspektroskop, Laserbeugung, Wellenwanne mit Betriebsgerät und Kugelwippe.
+Rechts steht das Wellengerät nach Weller. Auf dem Tisch daneben lädt ein Zettel
+zum Experimentieren ein. Der Seilwellengenerator steht dahinter rechts.
+Ein weiterer Tisch bleibt vor dem Wellenkoffer frei.
+
+In A315 stehen sich zwei Rolltische gegenüber. Auf einem steht das Messmikrofon mit
+Schallkopf und Oszilloskop, auf dem anderen der Franck-Hertz-Versuch. Das
+Schulröntgengerät bezieht Strom aus der Steckdosenleiste unter den Hängeschränken.
+Rollst du den Tisch zu weit weg, löst sich der Stecker und die Messfahrt stoppt.
+Zurück am Platz kannst du die Messfahrt mit den bisherigen Messpunkten fortsetzen.
+
+An den Garderoben in A314 und A316 kannst du auf beiden Seiten je vier
+Steppjacken aufhängen. Klicke auf eine Jacke, um sie wieder abzunehmen.
+Den Holzhandfeger und die grüne
+Kehrschaufel neben der Tür nimmst du gemeinsam mit **E** auf. Klicke in A314 und A316
+auf das zerknüllte Papier am Boden. Es landet im Eimer neben der Gangtür.
+Den [Feuerlöscher](./#/versuch/feuerloescher) kannst du in allen drei Räumen hochnehmen.
+Am Schnittbild erkundest du die Wirkung des Schaums. Der Löscher bleibt gesichert.
+
+In A315 findest du im [ersten Schrank](./#/a315/1) die Hochspannungsvoltmeter,
+den Bewegungsmesswandler, Lautsprecher, Netzgeräte und Werkzeug. Im
+[zweiten Schrank](./#/a315/2) stehen die Generatoren, CASSY-Geräte, Sensoren,
+Oszilloskope und Motoren. Mit **E** nimmst du ein Gerät oder eine Schale heraus.
+**Aufräumen** holt auch die Geräte zurück, die gerade in Versuchen stehen.
+
+Klicke in A314 an der Ostwand auf die **Karlsruher Nuklidkarte**. Mit dem Mausrad
+oder den Tasten **+** und **−** änderst du die Vergrößerung. Ziehe die Karte zum
+Verschieben. Wähle **Kohlenstoff-14** und dann **β⁻-Zerfall**. Wie ändern sich
+Protonen- und Neutronenzahl beim Übergang zu Stickstoff-14?
+Online ist die Karte aus Urheberrechtsgründen nur grob aufgelöst. Der scharfe Scan liegt
+lokal in `unterlagen/nuklidkarte.avif`.
+
+In A314 stehen der Bandschleifer, der Impulsversuch,
+der [Statikversuch](./#/versuch/statik) und der [Kurbelmotor](./#/versuch/motor) bereit. **Aufräumen** bringt die Geräte in ihre Schränke zurück.
+**Versuche bereitstellen** richtet die Räume wieder her.
+
+Der [LED-Versuch](./#/led) steht hinten links am Fenster. Das Voltcraft-Netzgerät stammt aus A314. Die übrigen sieben Schülergeräte bleiben
 im Karton in [Schrank 7](./#/a316/7). Mit V am Aufbau öffnest du die Bedienung.
 Wähle die Wellenlänge und erhöhe die Spannung langsam, bis die LED zu leuchten
 beginnt. Für 950 nm gibt es eine IR-Kamera. „Messwert merken“ übernimmt die
 Diodenspannung ins Protokoll. Ermittle h aus der Steigung im Energie-Frequenz-Diagramm.
 
-Für den [Franck-Hertz-Versuch](./#/franck-hertz) wähle hinter dem Karton die
+Für den [Franck-Hertz-Versuch](./#/franck-hertz) wähle im oberen Fach die
 Neonröhre oder links daneben das Betriebsgerät. E nimmt das einzelne Gerät.
 V baut den Versuch am Nachbartisch auf. Stelle die Beschleunigungsspannung
 von Hand ein oder starte eine Rampe. Beobachte die Leuchtschichten mit
 „Röhre vergrößern“ und vergleiche die Kurven bei verschiedenen Saug- und
 Gegenspannungen. U am Schrank zeigt die Geräteblätter.
 
-Beide Aufbauten nutzen je eine Steckdose desselben Deckenterminals. Der
-Schalter für die Stromversorgung des Saals wirkt auf beide Versuche.
+### Versuche aus Schrank 7
+
+- [Fotoeffekt](./#/versuch/kaliumh) – Wähle eine Hg-Linie mit einem Interferenzfilter.
+  Suche das Stromminimum mit der Gegenspannung und markiere es. Vergleiche
+  mehrere Farben und bestimme h aus der Steigung. Im Modell entspricht die
+  Anzeige von 1 mV am Messverstärker einem Fotostrom von 1 pA.
+- [Paul-Falle](./#/versuch/paulfalle) – Untersuche die Bahn eines Ions in
+  Zeitlupe. Vergleiche bei a = 0 die Wechselfeldstärken q = 0, 0,48 und 1,15.
+  Die dimensionslosen Parameter gehören zum idealisierten Quadrupolfeld.
+- [Kristallanalyse](./#/versuch/kristallanalyse) – Starte die virtuelle
+  CASSY-Messfahrt mit LiF. Der Laptop erfasst die Messwerte über ein
+  Sensor-CASSY aus A315. Tippe auf die Spitzen und vergleiche die Winkel
+  mit denen für NaCl. Bei eingeschaltetem Gerät startet nach dem Kristallwechsel
+  eine neue Messfahrt. Auf dem Laptop und im Diagramm erscheint das Spektrum
+  während der Bewegung. Du kannst die Fahrt anhalten, den Winkel von Hand
+  verstellen und die erfassten Zählraten als CSV speichern.
+- [Balmer-Serie](./#/versuch/rydberg) – Kalibriere das Gitter an der grünen
+  Hg-Linie und wechsle dann zu Wasserstoff. Miss den Abstand der beiden Bilder
+  erster Ordnung. Die Röhren liegen im fünften Fach. Das Netzgerät kommt aus
+  A313, das Gitter aus Schrank 5 in A316. Dort liegen oben drei optische Bänke
+  und beim Diaprojektor steht der orange Diakasten.
+- [Goniometer](./#/versuch/goniometer) – Vergleiche die Linien von Helium und
+  Natrium. Untersuche das Leuchten bei verschiedenen Drücken an der
+  [Vakuumskala nach Cross](./#/versuch/crossskala). Bei der
+  [Entladungsröhre](./#/versuch/gasdruck) verändert die Pumpe den Gasdruck.
+  Die [Müller-Röntgenröhre](./#/versuch/muellerroehre) lässt sich im Schnitt betrachten.
+- [Malteserkreuz](./#/versuch/malteserkreuz) – Klappe das Kreuz in den
+  Elektronenstrahl und betrachte den Leuchtschirm. Untersuche, wie sich
+  [Vorspannung](./#/versuch/kreuzladung) und [axiales Magnetfeld](./#/versuch/kreuzdrehung)
+  auf den Schatten auswirken. Nutze das Feld dann als
+  [Elektronenlinse](./#/versuch/elektronenlinse). Das Schirmbild ist ein
+  qualitatives Modell. Das PHYWE-Netzgerät stammt bei allen vier Versuchen
+  sowie bei Cross und der Entladungsröhre aus A313.
+- [Kernstrahlung](./#/versuch/kernrate) – Variiere Abstand und
+  [Bleidicke](./#/versuch/bleischutz) mit dem Sensor des NEVA-Geräts.
+  Mit dem [Fensterzählrohr](./#/versuch/fensterrohr) vergleichst du α und β.
+  Beobachte die Spuren in der [Nebelkammer](./#/versuch/nebelspur)
+  und die Bahnen in der [Ablenkkammer](./#/versuch/ablenkkammer).
 
 ## Magnetfeld und Induktion
 
@@ -347,11 +431,193 @@ Schalter für die Stromversorgung des Saals wirkt auf beide Versuche.
 - [Leiterrahmen im Magnetfeld](./#/versuch/stromwaage) in A313: Im Schlitz zwischen zwei
   langen Feldspulen hängt ein Rahmen mit 50 oder 100 Windungen am Kraftsensor.
 
+## Wärmelehre in A313
+
+Wähle **Versuche → Wärmelehre** oder drücke **V** am Gerät. Die Kurve entsteht
+während des Versuchs. Mit **Pause** und dem Zeitregler erreichst du einzelne
+Messpunkte. **Messwert eintragen** hält die letzten acht Messungen fest.
+
+- In Schrank 3 hinten steht die [Heizplatte](./#/versuch/gasdehnung). Beobachte,
+  wie sich die Luft im Wasserbad bei konstantem Druck ausdehnt. Dahinter steht der
+  [Wasserkocher](./#/versuch/wasserkocher). Wie beeinflusst die Füllmenge den Wirkungsgrad?
+- In Schrank 4 hinten kannst du im [Mischkalorimeter](./#/versuch/mischkalorimeter)
+  Kupfer, Glas und Aluminium vergleichen. Bestimme das
+  [elektrische Wärmeäquivalent](./#/versuch/elektrowaerme) mit den Heizwendeln oder
+  vergleiche die [Abkühlung im Becher und im Dewar](./#/versuch/dewarisolierung).
+- Wähle für die [Verdampfungswärme von Stickstoff](./#/versuch/stickstoffwaerme)
+  einen der beiden Behälter aus Schrank 7 in A314. Vergleiche bei verschiedenen
+  Wärmeströmen die aufgenommene Energie pro Gramm verdampftem Stickstoff.
+- Oben rechts in Schrank 4 steht das [Pyknometer](./#/versuch/pyknometer).
+  Betätige **Wägen** für die leere Flasche, die Wasserfüllung und die Probe.
+  Das [Dilatometer](./#/versuch/dilatometer) daneben zeigt den Pegel in der
+  Kapillare. Vergleiche in der Detailansicht die Skala mit den beiden Kurven
+  im Bereich **0 – 8 °C**. Welches Minimum liegt bei knapp 4 °C?
+
+## Elektrostatik, Magnetfelder und Sicherheit aus den Schränken 2 bis 5 in A313
+
+Multimeter, Hochspannungsquellen, Messverstärker und alle Exponate stehen als einzelne 3D-Modelle in den
+Glasschränken. **E** nimmt ein Gerät heraus, **V** zeigt die passenden Versuche.
+
+- **Ladungen und Felder**: [zwei Tischtennisbälle](./#/versuch/ballpaar), [Ball als Pendel im Kondensator](./#/versuch/ballpendel),
+  [Wimshurst-Maschine mit Glockenspiel](./#/versuch/glockenspiel), [Influenz](./#/versuch/influenz), [Feldlinienbilder](./#/versuch/efeldlinien)
+- **Kondensator**: [ε₀ bestimmen](./#/versuch/epsilonnull), [Fläche und Abstand](./#/versuch/kondensatorgesetz),
+  [Isolierstoffe](./#/versuch/epsilonr), [Schnellentladung](./#/versuch/schnellentladung) mit Knall
+- **Induktion**: [Ringversuch](./#/versuch/ringversuch), [Lenzsche Regel](./#/versuch/lenz), [bewegter Leiter](./#/versuch/leiterinduktion),
+  [Waltenhofen-Pendel](./#/versuch/waltenhofen), [Wirbelstrombremse](./#/versuch/scheibenbremse), [Kupferrohr](./#/versuch/wirbelrohr),
+  [Fernleitung](./#/versuch/fernleitung), [Ringentladung](./#/versuch/ringentladung)
+  [Schleife im Magnetfeld](./#/versuch/flaecheninduktion) mit Motorantrieb, [Schmelzrinne](./#/versuch/schmelzrinne),
+  [Transformator selbst gewickelt](./#/versuch/trafowickeln)
+- **Magnetfelder sehen und spüren**: [Magnete zum Spielen](./#/versuch/magnetspiel), [Zylinder mit Eisenspänen](./#/versuch/feldzylinder),
+  [Inklination des Erdmagnetfelds](./#/versuch/inklination)
+- **Kondensatoren mit den alten NEVA-Geräten**: [gleichmäßig steigende Spannung](./#/versuch/nevastrom),
+  [Kapazität mit der Stoppuhr](./#/versuch/nevakapazitaet), [Plattenkondensator](./#/versuch/nevaplatten)
+- **Halleffekt und Piezoeffekt**: [Germanium](./#/versuch/hallgermanium), [Seignettesalz](./#/versuch/piezo)
+- **Kräfte im Magnetfeld**: [Leiterschaukel](./#/versuch/leiterschaukel), [Oersted](./#/versuch/oersted), Stromwaage mit der
+  [Balkenwaage](./#/versuch/stromwaagealt) und mit dem [Kraftsensor](./#/versuch/stromwaageneu), [Stromzange](./#/versuch/stromzange),
+  [Leiter in der Torsionsdrehwaage](./#/versuch/torsionswaage)
+- **Elektrische Sicherheit** mit der gelben Schale: [Berührung einer Leitung](./#/versuch/sicherschuhe),
+  [Schutzleiter und Sicherung](./#/versuch/sicherschutzleiter), [FI-Schutzschalter](./#/versuch/sicherfi)
+
+## Neu in A314 und A316
+
+- **A314, Schrank 5**: Der Setzkasten enthält Metallstreifen, Blechschere, Millimeterpapier und Papiertücher für den
+  Schülerversuch [Äquipotenziallinien](./#/versuch/aequipotential). Auf dem Tisch daneben steht der Elektronikkoffer zum
+  [freien Experimentieren](./#/versuch/ebfrei).
+- **A316, Schrank 4**: [UV-Leuchtschirm](./#/versuch/uvschirm), [Zinksulfidschirm](./#/versuch/zinksulfid) und
+  [Strahlungswürfel](./#/versuch/strahlungswuerfel) mit Thermosäule
+- **A316, Schrank 7**: Das Zwischenstück mit zwei Hähnen verbindet die [Entladungsröhre](./#/versuch/gasdruck) mit der Vakuumpumpe.
+
+## Projektionen in A316
+
+Der Aufbau steht hinten im Saal, das Bild erscheint vorn an der Wand. Die Tafeln fahren dafür herunter, das Licht geht aus.
+
+- [Lissajous-Figuren](./#/versuch/lissajous): zwei Laser, zwei Lautsprecher mit Spiegeln, zwei Sinusgeneratoren. Mit der
+  Rot-Grün-Brille wird das Bild räumlich.
+- [Diaprojektor](./#/versuch/diaschau) mit zehn gezeichneten Dias aus der Physik
+- [Raumbild mit zwei Projektoren](./#/versuch/raumbild): Rot-Grün-Filter oder Polfilter. Polfilter brauchen eine metallisch
+  beschichtete Leinwand, denn eine weiße Wand hebt die Polarisation auf.
+- [Geladener Ball im Gitterkondensator](./#/versuch/ballgitter): Die Lampe steht hinten im Saal, der
+  Ball hängt nahe an der Wand. So bleibt der Schatten scharf, und seine Verschiebung lässt sich in Millimetern ablesen.
+
+## Schrank 2 und die Oberschränke
+
+Alles, was in Schrank 2 von A313 und in den Oberschränken von A313 und A315 liegt, steht als
+3D-Modell im Fach. **E** nimmt ein Teil heraus, **V** baut den passenden Versuch auf.
+
+- **A313, Schrank 2** (Luftdruck, Dampf, Quecksilber): [Luftgewichtsmesser](./#/versuch/luftgewicht)
+  mit der Vakuumpumpe, [drei Thermometer](./#/versuch/thermovergleich),
+  [Siedekolben mit Steigrohr](./#/versuch/siedekolben), [Dampfdruckapparate](./#/versuch/dampfdruck),
+  [Vakuskop](./#/versuch/vakuskop) und [Quecksilbersammler](./#/versuch/hgsammler).
+- **A313, Oberschrank 3** (Felder): [Eisenspäne in Öl](./#/versuch/feldspaene) als Schülerversuch,
+  [Flammsonde mit eigener Kartusche](./#/versuch/flammsonde) zwischen zwei Netzplatten,
+  [Elektroskop nach Kolb](./#/versuch/kolbelektroskop) mit Föhn und der silberne
+  [Plattenkondensator](./#/versuch/plattenabstand).
+- **A313, Oberschränke 4 und 5**: Halleffekt in [Silber](./#/versuch/hallsilber) und
+  [Wismut](./#/versuch/hallwismut), [Magnetfeldmessgerät](./#/versuch/magnetfeld7310),
+  [Diode](./#/versuch/diode555), [Triode](./#/versuch/triode555),
+  [Lehreroszilloskop](./#/versuch/lehroszi), [Solarpanel](./#/versuch/solarpanel) und zwei
+  Transformatoren ([Einzelspulen](./#/versuch/spulentrafo), [Übungstransformator](./#/versuch/uebungstrafo)).
+  Den Koffer in Oberschrank 5 öffnet **E**, in der Hand **T**. Er ist leer.
+- **A315, Oberschrank 2**: [Franck-Hertz-Versuch mit Quecksilber](./#/versuch/franckhertzhg),
+  [Spiegelgalvanometer](./#/versuch/spiegelgalvanometer) und [Digitalzähler](./#/versuch/kurzzeitmesser).
+
+Die Gasanschlüsse in A313 sind nicht in Betrieb. Ein Klick darauf sagt das.
+
+## Anmoderation und Ton
+
+Öffnest du einen Versuch, sagt der Sprecher in ein bis drei Sätzen, worum es geht. Oben links
+schalten zwei Knöpfe getrennt stumm: der sprechende Kopf den Sprecher, der Lautsprecher alle
+Geräusche (Versuche, Türen, Schulgong). Beide Schalter stehen auch in der Hilfe und bleiben beim
+nächsten Besuch, wie du sie gelassen hast. Im Escape-Room bleibt der Sprecher still.
+Die Aufnahmen zu den Versuchen sind künstlich erzeugt, nach Klang und Tonfall der Lehrkraft. Sie sind
+so laut wie die Führung, die mit persönlich eingesprochenen Originalaufnahmen läuft.
+
+## Strom für die Versuche
+
+In A314 und A316 klappt zum Aufbau das nächste Deckenterminal herunter. In A313 und A315 führt das
+Kabel zur nächsten passenden Wandsteckdose, wenn nötig als Verlängerung über den Boden. Mehrere Geräte
+hängen an einer Steckdosenleiste. Steht ein Versuch auf dem Fußboden, läuft das Kabel über den Boden zum
+Terminal. Schaltest du die Steckdosen am Bedienfeld aus, gehen die angeschlossenen Geräte aus.
+Versuche mit Batterien, Akku oder Handkurbel stehen ohne Kabel da.
+
+## Kinetische Gastheorie in A313
+
+In der freien Begehung steht das Glasrohr auf dem hinteren Labortisch in A313 bereit.
+Der Lautsprecher ist montiert. Schalte den Generator am Versuch ein.
+
+Wähle [Kinetische Gastheorie im Glasrohr](./#/versuch/gasmodell376) oder
+drücke **V** am Glasrohr im niedrigen Schrank links. Der Modellversuch nach
+Leybold 376 01 enthält 100 kleine, acht gelbe und vier größere blaue Kugeln.
+Im 40 cm hohen Rohr treibt ein Elektromagnet oder ein Lautsprecher den Boden an.
+
+Schalte den Generator ein. Vergleiche bei 50 Hz die Höhenverteilung bei 30 %
+und 80 % Anregung. Im Blick **Glasrohr** kannst du die Stöße in Zeitlupe verfolgen.
+Schalte den Antrieb aus und beobachte die mittlere Höhe und Bewegungsenergie.
+Die Kugelradien, Stoßverluste und die Antwort der Antriebe sind Modellannahmen.
+Die Energie pro Kugel veranschaulicht den Zusammenhang mit der Temperatur.
+
+## Stecksystem in A313 und Auflichtfluoreszenz in A316
+
+Hinten im ersten Schrank von A313 stehen die Rasterplatten und die Einschübe mit den
+Steckbausteinen. Wähle die DIN-A3-Platte für das [freie Experimentieren](./#/versuch/stefrei).
+Du kannst direkt auf der 3D-Platte oder im kleinen Steckplan arbeiten.
+
+1. Wähle **Lampe** und klicke auf zwei benachbarte Buchsenkreuze. Die fünf Buchsen
+   eines Kreuzes sind verbunden. Mit **Rot** und **Blau** verbindest du auch weiter
+   entfernte Kreuze.
+2. Wähle **Q +** und klicke nacheinander auf die beiden Enden der Lampe. Nach dem
+   ersten Klick ist **Q −** schon ausgewählt. Wiederhole das mit **V +** und **V −**.
+3. Klicke auf **Einschalten**. Bei 6 V fließen im Modell 60 mA durch die Lampe.
+   **Entfernen** löst das zuletzt gesteckte Teil am angeklickten Kreuz.
+
+Die beiden Multimeter VC272 und die Gleichspannungsquelle PS-2403D stammen aus
+A314. Links liest du den gesamten Strom ab, rechts die Spannung zwischen V+ und V−.
+Mit **Schalten** öffnest und schließt du den Schalter im Lampenbeispiel.
+Beim RC-Beispiel zeigt das Voltmeter, wie sich der Kondensator auflädt.
+
+Wähle **Wechselspannung** für den Funktionsgenerator und das HAMEG aus A315.
+Die gesteckten Teile bleiben erhalten. Stelle unter dem Steckplan 1 bis 6 V
+Effektivspannung und 1 bis 1000 Hz ein. Vergleiche Sinus, Dreieck und Rechteck.
+Über **Blick → Oszilloskop** siehst du die Spannung zwischen V+ und V−.
+Lade **Beispiel RL-Tiefpass** und vergleiche bei 50 und 500 Hz die Spannung am
+100-Ω-Widerstand. Für die vorbereiteten Wechselspannungsversuche stammen
+Generator und gegebenenfalls Oszilloskop aus dem zweiten Hochschrank in A313.
+
+Die Glimmlampe im zweiten Fach öffnet den Versuch [Energie im Magnetfeld](./#/versuch/magnetenergie).
+Verbinde die Spule mit der Quelle, schalte bei 30 mA auf die Lampe um und
+wiederhole die Messung bei 60 mA. In der Zeitlupe dauert das Aufleuchten auf
+dem Bildschirm fünfmal so lang. Die Tabelle zeigt die tatsächliche Modelldauer.
+
+Vier weitere Versuche haben vorbereitete Schaltungen.
+Beim [Spannungsteiler](./#/versuch/steteiler) kannst du die Widerstände
+durch Anklicken wechseln und eine Last zuschalten. Gleiche die [Wheatstone-Brücke](./#/versuch/stebruecke)
+ab oder vergleiche bei der [Gleichrichtung](./#/versuch/stediode) Einweg und Brücke
+mit und ohne Glättung. Auf der großen Tafel kannst du die [Resonanzfrequenz](./#/versuch/steresonanz)
+eines Reihenschwingkreises messen.
+
+Im untersten Fach von Schrank 7 in A316 liegt der [Leitz Ploemopak](./#/versuch/ploemopak).
+Schalte die Lampe ein und drehe den Revolver direkt am Mikroskop. Die Filter A, I 2/3 und
+N 2 sowie die drei Modellproben sind Beispiele. Das Diagramm zeigt, welches Anregungsband
+zur Absorption der jeweiligen Probe passt.
+
+Der Statikbaukasten wird mit Schraubzwingen an der Tischkante befestigt.
+Wenn du die Tafel verwenden möchtest, wähle das Tafelgerät oben auf dem Schrank in A313 direkt aus.
+
 ## Luftkissentisch in A316
 
 Der [Luftkissentisch](./#/versuch/luftkissentisch) liegt auf dem Overheadprojektor von 3M, das
-Gebläse steht daneben. Die Magnetscheiben erscheinen groß an der Wand neben der Tür: als
-Modellgas, das von selbst nicht zur Ruhe kommt, oder beim [Stoß zweier Scheiben](./#/versuch/pukstoss).
+Gebläse steht daneben. Vom Saal aus gesehen steht der Wagen rechts von der Tafel und projiziert auf die freie Wand daneben.
+Projiziere die Scheiben als Modellgas oder beim [Stoß zweier Scheiben](./#/versuch/pukstoss).
+Mit [Tafelbild auf Folie](./#/versuch/ohpfolie) wählst du einen Versuch und wechselst zwischen Skizze und
+Messprotokoll. Wähle den Standort oder die Seitenwand und verschiebe den Wagen um
+bis zu 18 cm in beide Richtungen. **Wandbild** zeigt die Projektion aus der Nähe.
+
+## Speichenrad in A314
+
+Beim [Speichenrad im Stroboskop](./#/versuch/speichenblitz) aus Schrank 2
+passieren bei einer Umdrehung pro Sekunde 32 Speichen den gleichen Punkt.
+Vergleiche 30, 32 und 34 Hz. Die Ansicht zeigt die scheinbare Bewegung
+ohne flackerndes Licht.
 
 ## Schwingungen in A313
 
@@ -376,6 +642,14 @@ Wechselspannung das Netzgerät Nr. 671, den Strom dafür das heruntergeklappte T
 Gemessen wird mit dem Multimeter VC272. Alle Schaltungen werden wirklich durchgerechnet:
 Was man umsteckt oder verstellt, zeigen Lampen, Motoren und Messgeräte sofort. Messwerte
 trägt man selbst ein und bekommt Tabelle und Diagramm.
+
+### Freies Bauen
+
+[Elektronikkoffer · Freies Bauen](./#/versuch/ebfrei) gibt dir das leere Raster: Ziehe einen Baustein mit Maus oder
+Finger aus der Liste oder aus dem Koffer auf ein Feld, im Plan rechts oder direkt auf der Steckplatte. Drehe ihn und verbinde die
+Punkte mit Kabeln. Ein Klick auf ein leeres Feld setzt nichts. Glühlampen, Widerstände, Schalter, Dioden und
+weitere Bausteine lassen sich beliebig kombinieren. Das Multimeter misst Spannung, Strom und Widerstand. Wer es als Amperemeter
+parallel zur Quelle anschließt, brennt die Sicherung durch: Ein Schild am Gerät zeigt den Fehler, ein Klick tauscht sie.
 
 ## Optikkästen in A314
 
@@ -424,6 +698,10 @@ Mit L oder dem Knopf „Versuche“ öffnet sich die [Liste](./#/versuche). Ein 
 kommst in den richtigen Raum, der Versuch steht fertig aufgebaut da, und oben im
 Bedienfeld steht ein Auftrag in zwei oder drei Schritten. Der erste Reiter zeigt nur die Versuche
 des Raums, in dem du gerade stehst. Vor einem Schrank zeigt V die Versuche, die mit seinem Inhalt gehen.
+Wenn du dort einen Tischversuch aufbaust, kommst du zum nächstgelegenen freien Tisch im Raum.
+Steht der Aufbau dort schon, kommst du wieder zu ihm. Große Anlagen wie die Drehspiegelstrecke
+brauchen ihren festen Platz.
+
 Ein Klick auf einen Optikkasten oder den Elektronikkoffer öffnet gleich die passende Auswahl. An Schrank 4 in A314 zeigt V die
 Schülerversuche zur Mechanik, zum Beispiel:
 
@@ -509,7 +787,8 @@ Abdruck und lies die Wurfweite ab.
 Mit den Handyhalterungen aus Schrank 3 wird das Handy zum Messgerät: auf der [schiefen Ebene](./#/versuch/handyebene),
 beim [Stoß](./#/versuch/handystoss), zwischen [Federn](./#/versuch/handyfeder), über einer
 [Reihe von Magneten](./#/versuch/handymagnet), als [Pendel](./#/versuch/handypendel) und auf dem
-[Drehteller](./#/versuch/handyteller).
+[Drehteller](./#/versuch/handyteller). Der Experimentiermotor beschleunigt die Holzplatte.
+Mit **Blick → Handy** kannst du von oben verfolgen, wie die Messkurve beim Auslaufen entsteht.
 
 ### Affenschuss, Bohrmaschine, U-Rohr und Ölfleck
 
@@ -526,7 +805,10 @@ Frequenz. Stimmt die Rechnung nicht, wird er nass. Alle anderen Drehversuche tre
 regelbaren Netzgerät an: Mit der Spannung steigt die Drehfrequenz langsam, gezählt wird mit einer Gabellichtschranke. Im
 [Rotor](./#/versuch/rotor) hält die Reibung ein Radiergummi an der Wand; die Drehfrequenz misst das Stroboskop
 MOVISTROB MS 600. Vorher erscheint eine Warnung vor Lichtblitzen. Die Lampe blitzt sichtbar, der übrige Raum wird dabei nur wenig heller;
-wer es ruhig braucht, wählt „ruhiges Bild“. Dazu kommen [Kugelschwebe](./#/versuch/kugelschwebe),
+wer es ruhig braucht, wählt „ruhiges Bild“. Bei der [Kugelschwebe](./#/versuch/kugelschwebe)
+kannst du das **Kräfteparallelogramm** an der weißen Kugel einschalten. Die Kamera
+dreht sich mit und zeigt Gewichtskraft, Fliehkraft und ihre Summe.
+Weitere Versuche sind
 [Zentralkraftgerät](./#/versuch/zentralkraft), [Kerzen auf dem Drehteller](./#/versuch/kerzen),
 [Zentrifugalküvette](./#/versuch/kuevette), [Fliehkraftregler](./#/versuch/fliehkraftregler),
 [zwei Kugeln auf einer Stange](./#/versuch/kugelpaar), die [Abplattung der Erde](./#/versuch/abplattung), das
@@ -556,6 +838,14 @@ von selbst ein. Das [Kundtsche Rohr](./#/versuch/kundt) und das [Quincke-Rohr](.
 Schallgeschwindigkeit, [Monochord](./#/versuch/monochord) und [Zahnradsirene](./#/versuch/zahnradsirene) zeigen, woher
 Tonhöhe und Dreiklang kommen. Die Töne sind zu hören.
 
+Bei der [Schallinterferenz beim Vorbeigehen](./#/versuch/hoerweg) versorgt der Leybold S 12 zwei
+Lautsprecher auf einem Brett. Wähle **Hörgang starten**. Gehe mit A und D oder mit dem Steuerkreuz
+seitwärts und achte auf den Ton. Die Anzeige zeigt den Gangunterschied Δs. Mit V oder **Zum Generator**
+kannst du die Frequenz ändern oder einen Lautsprecher umpolen. Im Hörgang schaltest du mit
+**1** die blauen Wellenfronten in Zeitlupe, mit **2** die grünen Maxima und mit **3** die roten
+Minima einzeln ein und aus. Auf dem Handy tippst du auf die gleichnamigen Schalter. Probiere
+aus, wie Maxima und Minima beim Umpolen die Plätze tauschen. Das Modell lässt Wandreflexionen weg.
+
 ### Drehpendel, Luftsäule und Stimmgabeln (Schrank 2 in A316)
 
 Beim [Drehpendel nach Pohl](./#/versuch/pohlresonanz) stellst du die Drehzahl des Motors ein und suchst die
@@ -574,6 +864,128 @@ Resonanzkurve auf und treibst es bis zur [Resonanzkatastrophe](./#/versuch/reson
 vier Pendeln vergleichst du [Längen](./#/versuch/pendellaenge) und [Holz mit Stahl](./#/versuch/pendelmasse). Das
 [Messmikrofon](./#/versuch/mikrofonton) zeigt Töne auf dem Oszilloskop aus A315. Mit ihm bestimmst du auch
 [Wellenlänge und Schallgeschwindigkeit](./#/versuch/mikrofonwelle) und den [Schalldruck im Abstand](./#/versuch/mikrofonabstand).
+
+Beim [Doppelpendel](./#/versuch/doppelpendel) des Typs 346 45 sind zwei Stabpendel
+durch einen belasteten Faden verbunden. Ziehe die linke Masse zur Seite und lass sie los.
+Im Diagramm siehst du, wie die Energie zum zweiten Pendel wandert. Mit der rechten Masse
+kannst du die beiden Schwingungsdauern aufeinander abstimmen.
+
+### Strahlenoptik und Stroboskop in A316
+
+Oben in [Schrank 4](./#/a316/4) steht ein weiterer **OE1** mit denselben Teilen wie in A314.
+Mit **V** am Kasten öffnest du die Strahlenoptik. Dort kannst du unter 27 Tischversuchen wechseln.
+Die beiden Räume haben getrennte Kästen. **L** öffnet die Versuchsliste.
+
+- Untersuche an der [Wasserwanne](./#/versuch/strahlenwanne) neun Strahlen gleichzeitig.
+  Schalte auf einen Strahl um und bestimme den [Grenzwinkel](./#/versuch/grenzwinkel).
+- Drehe den [Planspiegel](./#/versuch/planspiegel4), zähle die Bilder im
+  [Winkelspiegel](./#/versuch/winkelbilder) oder verschiebe das F am [Hohlspiegel](./#/versuch/schminkspiegel).
+- Stelle das [leuchtende F](./#/versuch/leuchtbild) scharf und vergleiche mit dem
+  [Blendenpaar](./#/versuch/kugelabweichung) die Brennpunkte für Mitte und Rand der Linse.
+- Vergleiche [Geradsichtprisma](./#/versuch/geradsicht), [Hohlprisma](./#/versuch/hohldispersion),
+  [schmales Prisma](./#/versuch/prismenfarben) und [Umkehrprisma](./#/versuch/prismenumkehr).
+  Weitere Versuche zeigen die Wirkung von [Farbfiltern](./#/versuch/farbfolgen) und
+  [Polarisation](./#/versuch/spiegelanalyse).
+- Das [große Glasprisma](./#/versuch/grossprisma) steht im vierten Fach rechts vom leuchtenden F.
+  Drehe es mit der Maus und beobachte unter **Von oben**, wie sich Weißlicht in seine Farben aufteilt.
+  **Blick → Winkel** zeigt beim Drehen die Einfallswinkel α und Brechungswinkel β zum jeweiligen Lot.
+  Bei Weißlicht beziehen sich die Winkel auf 589 nm. Bei Totalreflexion siehst du den Austritt an der dritten Fläche.
+  Bestimme die [kleinste Ablenkung](./#/versuch/minimalablenkung) im Diagramm.
+  Stelle bei der [Totalreflexion](./#/versuch/prismagrenze) den Einfallswinkel auf 30° und
+  wechsle zwischen 405 und 650 nm. Welcher Schirm wird jeweils getroffen?
+- Stimme das [PHYWE-Stroboskop](./#/versuch/blitzfolge) auf die Farbscheibe ab. Das Modell
+  zeigt die Bewegung zwischen den Aufnahmen ohne flackernde Bildschirmbeleuchtung.
+  Das MOVISTROB bleibt für Rotor und Resonanzmodell verfügbar.
+
+### Ultraschall und Licht in A316
+
+In [Schrank 5](./#/a316/5) stehen fünf gleich bestückte MEKRUPHY-Wellenkoffer.
+**E** öffnet die Teileliste des gewählten Koffers und die Auswahl der 13 Wellenversuche.
+Nimm den ganzen Koffer heraus, sieh ihn mit **F** an und hebe mit **T** den Einsatz an.
+Mit **V** am Gerät geht es zum Versuch, mit **U** zum Geräteblatt. Die Suche unter **L**
+findet die Reihe auch über „MEKRUPHY“.
+
+- [WE 1](./#/versuch/we1) bis [WE 13](./#/versuch/we13) behandeln Richtwirkung, Bündelung,
+  Reflexion, Absorption, Brechung, Interferenz, Beugung und stehende Wellen. Lies das VC150 ab
+  und übertrage die Messpunkte in Tabelle und Diagramm. Die Nummer des Koffers ist unabhängig von der Aufgabe.
+- Bei [Doppelspalt](./#/versuch/laserdoppelspalt), [Gitter](./#/versuch/lasergitter) und
+  [Einzelspalt](./#/versuch/lasereinzelspalt) kannst du Rot und Grün vergleichen.
+  Der Messschirm und das Bedienfeld zeigen denselben vergrößerten Ausschnitt mit 8, 16 oder 40 mm Breite.
+  Mit **Strahlengang einblenden** siehst du den Lichtfächer von der Blende bis zum Schirm.
+  Unter **Blick → Von oben** erkennst du besonders gut, wie sich die Maxima verschieben.
+  Der Fächer ist quer genauso vergrößert wie das Schirmbild. Nutze für Winkelmessungen die Skala und L.
+  Unter **Blick → Schirm** ziehst du die Messmarken direkt auf dem Schirm. Ein Klick ins Bild im Bedienfeld verschiebt
+  die nähere Messmarke. Die Entfernung L änderst du direkt am Schirm oder über den Regler.
+- Die PHYWE-Experimentierleuchte III steht mit ihrem Vorschaltgerät links neben den Wellenkoffern.
+  Nimm sie mit **E** heraus, betrachte sie mit **F** und klappe mit **T** die Seitenwand des Modells auf.
+- Das [3B-Spektrometer](./#/versuch/digitalspektrum) zeigt die simulierte Messung auf dem PC
+  und über den Beamer am Lehrerplatz. Vergleiche die Hg-Linien mit der Halogenlampe, der LED
+  und einem optischen Aufheller. Halte die Aufnahme an und setze die Messmarke in die Kurve.
+- Nimm einen der 20 Bausätze aus dem Karton. Baue das [Handspektroskop](./#/versuch/handspektroskop)
+  in zehn Schritten zusammen. Beim Abbau kommt der Bogen in den Karton zurück.
+  Beim [Taschenspektroskop](./#/versuch/taschenspektroskop) stellst du den Tubus und die Spaltbreite ein.
+  Wähle eine Lampe, schraube sie ins Stativ und wähle **Aufnehmen und durchschauen**.
+  Beim AstroMedia-Bausatz geht das ab Schritt 8. Ziehe im Okular, um die Lampe anzupeilen.
+  Mit dem Mausrad oder zwei Fingern vergrößerst du das Bild bis auf das Fünffache.
+  Jetzt verschiebt Ziehen den Ausschnitt. Ein Klick ins Gesichtsfeld setzt das Gerät ab. Schraube die Lampe heraus,
+  um eine andere einzusetzen. Zur Wahl stehen Quecksilber, Halogen, Natrium, Wasserstoff und Helium.
+- Bei den [Newtonschen Ringen](./#/versuch/newtonringe) kannst du unter der Messlupe
+  den Radius eines dunklen Rings ablesen und seinen quadratischen Wert in die Tabelle übernehmen.
+- Weitere Aufgaben gibt es zur [Glimmerscheibe nach Pohl](./#/versuch/pohllicht),
+  zur [Abbildung auf der optischen Bank](./#/versuch/linsenbank) und zum
+  [Grünkaleidoskop](./#/versuch/gruenkaleidoskop). Die Quecksilberdampflampe lässt sich
+  weiterhin für [Hallwachs](./#/versuch/hallwachs) verwenden.
+
+### Schall, elektromagnetische Wellen und Lichtmessung in A316
+
+[Schrank 6](./#/a316/6) enthält fünf Fächer. **V** am Gerät startet den zugehörigen
+Versuch. Die Auswahl im Bedienfeld wechselt zwischen den Messreihen.
+
+1. Untersuche Ultraschall am [Doppelspalt](./#/versuch/ultradoppel) und am
+   [Einzelspalt](./#/versuch/ultraeinzel). Ziehe den Empfänger am Arm oder starte die Messfahrt.
+   Das Goniometer schwenkt von −60° bis +60°. Auf dem Monitor am Lehrerplatz
+   und am Beamer zeichnet die Simulation von CASSY Lab alle 0,25° einen Messwert auf.
+2. Drehe den [Empfangsdipol](./#/versuch/dipolpolarisation) oder ändere den Abstand.
+   Bei [Wellenlänge im Medium](./#/versuch/mediumwelle) kannst du zwischen der Simulation mit
+   fünf Flüssigkeiten und dem Leybold-Wassertank mit festen Dipolen wechseln.
+   Die Längsseite des Tanks liegt parallel zum Sendedipol.
+   Miss Knotenabstände auf der [Lecherleitung](./#/versuch/lecherleitung) und beobachte den
+   [Hochfrequenzgenerator](./#/versuch/hfkopplung) am Oszilloskop.
+3. Die [Mikrowellen](./#/versuch/mwabstand) bieten Messreihen zu Empfindlichkeit, Richtwirkung,
+   Dämpfung, Reflexion, stehenden Wellen, Polarisation, Beugung, Brechung und Doppelspalt.
+   Die interne Modulation lässt sich zwischen Dreieck, Sinus und Aus umschalten.
+   Den Ton am Empfangslautsprecher kannst du stummschalten. Für die
+   [Amplitudenmodulation](./#/versuch/mwam) stellst du am Leybold S 12 Frequenz und
+   Scheitelspannung ein. Bei der [Sprachübertragung](./#/versuch/mwsprache) liefert
+   das PHYWE 03543-00 die eingesprochene Durchsage aus `saal2.mp3`. Vergleiche die Sprache mit
+   dem demodulierten Signal und erhöhe die Verstärkung. Der Browser benötigt keinen
+   Mikrofonzugriff und gibt Ton nach der ersten Bedienung frei.
+4. Beim [Drehspiegel](./#/versuch/drehspiegel) wechselst du über den Raumplan zwischen
+   Motor, Linse und Laser mit Schirm. Die Sammellinse steht 5,0 m vom Drehspiegel entfernt.
+   Ein zusätzlicher Planspiegel lenkt den Strahl um 90° um, damit die weiteren 7,1 m bis zum
+   Endspiegel in A316 Platz finden. Hin- und Rückweg ergeben 24,2 m. Markiere zuerst die
+   Ruhelage und miss dann bei 440 Hz die Verschiebung des Lichtflecks.
+   Der [direkte Aufbau hinten links](./#/versuch/drehspiegellinks) kommt ohne
+   Umlenkspiegel aus. Für die 6,76 m lange Strecke im Raummodell hat die
+   Sammellinse eine Brennweite von 2,80 m.
+   Bei der [Phasenverschiebung](./#/versuch/lichtphase) siehst du beide Signale in der
+   Ansicht **HM 205**. Hier ist der Lichtweg auf dem Tisch verkürzt dargestellt.
+   Für die Rechnung gelten die Werte im Bedienfeld. Am
+   [Konvex-Konkav-Spiegel](./#/versuch/woelbspiegel) untersuchst du reelle und virtuelle Bilder.
+5. Der rote Diodenlaser aus Schrank 5 erhält Strom vom Deckenterminal. Richte das
+   [Michelson-Interferometer](./#/versuch/michelson) auf ein gemeinsames Bild aus
+   und beobachte den Wechsel am Fadenkreuz. Beim [Mikroskop](./#/versuch/mikroskop) vergleichst
+   du das Objektmikrometer mit sechs modellierten Präparaten. Untersuche Zwiebelhaut,
+   Schmetterlingsflügel, Farbdruck, Baumwollgewebe, Kochsalzkristalle und Blütenpollen.
+   Stelle nach jedem Objektivwechsel scharf. Der Maßstab passt sich der Vergrößerung an.
+
+Der separate Versuch [Interferenz zweier Lautsprecher](./#/versuch/schallpaar)
+verwendet das Lautsprecherpaar auf Stielen und den Frequenzgenerator aus A315,
+Schränke 1 und 2. Verschiebe das Mikrofon oder kehre die Phase eines Lautsprechers um.
+Beim ersten Messweg siehst du die Spannung des Messmikrofons aus A316, Schrank 2,
+am HM 205 aus A315. Beim zweiten liest du am Demonstrationsvoltmeter den Effektivwert
+des verstärkten Mikrofons aus A316, Schrank 6, ab. 4 V Spitze–Spitze entsprechen
+bei einem Sinus rund 1,41 V effektiv.
 
 ### Kugel im Looping (A316)
 
@@ -643,12 +1055,24 @@ keine Tafel. „Tafelbild“ im Bedienfeld führt nach vorn, „Fertig“ zurüc
 ## Escape-Room
 
 Türen zu, Licht aus, Rollos herunter: Zwei Laborleuchten zeigen auf einen Versuch.
-In A314 ist die Beschleunigung auf der schiefen Ebene gesucht, in A316 die
-Wellengeschwindigkeit. Der Wert (zwei Nachkommastellen, a auf 5 %, c auf 8 %
-genau) öffnet eine kleine Truhe, die jedes Mal an einer anderen Stelle stehen
-kann. Darin liegt der Schlüssel für die Türen. Auch ein Notaus löst das Spiel aus.
-Aufhören kann man jederzeit durch den Notausgang; nach fünf Minuten ohne Eingabe
-öffnet er sich von selbst. Der Raum sieht danach aus wie vorher.
+Miss den gesuchten Wert. Er öffnet das Zahlenschloss einer kleinen Truhe, die jedes Mal
+an einer anderen Stelle stehen kann. Darin liegt der Schlüssel für die Türen.
+
+Jeder Raum hat ein Thema und drei Level. Hast du ein Level gelöst, wartet im selben Raum
+das nächste. Dein Stand bleibt auf diesem Gerät gespeichert.
+
+| Raum | Thema | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|
+| A314 | Kinematik | schiefe Ebene: a | waagerechter Wurf: v₀ | Wasserstrahl aus einer schrägen Düse: v₀ |
+| A313 | Kräfte | Feder und Gewichte: F | zwei schräge Seile: F | Leiterrahmen im Magnetfeld: B |
+| A315 | Elektrotechnik | unbeschrifteter Widerstand: R | Innenwiderstand der Batterie: Rᵢ | Entladung eines Kondensators: C |
+| A316 | Schwingungen und Wellen | Wellenkanal: c | Luftsäule über Wasser: f | Beugung am Gitter: g |
+
+Die Werte wechseln bei jedem Spiel. Vier Tipps helfen weiter, und das Schloss erkennt
+typische Rechenfehler. Auch ein Notaus löst das Spiel aus. Aufhören kannst du jederzeit durch
+den Notausgang. Nach fünf Minuten ohne Eingabe öffnet er sich von selbst. Der Raum sieht
+danach aus wie vorher. Im Unterricht führt die Adresse direkt zu einem Level, zum Beispiel
+[A313, Level 2](./#/escape/A313/2), auch wenn die Level davor noch nicht gelöst sind.
 
 ## Wandhalterungen und Tafeln
 

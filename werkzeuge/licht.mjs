@@ -1,11 +1,11 @@
 // Lichtrechner: verfolgt für jeden Punkt auf Wänden, Böden und Decken Strahlen
 // durch die Räume (Himmel, Leuchten, mehrfache Reflexion) und schreibt das
 // Ergebnis als Lichtkarte nach assets/licht/licht.png. Dieselbe Rechnung läuft
-// für ein Gitter von Punkten mitten im Raum (raum.bin): Es sagt, wie hell es an
+// für ein Gitter von Punkten mitten im Raum (gitter.bin): Es sagt, wie hell es an
 // jedem Ort ist und woher das Licht kommt – damit werden die Möbel beleuchtet.
 // Fenster und Lampengruppen, die sich einzeln schalten lassen (KANAELE in
 // plan.js), werden getrennt gerechnet: licht.png enthält die Summe, anteil_a.png
-// und anteil_b.png den Anteil von je drei Kanälen daran, raum.bin alle Kanäle.
+// und anteil_b.png den Anteil von je drei Kanälen daran, gitter.bin alle Kanäle.
 // Nach Änderungen an plan.js neu ausführen:   node werkzeuge/licht.mjs
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
@@ -244,7 +244,9 @@ if (!isMainThread) {
   const GMAX = 4, orte = {}; let ende = 0; for (const n in gitter) { orte[n] = ende; ende += zahl(n) * gitter[n].anz.reduce((a, b) => a * b); }
   const gb = new Uint8Array(ende * 4);
   for (const n in gitter) { const g = gitter[n], N = g.anz.reduce((a, b) => a * b); for (let k = 0; k < zahl(n); k++) { const { hell, dir } = kanaele[k]; for (let j = 0; j < N; j++) { const i = g.ab + j, o = (orte[n] + k * N + j) * 4; gb[o] = Math.round(255 * Math.sqrt(Math.min(1, hell[i] / GMAX))); for (let c = 0; c < 3; c++) gb[o + 1 + c] = Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, dir[i * 3 + c] / Math.max(1e-4, hell[i])))); } } }
-  writeFileSync(new URL('../assets/licht/raum.bin', import.meta.url), gb);
+  // Abgelegt werden je Kanal und Farbe nur die Unterschiede zum Nachbarpunkt; der Webserver packt sie dann um ein Drittel kleiner (entpacke in material.js)
+  const gd = new Uint8Array(gb.length); for (const n in gitter) { const N = gitter[n].anz.reduce((a, b) => a * b); for (let k = 0; k < zahl(n); k++) { const o = (orte[n] + k * N) * 4; for (let f = 0; f < 4; f++) for (let j = 0; j < N; j++) gd[o + f * N + j] = gb[o + j * 4 + f] - (j ? gb[o + j * 4 - 4 + f] : 0); } }
+  writeFileSync(new URL('../assets/licht/gitter.bin', import.meta.url), gd);
   writeFileSync(new URL('../assets/licht/licht.json', import.meta.url), JSON.stringify({ breite: B, hoehe: H, max: MAX, lage, gitter: { max: GMAX, raeume: Object.fromEntries(Object.values(gitter).map(g => [g.n, [orte[g.n], ...g.anz, zahl(g.n)]])) } }));
   for (const n in RAEUME) console.log(n.padEnd(7), SEITEN.map(s => { const f = raumFl[n][s]; let m = 0, x = 0; for (let i = f.ab; i < f.ab + f.nu * f.nv; i++) { m += licht[i * 3 + 1]; x = Math.max(x, licht[i * 3 + 1]); } return `${s} ${(m / f.nu / f.nv).toFixed(2)}/${x.toFixed(1)}`; }).join('  '));
   console.log('Atlas', B, H, ((Date.now() - t0) / 1000).toFixed(1), 's');

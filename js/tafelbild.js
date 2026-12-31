@@ -73,6 +73,14 @@ const BILDER = {
   },
 };
 
+// Escape-Room, alle Rätsel außer den großen Versuchen der Säle: vorn der Auftrag mit Tabelle, hinten die Formeln. In A313 passt beides auf ein Blatt, A315 hat keine Tafel
+export function beschrifteRaetsel(raum, R) {
+  const L = blaetter(raum), kurz = L.length < 2, titel = (K, t) => { const X = K.text(.1, .14, t, .078, 'gelb'); K.unterstreiche(.09, X, .18, 'rot'); };
+  const formeln = (K, x, y, h, stufe, bis) => { const lang = Math.max(...R.formeln.map((t, i) => new Anschrieb().text(x, 0, t, i ? h * .82 : h))), k = Math.min(1, (bis - x) / (lang - x)); R.formeln.forEach((t, i) => { const g = h * k * (i ? .82 : 1); if (i) K.text(x, y + i * stufe, t, g); else K.rahme(x, K.text(x, y, t, g), y, g, 'rot', 1.75, 1); }); };
+  const zeilen = (K, b, h, x, y) => tabelle(K, x, y, b, h, R.spalten.map(t => t.replace('F₁', 'F_1').replace('F₂', 'F_2')), 4);
+  const merke = (K, x, y, breite) => { let z = '', n = 0; const raus = () => { K.text(x, y + n++ * .115, z.trim(), .054, 'gruen'); z = ''; }; for (const w of R.merk.split(' ')) { if (new Anschrieb().text(0, 0, z + w, .054) > breite) raus(); z += w + ' '; } raus(); };
+  L.forEach((B, i) => { brichAb(B); const K = new Anschrieb(), [b, h] = B.flaeche; if (kurz) { titel(K, `Gesucht: ${R.kreide}`); formeln(K, .22, .46, .078, .24, 1.2); zeilen(K, 1.3, .13, b - 1.45, .42); } else if (!i) { titel(K, `Gesucht: ${R.kreide}`); zeilen(K, b * .72, (h - .42) / 5, .14, .4); } else { titel(K, R.titel); const n = R.formeln.length > 2; formeln(K, .24, n ? .4 : .43, n ? .078 : .095, n ? .27 : .28, 1.25); merke(K, 1.45, .42, b - 1.6); } bringeAn(B, K.s, 0); });
+}
 function maleStrich(B, s, von = 0, bis = s.p.length - 1) { const g = B.stift, k = B.k; g.globalAlpha = 1; g.lineCap = g.lineJoin = 'round'; g.lineWidth = STRICH * .8 * k * s.dick; g.strokeStyle = kreide(s.farbe, g); g.beginPath(); g.moveTo(s.p[von][0] * k, s.p[von][1] * k); for (let i = von + 1; i <= bis; i++) g.lineTo(s.p[i][0] * k, s.p[i][1] * k); g.stroke(); }
 let laufend = [];
 // Schreibt ein Tafelbild. Mit dauer (Sekunden) entsteht es Strich für Strich wie von Geisterhand
@@ -86,14 +94,19 @@ function bringeAn(B, striche, dauer) {
 // Tafelbild zu einem Versuch, passend vergrößert. A313 hat nur ein Blatt; in A314 rutscht das vordere hoch, damit beide zu sehen sind
 export function schreibeVersuch(raum, id, titel, frage, { dauer = 0, schieben = true } = {}) {
   blaetter(raum).forEach((B, i) => { const K = new Anschrieb(), [b, h] = B.flaeche, k = Math.min(b / BLATT[0], h / BLATT[1]), u = (b - BLATT[0] * k) / 2, v = (h - BLATT[1] * k) / 2; (i ? hinten : vorne)(K, id, titel, frage); for (const s of K.s) { s.p = s.p.map(([x, y]) => [u + x * k, v + y * k]); s.dick *= k; } bringeAn(B, K.s, dauer); });
-  const [V, H] = blaetter(raum); if (H && schieben && Math.abs(V.ziel - H.ziel) < V.h) { V.schiebe(9); H.schiebe(V.ziel - H.h - .04); }
+  if (schieben) zeigeBeideBlaetter(raum);
+}
+// Beim erneuten Öffnen eines Versuchs die Position unabhängig vom Anschrieb korrigieren.
+export function zeigeBeideBlaetter(raum) {
+  const [V, H] = blaetter(raum);
+  if (H && Math.abs(V.ziel - H.ziel) < V.h) { V.schiebe(9); H.schiebe(V.ziel - H.h - .04); }
 }
 export function schreibeNormal(raum) { if (NORMAL[raum]) beschrifte(raum); else for (const B of blaetter(raum)) { brichAb(B); B.stift; B.wische(); B.hand = false; } }
 const brichAb = B => { laufend = laufend.filter(l => l.B !== B); };
 export function kreideSchritt(dt) {
   if (!laufend.length) return false; for (const l of laufend) { l.rest += l.tempo * dt; while (l.rest >= 1 && l.i < l.s.length) { const s = l.s[l.i], n = Math.min(s.p.length - 1 - l.j, Math.floor(l.rest)); if (n > 0) maleStrich(l.B, s, l.j, l.j + n); l.j += Math.max(0, n); l.rest -= Math.max(1, n); if (l.j >= s.p.length - 1) { l.i++; l.j = 0; l.rest -= 2; } } l.B.tex.needsUpdate = true; } laufend = laufend.filter(l => l.i < l.s.length); return true;
 }
-const blaetter = raum => tafeln.find(t => t.raum === raum).blaetter; // [vorderes, hinteres]
+const blaetter = raum => tafeln.find(t => t.raum === raum)?.blaetter || []; // [vorderes, hinteres]
 const NORMAL = { A314: ['ohm', 'kennlinie'], A316: ['schroedinger', 'kasten'] }, ESCAPE = { A314: ['flaechensatz', 'auftrag314'], A316: ['welle', 'auftrag316'] }, TOUR = { A316: ['welle', 'ueberlagerung'] };
 export const beschrifte = (raum, escape = false, dauer = 0) => schreibeSatz((escape ? ESCAPE : NORMAL)[raum], raum, dauer), beschrifteTour = (raum, dauer = 0) => schreibeSatz(TOUR[raum], raum, dauer);
 const schreibeSatz = (namen, raum, dauer) => blaetter(raum).forEach((B, i) => schreibe(B, namen[i], dauer));

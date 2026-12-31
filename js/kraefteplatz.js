@@ -41,7 +41,7 @@ const abgelesen = (F, N) => { const s = N / 100; return round(min(F, N) / s) * s
 
 // ---------------------------------------------------------------- Feste Teile
 neueMaterialien({
-  massstab: { map: () => leinwand(110, 2400, (g, b, h) => { g.fillStyle = '#f3e3a7'; g.fillRect(0, 0, b, h); g.fillStyle = '#16181b'; for (let i = 0; i <= 600; i++) { const y = h - i * 4, l = i % 10 ? i % 5 ? 24 : 38 : 54; g.fillRect(b - l, y - 1, l, i % 10 ? 1.6 : 3); if (i % 10 === 0 && i) schrift(g, i / 10, 30, y, i % 100 ? 30 : 36, i % 100 ? '#16181b' : '#b01818', 700); } }), roughness: .55 },
+  kpmassstab: { map: () => leinwand(110, 2400, (g, b, h) => { g.fillStyle = '#f3e3a7'; g.fillRect(0, 0, b, h); g.fillStyle = '#16181b'; for (let i = 0; i <= 600; i++) { const y = h - i * 4, l = i % 10 ? i % 5 ? 24 : 38 : 54; g.fillRect(b - l, y - 1, l, i % 10 ? 1.6 : 3); if (i % 10 === 0 && i) schrift(g, i / 10, 30, y, i % 100 ? 30 : 36, i % 100 ? '#16181b' : '#b01818', 700); } }), roughness: .55 },
   holzbrett: { color: '#d9b57e', roughness: .6 }, versuchswasser: { color: '#7fbcd8', roughness: .08, transparent: true, opacity: .42, depthWrite: false },
   winkelfeld: { map: () => leinwand(720, 720, g => { g.fillStyle = '#f7f6f0'; g.fillRect(0, 0, 720, 720); g.translate(360, 360); for (let i = 0; i < 360; i += 5) { const l = i % 10 ? 18 : i % 30 ? 30 : 46, c = cos(i * GRAD), s = sin(i * GRAD); g.strokeStyle = '#1c1f23'; g.lineWidth = i % 30 ? 2 : 4; strich(g, c * 340, s * 340, c * (340 - l), s * (340 - l)); if (i % 30 === 0) { const w = i % 180; schrift(g, w > 90 ? 180 - w : w, c * 268, s * 268, 34, '#1c1f23', 700); } } g.strokeStyle = '#b01818'; g.lineWidth = 2; strich(g, -340, 0, 340, 0); strich(g, 0, -340, 0, 340); }), roughness: .5 },
 });
@@ -49,7 +49,7 @@ function grundgestell(s) {
   lage(s, [0, 0, ZR], [0, PI, 0], q => stativfuss(q, .38)); // die zweite Hälfte des Fußes steht hinten, damit vorn Platz bleibt
   s.zyl('chrom', .005, .61, 0, .325, ZR, { n: 26 }).zyl('schwarz', .0053, .006, 0, .632, ZR, { n: 20 });
   // Maßstab auf eigenem Fuß
-  s.kasten('kunstschwarz', .066, .018, .05, LINEAL, .009, ZL - .012).kasten('holzbrett', .03, .6, .005, LINEAL, .3, ZL); bild(s, 'massstab', .0275, .6, LINEAL, .3, ZL + .0028);
+  s.kasten('kunstschwarz', .066, .018, .05, LINEAL, .009, ZL - .012).kasten('holzbrett', .03, .6, .005, LINEAL, .3, ZL); bild(s, 'kpmassstab', .0275, .6, LINEAL, .3, ZL + .0028);
 }
 MODELLE.kraefteversuch = { baue: grundgestell, schatten: [.25] };
 

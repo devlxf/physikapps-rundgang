@@ -3,6 +3,7 @@
 // elektrikplatz.js baut daraus den Versuch auf dem Tisch. o = gewählte Einstellungen (Nummern der Wahlknöpfe, Werte der Regler).
 import { ohm, W, L, S, U, li } from './elektrikteile.js';
 import { ELEKTRIK2 } from './elektrikversuche2.js';
+import { FREI, bausteine } from './kofferfrei.js';
 import { Schaltung, verdrahte, LAMPEN, DIODEN } from './schaltung.js';
 
 const { exp, sqrt, sin, PI, max, min, abs } = Math;
@@ -22,7 +23,7 @@ const brumm = d => t => .02 / (1 + (d / 6) ** 2) * sin(2 * PI * 50 * t); // Span
 const LICHT = { name: 'Beleuchtung', key: 'licht', min: 0, max: 1, stufe: .02, start: .54, licht: true }, LUPE = { name: 'Zeit', key: 'lupe', werte: ['Echtzeit', 'Zeitlupe 1 : 20'] };
 const REIHE = () => ['rb S lr lub', '. . . H|', '. . . oub', '. . . X|', 'rb lr# lr lo'], UIREIHE = () => [{ art: 'V', rot: '3,0', schwarz: '3,2' }, { art: 'mA', rot: '1,4,2', schwarz: '1,4,1' }];
 
-export const KAPITEL = { 1: 'Stromkreise', 2: 'Widerstand', 3: 'Leistung', 4: 'Kondensator', 5: 'Diode und Solarzelle', 6: 'Transistor', 7: 'Energie', 8: 'Strom in Flüssigkeiten', 9: 'Elektromagnetismus', 10: 'Elektromotor', 11: 'Induktion', 12: 'Transformator', 13: 'Selbstinduktion', 14: 'Sicherheit', 15: 'Heißleiter, Kaltleiter, Fotowiderstand', 16: 'Weitere Dioden', 17: 'Transistorschaltungen' };
+export const KAPITEL = { 0: 'Frei experimentieren', 1: 'Stromkreise', 2: 'Widerstand', 3: 'Leistung', 4: 'Kondensator', 5: 'Diode und Solarzelle', 6: 'Transistor', 7: 'Energie', 8: 'Strom in Flüssigkeiten', 9: 'Elektromagnetismus', 10: 'Elektromotor', 11: 'Induktion', 12: 'Transformator', 13: 'Selbstinduktion', 14: 'Sicherheit', 15: 'Heißleiter, Kaltleiter, Fotowiderstand', 16: 'Weitere Dioden', 17: 'Transistorschaltungen' };
 const UI = { x: 0, y: 1, xn: 'U in V', yn: 'I in mA' };
 
 // ---------------------------------------------------------------- Die Versuche
@@ -122,7 +123,7 @@ const ELEKTRIK1 = [
     schritte: ['Miss in Sperrrichtung von 1 V bis 10 V Netzspannung.', 'Drehe die Diode um und miss die Durchlasskennlinie.', 'Vergleiche mit der gewöhnlichen Diode.'], wissen: li('Durchbruch|Ab etwa 4,7 V leitet sie auch rückwärts, ohne Schaden zu nehmen.', 'Vorwiderstand|Warum darf er hier auf keinen Fall fehlen?') },
   { id: 'eb16-2', nr: '16.2', kap: 16, titel: 'Spannung stabilisieren', frage: 'Wie hält man die Spannung an der Lampe konstant?', quelle: { U: 2, plus: '0,0', minus: '0,2' }, wahl: [{ name: 'Z-Diode', key: 'mit', werte: ['eingebaut', 'entfernt'] }], plan: o => o.mit ? ['rb S R lr lub', '. . . . L|', 'rb lr lr lr lob'] : ['rb S R lru lub', '. . . D:u L|', 'rb lr lr lro lob'], teile: () => ({ S: S(null, true), R: W(50), D: D('ZF 4,7'), L: L('4 V / 0,04 A') }), messer: () => [{ art: 'V', rot: '4,0', schwarz: '4,2' }], diagramm: { x: 'U', y: 0, xn: 'Netzgerät in V', yn: 'U in V' },
     schritte: ['Erhöhe die Netzspannung von 1 V bis 10 V und notiere die Spannung an der Lampe.', 'Entferne die Z-Diode und wiederhole bis 7 V.', 'Ab welcher Netzspannung wirkt die Stabilisierung?'], wissen: li('Überschuss|Die Z-Diode nimmt den Strom auf, den die Lampe nicht braucht. Wo fällt die übrige Spannung ab?') },
-  { id: 'eb16-3', nr: '16.3', kap: 16, titel: 'Die Leuchtdiode', frage: 'Wann leuchtet eine LED?', quelle: { U: 1, plus: '0,0', minus: '0,2', arten: [0, 6] }, wahl: [{ name: 'Leuchtdiode', key: 'lage', werte: ['Durchlassrichtung', 'Sperrrichtung'] }], plan: o => ['rb S R lub', `. . . ${o.lage ? 'D:u' : 'D|'}`, 'rb lr# lr lob'], teile: () => ({ S: S(null, true), R: W(470), D: D('rot') }), messer: () => [{ art: 'V', rot: '3,0', schwarz: '3,2', gleich: true }, { art: 'mA', rot: '1,2,2', schwarz: '1,2,1', gleich: true }], diagramm: UI,
+  { id: 'eb16-3', nr: '16.3', kap: 16, titel: 'Die Leuchtdiode', frage: 'Wann leuchtet eine LED?', quelle: { U: 1, plus: '0,0', minus: '0,2', arten: [0, 6] }, wahl: [{ name: 'Leuchtdiode', key: 'lage', werte: ['Durchlassrichtung', 'Sperrrichtung'] }], plan: o => ['rb S R lub', `. . . ${o.lage ? 'D:u' : 'D|'}`, 'rb lr# lr lob'], teile: () => ({ S: S(null, true), R: W(500), D: D('rot') }), messer: () => [{ art: 'V', rot: '3,0', schwarz: '3,2', gleich: true }, { art: 'mA', rot: '1,2,2', schwarz: '1,2,1', gleich: true }], diagramm: UI,
     schritte: ['Erhöhe die Netzspannung langsam, bis die LED gerade leuchtet.', 'Nimm die Kennlinie auf.', 'Drehe die LED um. Probiere dann 6 V Wechselspannung.'], wissen: li('Schwelle|Eine rote LED braucht mehr als doppelt so viel Spannung wie die Siliziumdiode. Hat die Farbe damit zu tun?', 'Vorwiderstand|Ohne ihn steigt der Strom schon bei kleinen Änderungen steil an.') },
   { id: 'eb16-4', nr: '16.4', kap: 16, titel: 'Die Fotodiode', frage: 'Kann eine Diode Licht messen?', leuchte: 'F', regler: [{ name: 'Abstand der Lampe', key: 'abstand', min: 40, max: 200, stufe: 5, start: 60, einheit: 'mm' }], wahl: [{ name: 'Gemessen wird', key: 'art', werte: ['Stromstärke', 'Spannung'] }], plan: o => ['rub lr lu', 'F| . ou', o.art ? 'rob . ob' : 'rob lr# lo'], teile: o => ({ F: { ...D('foto'), iz: fotostrom(o.abstand) } }), stelle: (N, o) => { N.F.iz = fotostrom(o.abstand); }, messer: o => [o.art ? { art: 'V', rot: '0,0', schwarz: '0,2' } : { art: 'uA', rot: '1,2,2', schwarz: '1,2,1' }], diagramm: { x: 'abstand', y: 0, xn: 'Abstand in mm', yn: o => o.art ? 'U in V' : 'I in µA' },
     schritte: ['Miss die Stromstärke in 60 mm Abstand.', 'Verdopple den Abstand.', 'Miss auch die Spannung.'], wissen: li('Abstandsgesetz|Doppelter Abstand: Auf welchen Bruchteil sinkt die Stromstärke?', 'Unterschied|Die Spannung ändert sich kaum. Welche Größe eignet sich also zum Messen von Licht?') },
@@ -140,34 +141,36 @@ const ELEKTRIK1 = [
 ];
 
 const rang = v => v.id === 'birne' ? 1 : v.kap * 100 + parseFloat(v.nr.split('.')[1]);
-export const ELEKTRIK = [...ELEKTRIK1, ...ELEKTRIK2].sort((a, b) => rang(a) - rang(b));
+export const ELEKTRIK = [FREI, ...[...ELEKTRIK1, ...ELEKTRIK2].sort((a, b) => rang(a) - rang(b))];
 
 // ---------------------------------------------------------------- Vom Eintrag zum rechenfähigen Stromkreis
 const wert = (x, o) => typeof x === 'function' ? x(o) : x;
-export const anfang = v => ({ ...Object.fromEntries([...(v.wahl || []), ...(v.regler || [])].map(w => [w.key, w.start ?? 0])), ac: v.quelle?.ac || 0, U: v.quelle?.U || 0, ...Object.fromEntries(Object.entries(v.poti || {}).map(([k, s]) => ['p' + k, s])) });
+export const anfang = v => ({ ...Object.fromEntries([...(v.wahl || []), ...(v.regler || [])].map(w => [w.key, w.start ?? 0])), ac: v.quelle?.ac || 0, U: v.quelle?.U || 0, ...v.anfang?.(), ...Object.fromEntries(Object.entries(v.poti || {}).map(([k, s]) => ['p' + k, s])) });
 export const spannung = o => o.ac ? t => (o.ac === 12 ? 12.4 : 6.2) * Math.SQRT2 * sin(2 * PI * 50 * t) : o.U;
-const INNEN = { V: 1e7, mV: 1e8, mA: 1.2, uA: 90, A: .03 };
+const INNEN = { V: 1e7, mV: 1e8, mA: 1.2, uA: 90, A: .03, aus: 1e11 };
+bausteine({ B, C, D, T, POT, LDR, NTC, PTC, RELAIS, KONTAKT });
+export const ohmwert = e => e.i > 1e-10 && e.u >= 0 ? e.u / e.i : 1e10; // Multimeter auf Ω: eigene Quelle, Spannung durch Stromstärke
 export function setzeZusammen(v, o, alt = null) { // alt: vorheriger Stromkreis, dessen Schalterstellungen und Lampen bleiben
   const plan = v.plan(o), teile = v.teile(o), frei = { ...v.frei?.(o) }, kabel = (v.kabel?.(o) || []).map(k => [...k]), messer = (v.messer?.(o) || []).map((m, i) => ({ ...m, i })), sp = v.spulen?.(o), q = v.quelle, elemente = [], nach = {}; // nach: Bauteil je Kürzel
-  if (q) kabel.push(['Q+', wert(q.plus, o), 'rot'], ['Q-', wert(q.minus, o), 'blau']); if (v.zweite) kabel.push(['Z+', v.zweite.plus, 'rot'], ['Z-', v.zweite.minus, 'blau']); for (const m of messer) kabel.push([`M${m.i}+`, m.rot, 'rot'], [`M${m.i}-`, m.schwarz, 'blau']);
+  if (q) kabel.push(['Q+', wert(q.plus, o), 'rot'], ['Q-', wert(q.minus, o), 'blau']); if (v.zweite) kabel.push(['Z+', v.zweite.plus, 'rot'], ['Z-', v.zweite.minus, 'blau']); for (const m of messer) kabel.push([`M${m.i}+`, m.rot, 'rot'], [`M${m.i}-`, m.schwarz, 'blau']); if (v.bauen) kabel.splice(0, kabel.length, ...kabel.filter(k => k[1])); // was nirgends steckt, verbindet auch nichts
   const N = verdrahte(plan, teile, kabel), k = s => N.knoten(s), dazu = (n, e) => { elemente.push(e); if (n) nach[n] = e; return e; };
-  if (q) dazu('Q', { art: 'quelle', a: k('Q+'), b: k('Q-'), U: spannung(o), Ri: o.ac ? .15 : .02, imax: o.ac ? 8 : 3 }); if (v.zweite) dazu('Z2', { art: 'quelle', a: k('Z+'), b: k('Z-'), U: spannung(v.zweite), Ri: .15 }); for (const m of messer) m.e = dazu(null, { art: 'R', R: INNEN[m.art], a: k(`M${m.i}+`), b: k(`M${m.i}-`) });
+  if (q) dazu('Q', { art: 'quelle', a: k('Q+'), b: k('Q-'), U: spannung(o), Ri: o.ac ? .15 : .02, imax: o.ac ? 8 : 3 }); if (v.zweite) dazu('Z2', { art: 'quelle', a: k('Z+'), b: k('Z-'), U: spannung(v.zweite), Ri: .15 }); for (const m of messer) m.e = dazu(null, { ...(m.art === 'ohm' ? { art: 'quelle', U: 1, Ri: 1000 } : { art: 'R', R: m.durch ? 1e11 : INNEN[m.art], ...(m.durch ? { durch: true, strom: m.durch.strom } : {}) }), a: k(`M${m.i}+`), b: k(`M${m.i}-`) });
   for (const z of N.zellen) {
     const t = z.teil; if (!t) continue; const p = N.pole(z), n = z.name; switch (t.art) {
       case 'poti': { const e = nach[n] = { stand: o['p' + n] ?? .5, R: t.R, zwei: [dazu(null, { art: 'R', R: 1, a: p.c, b: p.b }), dazu(null, { art: 'R', R: 1, a: p.a, b: p.c })] }; stellePoti(e); break; }
       case 'um': { const e = nach[n] = { seite: alt?.nach[n]?.seite || t.seite, zwei: [dazu(null, { art: 'schalter', a: p.c, b: p.a }), dazu(null, { art: 'schalter', a: p.c, b: p.b })] }; stelleUm(e, e.seite); break; }
       case 'kontakt': { const e = nach[n] = { spule: t.spule, zwei: [dazu(null, { art: 'schalter', a: p.c, b: p.a, zu: true }), dazu(null, { art: 'schalter', a: p.c, b: p.b, zu: false })] }; e.an = false; break; }
       case 'bruecke': nach[n] = [[p.a, p.c], [p.c, p.b], [p.a, p.d], [p.d, p.b]].map(([a, b]) => dazu(null, { art: 'diode', ...DIODEN['1N4007'], a, b })); break; // links Minus, rechts Plus, oben und unten Wechselspannung
-      default: { const e = dazu(n, { ...t, ...p }); const w = alt?.nach[n]; if (w && w.art === t.art) { if (t.art === 'schalter' && !t.bild) e.zu = w.zu; if (t.art === 'lampe' && w.Un === t.Un) e.kaputt = w.kaputt; } }
+      default: { const e = dazu(n, { ...t, ...p }); const w = alt?.nach[n]; if (w && w.art === t.art) { if (t.art === 'schalter' && !t.bild) e.zu = w.zu; if (t.art === 'lampe' && w.Un === t.Un) e.kaputt = w.kaputt; if (v.bauen && t.art === 'C' && w.C === t.C) e.uC = w.uC; } }
     }
   }
   for (const n in frei) { const { pole, ...e } = frei[n]; for (const p in pole) e[p] = k(pole[p]); dazu(n, e); }
   if (sp) { const [n1, n2] = sp.n, L = n => (n2 ? AL[sp.kern] : (n === 400 && sp.kern === 'zu' ? 2.2e-6 : AL[sp.kern])) * n * n; if (n2) dazu('spule', { art: 'trafo', L1: L(n1), L2: L(n2), k: KOPPLUNG[sp.kern], R1: RW[n1], R2: RW[n2], a: k('P1'), b: k('P2'), c: k('S1'), d: k('S2') }); else dazu('spule', { art: 'L', L: L(n1), R: RW[n1], a: k('P1'), b: k('P2') }); }
-  { const teil = Array.from({ length: N.anzahl }, (_, i) => i), w = i => teil[i] === i ? i : teil[i] = w(teil[i]), paar = (a, b) => { teil[w(a)] = w(b); }; for (const e of elemente) { if (e.art === 'trafo') paar(e.c, e.d); else if (e.c !== undefined) paar(e.a, e.c); paar(e.a, e.b); } const fest = new Set([w(0)]); for (const e of elemente.filter(e => e.art === 'quelle').concat(elemente)) for (const n of e.art === 'trafo' ? [e.b, e.d] : [e.b]) if (!fest.has(w(n))) { fest.add(w(n)); elemente.push({ art: 'R', R: 100, a: n, b: 0 }); } } // jeder getrennte Teil bekommt einen Bezugspunkt, sonst schwebt seine Rechnung
+  { const teil = Array.from({ length: N.anzahl }, (_, i) => i), w = i => teil[i] === i ? i : teil[i] = w(teil[i]), paar = (a, b) => { teil[w(a)] = w(b); }; for (const e of elemente) { if (e.art === 'trafo') paar(e.c, e.d); else if (e.c !== undefined) paar(e.a, e.c); paar(e.a, e.b); } const fest = new Set([w(0)]); for (const e of elemente.filter(e => e.art === 'quelle').concat(elemente)) for (const n of e.art === 'trafo' ? [e.b, e.d] : [e.b]) if (!fest.has(w(n))) { fest.add(w(n)); elemente.push({ art: 'R', R: 100, a: n, b: 0, bezug: true }); } } // jeder getrennte Teil bekommt einen Bezugspunkt, sonst schwebt seine Rechnung
   const netz = new Schaltung(elemente, N.anzahl); netz.dt = o.ac || v.zweite || v.hoerer ? 5e-4 : sp || v.feinzeit ? 1e-3 : 4e-3; return { netz, nach, mess: Object.keys(frei).map(n => nach[n]), messer, kabel, plan: N, spulen: sp, reihen: plan.length, spalten: max(...plan.map(z => z.trim().split(/\s+/).length)) };
 }
 export const stellePoti = (e, s = e.stand) => { e.stand = s; e.zwei[0].R = max(.5, e.R * (1 - s)); e.zwei[1].R = max(.5, e.R * s); }; // 1 = Schleifer am Anschluss b
 export const stelleUm = (e, seite) => { e.seite = seite; e.zwei[0].zu = seite === 'a'; e.zwei[1].zu = seite === 'b'; };
 export function regle(K) { // was sich nach jedem Bild von selbst ändert: Relais, Sicherung, Bimetall. Gibt zurück, was zu hören ist
-  let laut = null; for (const n in K.nach) { const e = K.nach[n]; if (e.spule) { const y = K.nach[e.spule], an = abs(y.i) > (e.an ? y.abfall : y.anzug); if (an !== e.an) { e.an = an; e.zwei[0].zu = !an; e.zwei[1].zu = an; laut = 'klick'; } } if (e.schmilzt && !e.kaputt && e.T > e.schmilzt) { e.kaputt = true; laut = 'durch'; } if (e.bild === 'bimetall') { const zu = e.schliesser ? e.T > 340 : e.T < 340 - (e.zu ? 0 : 12); if (zu !== e.zu) { e.zu = zu; laut = 'klick'; } } } return laut;
+  let laut = null; for (const n in K.nach) { const e = K.nach[n]; if (e.spule && K.nach[e.spule]) { const y = K.nach[e.spule], an = abs(y.i) > (e.an ? y.abfall : y.anzug); if (an !== e.an) { e.an = an; e.zwei[0].zu = !an; e.zwei[1].zu = an; laut = 'klick'; } } if (e.schmilzt && !e.kaputt && e.T > e.schmilzt) { e.kaputt = true; laut = 'durch'; } if (e.bild === 'bimetall') { const zu = e.schliesser ? e.T > 340 : e.T < 340 - (e.zu ? 0 : 12); if (zu !== e.zu) { e.zu = zu; laut = 'klick'; } } } return laut;
 }

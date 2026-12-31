@@ -5,12 +5,14 @@
 import * as THREE from 'three';
 import { neueMaterialien, leinwand } from './material.js';
 import { MODELLE } from './modelle.js';
-import { quer, tief, bild, schrift, strich, ring, reihe, seiten } from './nachbau.js';
+import { DREHTISCH, drehplatte, drehstopfen, quer, tief, bild, schrift, strich, ring, reihe, seiten } from './nachbau.js';
 import { Messplatz, knopf, tasten } from './messgeraete.js';
 import { tabelle } from './bodenplatz.js';
-import { doppelmuffe, stativfuss, messwagen, klotz400 } from './mechanikteile.js';
+import { MO, motorbuchse, motorgehaeuse, motorfutter } from './drehmotor.js';
+import { lage, doppelmuffe, stativfuss, messwagen, klotz400 } from './mechanikteile.js';
 import { rundeck, stelle } from './laborgeraete.js';
 import { diagramm } from './diagramm.js';
+import { amStrom, kaltgeraet } from './lichtbank.js';
 import { werkbank, zahl, klemm } from './versuchsaufbau.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
@@ -32,7 +34,7 @@ export const flieh = (o, r) => o * o * (r + HV.sensor);                         
 const LB = 1.16, YB = .05, STUETZ = .5, WL = .066, DECK = .0432, MULDE = .0355;           // Bahn: Länge, Oberkante, Stützen; Messwagen: halbe Länge, Oberkante der Kappen, Mulde für Massestücke
 const [EBENE, STOSS, FEDERN, LINEAL] = reihe(4), rausch = () => sqrt(-2 * Math.log(1 - Math.random())) * cos(2 * PI * Math.random());
 neueMaterialien({
-  hyalu: { color: '#c4c9cd', roughness: .32, metalness: .5 }, hyrille: { color: '#8f969c', roughness: .4, metalness: .5 }, hyblau: { color: '#3b3f9e', roughness: .6 }, hygruen: { color: '#66bf2c', roughness: .6 }, hygummi: { color: '#2f86b8', roughness: .7 }, hyhuelle: { color: '#141519', roughness: .55 }, hyglas: { color: '#07080a', roughness: .08 }, hymatte: { color: '#41474c', roughness: .95 }, hyschaum: { color: '#e9d36a', roughness: 1 }, hyteller: { color: '#d8dcdf', roughness: .5 },
+  hyalu: { color: '#c4c9cd', roughness: .32, metalness: .5 }, hyrille: { color: '#8f969c', roughness: .4, metalness: .5 }, hyblau: { color: '#3b3f9e', roughness: .6 }, hygruen: { color: '#66bf2c', roughness: .6 }, hygummi: { color: '#2f86b8', roughness: .7 }, hyhuelle: { color: '#141519', roughness: .55 }, hyglas: { color: '#07080a', roughness: .08 }, hymatte: { color: '#41474c', roughness: .95 }, hyschaum: { color: '#e9d36a', roughness: 1 },
   hyband: { map: () => leinwand(2320, 32, (g, b, h) => { g.fillStyle = '#eceff0'; g.fillRect(0, 0, b, h); for (let i = 0; i <= 116; i++) { g.fillStyle = '#16181b'; g.fillRect(i * 20 - 1, 0, 2, i % 5 ? 10 : 16); if (!(i % 5)) schrift(g, '' + i, i * 20, 24, 13, i % 10 ? '#16181b' : '#c4261c', 700); } }), roughness: .5 },
 });
 const [HL, HB] = HV.handy, HD = .0095;
@@ -47,7 +49,42 @@ const traeger = s => { for (const v of seiten) halter(s, v * .046); for (const z
 const schiene = s => { s.kasten('hyalu', LB, .008, .125, 0, YB - .004, 0).kasten('hyalu', LB, .02, .03, 0, YB - .018, .04).kasten('hyalu', LB, .02, .03, 0, YB - .018, -.04); for (const z of [-.03, .03]) s.kasten('hyrille', LB, .0008, .01, 0, YB + .0002, z); bild(s, 'hyband', LB, .012, 0, YB + .0004, .0555, -PI / 2); for (const x of [-STUETZ, STUETZ]) s.kasten('hyhuelle', .03, .022, .13, x, .013, 0).zyl('hyhuelle', .012, .004, x, .002, .045, { n: 22 }).zyl('hyhuelle', .012, .004, x, .002, -.045, { n: 22 }); };
 MODELLE.handybahnplatz = { baue: s => s.kasten('hymatte', 1.2, .002, .34, 0, .001, -.03), schatten: [.2] };
 MODELLE.handypendelplatz = { baue: s => { stelle(s, 0, -.1, PI, s => stativfuss(s)); s.zyl('chrom', .0065, .94, 0, .5, -.1, { n: 26 }); doppelmuffe(s, 0, .9, -.1); s.zyl('chrom', .005, .15, 0, .9, -.02, { ...tief, n: 20 }).kasten('muffengrau', .016, .016, .014, 0, .9, .05); s.kasten('hymatte', .34, .002, .3, 0, .001, .02); }, schatten: [.3] };
-MODELLE.handytellerplatz = { baue: s => { s.zyl('hyhuelle', .09, .016, 0, .008, 0, { n: 50 }).zyl('metall', .02, .022, 0, .02, 0, { n: 36 }); s.kasten('hymatte', .46, .002, .46, 0, .001, 0); }, schatten: [.3] };
+const futterY = DREHTISCH.hoehe - DREHTISCH.dick - .014;
+MODELLE.handytellerplatz = { schatten: [.3], baue: s => {
+  // Motor an der Querstange. Das Spannfutter dreht sich mit der Holzplatte.
+  lage(s, [0, futterY, 0], [], motorgehaeuse);
+  const y = futterY + MO.rohr;
+  s.kasten('anthrazit', .148, .014, .215, 0, .007, -.064)
+    .zyl('schwarz', .018, .025, 0, .023, -.13)
+    .zyl('chrom', .006, .188, 0, .105, -.13)
+    .kasten('alu', .038, .036, .064, 0, y, -.115)
+    .zyl('chrom', .004, .028, .025, y, -.115, quer)
+    .zyl('schwarz', .012, .012, .041, y, -.115, { ...quer, n: 8 });
+  // Netzgerät mit geripptem Gehäuse, Messwerk und Buchsen
+  const x = -.321;
+  s.kasten('schwarz', .202, .124, .182, x, .071, 0)
+    .kasten('anthrazit', .196, .116, .004, x, .071, .091)
+    .kasten('schwarz', .087, .055, .004, x - .042, .091, .094)
+    .kasten('papier', .079, .047, .002, x - .042, .091, .097)
+    .kasten('schwarz', .0014, .037, .001, x - .048, .09, .099, 0, 0, .32)
+    .zyl('metall', .026, .004, x + .047, .088, .096, tief)
+    .zyl('schwarz', .021, .023, x + .047, .088, .108, { ...tief, n: 26 });
+  kaltgeraet(s, [x, .045, -.092]);
+  for (const i of reihe(13)) {
+    s.kasten('anthrazit', .114, .003, .005, x, .133, (i - 6) * .011);
+    s.kasten('schwarz', .001, i % 3 ? .004 : .008, .001, x - .075 + .0055 * i, .105, .099);
+  }
+  for (const v of seiten) {
+    for (const u of seiten) s.zyl('schwarz', .009, .01, x + .08 * u, .005, .07 * v);
+    const m = v < 0 ? 'rot' : 'blau', [bx, by, bz] = motorbuchse(v < 0 ? 'plus' : 'minus');
+    const a = x + .052 + v * .015;
+    s.zyl(m, .006, .033, bx - .016, futterY + by, bz, quer)
+      .zyl(m, .006, .028, a, .033, .107, tief)
+      .rohr(m, [[a,.033,.12],[a,.024,.154],[a+.044,.005,.195+v*.011],
+        [-.12,.004,.161+v*.015],[-.098,.023,.042+v*.012],[-.09,.064,bz],[bx-.032,futterY+by,bz]], .0025);
+  }
+} };
+
 
 // ---------------------------------------------------------------- Gemeinsames: Aufnahme, Marken, Anzeige auf dem Handy
 export class Handymessung extends Messplatz {
@@ -160,30 +197,54 @@ export class Handypendel extends Handymessung {
 }
 
 // ---------------------------------------------------------------- Handy auf dem Drehteller
-export class Handyteller extends Handymessung {
+const TELLERNETZ = [-.321, .045, -.092, 0];
+export class Handyteller extends amStrom(Handymessung, TELLERNETZ) {
   titel = 'Handy auf dem Drehteller';
   wissen = '<li><b>Doppelt so schnell</b> · Lies die Beschleunigung bei einer Winkelgeschwindigkeit und bei der doppelten ab. Um welchen Faktor wächst sie?</li><li><b>Über ω² auftragen</b> · Jetzt liegen die Punkte auf einer Geraden. Ihre Steigung ist ein Radius.</li><li><b>Wo sitzt der Sensor?</b> · Vergleiche den Radius aus der Steigung mit dem eingestellten Abstand der Handymitte. Der Unterschied verrät, wo der Beschleunigungssensor im Handy steckt.</li><li>Der Teller läuft nach dem Andrehen langsam aus. Dabei nimmt das Handy von selbst viele Wertepaare auf.</li>';
   groesse = { titel: 'Zentripetalbeschleunigung', achse: 'a in m/s²', einheit: 'm/s²', still: 1 };
   constructor(app) {
-    super(); this.richteEin(app, { name: 'Drehteller mit Handy', kurz: 'Handy-Drehteller', modell: 'handytellerplatz', mass: [.46, .1, .46], stamm: ['A314', 6.56, 1.95], teile: () => false, einzeln: t => /^Handyhalterungen/.test(t.n), leiste: [0, 0, 0] }); this.t.u = ['handyhalter']; this.beginne();
+    super(); this.richteEin(app, { name: 'Drehteller mit Handy', kurz: 'Handy-Drehteller', modell: 'handytellerplatz', mass: [.86, .32, .48], stamm: ['A314', 6.56, 1.95], teile: () => false, einzeln: t => /^Handyhalterungen/.test(t.n), leiste: [0, 0, 0] }); this.t.stellmass = this.t.mass.clone(); this.t.u = ['handyhalter']; this.beginne();
     this.felder = [
+      this.wahl('Blick', 'nah', ['Aufbau', 'Handy'], i => { this.nah = i; this.app.geraeteplatz.passe(true); }),
       { ...this.regler('Abstand Handymitte bis Drehachse', 'r', 4, 12, 2, 'cm', 0, v => { this.r = v; this.zurueck(); }), fest: () => this.rec.an }, { ...this.regler('Andrehen auf', 'soll', 4, 12, 1, '1/s'), fest: () => this.rec.an }, tasten(knopf(() => this.rec.an ? 'Aufnahme stoppen' : 'Aufnehmen und andrehen', () => this.los(), true), knopf('Teller anhalten', () => { this.halt(); this.o = 0; this.schub = 0; }, false, () => this.o < .05)),
       this.wahl('Rechtsachse', 'quadrat', ['ω', 'ω²'], i => { this.quadrat = i; this.gemalt = -1; }), { art: 'bild', name: 'Anzeige des Handys, auf den Rechner übertragen', b: 340, h: 220, zeichne: (g, b, h) => this.grafik(g, b, h, 1), klick: (x, y) => { if (!this.rec.an && this.rec.p.length) this.waehle(x, y); } }, { art: 'werte', liste: [['gewählter Punkt', () => this.punkt ? zahl(this.punkt[0], 2) + ' 1/s · ' + zahl(this.punkt[1], 2) + ' m/s²' : '–']], wenn: () => !!this.punkt },
       { ...tasten(knopf('Punkt eintragen', () => { this.liste.push([zahl(this.r), zahl(this.punkt[0], 2), zahl(this.punkt[1], 2)]); if (this.liste.length > 8) this.liste.shift(); Ton.riegel(); }, false, () => !this.punkt), knopf('Tabelle leeren', () => { this.liste = []; }, false, () => !this.liste.length)) }, { art: 'bild', name: 'Messwerttabelle', b: 340, h: 196, zeichne: (g, b, h) => tabelle(g, b, h, [['Abstand / cm', 62], ['ω / (1/s)', 168], ['a / (m/s²)', 278]], this.liste), wenn: () => this.liste.length > 0 },
     ];
   }
-  beginne() { Object.assign(this, { r: 8, soll: 10, quadrat: 0, liste: [], w: .5 }); this.zurueck(); }
+  beginne() { Object.assign(this, { nah: 0, r: 8, soll: 10, quadrat: 0, liste: [], w: .5 }); this.zurueck(); }
   zurueck() { this.neu(); this.o = 0; this.schub = 0; this.punkt = null; }
+  // Ohne Strom dreht der Motor den Teller nicht an.
+  stromAus() { if (this.strom || !this.schub) return false; this.schub = 0; this.app.melde('Das Terminal führt keinen Strom. Schalte die Steckdosen am Bedienfeld ein.', 4500); return true; }
   los() { if (this.rec.an) { this.halt(); return; } this.neu(true); this.punkt = null; this.schub = 1; Ton.riegel(); }
   leer(an) { if (an) this.los(); }
-  tipp() { return this.rec.an ? this.schub ? 'Der Teller wird angedreht.' : 'Der Teller läuft aus. Jeder Punkt gehört zu einer anderen Winkelgeschwindigkeit.' : !this.rec.p.length ? 'Stelle den Abstand ein und drehe den Teller an.' : !this.punkt ? 'Klicke auf einen Punkt im Diagramm und lies das Wertepaar ab.' : this.quadrat ? 'Bestimme die Steigung der Geraden und vergleiche sie mit dem eingestellten Abstand.' : 'Schalte die Rechtsachse auf ω² um. Was ändert sich?'; }
-  blick() { return { mitte: this.welt(0, .05, 0), w: this.t.ort.g, a: .1, b: .75, breite: .6, hoch: .5, von: .4, bis: 1.6 }; }
+  tipp() { return this.rec.an ? this.schub ? 'Der Experimentiermotor beschleunigt den Holzteller.' : 'Der Teller läuft aus. Jeder Punkt gehört zu einer anderen Winkelgeschwindigkeit.' : !this.rec.p.length ? 'Stelle den Abstand ein. Der Experimentiermotor dreht den Holzteller an.' : !this.punkt ? 'Klicke auf einen Punkt im Diagramm und lies das Wertepaar ab.' : this.quadrat ? 'Bestimme die Steigung der Geraden und vergleiche sie mit dem eingestellten Abstand.' : 'Schalte die Rechtsachse auf ω² um. Was ändert sich?'; }
+  blick() {
+    const w = this.t.ort.g;
+    return this.nah ? { mitte: this.welt(0, DREHTISCH.hoehe, 0), w, a: 0, b: 1.49, breite: .49, hoch: .46, von: .3, bis: 1.6 }
+      : { mitte: this.welt(-.102, .164, 0), w, a: -.09, b: .50, breite: .88, hoch: .63, von: .43, bis: 1.6 };
+  }
   grafik(g, b, h, f, marken = true) { const q = this.quadrat, W = 13, D = diagramm(g, b, h, { x: [0, q ? 150 : W, q ? 'ω² in 1/s²' : 'ω in 1/s'], y: [0, max(2, W * W * (this.r / 100 + .03) * .9), 'a in m/s²'], grund: '#24262b', rand: [38, 18, 12, 28], f, nx: b / f > 250 ? 7 : 4 }, [{ farbe: '#ff8a2b', r: 1.7, punkte: this.rec.p.map(([, [o, a]]) => [q ? o * o : o, a]) }, { farbe: '#ffd86a', r: 5, punkte: marken && this.punkt ? [[q ? this.punkt[0] ** 2 : this.punkt[0], this.punkt[1]]] : [] }]); if (marken) this.lage2 = D; }
   waehle(x, y) { let d = Infinity; for (const [, p] of this.rec.p) { const e = hypot(this.lage2.X(this.quadrat ? p[0] ** 2 : p[0]) - x, this.lage2.Y(p[1]) - y); if (e < d) { d = e; this.punkt = p; } } }
   letzter(p) { return p[1][1]; }
   baueTeile(g, k, raum) {
-    const W = werkbank(g, k, raum), T = this.T = {}; T.teller = new THREE.Group(); T.teller.position.y = .031; g.add(T.teller); W.gruppe(s => { s.zyl('hyteller', .2, .008, 0, .004, 0, { n: 90 }).zyl('metall', .2005, .003, 0, .004, 0, { n: 90 }).zyl('metall', .009, .006, 0, .0105, 0, { n: 30 }); for (const i of reihe(9)) s.kasten('schwarz', .0008, .0004, i % 2 ? .012 : .024, (i + 2) * .02, .0083, .078); s.kasten('hyrille', .18, .0006, .003, .1, .0083, .066); }, 0, 0, 0, T.teller);
-    T.halter = new THREE.Group(); T.halter.position.y = .008; T.teller.add(T.halter); W.gruppe(s => { stelle(s, 0, 0, PI / 2, s => { halter(s, -.048, 'hygruen'); halter(s, .048, 'hygruen'); for (const z of [-.05, .05]) gummi(s, z, .001, .0132, .113); }); }, 0, 0, 0, T.halter); const H = new THREE.Group(); H.position.y = .0004; H.rotation.set(-PI / 2, 0, -PI / 2); T.halter.add(H); W.gruppe(handy, 0, 0, 0, H); this.bildschirm(W, H); T.gegen = W.gruppe(s => s.zyl('klemmschwarz', .024, .022, 0, .019, 0, { n: 40 }), -.12, 0, 0, T.teller);
+    const W = werkbank(g, k, raum), T = this.T = {};
+    T.teller = W.gruppe(s => {
+      drehplatte(s);
+      s.zyl('alu', .029, .006, 0, -DREHTISCH.dick - .003, 0, { n: 32 })
+        .zyl('metall', .005, .014, 0, -DREHTISCH.dick - .007, 0);
+      for (const i of reihe(9)) s.kasten('schwarz', .0008, .0005, i % 2 ? .006 : .012, .04 + i * .01, .0004, .083);
+    }, 0, DREHTISCH.hoehe, 0);
+    W.gruppe(motorfutter, 0, futterY - DREHTISCH.hoehe, 0, T.teller);
+    // Die Halterung läuft auf Distanzleisten über der Flügelmutter.
+    T.halter = W.gruppe(s => {
+      for (const v of seiten) s.kasten('dunkelholz', .124, .023, .014, 0, -.0115, v * .048);
+      stelle(s, 0, 0, PI / 2, q => {
+        for (const v of seiten) { halter(q, .048 * v, 'hygruen'); gummi(q, .05 * v, .011, .024, .113); }
+      });
+    }, 0, .023, 0, T.teller);
+    const H = new THREE.Group(); H.position.y = .0124; H.rotation.set(-PI / 2, 0, -PI / 2);
+    T.halter.add(H); W.gruppe(handy, 0, 0, 0, H); this.bildschirm(W, H);
+    T.gegen = W.gruppe(drehstopfen, -.12, 0, 0, T.teller);
     this.griff(T.teller, [.4, .06, .4], [0, .02, 0], () => this.rec.an ? 'Aufnahme stoppen' : 'Aufnehmen und andrehen', () => this.los()); this.zeige();
   }
   zeige() { const T = this.T; if (!T) return; T.teller.rotation.y = this.w; T.halter.position.x = this.r / 100; T.gegen.position.x = -.07 - this.r / 200; this.frisch(); }

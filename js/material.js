@@ -3,7 +3,7 @@
 // Zwei Sorten Material:
 //  flaeche(…) – Wände, Böden, Decken: Helligkeit kommt aus der vorberechneten
 //               Lichtkarte, dazu eine Spiegelung des eigenen Raums.
-//  mat(…)     – Möbel: Ihre Helligkeit kommt aus dem Raumgitter (raum.bin), das
+//  mat(…)     – Möbel: Ihre Helligkeit kommt aus dem Raumgitter (gitter.bin), das
 //               für jeden Ort im Raum weiß, wie viel Licht aus welcher Richtung
 //               ankommt. Spiegelungen kommen von der Raumsonde (ein Rundumbild
 //               des Raums, das beim Start und nach dem Umschalten des Lichts
@@ -16,18 +16,39 @@ import { RAEUME, KANAELE, KANALZAHL, NOTLICHT } from './plan.js';
 import { bodenspiegel } from './spiegel.js';
 import { strahler, STRAHLER } from './strahler.js';
 
-const lader = new THREE.TextureLoader();
+const lader = new THREE.ImageLoader();
 export const warten = [];                 // Versprechen, auf die der Start wartet
-let anisotropie = 4;
+let anisotropie = 4, zuerst = null;
 export const setzeAnisotropie = a => { anisotropie = a; };
+// Der Start wartet nur auf Bilder aus diesen Räumen. Alle anderen kommen nach, während man noch im Flur steht
+export const zuerstLaden = raeume => { zuerst = new Set(raeume); };
+let los; const gestartet = new Promise(ok => { los = ok; }); // so lange machen die übrigen Bilder die Leitung frei
+export const nachzuegler = { neu: null, los: () => los() };  // neu: meldet Bilder, die erst nach dem Start fertig werden (leerlauf.js)
 
-export function bild(pfad, { mitwarten = true, spiegeln = false, farbe = true } = {}) {
-  let fertig; if (mitwarten) warten.push(new Promise(ok => { fertig = ok; }));
-  const t = lader.load(pfad, () => fertig?.(), undefined, () => { console.warn('Bild fehlt:', pfad); fertig?.(); });
+// Kann der Browser Bilder neben dem Hauptfaden entpacken und dabei auf den Kopf stellen? Sonst stockt das Bild bei jedem neuen Foto kurz
+let kann = null; const nebenher = () => kann ??= (async () => {
+  try {
+    const b = await createImageBitmap(new ImageData(new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 255]), 1, 2), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = document.createElement('canvas');
+    c.width = 1; c.height = 2; const g = c.getContext('2d'); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 1, 1).data[2] > 200;
+  } catch { return false; }
+})();
+async function hole(t, pfad, eilig, zeichnen) {
+  if (!eilig && zuerst) await gestartet;
+  if (zeichnen || !await nebenher()) t.image = await lader.loadAsync(pfad);
+  else {
+    const a = await fetch(pfad, { priority: eilig ? 'high' : 'low' }); if (!a.ok) throw Error(a.status);
+    t.image = await createImageBitmap(await a.blob(), { imageOrientation: t.flipY ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); t.flipY = false;
+  }
+  t.needsUpdate = true;
+}
+// zeichnen: Das Bild wird auch auf eine Leinwand gemalt (t.image), dafür muss es ein gewöhnliches Bild bleiben
+export function bild(pfad, { mitwarten = true, spiegeln = false, farbe = true, raum = null, zeichnen = false } = {}) {
+  const t = new THREE.Texture(), eilig = mitwarten && (!raum || !zuerst || zuerst.has(raum));
   if (farbe) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = anisotropie;
   if (spiegeln) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
-  return t;
+  t.fertig = hole(t, pfad, eilig, zeichnen).then(() => { nachzuegler.neu?.(t); }, () => console.warn('Bild fehlt:', pfad));
+  if (eilig) warten.push(t.fertig); return t;
 }
 export function leinwand(b, h, zeichne, { wiederholen = false } = {}) {
   const c = document.createElement('canvas'); c.width = b; c.height = h; zeichne(c.getContext('2d'), b, h);
@@ -87,11 +108,13 @@ const FLAECHEN = {
 const fl = {}, sonden = {}, verzeichnis = {};
 export let lichtkarte = null, lichtlage = null;
 const gitter = {};
+// gitter.bin enthält je Farbe nur die Unterschiede zum Nachbarpunkt (werkzeuge/licht.mjs). So kommt über die Leitung ein Drittel weniger an
+function entpacke(q, N) { const z = new Uint8Array(N * 4); for (let f = 0; f < 4; f++) { let w = 0; for (let i = 0; i < N; i++) z[i * 4 + f] = w = w + q[f * N + i] & 255; } return z; }
 export async function ladeLicht() {
-  const [lage, roh] = await Promise.all([fetch('assets/licht/licht.json').then(r => r.json()), fetch('assets/licht/raum.bin').then(r => r.arrayBuffer())]); lichtlage = lage;
+  const [lage, roh] = await Promise.all([fetch('assets/licht/licht.json').then(r => r.json()), fetch('assets/licht/gitter.bin').then(r => r.arrayBuffer())]); lichtlage = lage;
   for (const n in lage.gitter.raeume) {
     const [ab, a, b, c, k] = lage.gitter.raeume[n], N = a * b * c, t = new THREE.Data3DTexture(new Uint8Array(N * 4), a, b, c); t.minFilter = t.magFilter = THREE.LinearFilter;
-    gitter[n] = { bild: t, anz: new THREE.Vector3(a, b, c), N, roh: Array.from({ length: k }, (_, i) => new Uint8Array(roh, (ab + i * N) * 4, N * 4)), werte: null, auge: 1, augeSoll: 1,
+    gitter[n] = { bild: t, anz: new THREE.Vector3(a, b, c), N, roh: Array.from({ length: k }, (_, i) => entpacke(new Uint8Array(roh, (ab + i * N) * 4, N * 4), N)), werte: null, auge: 1, augeSoll: 1,
       a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, max: { value: 4 }, max0: 4, mitte: { value: 1 }, dunkel: { value: 1 }, glimm: { value: GLIMM }, not: { value: new THREE.Vector4(...(NOTLICHT[n]?.slice(0, 3) || [0, -9, 0]), 0) }, notRichtung: { value: new THREE.Vector3(NOTLICHT[n]?.[3] || 0, 0, NOTLICHT[n]?.[4] || 0) }, blitz: { value: new THREE.Vector4() }, blitzRichtung: { value: new THREE.Vector3() }, blitzGrund: { value: 0 },
       i0: Math.round((a - 1) / 2) + a * (Math.round((b - 1) / 2) + b * Math.round((c - 1) / 2)) }; // i0: Raummitte, Bezug für die Spiegelungen
     gitter[n].voll = helligkeit(gitter[n], gitter[n].i0, null); setzeLicht(n, new Array(KANALZAHL).fill(1)); merkeSondenlicht(n);
@@ -167,10 +190,11 @@ function raumspiegel(m, raum, wand, boden = false) {
         vec3 kA = texture2D( anteilA, vLightMapUv ).rgb, kB = texture2D( anteilB, vLightMapUv ).rgb; kA *= kA; kB *= kB; // Anteile der Lichtkanäle
         lightMapIrradiance = lightMapIrradiance * ( dot( kA, mischA ) + dot( kB, mischB ) ) / max( dot( kA + kB, vec3( 1. ) ), .01 ) + PI * gGlimm; { vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); lightMapIrradiance += PI * ( gNotlicht( vOrt, N ) + gBlitzlicht( vOrt, N )${dazu} ); }`));
     }
-    if (m.userData.glasrand) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `diffuseColor.a = mix( diffuseColor.a, ${m.userData.glasrand.toFixed(2)}, pow( 1. - abs( dot( normalize( vViewPosition ), normal ) ), 3. ) ); // Glas ist am streifend gesehenen Rand dichter\n#include <opaque_fragment>`);
+    if (m.userData.haar) haarig(s);
+    if (m.userData.glasrand) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `diffuseColor.a = mix( diffuseColor.a, ${m.userData.glasrand.toFixed(2)}, pow( 1. - abs( dot( normalize( vViewPosition ), normal ) ), 3. ) ); // Glas ist am streifend gesehenen Rand dichter\n${m.userData.glanz ? GLANZ : ''}#include <opaque_fragment>`);
     if (!wand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{ vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); irradiance += PI * ( gHell * gLicht( vOrt, N ) + gNotlicht( vOrt, N ) + gBlitzlicht( vOrt, N )${dazu} ); }`);
   };
-  m.customProgramCacheKey = () => 'raumspiegel' + wand + boden + !!extra + (m.userData.glasrand || '');
+  m.customProgramCacheKey = () => 'raumspiegel' + wand + boden + !!extra + (m.userData.glasrand || '') + (m.userData.glanz ? 'glanz' : '') + (m.userData.haar ? 'haar' : '');
   return m;
 }
 // Raumgitter lesen: r = Wurzel der mittleren Helligkeit, gba = Richtung (R1 / R0).
@@ -248,19 +272,31 @@ function gebuerstet() { // Edelstahl, senkrecht gebürstet, mit weichen hellen S
     for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '40,45,50'},${r() * .035})`; g.fillRect(r() * b, 0, 1, h); }
   });
 }
+// Spiegelungen auf klarem Glas bleiben hell, auch wo das Glas selbst kaum zu sehen ist
+const GLANZ = `{ float a0 = diffuseColor.a, hell = clamp( max( totalSpecular.r, max( totalSpecular.g, totalSpecular.b ) ), 0., 1. ), a1 = a0 + ( 1. - a0 ) * hell; outgoingLight = ( totalDiffuse * a0 + totalSpecular ) / max( a1, .01 ); diffuseColor.a = a1; }\n`;
+// Fell (js/reibzeug.js): Die ganze Zahl in uv.x nennt die Haarlage. Haare, die nicht so hoch reichen, fehlen dort. Ab uv.y = 2 folgt das Fell dem Reiben
+export const fellbewegung = { fellWind: { value: new THREE.Vector3() }, fellZeit: { value: 0 }, fellSchub: { value: 0 }, fellStraeub: { value: 0 } };
+function haarig(s) {
+  Object.assign(s.uniforms, fellbewegung);
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 fellWind; uniform float fellZeit, fellSchub, fellStraeub; varying float vHaar;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    vHaar = floor( uv.x + .0002 ) / 14.; { float frisch = step( 1.5, uv.y );
+    transformed += fellWind * ( .75 + .25 * sin( position.x * 80. + position.z * 95. + fellZeit * 6. ) ) * vHaar * vHaar * .011;
+    transformed += frisch * ( objectNormal * vHaar * vHaar * fellStraeub * .009 + vec3( fellSchub, 0., 0. ) ); }`);
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHaar;').replace('#include <alphamap_fragment>', 'if ( vHaar > .01 && texture2D( alphaMap, vAlphaMapUv ).g < vHaar ) discard;\ndiffuseColor.rgb *= mix( .5, 1.12, vHaar );');
+}
 const cache = {};
 export const neueMaterialien = m => Object.assign(MATERIAL, m);
 export function mat(name, raum) {
   return cache[name + '|' + raum] ||= (() => {
     // Name mit :Nummer: eigenes Exemplar, z. B. je Lampengruppe. Name mit ~: für Dinge in der Hand. Sie werden nach allem anderen gezeichnet, also bei den durchsichtigen
-    const { spiegelstaerke, glasrand, map, ...p } = MATERIAL[name.replace(/[~:].*$/, '')] || (console.warn('Material?', name), {}); if (name.endsWith('~')) p.transparent = true;
-    if (map) p.map = map === 'holz' ? holzT() : map();
-    const m = new THREE.MeshStandardMaterial(p); if (spiegelstaerke) m.envMapIntensity = spiegelstaerke; if (glasrand) m.userData.glasrand = glasrand;
+    const { spiegelstaerke, glasrand, glanz, map, haar, ...p } = MATERIAL[name.replace(/[~:].*$/, '')] || (console.warn('Material?', name), {}); if (name.endsWith('~')) p.transparent = true;
+    if (map) p.map = map === 'holz' ? holzT() : map(); if (haar) p.alphaMap = haar();
+    const m = new THREE.MeshStandardMaterial(p); if (spiegelstaerke) m.envMapIntensity = spiegelstaerke; if (glasrand) Object.assign(m.userData, { glasrand, glanz }); if (haar) m.userData.haar = true;
     return raumspiegel(merke(raum, m), raum, false);
   })();
 }
 // Bild auf Papier o. Ä.: beleuchtet wie ein Möbel
 export function bildmat(pfad, raum, o = {}) {
-  return cache[pfad + '|' + raum] ||= texturMat(bild(pfad), raum, o);
+  return cache[pfad + '|' + raum] ||= texturMat(bild(pfad, { raum }), raum, o);
 }
 export const texturMat = (tex, raum, o = {}) => raumspiegel(merke(raum, new THREE.MeshStandardMaterial({ map: tex, roughness: .8, ...o })), raum, false);

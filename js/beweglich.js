@@ -155,10 +155,13 @@ const rollend = new Set(), fluege = []; // Drehstühle rollen nach dem Loslassen
 // ---------------------------------------------------------------- Stühle auf die Tische
 const OBEN = { v: -.215, y: .315 }, PLAETZE = [-.3, .3], kippe = a => Math.atan2(Math.sin(a), Math.cos(a)), sollOben = {};
 const stuehle = raum => moebel.filter(T => T.art.hochstellbar && T.raum === raum);
-function platzFuer(S, weit, raum = S.raum) { // nächster freier Platz auf einem Tisch
+function platzFuer(S, weit, raum = S.raum) { // Erst den zugehörigen Platz bestimmen, damit kein Stuhl zum Nachbartisch wandert.
   let best = null, nah = weit; for (const T of moebel) if (T.plan.art === 'tisch' && T.raum === raum) PLAETZE.forEach((u, i) => {
-    const [a, c] = drehe(u, -.48, T.w), d = Math.hypot(T.x + a - S.x, T.z + c - S.z); if (d >= nah || T.oben.some(q => q.auf.i === i) || auskunft.belegt(T, u, OBEN.v + .03, .42, .42)) return; nah = d; best = { T, i, u };
-  }); return best;
+    const [a, c] = drehe(u, -.48, T.w), d = Math.hypot(T.x + a - S.x, T.z + c - S.z); if (d >= nah) return; nah = d; best = { T, i, u };
+  });
+  if (!best) return null;
+  const { T, i } = best;
+  return T.messstrecke || T.oben.some(q => q.auf.i === i) || auskunft.belegt(T, 0, 0, T.b, T.t) ? null : best;
 }
 function fliege(S, nach, warte, danach, weit = false) { // im Bogen: erst vom Tisch weg, dann hoch, dann aufsetzen (oder umgekehrt)
   S.fliegt = true; const von = { x: S.x, y: S.y, z: S.z, w: S.w }, unten = nach.y > von.y ? von : nach, oben = nach.y > von.y ? nach : von, [a, c] = drehe(0, -.26, unten.w), [e, f] = drehe(0, -.3, oben.w), p = [unten, { x: unten.x + a, y: .34, z: unten.z + c }, { x: oben.x + e, y: oben.y + .22, z: oben.z + f }, oben];

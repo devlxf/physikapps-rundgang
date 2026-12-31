@@ -7,8 +7,8 @@
 // Wellen, an der Tafel entsteht das Tafelbild dazu, und hinten in A316 wird es kurz
 // dunkel: Das Fadenstrahlrohr zeigt den Elektronenstrahl. Ein Sprecher erklärt, was zu sehen ist (sprecher.js).
 // Am Anfang steht alles im Ausgangszustand (grundzustand.js). Ein Klick ins Bild oder eine Gehtaste, und
-// man geht dort selbst weiter, wo die Tour gerade ist. Ohne Eingabe beginnt sie
-// am Ende von vorn. Die Adresse …/#/tour startet sie sofort (Tag der offenen Tür).
+// man geht dort selbst weiter, wo die Tour gerade ist. Am Ende bleibt die Auswahl
+// stehen, bis jemand übernimmt oder neu startet. Die Adresse …/#/tour startet sie sofort (Tag der offenen Tür).
 import * as THREE from 'three';
 import { tueren } from './bau.js';
 import { RAUMTUEREN } from './begruessung.js';
@@ -27,12 +27,13 @@ import { sprecher, tour as rede } from './sprecher.js';
 import { ton } from './ton.js';
 import { stelleBahnHin } from './versuchsliste.js';
 
-const $ = s => document.querySelector(s), klemm = (x, a, b) => Math.min(b, Math.max(a, x)), TEMPO = 1.15, PAUSE = 15; // m/s; Sekunden bis zur nächsten Runde
+const $ = s => document.querySelector(s), klemm = (x, a, b) => Math.min(b, Math.max(a, x)), TEMPO = 1.15; // m/s
 let app = null, L = null, danach = []; // L: laufende Tour. danach: Aufgebautes, das verschwindet, sobald niemand mehr im Raum ist
 
 // ---------------------------------------------------------------- Der Weg
 // p: Ort. blick: Punkt, der auf dem Weg dorthin und beim Halt angesehen wird (sonst geradeaus).
 // halt: Sekunden, tun: was beim Ankommen geschieht, sagt: was der Sprecher dazu erzählt (daten/tour.json). bis: so lange warten, bis das zutrifft (höchstens 6 s).
+// erst: Blick, solange von diesem Text noch so viele Sätze laufen.
 // Er redet immer aus: Beim Halt geht es erst danach weiter, unterwegs wartet die Führung vor dem nächsten Text
 const WEG = [
   { p: [12.6, 14.6], sagt: 'los', halt: 1.2, blick: [14.2, 1.5, 8.6] },
@@ -40,11 +41,11 @@ const WEG = [
   { p: [12.75, 4.42], blick: [9.65, 1.2, 4.15], halt: 5.5, tun: holeInfluenz, sagt: 'wimshurst' },
   { p: [11.35, 4.4], blick: [10.9, 1, 2.6], tun: () => schrank('A313-3', 0) }, { p: [10.15, 4.1], blick: [10.93, .97, 2.45] },
   { p: [9.8, 2.55], blick: [10.93, .97, 2.45], halt: 8, nah: 1.2, oben: true, sagt: 'funke', tun: stelleSaalBereit }, { p: [9.55, 1.35], sagt: 'saal' }, { p: [8.6, 1.25], tun: () => { stelleKanal(); beamerAn(); } },
-  { p: [7.7, 2.5], blick: [6.79, .76, 2.01], halt: 3, nah: 3.5 },
+  { p: [7.7, 2.5], erst: { blick: [4.9, 1.45, .55], text: 'saal', saetze: 2 }, blick: [6.79, .76, 2.01], halt: 3, nah: 3.5 }, // erst die Schränke, zum dritten Satz der Versuch
   { p: [7.75, 3.55], blick: [5.4, 1.15, .7], halt: 3.2, tun: holeKoffer, bis: () => kofferDa() || app.elektrik.t.draussen, sagt: 'koffer' },
   { p: [7.68, 3.58], blick: [6.6, .78, 3.18], halt: 2.6, nah: 1.35, tun: () => schrank('A314-5', 0), bis: () => app.elektrik.t.draussen && !!app.elektrik.B },
   { p: [7.62, 3.6], blick: [6.86, .76, 3.24], halt: 9.5, nah: 2.1, tun: messeLampe, sagt: 'birne' },
-  { p: [7.6, 5.7] }, { p: [4.35, 7.42], blick: [2.95, .76, 6.52], halt: 6, nah: 2.05, sagt: 'bahn', tun: fahreVor }, { p: [5.1, 7.1], tun: () => stelleVersuch(app.hallwachs, tisch('A315', 5.42, 13.74), Math.PI) }, { p: [5.9, 6.72], blick: [3.95, 1.45, 9.65], halt: 5, sagt: 'pult' },
+  { p: [7.6, 5.7] }, { p: [4.35, 7.42], blick: [2.95, .76, 6.52], halt: 6, nah: 2.05, sagt: 'bahn', tun: fahreVor }, { p: [5.1, 7.1], blick: [3.95, 1.45, 9.65], tun: () => stelleVersuch(app.hallwachs, tisch('A315', 5.42, 13.74), Math.PI) }, { p: [5.9, 6.72], blick: [3.95, 1.45, 9.65], halt: 5, sagt: 'pult' },
   { p: [6.9, 8.3], tun: () => { stelleTafelBereit(); stelleVersuch(app.fadenstrahl, tisch('A316', 6.56, 22.55), 0); } }, { p: [7.7, 9.75], sagt: 'lehrerzimmer' }, { p: [7.5, 10.75], blick: [4.95, 1, 12.03], tun: () => dreheVor() },
   { p: [6.4, 11.13], blick: [4.95, .95, 12.03], halt: 8, sagt: 'drehscheibe' },
   { p: [6.0, 12.8], blick: [5.69, .98, 13.74], halt: 6.6, nah: 2.3, tun: () => app.hallwachs.zeigeVor(), sagt: 'hallwachs' },
@@ -116,21 +117,23 @@ export const tour = { get laeuft() { return !!L; }, get stand() { return L; }, s
 function starte(mitGruss = false) {
   if (L || !app.gebaut || app.escape.laeuft) return false; stelleGrundzustand(app);
   const st = app.steuerung; st.setze(WEG[0].p[0], WEG[0].p[1], richtung(WEG[0].blick)[0], 0); st.halt = true; st.aktiv = false; st.taste = {}; st.setzePause(false); document.exitPointerLock?.();
-  L = { seit: performance.now(), s: 0, v: 0, i: 0, halt: mitGruss ? .35 : WEG[0].halt, wg: 0, wn: 0, sagt: WEG[0].sagt, pause: false, fertig: 0, tueren: tueren.map(t => ({ t, war: t.soll || RAUMTUEREN.includes(t.id), s: naechste(t) })).filter(q => q.s !== null) };
+  L = { seit: performance.now(), s: 0, v: 0, i: 0, halt: mitGruss ? .35 : WEG[0].halt, wg: 0, wn: 0, sagt: WEG[0].sagt, pause: false, fertig: false, tueren: tueren.map(t => ({ t, war: t.soll || RAUMTUEREN.includes(t.id), s: naechste(t) })).filter(q => q.s !== null) };
   if (mitGruss) app.begruessung.starte();
   document.body.classList.add('tour'); $('#fuehrung').classList.remove('oben'); $('#fuehrung').hidden = false; $('#endlich').hidden = true;
   $('#fuehrung p').textContent = ''; $('#tonregler').hidden = false; sprecher.schweige(); sprecher.bereite(Object.keys(rede.ton));
   male(); app.traege(); app.unruhe(2000);
   for (const m of ['influenz', 'koffer', 'fahrbahn', 'optikkasten1']) lehr.teile.find(t => t.modell === m && !t.draussen)?.bogen.laden(); return true;
 }
+// Zum Schluss stehen alle Türen offen, auch die beiden zwischen A315 und den Sälen. Sie bleiben es, wenn jemand danach selbst losgeht
+function oeffneAlles() { const l = L, st = app.steuerung, weit = t => t.wand === 'x' ? Math.hypot((t.von + t.bis) / 2 - st.x, (t.a + t.b) / 2 - st.z) : Math.hypot((t.a + t.b) / 2 - st.x, (t.von + t.bis) / 2 - st.z); for (const q of L.tueren) q.war = true; tueren.filter(t => !t.sperre && !t.soll).sort((a, b) => weit(a) - weit(b)).forEach((t, i) => setTimeout(() => { if (L === l || !L) { t.soll = 1; app.unruhe(1500); } }, 250 + 450 * i)); }
 const naechste = t => { let b = null, d0 = .7; const m = [(t.a + t.b) / 2, (t.von + t.bis) / 2], [x, z] = t.wand === 'x' ? [m[1], m[0]] : m; for (const [a, b2, s] of wegpunkte()) { const d = Math.hypot(a - x, b2 - z); if (d < d0) { d0 = d; b = s; } } return b; };
 function richtung([x, y, z]) { const st = app.steuerung, dx = x - st.x, dz = z - st.z; return [Math.atan2(-dx, -dz), klemm(Math.atan2(y - st.auge, Math.hypot(dx, dz)), -.85, .5)]; }
 const sage = id => { const p = $('#fuehrung p'), t = rede.texte[id]; sprecher.sage(id); p.dataset.t = id; p.innerHTML = t; p.classList.remove('neu'); void p.offsetWidth; p.classList.add('neu'); };
-const male = () => { $('#tourpause span').textContent = L.pause ? 'Weiter' : 'Anhalten'; $('#tourpause').hidden = L.fertig > 0; };
+const male = () => { $('#tourpause span').textContent = L.pause ? 'Weiter' : 'Anhalten'; $('#tourpause').hidden = L.fertig; };
 export function tourSchritt(dt) {
   const st = app.steuerung; if (st.raum === 'A314' && beamer.A314.an && wassermodell.ist(beamer.A314.quelle) && wassermodell.schritt(Math.min(dt, .1))) app.unruhe(80); // läuft auch weiter, wenn jemand die Führung hier verlässt
   if (!L) { if (danach.length && !app.escape.laeuft) raeumeAuf(st.raum); return false; } dt = Math.min(dt, .1);
-  if (L.fertig) { if (!document.hidden) L.fertig -= dt; $('#nochmal span').textContent = `Noch einmal (${Math.max(0, Math.ceil(L.fertig))})`; if (L.fertig <= 0) { beende(); starte(); } return true; }
+  if (L.fertig) return false; // Nur „Noch einmal“ startet eine weitere Runde.
   if (L.pause || app.begruessung.aktiv) return false; const W = WEG; if (L.sagt) { sage(L.sagt); L.sagt = null; } sprecher.schritt(dt); const redet = sprecher.spricht;
   // gehen: vor jedem Halt sanft bremsen
   if (L.halt > 0) { const w = W[L.i], offen = w.bis && (L.geduld -= dt) > 0 && !w.bis(); /* der Aufbau ist noch unterwegs, höchstens ein paar Sekunden warten */ L.halt = Math.max(L.halt - dt, (redet && L.i) || offen ? .01 : 0); L.v = 0; } else {
@@ -138,26 +141,26 @@ export function tourSchritt(dt) {
     while (L.i + 1 < W.length && L.s >= STELLE[L.i + 1] - 1e-4 && !(redet && (W[L.i + 1].sagt || L.i + 2 === W.length))) { L.i++; const w = W[L.i]; $('#fuehrung').classList.toggle('oben', !!w.oben); w.tun?.(); if (w.sagt) sage(w.sagt); if (w.halt) { L.halt = w.halt; L.geduld = w.halt + 6; break; } } }
   ortBei(L.s, P); st.x = P.x; st.z = P.z;
   // schauen: weich, wie ein Mensch den Kopf dreht
-  const w = W[L.halt > 0 ? L.i : Math.min(L.i + 1, W.length - 1)]; let ziel; if (w.blick) ziel = richtung(w.blick); else { ortBei(Math.min(LANG, L.s + 1.5), Q); if (L.s > LANG - .3) Q.set(...[W.at(-1).blick[0], 0, W.at(-1).blick[2]]); ziel = [Math.atan2(-(Q.x - P.x), -(Q.z - P.z)), -.04]; }
+  const w = W[L.halt > 0 ? L.i : Math.min(L.i + 1, W.length - 1)]; const zuerst = w.erst && sprecher.id === w.erst.text && sprecher.satz < w.erst.saetze ? w.erst : null, blick = zuerst ? zuerst.blick : w.blick; let ziel; if (blick) ziel = richtung(blick); else { ortBei(Math.min(LANG, L.s + 1.5), Q); if (L.s > LANG - .3) Q.set(...[W.at(-1).blick[0], 0, W.at(-1).blick[2]]); ziel = [Math.atan2(-(Q.x - P.x), -(Q.z - P.z)), -.04]; }
   const feder = (x, v, z, k) => { const a = k * k * (z - x) - 2 * k * v; v = klemm(v + a * dt, -1.25, 1.25); return [x + v * dt, v]; }, dg = Math.atan2(Math.sin(ziel[0] - st.gier), Math.cos(ziel[0] - st.gier)); [st.gier, L.wg] = feder(st.gier, L.wg, st.gier + dg, 2.3); [st.neig, L.wn] = feder(st.neig, L.wn, ziel[1], 2.3);
   // Bei kleinen Dingen beugt man sich vor: Das Bild wird größer
-  const nah = L.halt > 0 && w.nah || 1; if (Math.abs(nah - st.kamera.zoom) > .002) { st.kamera.zoom += (nah - st.kamera.zoom) * (1 - Math.exp(-dt * 2.6)); st.kamera.updateProjectionMatrix(); }
+  const nah = L.halt > 0 && !zuerst && w.nah || 1; if (Math.abs(nah - st.kamera.zoom) > .002) { st.kamera.zoom += (nah - st.kamera.zoom) * (1 - Math.exp(-dt * 2.6)); st.kamera.updateProjectionMatrix(); }
   // Türen gehen rechtzeitig auf und hinter uns wieder zu; die vier Türen vom Flur in die Räume bleiben nach der Begrüßung offen
   for (const q of L.tueren) { const d = q.s - L.s; if (d < 2.7 && d > -1.4) q.t.soll = 1; else if (d <= -1.4 && !q.war) q.t.soll = 0; }
-  $('#fuehrung i').style.width = 100 * L.s / LANG + '%'; if (L.i === W.length - 1) { L.fertig = PAUSE; $('#endlich').hidden = false; male(); } return true;
+  $('#fuehrung i').style.width = 100 * L.s / LANG + '%'; if (L.i === W.length - 1) { L.fertig = true; oeffneAlles(); $('#endlich').hidden = false; male(); } return true;
 }
 function beende() { sprecher.schweige(); $('#tonregler').hidden = true; for (const q of L.tueren) if (!q.war && Math.abs(q.s - L.s) > 1.4) q.t.soll = 0; L = null; document.body.classList.remove('tour'); $('#fuehrung').hidden = true; const st = app.steuerung; st.halt = false; st.vx = st.vz = 0; st.kamera.zoom = 1; st.kamera.updateProjectionMatrix(); app.beiHand(); app.unruhe(800); }
-function uebernimm() { if (!L) return; const am = L.fertig > 0; app.begruessung.beende(); beende(); const l = danach.filter(d => d.sofort); danach = danach.filter(d => !d.sofort); for (const d of l.reverse()) d.weg(); stelleFreiBereit(app); app.weiter(); if (!am) app.melde('Ab hier steuerst du selbst.'); }
+function uebernimm() { if (!L) return; const am = L.fertig; app.begruessung.beende(); beende(); const l = danach.filter(d => d.sofort); danach = danach.filter(d => !d.sofort); for (const d of l.reverse()) d.weg(); stelleFreiBereit(app); app.weiter(); if (!am) app.melde('Ab hier steuerst du selbst.'); }
 // Aufgebautes wieder wegräumen; ausser: nicht in dem Raum, in dem gerade jemand steht
 function raeumeAuf(ausser = null) { const l = danach.filter(d => d.raum !== ausser); if (!l.length) return; danach = danach.filter(d => d.raum === ausser); for (const d of l.reverse()) d.weg(); }
 
 // Lautstärke oben im Bild; ganz links ist der Ton aus. Der Lautsprecher schaltet stumm und wieder zurück
 function richteTonreglerEin() {
   const box = $('#tonregler'), regler = $('#tonregler input'), knopf = $('#tonregler button'); let vorher = 1, merkt = null;
-  const zeige = () => { const w = ton.wirkt; regler.value = w; regler.style.setProperty('--w', w * 100 + '%'); box.classList.toggle('stumm', !w); knopf.title = w ? 'Ton aus' : 'Ton an'; knopf.setAttribute('aria-label', knopf.title); $('#ton').checked = !!w; };
+  const zeige = () => { const w = ton.laut; regler.value = w; regler.style.setProperty('--w', w * 100 + '%'); box.classList.toggle('stumm', !w); knopf.title = w ? 'Alles stumm' : 'Ton an'; knopf.setAttribute('aria-label', knopf.title); };
   const merke = (k, v) => { try { localStorage.setItem('rundgang.' + k, v); } catch { /* gesperrt */ } };
-  const stelle = w => { if (w) { vorher = w; if (!ton.an) { ton.an = true; merke('ton', 'an'); } } ton.laut = w; clearTimeout(merkt); merkt = setTimeout(merke, 300, 'laut', w); };
-  try { const w = parseFloat(localStorage.getItem('rundgang.laut')); if (w >= 0 && w <= 1) ton.laut = w; } catch { /* gesperrt */ } vorher = ton.laut || 1; ton.beiWechsel.push(zeige); zeige(); regler.oninput = () => stelle(+regler.value); knopf.onclick = () => stelle(ton.wirkt ? 0 : vorher);
+  const stelle = w => { if (w) vorher = w; ton.laut = w; clearTimeout(merkt); merkt = setTimeout(merke, 300, 'laut', w); };
+  try { const w = parseFloat(localStorage.getItem('rundgang.laut')); if (w >= 0 && w <= 1) ton.laut = w; } catch { /* gesperrt */ } vorher = ton.laut || 1; ton.beiWechsel.push(zeige); zeige(); regler.oninput = () => stelle(+regler.value); knopf.onclick = () => stelle(ton.laut ? 0 : vorher);
 }
 export function richteTourEin(a) {
   app = a; app.tour = tour; richteTonreglerEin(); $('#tourpause').onclick = () => { if (!L) return; L.pause = !L.pause; sprecher.halt(L.pause); male(); app.unruhe(); }; $('#selbst').onclick = $('#umsehen').onclick = uebernimm; $('#nochmal').onclick = () => { beende(); starte(); };

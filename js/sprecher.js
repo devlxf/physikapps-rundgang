@@ -1,7 +1,7 @@
 // Sprecher der Führung: Er liest den Text der Station vor. Gibt es dazu eine Aufnahme (daten/tour.json, assets/ton/tour),
 // läuft sie; sonst spricht die beste deutsche Stimme, die der Browser mitbringt. Ist der Ton aus oder keine Stimme da,
 // zählt nur die Zeit, die man zum Mitlesen braucht. So wartet die Führung in jedem Fall, bis der Text zu Ende ist.
-import { ton, tonraum } from './ton.js';
+import { ton, sprachraum } from './ton.js';
 
 const rede = typeof speechSynthesis === 'undefined' ? null : speechSynthesis, ZEICHEN = 14.5, ATEM = .45; // gelesene Zeichen je Sekunde; Pause nach jedem Text
 export const tour = { texte: {}, sprich: {}, ton: {} };
@@ -17,7 +17,7 @@ let stimme = null, gesperrt = false; const suche = () => { stimme = besteStimme(
 
 // ---------------------------------------------------------------- Aufnahmen
 const spulen = new Map(); // Name → Versprechen auf den fertigen Ton
-const hole = id => { const d = tour.ton[id], K = d && tonraum(); if (!K) return null; if (!spulen.has(id)) spulen.set(id, fetch('assets/ton/tour/' + d).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => K.decodeAudioData(b)).catch(() => { delete tour.ton[id]; return null; })); return spulen.get(id); };
+const hole = id => { const d = tour.ton[id], K = d && sprachraum(); if (!K) return null; if (!spulen.has(id)) spulen.set(id, fetch('assets/ton/tour/' + d).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => K.decodeAudioData(b)).catch(() => { delete tour.ton[id]; return null; })); return spulen.get(id); };
 
 // ---------------------------------------------------------------- Ablauf
 let L = null, pause = false, nr = 0; // L: { id, saetze, i, rest, art, … } der laufende Text
@@ -25,20 +25,25 @@ function stoppe() { nr++; if (L?.quelle) { L.quelle.onended = null; try { L.quel
 function fertig() { stoppe(); L = null; ton.leiser = false; }
 function satz() { // den nächsten Satz beginnen
   if (L.i >= L.saetze.length) { L.art = 'atem'; L.rest = ATEM; return; } const t = L.saetze[L.i], meins = ++nr; L.rest = lesezeit(t) - .5; L.art = 'still';
-  if (!rede || !stimme || gesperrt || !ton.wirkt || tour.ton[L.id]) return;
+  if (!rede || !stimme || gesperrt || !ton.sprache || tour.ton[L.id]) return;
   const u = new SpeechSynthesisUtterance(t); u.voice = stimme; u.lang = stimme.lang; u.rate = 1; u.volume = ton.laut; L.art = 'stimme'; L.rest = 6 + 2.2 * L.rest; L.u = u; // rest: Notbremse, falls die Stimme hängen bleibt
   u.onend = () => { if (meins === nr && L) { L.i++; satz(); } }; u.onerror = e => { if (meins !== nr || !L) return; if (e.error === 'not-allowed') gesperrt = true; else if (e.error !== 'interrupted' && e.error !== 'canceled') stimme = null; L.art = 'still'; L.rest = lesezeit(t); }; rede.speak(u);
 }
 function spiele(ab = 0) { // Aufnahme ab dieser Sekunde
   const l = L, meins = ++nr; l.art = 'laedt'; l.rest = 4; hole(l.id)?.then(b => {
-    if (meins !== nr || L !== l) return; const K = b && tonraum(); if (!K || K.state !== 'running') { l.art = 'still'; l.i = 0; if (!b) satz(); else { l.rest = b.duration - ab; l.ganz = true; } return; }
+    if (meins !== nr || L !== l) return; const K = b && sprachraum(); if (!K || K.state !== 'running') { l.art = 'still'; l.i = 0; if (!b) satz(); else { l.lang = b.duration; l.rest = b.duration - ab; l.ganz = true; } return; }
     const q = l.quelle = K.createBufferSource(), g = l.pegel = K.createGain(); q.buffer = b; g.gain.value = ton.laut; q.connect(g); g.connect(K.destination); q.start(0, ab); l.art = 'band'; l.rest = b.duration - ab + 1; l.lang = b.duration; q.onended = () => { if (meins === nr && L === l) { l.quelle = null; l.art = 'atem'; l.rest = ATEM; } };
   });
 }
-function los() { if (!L) return; ton.leiser = ton.wirkt > 0; if (tour.ton[L.id] && tonraum()) spiele(L.ab || 0); else satz(); }
+function los() { if (!L) return; ton.leiser = ton.sprache > 0; if (tour.ton[L.id] && sprachraum()) spiele(L.ab || 0); else satz(); }
 
 export const sprecher = {
   get spricht() { return !!L; }, get id() { return L?.id; }, get art() { return L?.art; }, get stimme() { return stimme?.name || ''; },
+  get satz() { // Nummer des laufenden Satzes; bei Aufnahmen nach den Satzanfängen in tour.json (beginn), sonst nach der Länge geschätzt
+    if (!L) return Infinity; if (L.art === 'laedt') return 0; if (L.art === 'atem') return L.saetze.length; if (!L.lang) return L.i;
+    const t = L.lang - L.rest + (L.ganz ? 0 : 1), S = tour.beginn?.[L.id]; if (S) return S.filter(s => s <= t).length - 1;
+    const alle = L.saetze.join('').length; let n = 0, z = 0; for (; n < L.saetze.length - 1; n++) { z += L.saetze[n].length; if (z / alle * L.lang > t) break; } return n;
+  },
   sage(id) { fertig(); const s = saetze(klartext(id)); if (!s.length) return; L = { id, saetze: s, i: 0, rest: 0, art: '', ab: 0 }; if (!pause) los(); },
   halt(an) { if (an === pause) return; pause = an; if (!L) return; if (an) { if (L.art === 'band') L.ab = Math.max(0, L.lang - L.rest + 1 - .15); stoppe(); ton.leiser = false; } else los(); },
   schweige() { fertig(); pause = false; },
@@ -47,7 +52,7 @@ export const sprecher = {
 };
 // Regler bewegt: Eine Aufnahme folgt sofort. Eine Browserstimme kann mitten im Satz nur verstummen, die neue Lautstärke gilt ab dem nächsten
 ton.beiWechsel.push(() => {
-  gesperrt = false; if (!L || pause) return; if (L.pegel) L.pegel.gain.value = ton.wirkt; ton.leiser = ton.wirkt > 0;
-  if (L.art === 'stimme' && !ton.wirkt) { stoppe(); L.art = 'still'; L.rest = lesezeit(L.saetze[L.i]) * .6; } else if (L.art === 'still' && ton.wirkt) { if (tour.ton[L.id]) spiele(0); else satz(); }
+  gesperrt = false; if (!L || pause) return; if (L.pegel) L.pegel.gain.value = ton.sprache; ton.leiser = ton.sprache > 0;
+  if (L.art === 'stimme' && !ton.sprache) { stoppe(); L.art = 'still'; L.rest = lesezeit(L.saetze[L.i]) * .6; } else if (L.art === 'still' && ton.sprache) { if (tour.ton[L.id]) spiele(0); else satz(); }
 });
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (L && !pause && document.hidden) { sprecher.halt(true); document.addEventListener('visibilitychange', () => sprecher.halt(false), { once: true }); } });

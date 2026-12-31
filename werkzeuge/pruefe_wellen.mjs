@@ -3,6 +3,15 @@ import { readFileSync } from 'node:fs';
 const PI = Math.PI, lies = async (datei, vor = '') => { const q = readFileSync(new URL(`../js/${datei}.js`, import.meta.url), 'utf8'), a = q.indexOf('// ---------------------------------------------------------------- Rechnung'), b = q.indexOf('// ----------------------------------------------------------------', a + 10); return import('data:text/javascript,' + encodeURIComponent('const { PI, sin, cos, tan, asin, sinh, cosh, tanh, sign, abs, max, min, sqrt, ceil, round, floor, hypot, log10, exp, atan2 } = Math, reihe = n => Array.from({ length: n }, (_, i) => i), seiten = [-1, 1];' + vor + q.slice(a, b))); };
 let fehler = 0; const pruefe = (n, ist, soll, d) => { const ok = Math.abs(ist - soll) <= d; if (!ok) fehler++; console.log((ok ? 'ok     ' : 'FEHLER ') + n.padEnd(66), ist.toFixed(4), 'erwartet', soll.toFixed(4)); }, wahr = (n, ok) => { if (!ok) fehler++; console.log((ok ? 'ok     ' : 'FEHLER ') + n); };
 
+{ console.log('--- Lautsprecherbrett');
+  const { schallwege } = await lies('hoerweg');
+  const f = 858.5, laut = schallwege(2, 2, f);
+  pruefe('Wellenlänge bei 858,5 Hz (m)', laut.lambda, .4, 1e-10);
+  pruefe('In der Mitte addieren sich die Schalldrücke', laut.druck, 1, 1e-10);
+  pruefe('Nach dem Umpolen ist es in der Mitte still', schallwege(2, 2, f, true).druck, 0, 1e-10);
+  pruefe('Eine halbe Wellenlänge Differenz lässt nur den Restton übrig', schallwege(2, 2.2, f).druck, .5 - 1/2.2, 1e-10);
+  pruefe('Doppelte Frequenz ergibt dort ein Maximum', schallwege(2.2, 2, 2*f).druck, .5 + 1/2.2, 1e-10);
+}
 { console.log('--- Magnetrollen'); const M = await lies('magnetrollen', 'const MR = { ende: .474, nabe: .0078 };'), imp = R => R.reduce((s, r) => s + r.v, 0);
   const R = M.aufstellung(2); R[0].v = .2; const E0 = M.energie(R), p0 = imp(R); let nah = 1; for (let i = 0; i < 400 && R[1].x < .2; i++) { M.rolle(R, .02, 0); nah = Math.min(nah, R[1].x - R[0].x); } pruefe('Stoß ohne Reibung: Impulssumme bleibt', imp(R) / p0, 1, .002); pruefe('   Energie bleibt', M.energie(R) / E0, 1, .01); pruefe('   erste Rolle bleibt stehen (m/s)', R[0].v, 0, .012); wahr('   Rollen berühren sich nicht: ' + (nah * 1000).toFixed(1) + ' mm', nah > M.MK.beruehrt);
   const K = M.aufstellung(3, 4); K[0].v = .22; for (let i = 0; i < 500 && K.at(-1).x < .4; i++) M.rolle(K, .01); wahr('Reihe: die letzte Rolle läuft weg, die erste bleibt zurück', K.at(-1).v > .06 && Math.abs(K[0].v) < .03 && K[0].x < 0);

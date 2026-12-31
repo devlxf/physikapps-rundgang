@@ -5,13 +5,14 @@ import { gruppe, Sammler } from './bau.js';
 import { stangen, netzkabel } from './moebel.js';
 import { MOEBEL, RAEUME } from './plan.js';
 import { MODELLE } from './modelle.js';
-import { neueMaterialien, bild as foto, warten } from './material.js';
+import { neueMaterialien, bild as foto } from './material.js';
+import { spaeter } from './leerlauf.js';
 import { bild, flaeche, schrift, strich, tief, quer, seiten } from './nachbau.js';
 import * as lehr from './lehrmittel.js';
 
 const PI=Math.PI, grad=PI/180, farben={gelb:'gelb',blau:'blau',rot:'rot',schwarz:'schwarz',gruen:'grün',weiss:'weiß'};
 neueMaterialien({
-  wandfoto:{map:()=>foto('assets/bilder/kabelwand.webp'),transparent:true,depthWrite:false,roughness:.7},
+  wandfoto:{map:()=>foto('assets/bilder/kabelwand.webp',{raum:'A315'}),transparent:true,depthWrite:false,roughness:.7},
   fachnummer:flaeche(768,82,'#183760',g=>schrift(g,'HANDYGARAGE',384,41,48,'#ecf6ff',700)),
   griffgelb:{color:'#ffbe18',roughness:.36}, tafelglas:{color:'#daf3f9',transparent:true,opacity:.36,depthWrite:false},
   meterstab:flaeche(2048,156,'#ffe9a8',g=>{
@@ -71,9 +72,9 @@ function kabelende(s,m,art,x,y,z) {
 // Die Kabel hängen vor einer hellen Wand. Eine Alpha-Maske aus der Helligkeit
 // lässt zwischen den Leitungen die echte Raumwand der Simulation durchscheinen.
 function kabeltextur(name) {
-  const tex=foto('assets/bilder/'+name+'.webp');
+  const tex=foto('assets/bilder/'+name+'.webp',{mitwarten:false,zeichnen:true});
   const maske=new THREE.CanvasTexture(document.createElement('canvas'));
-  warten.push(warten.at(-1).then(()=>{
+  tex.fertig.then(()=>spaeter(()=>{
     if(!tex.image)return;
     const c=maske.image,ctx=c.getContext('2d');
     c.width=tex.image.width;c.height=tex.image.height;ctx.drawImage(tex.image,0,0);
@@ -86,7 +87,7 @@ function kabeltextur(name) {
       p[i+1]=name==='netzleitungen' && x>.663 && y>.844 ? 0 : (grenze-p[i+1])*6;
     }
     ctx.putImageData(a,0,0);maske.needsUpdate=true;
-  }));
+  },{vorrang:1}));
   neueMaterialien({[name]:{map:()=>tex,alphaMap:maske,transparent:true,depthWrite:false,roughness:.7}});
 }
 // Die vier Ecken der Aufnahme liegen wegen der Perspektive auf einem Trapez.

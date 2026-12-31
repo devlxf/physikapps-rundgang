@@ -11,6 +11,7 @@ import * as lehr from './lehrmittel.js';
 import { pumpe, teller } from './vakuum.js';
 import { geraet } from './roehre.js';
 import { diptron, D } from './druck.js';
+import { tischkabel } from './bodenkabel.js';
 
 const Y = .752; // Höhe des Rolltischs: Von dort stammen die Maße der Bauteile
 export function wegstellbar(app, V, { schrank, ort, name, u, versuch, einzeln = () => false, baue }) {
@@ -26,11 +27,14 @@ export function wegstellbar(app, V, { schrank, ort, name, u, versuch, einzeln = 
   const nimm = da => { const noch = da ? [] : [...app.aufbauten, ...app.rollplaetze].filter(v => v !== V && v.steht).flatMap(v => v.einzeln); lehr.verwende(V.einzeln.filter(t => !noch.includes(t)), da); };
   V.stelleHin = da => {
     if (V.da === da) return; if (da) { for (const t of [...lehr.draussen()]) if (t.ort?.rt === T) t.geraet?.t === t && t.geraet.abbauen ? t.geraet.abbauen() : lehr.legeZurueck(t); } else { if (app.geraeteplatz?.geraet === V) app.geraeteplatz.schliesse(); V.raeumeAuf(); }
-    V.da = da; V.g.visible = da; platz.visible = !da; T.plan.belegt = da ? art : undefined; for (const k of V.aktionen) k.raeume.splice(0, 9, ...(da ? T.aktion.raeume : [])); nimm(da); app.beiHand?.(); app.unruhe?.(900);
+    V.da = da; V.g.visible = da; platz.visible = !da; T.plan.belegt = da ? art : undefined; for (const k of V.aktionen) k.raeume.splice(0, 9, ...(da ? T.aktion.raeume : [])); nimm(da); V.zuleitung?.(); app.beiHand?.(); app.unruhe?.(900);
   };
   nimm(true);
 }
 export function richteWegstellenEin(app) {
+  // Beide Rolltische haben unten eine Steckdosenleiste. Die der Pumpe bleibt am Tisch, die der Röhre kommt mit ihr in den Schrank.
+  if (app.vakuum) app.vakuum.zuleitung = tischkabel(app, app.vakuum.T, [-.448, -.215], -.61);
+  if (app.roehre) app.roehre.zuleitung = tischkabel(app, app.roehre.T, [.205, -.2], -.355, () => app.roehre.da !== false);
   if (app.vakuum) wegstellbar(app, app.vakuum, { schrank: 'A313-N2', ort: [0, .001, 0], name: 'Vakuumpumpe mit Glasglocke und Druckmessgerät', u: ['vakuum', 'diptron'], versuch: 'vakuum',
     baue: stell => { stell(pumpe, [-.474, .11], [.945, 0, -.424]); stell(s => diptron(s, Y), [D, 0], [.95, 0, -.075]); stell(teller, [0, -.04], [.95, .134, -.215], .3); } });
   if (app.roehre) wegstellbar(app, app.roehre, { schrank: 'A313-5', ort: [.36, 1.0598, -.142], name: 'Elektronenstrahlröhre', u: ['lehroszi'], versuch: 'roehre', einzeln: t => t.n === 'Röhren-Netzgerät LEYBOLD', baue: stell => stell(geraet, [.07, .03], [0, 0, 0]) });

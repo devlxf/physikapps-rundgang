@@ -1,6 +1,8 @@
 // Fahrradreifen aus Schrank A314-2, eingespannt in einen Motor. Zwischen den Speichen sitzt eine Halterung mit einem
 // Handy, gegenüber ein Gegengewicht. Weil das Rad senkrecht steht, spürt das Handy unten mehr als oben, so wie man
 // selbst im Looping. Aus der Umlaufzeit folgt die Bahngeschwindigkeit. Anzeige wie in handyversuche.js.
+import { scheinfrequenz } from './atomphysik.js';
+import { handlampe } from './movistrob.js';
 import * as THREE from 'three';
 import { neueMaterialien } from './material.js';
 import { MODELLE } from './modelle.js';
@@ -11,6 +13,7 @@ import { werkbank, zahl, klemm } from './versuchsaufbau.js';
 import { Handymessung, handy } from './handyversuche.js';
 import { laufrad, reglerknopf } from './bahnteile.js';
 import { GERAEUSCH as Ton } from './ton.js';
+import { mitLabornetz, netzplan } from './labornetz.js';
 
 const { PI, sin, cos, sqrt, abs, max, min } = Math, g0 = 9.81;
 // ---------------------------------------------------------------- Rechnung (auch von werkzeuge/pruefe_kreisbewegung.mjs benutzt)
@@ -29,7 +32,9 @@ export function motorbock(s) {
 MODELLE.radmotor = { baue: s => { motorbock(s); s.ort(.28, .07, -.085); reglerknopf(s); s.ort(0, 0, 0); }, schatten: [.45] };
 MODELLE.radplatz = { baue: motorbock, schatten: [.4] };
 
-export class Radmotor extends Handymessung {
+export class Radmotor extends mitLabornetz(Handymessung) {
+  get netzplan() { return netzplan('radmotor', this.strobo ? 1 : 0); }
+  stromAus() { if (!super.stromAus(this.strobo ? 'blitzt' : 'stufe')) return false; this.stufe = 0; return true; }
   titel = 'Fahrradreifen mit Motor und Handy';
   wissen = '<li><b>G-Kräfte</b> · Das Handy misst, wie stark es auf seine Bahn gedrückt wird. Wo auf der Bahn ist der Wert am größten, wo am kleinsten?</li><li><b>Mittelwert</b> · Oben und unten gleichen sich aus. Der Mittelwert über ganze Umläufe ist die Zentripetalbeschleunigung.</li><li><b>Schwerelos</b> · Suche die Reglerstellung, bei der das Handy oben fast nichts mehr spürt. So fühlt sich der höchste Punkt im Looping an.</li><li><b>Bahngeschwindigkeit</b> · Von Spitze zu Spitze vergeht ein Umlauf. Berechne aus Umlaufzeit und Abstand zur Achse das Tempo des Handys. Wie schnell ist der Reifen außen?</li><li><b>Abstand</b> · Verdopple den Abstand bei gleicher Reglerstellung. Was wird doppelt so groß, was bleibt gleich?</li>';
   constructor(app) {
@@ -41,24 +46,49 @@ export class Radmotor extends Handymessung {
         tasten(knopf('Werte eintragen', () => { this.liste.push([zahl(this.cm), zahl(this.zwischen.dt / [1, 2, 5, 10][this.n_], 2), zahl(this.zwischen.mittel, 1), zahl(this.rand(min), 1) + ' … ' + zahl(this.rand(max), 1)]); if (this.liste.length > 8) this.liste.shift(); Ton.riegel(); }, false, () => this.zwischen.dt < .1), knopf('Tabelle leeren', () => { this.liste = []; }, false, () => !this.liste.length))]),
       { art: 'bild', name: 'Messwerttabelle', b: 340, h: 196, zeichne: (g, b, h) => tabelle(g, b, h, [['r / cm', 40], ['Umlauf / s', 116], ['Mittel', 196], ['kleinster … größter', 280]], this.liste), wenn: () => this.liste.length > 0 },
     ];
+    this.handyfelder=this.felder;this.handywissen=this.wissen;
+    this.blitzfelder=[
+      this.regler('Radfrequenz','rps',.5,2,.05,'Hz',2),
+      this.regler('Blitzfrequenz','blitz',12,72,.25,'Hz',2),
+      tasten(...['Rückwärts','Stillstand','Vorwärts'].map((t,i)=>knopf(t,()=>{this.blitz=32*this.rps+2-i*2;}))),
+      tasten(knopf(()=>this.blitzt?'Dauerlicht':'Stroboskop einschalten',()=>this.blitzt=!this.blitzt,true)),
+      {art:'werte',liste:[['Speichen pro Sekunde',()=>zahl(32*this.rps,1)],
+        ['Scheinbare Drehzahl',()=>zahl(this.schein*60,2)+' U/min'],
+        ['Bewegung',()=>abs(this.schein)<.00001?'Stillstand':this.schein<0?'rückwärts':'vorwärts']]}
+    ];
+    this.modus(0);
   }
-  beginne() { Object.assign(this, { stufe: 0, cm: 20, ing: 0, n_: 1, o: 0, w: 0, liste: [] }); this.neu(); }
+  get schein(){return !this.strom?0:this.blitzt?scheinfrequenz(this.rps,this.blitz):this.rps;}
+  modus(i){
+    this.strobo=i;this.neu();this.o=this.stufe=0;this.blitzt=true;
+    this.wissen=i?'<li>32 Speichen laufen pro Umdrehung vorbei. Bei 32 Blitzen pro Umdrehung steht im nächsten Bild eine neue Speiche an gleicher Stelle.</li><li>Blitzt die Lampe etwas früher, fehlt noch ein kleines Stück bis zu dieser Stelle. Die Speichen scheinen rückwärts zu laufen.</li><li>Die Simulation zeigt die scheinbare Bewegung ohne Flackern.</li>':this.handywissen;
+    this.titel=i?'Speichenrad im Stroboskop':'Fahrradreifen mit Motor und Handy';
+    this.felder=[this.wahl('Versuch','strobo',['Handymessung','Stroboskop'],j=>this.modus(j)),...(i?this.blitzfelder:this.handyfelder)];
+    this.zeige();
+    if(this.app.geraeteplatz?.geraet===this)this.app.geraeteplatz.neu(true);
+  }
+  beginne() { Object.assign(this, { rps:1,blitz:34,stufe: 0, cm: 20, ing: 0, n_: 1, o: 0, w: 0, liste: [] }); this.neu(); if(this.handyfelder)this.modus(0); }
   get groesse() { return this.ing ? { titel: 'G-Kraft', achse: 'Vielfaches von g', einheit: 'g', still: .4 } : { titel: 'Beschleunigung', achse: 'a in m/s²', einheit: 'm/s²', still: 3 }; }
   text(v) { return zahl(v, this.ing ? 2 : 1) + (this.ing ? ' g' : ' m/s²'); }
   rand(f) { const [a, b] = [min(this.m1, this.m2), max(this.m1, this.m2)], q = this.rec.p.filter(p => p[0] >= a && p[0] <= b).map(p => p[1]); return q.length ? f(...q) : 0; }
   los() { if (this.rec.an) { this.halt(); return; } this.neu(true); if (!this.stufe) this.stufe = 5; Ton.riegel(); this.app.unruhe(); }
-  leer(an) { if (an) this.los(); }
-  get art() { return this.ing; }                                      // für das Tafelbild
-  tasten = { KeyL: () => { this.stufe = this.stufe ? 0 : 5; } };
-  tipp() { return this.rec.an ? 'Warte ein paar Umläufe ab und stoppe dann die Aufnahme.' : !this.da ? (this.stufe ? 'Der Motor dreht das Rad gleichmäßig. Starte die Aufnahme.' : 'Schalte den Motor ein und starte die Aufnahme.') : !this.m1 && !this.m2 ? 'Setze Marke 1 auf eine Spitze der Kurve und Marke 2 auf eine spätere.' : 'Zähle die Umläufe zwischen den Marken und trage die Werte ein.'; }
-  blick() { return { mitte: this.welt(0, Y - .01, Z), w: this.t.ort.g, a: .28, b: .12, breite: .86, hoch: .8, von: .7, bis: 1.8 }; }
+  leer(an) { if (an) {if(this.strobo)this.blitzt=!this.blitzt;else this.los();} }
+  get art() { return this.strobo?2:this.ing; }                                      // für das Tafelbild
+  tasten = { KeyL: () => { if(this.strobo)this.blitzt=!this.blitzt;else this.stufe = this.stufe ? 0 : 5; } };
+  tipp() { if(this.strobo)return 'Vergleiche bei 1 Hz die Speichen bei 30, 32 und 34 Blitzen pro Sekunde.'; return this.rec.an ? 'Warte ein paar Umläufe ab und stoppe dann die Aufnahme.' : !this.da ? (this.stufe ? 'Der Motor dreht das Rad gleichmäßig. Starte die Aufnahme.' : 'Schalte den Motor ein und starte die Aufnahme.') : !this.m1 && !this.m2 ? 'Setze Marke 1 auf eine Spitze der Kurve und Marke 2 auf eine spätere.' : 'Zähle die Umläufe zwischen den Marken und trage die Werte ein.'; }
+  blick() { return { mitte: this.welt(0, Y - .01, Z), w: this.t.ort.g, a: .28, b: .12, breite: this.strobo?1.15:.86, hoch: .8, von: .7, bis: 1.8 }; }
   baueTeile(g, k, raum) {
-    const W = werkbank(g, k, raum), T = this.T = {}; T.rad = new THREE.Group(); T.rad.position.set(0, Y, Z); g.add(T.rad); W.gruppe(laufrad, 0, 0, 0, T.rad); T.halter = new THREE.Group(); T.rad.add(T.halter);
+    const W = this.W = werkbank(g, k, raum), T = this.T = {}; T.lampe=W.gruppe(s=>handlampe(s,.31),-.43,0,.048);T.lampe.rotation.y=1.38;
+    T.glanz=W.punkt(.117,'#f5e397',-.34,.245,.084);
+    T.rad = new THREE.Group(); T.rad.position.set(0, Y, Z); g.add(T.rad); W.gruppe(laufrad, 0, 0, 0, T.rad); T.halter = new THREE.Group(); T.rad.add(T.halter);
     W.gruppe(s => { s.kasten('radhalter', .19, .018, .008, 0, 0, .021).kasten('radhalter', .02, .1, .008, 0, 0, .021); for (const v of seiten) s.kasten('radhalter', .02, .012, .024, v * .07, .043, .034).kasten('radhalter', .02, .012, .024, v * .07, -.043, .034).zyl('metall', .004, .05, v * .07, 0, .004, { ...tief, n: 12 }).kasten('metall', .03, .012, .004, v * .07, 0, -.019); }, 0, 0, 0, T.halter); const H = new THREE.Group(); H.position.z = .027; H.rotation.z = PI / 2; T.halter.add(H); W.gruppe(handy, 0, 0, 0, H); this.bildschirm(W, H);
-    T.gegen = W.gruppe(s => { s.zyl('messing', .026, .034, 0, 0, .022, { ...tief, n: 36 }).zyl('metall', .004, .06, 0, 0, .01, { ...tief, n: 12 }).kasten('metall', .05, .014, .004, 0, 0, -.019); }, 0, 0, 0, T.rad); T.knopf = W.gruppe(reglerknopf, .28, .07, -.085); this.griff(g, [.12, .1, .14], [.28, .04, -.07], () => this.stufe ? 'Motor ausschalten' : 'Motor einschalten', () => { this.stufe = this.stufe ? 0 : 5; Ton.riegel(); }); this.zeige();
+    T.gegen = W.gruppe(s => { s.zyl('messing', .026, .034, 0, 0, .022, { ...tief, n: 36 }).zyl('metall', .004, .06, 0, 0, .01, { ...tief, n: 12 }).kasten('metall', .05, .014, .004, 0, 0, -.019); }, 0, 0, 0, T.rad); T.knopf = W.gruppe(reglerknopf, .28, .07, -.085); this.griff(g, [.12, .1, .14], [.28, .04, -.07], () => this.strobo?'Beleuchtung wechseln':this.stufe ? 'Motor ausschalten' : 'Motor einschalten', () => { if(this.strobo)this.blitzt=!this.blitzt;else this.stufe = this.stufe ? 0 : 5; Ton.riegel(); }); this.zeige();
   }
-  zeige() { const T = this.T; if (!T?.rad) return; const r = this.cm / 100; T.rad.rotation.z = this.w; T.halter.position.y = -r; T.gegen.position.y = min(.27, r * .9 + .02); T.knopf.rotation.y = 2.3 - this.stufe * .46; this.frisch(); }
+  zeige() { const T = this.T; if (!T?.rad) return; T.halter.visible=T.gegen.visible=!this.strobo;
+    T.lampe.visible=!!this.strobo;T.glanz.visible=!!this.strobo&&this.blitzt;
+    const r = this.cm / 100; T.rad.rotation.z = this.w; T.halter.position.y = -r; T.gegen.position.y = min(.27, r * .9 + .02); T.knopf.rotation.y = 2.3 - this.stufe * .46; this.frisch(); }
   aktualisiere(dt) {
+    if(this.strobo){this.w=(this.w+2*PI*this.schein*dt)%(2*PI);this.zeige();return true;}
     const h = 1 / RM.takt, ziel = this.stufe * RM.stufe; this.uebrig = (this.uebrig || 0) + dt; while (this.uebrig >= h) { this.uebrig -= h; this.o += klemm(ziel - this.o, -4 * h, 4 * h); this.w += this.o * h; const a = spuerbar(this.o, this.cm / 100, this.w) + .12 * (Math.random() + Math.random() - 1) * (1 + this.o / 4); this.nimm(h, RM.takt, this.ing ? a / g0 : a); }
     const an = this.o > 1e-3 || this.rec.an || this.stufe > 0; if (this.w > 60) this.w -= 20 * PI; this.zeige(); return an;
   }

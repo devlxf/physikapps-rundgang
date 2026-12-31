@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { bild, leinwand } from './material.js';
 
-const logo = bild('assets/bilder/heidtech.webp'), foto = bild('assets/bilder/schule.webp');
+const logo = bild('assets/bilder/heidtech.webp', { zeichnen: true }), foto = bild('assets/bilder/schule.webp', { zeichnen: true });
 export const schulbild = leinwand(1440,840,()=>{});
 const monitor = new THREE.MeshBasicMaterial({map:schulbild,toneMapped:false});
 export function bildschirm(s,x,y,z,rx,ry=0,b=.53,h=.31) {

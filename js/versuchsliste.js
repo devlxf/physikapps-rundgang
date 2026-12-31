@@ -1,3 +1,4 @@
+import { ATOM } from './atomauftraege.js';
 // Liste aller Versuche im Rundgang: L, Knopf „Versuche“ oder V an einem Schrank, in dem
 // Material für Versuche liegt. Ein Klick bringt einen in den Raum, baut auf, stellt alles
 // für die Aufgabe ein und zeigt im Bedienfeld den Auftrag dazu.
@@ -11,6 +12,8 @@ import { Versuch } from './versuch.js';
 import { vorne } from './fahrphysik.js';
 import { ART } from './kraefteplatz.js';
 import { ELEKTRIK, KAPITEL } from './elektrikversuche.js';
+import { LABOR, FACHLICHT } from './laborauftraege.js';
+import { WE, LASERVERSUCHE, LICHTVERSUCHE } from './schrankoptikversuche.js';
 import { OPTIK, OPTIKKAPITEL } from './optikversuche.js';
 import { raeumeTisch } from './versuchsaufbau.js';
 import { schraenke } from './schrank.js';
@@ -20,8 +23,8 @@ const PI = Math.PI, $ = s => document.querySelector(s); let app = null, jetzt = 
 
 // ---------------------------------------------------------------- Hingehen
 // Freie Stelle neben x|z, von der aus man darauf blickt; seite: Richtung, aus der man am liebsten schaut
-function geheZu(raum, x, z, { seite = 0, y = .85, weit = 1.15 } = {}) {
-  const s = app.steuerung, T = tisch(raum, x, z); if (T?.heim) { x = T.x; z = T.z; seite = T.w; } /* steht beim freien Begehen woanders als im Plan */ let best = null; for (let i = 0; i < 24; i++) for (const d of [weit, weit + .25, weit - .2, weit + .5]) { const w = i * PI / 12, a = x + Math.sin(w) * d, b = z + Math.cos(w) * d; if (!app.begehbar(a, b) || raumBei(a, b) !== raum) continue; const wert = 1 - Math.cos(w - seite) + Math.abs(d - weit); if (!best || wert < best.wert) best = { wert, a, b }; }
+function geheZu(raum, x, z, { seite = 0, y = .85, weit = 1.15, aktuell = false } = {}) {
+  const s = app.steuerung, T = !aktuell && tisch(raum, x, z); if (T?.heim) { x = T.x; z = T.z; seite = T.w; } /* steht beim freien Begehen woanders als im Plan */ let best = null; for (let i = 0; i < 24; i++) for (const d of [weit, weit + .25, weit - .2, weit + .5]) { const w = i * PI / 12, a = x + Math.sin(w) * d, b = z + Math.cos(w) * d; if (!app.begehbar(a, b) || raumBei(a, b) !== raum) continue; const wert = 1 - Math.cos(w - seite) + Math.abs(d - weit); if (!best || wert < best.wert) best = { wert, a, b }; }
   const [a, b] = best ? [best.a, best.b] : [x, z + weit]; s.setze(a, b, Math.atan2(a - x, b - z), Math.atan2(y - 1.65, Math.hypot(a - x, b - z)) * .8); app.unruhe(1500);
 }
 const stehe = (...a) => { app.steuerung.setze(...a); app.unruhe(1500); }, schlaf = ms => new Promise(ok => setTimeout(ok, ms));
@@ -30,14 +33,19 @@ const zu = (raum, x, z, o) => () => geheZu(raum, x, z, o);
 
 // ---------------------------------------------------------------- Fahrbahn: aufstellen und für die Aufgabe einstellen
 const REIHE = [3.1, 4.25, 1.95, 5.4];                     // Tischreihen in A314 mit freier Kante zum Mittelgang
-async function holeFahrbahn(reihe = REIHE) {
-  let t = lehr.teile.find(t => t.modell === 'fahrbahn' && t.draussen && t.raum === 'A314' && t.ort?.x !== undefined);
+async function holeFahrbahn(reihe = REIHE, lokal = false, nurFrei = false) {
+  const raum = lokal ? app.steuerung.raum : 'A314', tour = app.tour?.stand;
+  let t = lehr.teile.find(t => t.modell === 'fahrbahn' && t.draussen && t.raum === raum && t.ort?.x !== undefined);
   if (!t) {
     t = lehr.teile.find(t => t.modell === 'fahrbahn' && !t.draussen && !t.fort); if (!t) return null;
     const gut = z => { const [A, B] = [tisch('A314', 1.55, z), tisch('A314', 2.86, z)]; return A && B && Math.hypot(A.x - B.x, A.z - B.z) < 1.36 && Math.abs(A.w - B.w) < .03 && ![A, B].some(T => lehr.teile.some(q => q.ort?.rt === T)) && [A, B]; };
-    let P = null; for (const z of reihe) if (P = gut(z)) break; if (!P) { for (const x of [1.55, 2.86]) { const T = tisch('A314', x, reihe[0]); if (T) raeumeTisch(app, T); } P = gut(reihe[0]); } if (!P) { /* erst abbauen, dann aufbauen */ app.melde('Für die Fahrbahn müssen in A314 zwei Tische nebeneinander frei sein. Räume eine Reihe links vom Mittelgang ab.', 6500); return null; }
+    let P = lokal ? lehr.naechstesPaar() : null;
+    if (lokal && !P) { app.melde('Die Fahrbahn braucht zwei freie Tische nebeneinander.', 4800); return null; }
+    if (!lokal) for (const z of reihe) if (P = gut(z)) break; if (!P && nurFrei) return null; if (!P) { for (const x of [1.55, 2.86]) { const T = tisch('A314', x, reihe[0]); if (T) raeumeTisch(app, T); } P = gut(reihe[0]); } if (!P) { /* erst abbauen, dann aufbauen */ app.melde('Für die Fahrbahn müssen in A314 zwei Tische nebeneinander frei sein. Räume eine Reihe links vom Mittelgang ab.', 6500); return null; }
     for (const T of P) for (const S of [...T.oben]) if (S.auf) herunterstellen(S); if (P.some(T => T.oben.length)) await schlaf(700);
-    const T = P[1], [dx, dz] = drehe(.65 - .78, 0, T.w); await lehr.stelleHin(t, { raum: 'A314', x: T.x + dx, z: T.z + dz, y: T.y + T.flaechen[0].h1 + .002, g: T.w, rt: T });
+    if (app.tour?.stand !== tour) return null;
+    const T = P[1], [dx, dz] = drehe(.65 - .78, 0, T.w);
+    if (!await lehr.stelleHin(t, { raum, x: T.x + dx, z: T.z + dz, y: T.y + T.flaechen[0].h1 + .002, g: T.w, rt: T })) return null;
   }
   const v = t.versuch || new Versuch(t); v.alles(); return v;
 }
@@ -49,13 +57,15 @@ function stelleBahn(v, wahl) {
   v.protokoll = { reihen: new Map(), wahl: null, bild: e.bild, gerade: false };
 }
 // Für das freie Begehen: die Bahn auf dem ersten Paar am Mittelgang, ohne Bedienfeld
-export async function stelleBahnFrei(wahl) { if (lehr.teile.some(t => t.modell === 'fahrbahn' && t.draussen)) return null; const v = await holeFahrbahn([3.1]); if (!v) return null; for (let i = 0; i < 100 && !v.t.koerper; i++) await schlaf(20); stelleBahn(v, wahl); return v; }
+export async function stelleBahnFrei(wahl) { if (lehr.teile.some(t => t.modell === 'fahrbahn' && t.draussen)) return null; const v = await holeFahrbahn([3.1], false, true); /* steht dort schon ein Versuch, bleibt er stehen */ if (!v) return null; for (let i = 0; i < 100 && !v.t.koerper; i++) await schlaf(20); stelleBahn(v, wahl); return v; }
 // Für die Führung: Beschleunigungsversuch auf der ersten Reihe beim Lehrerplatz, fertig aufgebaut, ohne Bedienfeld
 export async function stelleBahnHin() { const v = await holeFahrbahn([6.5]); if (!v) return null; for (let i = 0; i < 100 && !v.t.koerper; i++) await schlaf(20); stelleBahn(v, { faden: true, stueck: 1, bild: 'v-t', wege: [.3, .6] }); return v; }
-const bahn = wahl => async () => {
-  geheZu('A314', 2.86, 3.1); const v = await holeFahrbahn(); if (!v) return null; const o = v.t.ort; geheZu('A314', o.x, o.z, { seite: o.g }); for (let i = 0; i < 40 && !v.t.koerper; i++) await schlaf(20);
+const bahn = wahl => Object.assign(async (lokal=false) => {
+  if (!lokal) geheZu('A314', 2.86, 3.1);
+  const v = await holeFahrbahn(REIHE,lokal); if (!v) return null;
+  const o = v.t.ort; geheZu(v.t.raum, o.x, o.z, { seite: o.g, aktuell:true }); for (let i = 0; i < 40 && !v.t.koerper; i++) await schlaf(20);
   if (app.messplatz.offen) app.messplatz.schliesse(); stelleBahn(v, wahl); app.messplatz.oeffne(v); return v;
-};
+}, {bahn:true});
 
 // ---------------------------------------------------------------- Andere Plätze
 const offen = async (G, ms = 12000) => { for (let i = 0; i < ms / 50; i++) { if (app.geraeteplatz.geraet === G) return G; await schlaf(50); } return null; };
@@ -67,8 +77,8 @@ async function machePlatz(G) {
 // Aufbau, der mit baueAuf() entsteht; danach stelle(G) für die Aufgabe
 const mit = (name, f, stelle) => Object.assign(f, { geraet: name, stelle });  // merkt sich den Aufbau, damit die Liste weiß, aus welchen Schränken er kommt
 // Das Präparat liegt hinter dem Zahlenschloss: Ohne Code gibt es den Versuch nicht
-const mitCode = f => mit(f.geraet, async () => { if (app.zahlenschloss && !await app.zahlenschloss.erfrage()) { app.melde('Das Americium-Präparat liegt im Strahlenschutzschrank in A315. Ohne den Code bleibt er zu.', 4500); return null; } return f(); }, f.stelle);
-const platz = (name, hin, stelle) => mit(name, async () => { const G = app[name]; if (app.geraeteplatz.offen && app.geraeteplatz.geraet !== G) app.geraeteplatz.schliesse(); hin(); app.steuerung.aktiv = true; if (app.geraeteplatz.geraet !== G) { await G.baueAuf(); await machePlatz(G); if (!await offen(G)) return null; } if (stelle) { stelle(G); app.unruhe(1500); } return G; }, stelle);
+const mitCode = f => Object.assign(mit(f.geraet, async (aufbau = f) => { if (app.zahlenschloss && !await app.zahlenschloss.erfrage()) { app.melde('Das Americium-Präparat liegt im Strahlenschutzschrank in A315. Ohne den Code bleibt er zu.', 4500); return null; } return aufbau(); }, f.stelle), { mitCode: true });
+const platz = (name, hin, stelle) => mit(name, async () => { const G = app[name]; if (app.geraeteplatz.offen && app.geraeteplatz.geraet !== G) app.geraeteplatz.schliesse(); hin(); app.steuerung.aktiv = true; if (app.geraeteplatz.geraet !== G) { if (await G.baueAuf() === false && G.ort) return null; await machePlatz(G); if (!await offen(G)) return null; } if (stelle) { stelle(G); app.unruhe(1500); } return G; }, stelle);
 const direkt = (name, hin) => mit(name, async () => { hin(); app.geraeteplatz.oeffne(app[name]); return app[name]; });
 const kraefte = (i, stelle) => platz('kraefte', zu('A314', 2.86, 4.25), G => { G.wechsle(i); stelle?.(G); G.liste[i] = []; });
 const stoss = werte => platz('impuls', () => stehe(3.95, 2.75, 1.14, -.35), G => { Object.assign(G, { an: true, wind: 4, gegen: 0, real: 0, lupe: false }, werte); G.zurueck(); });
@@ -82,18 +92,49 @@ const vorZweiSued = () => geheZu('A316', 2.86, 21.4); // Tischreihe links vom Mi
 
 // ---------------------------------------------------------------- Die Versuche
 // Gruppe: [Überschrift, Raum, Bereich]; die Bereiche sind die Reiter in der Liste
-export const BEREICHE = { mechanik: 'Mechanik', gross: 'Große Versuche', koffer: 'Elektronikkoffer', optik: 'Optikkasten', feld: 'Felder und Induktion', quant: 'Wellen und Quanten' };
+export const BEREICHE = { waerme:'Wärmelehre', mechanik: 'Mechanik', gross: 'Große Versuche', koffer: 'Elektronikkoffer', optik: 'Optikkasten', feld: 'Felder und Induktion', quant: 'Wellen und Quanten' };
 export const GRUPPEN = {
+  waermeplatz:['Thermodynamik · Wärme und Dichte','A313','waerme'],
+  druckplatz:['Luftdruck, Dampf und Quecksilber · Schrank 2','A313','waerme'],
+  feldplatz:['Felder sichtbar machen · Oberschrank 3','A313','feld'],
+  hallplatz:['Halleffekt, Röhren und Transformatoren · Oberschrank 4','A313','feld'],
+  zaehlerplatz:['Zähler, Galvanometer und Franck-Hertz','A315','quant'],
+  ladungsplatz:['Elektrostatik · Schrank 3','A313','feld'],
+  kapazitaetsplatz:['Kondensatoren · Schrank 3','A313','feld'],
+  induktionsplatz:['Induktion und Wirbelströme · Schrank 4','A313','feld'],
+  kraftplatz:['Magnetfeld und Kraft auf Ströme · Schrank 4','A313','feld'],
+  magnetplatz:['Dauermagnete und Erdmagnetfeld · Schrank 4','A313','feld'],
+  potentialplatz:['Elektrisches Feld auf Papier','A314','feld'],
+  strahlungsplatz:['Unsichtbare Strahlung · Schrank 4','A316','quant'],
+  sicherheitsplatz:['Elektrische Sicherheit · Schrank 5','A313','feld'],
+  projektionsplatz:['Projektionen an die Wand','A316','quant'],
+  gasplatz:['Kinetische Gastheorie · Modellgas','A313','mechanik'],
+  magnetenergieplatz:['Energie im Magnetfeld · Glimmlampe','A313','feld'],
+  steplatz:['Leybold-Stecksystem · Schrank 1','A313','feld'],
+  brandschutz: ['Brandschutz', 'A314', 'gross'],
+  atom7: ['Atom- und Kernphysik · Schrank 7', 'A316', 'quant'],
+  lautsprecherpaar: ['Laborlautsprecher auf Stiel', 'A316', 'quant'],
+  schalllabor: ['Ultraschall am Goniometer', 'A316', 'quant'],
+  dezimeter: ['Elektromagnetische Wellen · Dipol', 'A316', 'quant'],
+  mikrolabor: ['Mikrowellen · PHYWE', 'A316', 'quant'],
+  laufzeit: ['Lichtgeschwindigkeit und Interferenz', 'A316', 'quant'],
+  mekruphy: ['MEKRUPHY · Wellenkoffer WE 1–5', 'A316', 'quant'],
+  fachlicht: ['Strahlenoptik und Stroboskop', 'A316', 'optik'],
+  laserbank: ['Laser und Beugung', 'A316', 'quant'], lichtbank: ['Spektren und optische Geräte', 'A316', 'quant'],
   bahn: ['Bewegungen auf der Fahrbahn', 'A314', 'mechanik'], luft: ['Luftkissenbahn: ohne Reibung', 'A314', 'mechanik'], kraft: ['Kräfte, Hebel und Rollen', 'A314', 'mechanik'], schwing: ['Schwingungen und Auftrieb', 'A314', 'mechanik'], kreis: ['Kreisbewegung und Fliehkraft', 'A316', 'mechanik'], himmel: ['Erde und Himmel', 'A316', 'mechanik'],
   darda: ['Darda-Bahn: Energie, Looping, Stoß', 'A314', 'mechanik'], dreh: ['Kreisbewegung und Schwingung', 'A314', 'mechanik'], modell: ['Stoß, Vektoren, weiße Fahrbahn', 'A314', 'mechanik'],
   gravi: ['Gravitation', 'A314', 'mechanik'], pohl: ['Schwingungen und Resonanz', 'A316', 'mechanik'], reib: ['Reibung und schiefe Ebene', 'A314', 'mechanik'], handy: ['Messen mit dem Handy', 'A314', 'mechanik'],
   gross: ['Große Versuche zum Miterleben', '', 'gross'], pult: ['Großversuche vorn am Pult', 'A314', 'gross'], wagen: ['Abschusswagen und Gartenbahn', 'A314', 'gross'], wurf: ['Werfen, Springen und Stoßen', 'A314', 'mechanik'],
-  ...Object.fromEntries(Object.entries(KAPITEL).map(([k, t]) => ['e' + k, [`${k} ${t}`, 'A314', 'koffer']])),
+  ...Object.fromEntries(Object.entries(KAPITEL).map(([k, t]) => ['e' + k, [+k ? `${k} ${t}` : t, 'A314', 'koffer']])),
   ...Object.fromEntries(Object.entries(OPTIKKAPITEL).map(([k, t]) => ['o' + k, [`${k} ${t}`, 'A314', 'optik']])),
   feld: ['Elektrizität und Magnetismus', '', 'feld'], welle: ['Wellen sichtbar machen', 'A316', 'quant'], schall: ['Schall und Töne', 'A316', 'quant'], quant: ['Wellen, Licht und Quanten', '', 'quant'],
 };
 const DREH = ['A316-1', 'A315-2', 'A315-3'], MECH = ['A314-4'], SEIL = ['A314-1'], REIB = ['A314-3'], BAHN = ['A314-2'], WELLE = ['A316-3'], SCHALL = ['A316-3', 'A315-1', 'A315-2'];
 export const VERSUCHE = [
+  { id:'feuerloescher', gruppe:'brandschutz', titel:'Feuerlöscher erkunden', frage:'Wie wirkt der Schaum?',
+    schritte:['Drehe den gesicherten Feuerlöscher und lies das Etikett.','Vergleiche Gasdruck und Schaumwirkung im Schnittbild.','Wähle „Ernstfall“. Dieser Löscher ist nur für den Brandfall bestimmt.'],
+    start:()=>{const G=app.loescher.find(v=>v.raum===app.steuerung.raum)||app.loescher[0];
+      geheZu(G.raum,8.38,G.z,{seite:-PI/2});G.hole();return G;} },
   { id: 'gleichfoermig', gruppe: 'bahn', schrank: MECH, titel: 'Gleichförmige Bewegung', frage: 'Wie hängen Weg und Zeit zusammen, wenn nichts mehr anschiebt?',
     schritte: ['Starte den Wagen. Der Startstoß ist eingestellt, die Stoppuhr misst vom Start bis zu den Lichtschranken.', 'Verschiebe die Lichtschranken und miss sechs verschiedene Wege.', 'Sieh dir das s-t-Diagramm an. Welche Größe steckt in der Steigung?'], start: bahn({ stoss: 2, fuss: 1 }) },
   { id: 'dunkelzeit', gruppe: 'bahn', schrank: MECH, titel: 'Geschwindigkeit aus der Dunkelzeit', frage: 'Wie schnell ist der Wagen genau an dieser Stelle?',
@@ -117,6 +158,9 @@ export const VERSUCHE = [
     schritte: ['Starte und miss die Geschwindigkeit vor und nach dem Stoß.', 'Prüfe den Impuls, dann die Bewegungsenergie. Welche der beiden Größen bleibt erhalten?', 'Verdopple die Masse des ruhenden Schlittens.'], start: stoss({ art: 2, m1: 1, m2: 1, kraft: 1 }) },
   { id: 'abstoss', gruppe: 'luft', schrank: ['A314-4', 'A315-O4'], titel: 'Kraft und Gegenkraft', frage: 'Wer stößt hier wen ab?',
     schritte: ['Ein gespanntes Gummiband sitzt zwischen den Schlitten, ein Faden hält sie zusammen. Brenne ihn durch.', 'Miss beide Geschwindigkeiten.', 'Mache einen Schlitten schwerer. In welchem Verhältnis stehen jetzt die Geschwindigkeiten?'], start: stoss({ art: 3, m1: 0, m2: 0, kraft: 1 }) },
+  { id: 'ohpfolie', gruppe: 'fachlicht', raum: 'A316', titel: 'Tafelbilder am Overheadprojektor', frage: 'Wie folgt das Wandbild dem Wagen?',
+    schritte: ['Wähle ein Tafelbild und wechsle zwischen Skizze und Messprotokoll.', 'Verschiebe den Wagen und drehe ihn zur Seitenwand. Mit „Wandbild“ siehst du die Folie aus der Nähe.'],
+    start: platz('luftkissentisch', () => app.luftkissentisch.geheHin(), G => { G.beginne(); G.wechsel(1); }) },
   { id: 'luftkissentisch', gruppe: 'luft', raum: 'A316', schrank: ['A315-H1'], titel: 'Ein Gas zum Zuschauen', frage: 'Sind alle Teilchen in einem Gas gleich schnell?',
     schritte: ['Stelle das Gebläse auf Stufe 4 und stoße die Scheiben an.', 'Mach ein Foto mit 0,5 s Belichtung. Wie lang ist die längste Spur, wie lang die kürzeste?', 'Verkürze die Fläche mit der Barriere auf die Hälfte. Wie oft wird sie jetzt getroffen?', 'Neige den Tisch ein wenig. Wo halten sich die meisten Scheiben auf?', 'Trenne die Farben, stoße an und nimm dann die Trennwand weg.'], start: platz('luftkissentisch', () => app.luftkissentisch.geheHin(), G => G.beginne()) },
   { id: 'induktion', gruppe: 'feld', raum: 'A314', schrank: ['A313-4'], titel: 'Induktion durch Magnetfeldänderung', frage: 'Welche Spannung entsteht, wenn sich nur das Magnetfeld ändert?',
@@ -342,6 +386,8 @@ export const VERSUCHE = [
     schritte: ['Schlage nur die linke Gabel an und bewege sie zum Handy hin. Hörst du einen Unterschied?', 'Schlage beide Gabeln an und bewege die linke. Achte auf die Schwebung.', 'Halte den Mitschrieb an und zähle die Schwebungen in einer Sekunde. Trage sie zum Tempo ein.', 'Verdopple das Tempo. Was passiert mit der Zahl der Schwebungen?', 'Berechne aus der Steigung im Diagramm die Schallgeschwindigkeit.'], start: platz('stimmgabeln', zu('A316', 2.86, 20.25), G => { if (G.art !== 2) G.waehle(2); }), passt: () => app.stimmgabeln.art === 2 },
   { id: 'kundt', gruppe: 'schall', schrank: SCHALL, titel: 'Kundtsches Rohr', frage: 'Wie kann man eine Schallwelle sehen und ausmessen?',
     schritte: ['Schalte den Tongenerator ein und verschiebe den Abstimmschieber, bis der Ton am lautesten ist und das Korkmehl Rippen bildet.', 'Setze die Marken auf zwei Knoten, zähle die Bäuche dazwischen und trage ein.', 'Klopfe das Mehl glatt und wiederhole mit mindestens drei anderen Frequenzen.', 'Berechne die Schallgeschwindigkeit c = f · λ.'], start: platz('kundt', zu('A316', 6.56, 18.95)) },
+  { id: 'hoerweg', gruppe: 'schall', schrank: ['A316-3', 'A315-2'], titel: 'Schallinterferenz beim Vorbeigehen', frage: 'Wo hörst du den Ton der beiden Lautsprecher besonders leise?',
+    schritte: ['Stelle am Leybold S 12 zunächst 860 Hz ein und starte den Hörgang.', 'Gehe mit A und D oder mit dem Steuerkreuz quer am Brett vorbei. Lies an den leisesten Stellen den Gangunterschied Δs ab.', 'Kehre mit V oder „Zum Generator“ zurück. Halbiere die Frequenz und vergleiche die Abstände der leisen Stellen.', 'Pole einen Lautsprecher um. Was hörst du jetzt in der Mitte?'], start: platz('hoerweg', zu('A316', 5.25, 18.95, { seite: PI })) },
   { id: 'quincke', gruppe: 'schall', schrank: SCHALL, titel: 'Interferenzrohr nach Quincke', frage: 'Kann Schall plus Schall Stille ergeben?',
     schritte: ['Schalte den Tongenerator ein. Beide Wege sind zuerst gleich lang, der Ton ist laut.', 'Ziehe das Rohr langsam aus und suche die Stellen, an denen es fast still wird. Trage sie ein.', 'Um wie viel länger ist der eine Weg an diesen Stellen?', 'Bestimme Wellenlänge und Schallgeschwindigkeit. Wiederhole mit einer anderen Frequenz.'], start: platz('quincke', zu('A316', 5.25, 21.35)) },
   { id: 'hohlspiegelschall', gruppe: 'schall', schrank: ['A316-1'], titel: 'Hohlspiegel: die Uhr am anderen Ende', frage: 'Wo hört man das Ticken einer Taschenuhr am lautesten?',
@@ -372,12 +418,15 @@ export const VERSUCHE = [
     schritte: ['Fahre langsam auf der Geraden und schieße.', 'Schieße jetzt in der Kurve. Auf welcher Seite fällt die Kugel herunter?', 'Erhöhe das Tempo. Ab wann verfehlt die Kugel den Trichter deutlich?', 'Zeichne den Weg der Kugel von oben gesehen.'], start: boden('gartenbahn', G => { G.art = 1; G.plan = 1; G.neuerPlan(); }), passt: () => !!app.gartenbahn.art },
   { id: 'riesenrad', gruppe: 'dreh', schrank: BAHN, titel: 'Riesenrad: vom Kreis zum Sinus', frage: 'Wie bewegt sich der Schatten einer Gondel?',
     schritte: ['Schalte den Motor ein und verfolge den Schatten der roten Kugel.', 'Starte die Uhr und notiere etwa jede Sekunde, wie hoch der Schatten steht.', 'Vergleiche deine Punkte mit der mitgeschriebenen Kurve.', 'Bestimme Amplitude und Schwingungsdauer. Was ändert ein höheres Tempo?'], start: platz('riesenrad', zu('A314', 1.55, 3.1)) },
+  { id: 'speichenblitz', gruppe: 'dreh', schrank: BAHN, titel: 'Speichenrad im Stroboskop', frage: 'Wann läuft ein vorwärts drehendes Rad scheinbar rückwärts?',
+    schritte: ['Lass das Rad einmal pro Sekunde umlaufen. Vergleiche Dauerlicht und 34 Hz.', 'Verringere die Blitzfrequenz bis zum scheinbaren Stillstand. Was passiert bei 30 Hz?', 'Verdopple die Drehzahl und suche erneut den Stillstand.'],
+    start: platz('radmotor',zu('A314',1.55,5.4),G=>G.modus(1)), passt:()=>!!app.radmotor.strobo },
   { id: 'radkraft', gruppe: 'dreh', schrank: BAHN, titel: 'G-Kräfte am drehenden Rad', frage: 'Wie stark wird das Handy an verschiedenen Stellen der Bahn gedrückt?',
-    schritte: ['Schalte den Motor ein und nimm einige Umläufe auf.', 'Welche Stelle der Kurve gehört zum tiefsten, welche zum höchsten Punkt?', 'Bestimme den Mittelwert zwischen den Marken und vergleiche ihn mit ω² · r.', 'Suche das Tempo, bei dem das Handy oben fast schwerelos ist.'], start: platz('radmotor', zu('A314', 1.55, 5.4), G => { G.ing = 1; G.neu(); }), passt: () => !!app.radmotor.ing },
+    schritte: ['Schalte den Motor ein und nimm einige Umläufe auf.', 'Welche Stelle der Kurve gehört zum tiefsten, welche zum höchsten Punkt?', 'Bestimme den Mittelwert zwischen den Marken und vergleiche ihn mit ω² · r.', 'Suche das Tempo, bei dem das Handy oben fast schwerelos ist.'], start: platz('radmotor', zu('A314', 1.55, 5.4), G => { G.modus(0); G.ing = 1; G.neu(); }), passt: () => !app.radmotor.strobo && !!app.radmotor.ing },
   { id: 'winkelschleifer', gruppe: 'dreh', raum: 'A316', schrank: ['A316-1'], titel: 'Funken am Winkelschleifer', frage: 'Wohin fliegt ein Teilchen, das sich von einer Kreisbahn löst?',
     schritte: ['Zeichne zuerst deine Vermutung ein: im Kreis, nach außen oder geradeaus.', 'Lass dir den Versuch vorführen und schalte die Zeitlupe ein.', 'Verändere die Stelle, an der die Stange die Scheibe berührt. Wohin fliegen die Späne jetzt?', 'Berechne aus Durchmesser und Drehzahl, wie schnell die Späne starten.'], start: platz('winkelschleifer', () => app.winkelschleifer.geheHin()) },
   { id: 'radtempo', gruppe: 'dreh', schrank: BAHN, titel: 'Bahngeschwindigkeit am Rad', frage: 'Welcher Punkt des Rades ist am schnellsten?',
-    schritte: ['Nimm mehrere Umläufe auf und bestimme die Umlaufzeit.', 'Berechne aus Radius und Umlaufzeit die Bahngeschwindigkeit.', 'Schiebe das Handy weiter nach innen. Was bleibt gleich, was ändert sich?', 'Prüfe die Beschleunigung mit v² : r.'], start: platz('radmotor', zu('A314', 1.55, 5.4), G => { G.ing = 0; G.neu(); }), passt: () => !app.radmotor.ing },
+    schritte: ['Nimm mehrere Umläufe auf und bestimme die Umlaufzeit.', 'Berechne aus Radius und Umlaufzeit die Bahngeschwindigkeit.', 'Schiebe das Handy weiter nach innen. Was bleibt gleich, was ändert sich?', 'Prüfe die Beschleunigung mit v² : r.'], start: platz('radmotor', zu('A314', 1.55, 5.4), G => { G.modus(0); G.ing = 0; G.neu(); }), passt: () => !app.radmotor.strobo && !app.radmotor.ing },
   ...[['dardabremsweg', 'Bremsweg und Starthöhe', 'Doppelte Höhe: doppelter Bremsweg?', ['Bahn 3 startet doppelt so hoch wie die Bahnen 1 und 2. Schätze die drei Bremswege.', 'Lass die Autos los und lies am Maßband ab, wie weit die Klötze gerutscht sind.', 'Belade das Auto auf Bahn 2. Wie wirkt sich die doppelte Masse aus?', 'Trage den Bremsweg über der Starthöhe auf.']],
     ['dardaenergie', 'Aus Höhe wird Tempo', 'Wie viel der Lageenergie kommt unten als Bewegung an?', ['Miss die Starthöhe und lass das Auto durch die Lichtschranke fahren.', 'Berechne das Tempo aus Autolänge und Dunkelzeit.', 'Vergleiche m · g · h mit ½ · m · v². Wo ist der Rest geblieben?', 'Wiederhole mit doppelter Masse.']],
     ['dardalooping', 'Mindesthöhe für den Looping', 'Wie hoch muss das Auto starten, damit es oben nicht abstürzt?', ['Berechne zuerst die Mindesthöhe ohne Reibung.', 'Beginne mit einer niedrigen Starthöhe und taste dich nach oben.', 'Vergleiche deinen Messwert mit der Rechnung.', 'Hilft mehr Masse? Und was ändern zwei Loopings?']],
@@ -424,34 +473,105 @@ export const VERSUCHE = [
 ];
 // Elektronikkoffer: alle Versuche stehen in elektrikversuche.js, aufgebaut wird immer am Tisch bei der Tür
 const kofferversuch = id => platz('elektrik', zu('A314', 6.56, 3.15), G => { if (G.v.id !== id) G.wechsle(id); });
-VERSUCHE.push(...ELEKTRIK.map(v => ({ id: v.id, gruppe: 'e' + v.kap, schrank: ['A314-5'], titel: v.id === 'birne' ? v.titel : `${v.nr} ${v.titel}`, frage: v.frage, schritte: v.schritte, start: kofferversuch(v.id) })));
+VERSUCHE.push(...ELEKTRIK.map(v => ({ id: v.id, gruppe: 'e' + v.kap, schrank: ['A314-5'], titel: v.id === 'birne' || v.bauen ? v.titel : `${v.nr} ${v.titel}`, frage: v.frage, schritte: v.schritte, start: kofferversuch(v.id) })));
 // Optikkästen: optikversuche.js, aufgebaut am Tisch hinten links, vom Lehrerplatz aus gesehen
 const optikversuch = id => platz('optik', zu('A314', 1.55, 1.95), G => { if (G.v.id !== id) G.wechsle(id); });
-VERSUCHE.push(...OPTIK.map(v => ({ id: v.id, gruppe: 'o' + v.kap, schrank: v.art === 'tisch' ? ['A314-7'] : ['A314-7', 'A314-6'], titel: `${v.nr} ${v.titel}`, frage: v.frage, schritte: v.schritte, start: optikversuch(v.id) })));
+VERSUCHE.push(...OPTIK.map(v => ({ id: v.id, gruppe: 'o' + v.kap, schrank: v.art === 'tisch' ? ['A314-7', 'A316-4'] : ['A314-7', 'A314-6'], titel: `${v.nr} ${v.titel}`, frage: v.frage, schritte: v.schritte, start: optikversuch(v.id) })));
+// OE1 gibt es in zwei Räumen. Der Auftrag bleibt gleich, jeder Aufbau reserviert seinen eigenen Kasten.
+const lokalOE = new Map(VERSUCHE.filter(e=>e.start.geraet==='optik' && e.schrank.includes('A316-4')).map(e=>[e.id,{
+  ...e,raum:'A316',start:platz('optik316',zu('A316',2.86,19.1),G=>{if(G.v.id!==e.id)G.wechsle(e.id);})
+}]));
+for (const [name,reihe] of Object.entries(LABOR)) {
+  const gruppe=ATOM[name]?'atom7':FACHLICHT[name]?'fachlicht':({koppelplatz:'pohl',woelbplatz:'lichtbank',hfplatz:'dezimeter',ringplatz:'lichtbank',objektivplatz:'lichtbank'})[name] || (GRUPPEN[name]?name:'laufzeit');
+  const schrank=name==='gasplatz'?['A313-N1','A315-2']:name==='magnetenergieplatz'?['A313-N1','A313-5']:name==='steplatz'?['A313-N1']:name==='michelsonplatz'?['A316-5','A316-6']:name==='lautsprecherpaar'?['A315-1','A315-2','A316-2']:[ATOM[name]?'A316-7':FACHLICHT[name]?'A316-4':name==='koppelplatz'?'A316-2':name==='ringplatz'?'A316-5':'A316-6'];
+  for(const [i,v] of reihe.entries()) VERSUCHE.push({...v,gruppe,schrank:v.schrank?v.schrank:name==='steplatz'?[...schrank,'A314-5',...(i<2?['A314-6']:i===4?['A314-6','A315-2']:i===2?['A313-O2','A315-2']:['A315-2'])]:['mwam','kristallanalyse'].includes(v.id)?[...schrank,'A315-2']:name==='roehren7'&&i?[...schrank,'A313-2']:schrank,
+    start:platz(name,()=>{const t=app[name].stamm;geheZu(t.raum,t.plan.x,t.plan.z);},G=>G.waehle(i)),passt:()=>app[name].v.id===v.id});
+}
+const schrank5 = ['A316-5'];
+for (const [i,v] of WE.entries()) VERSUCHE.push({ ...v, gruppe:'mekruphy', schrank:schrank5,
+  start:platz('wellenkoffer',zu('A316',2.86,21.4),G=>G.waehle(i+1)), passt:()=>app.wellenkoffer.v.id===v.id });
+for (const [i,v] of LASERVERSUCHE.entries()) VERSUCHE.push({ ...v, gruppe:'laserbank', schrank:schrank5,
+  start:platz('laserbank',zu('A316',5.25,20.15),G=>G.waehle(i)), passt:()=>app.laserbank.v.id===v.id });
+for (const v of LICHTVERSUCHE) VERSUCHE.push({ ...v, gruppe:'lichtbank', schrank:schrank5,
+  start:v.id==='digitalspektrum' ? boden(v.id) : platz(v.id,()=>{const t=app[v.id].stamm;geheZu('A316',t.plan.x,t.plan.z);}) });
 for (const e of VERSUCHE) e.raum ||= GRUPPEN[e.gruppe][1];
 export const versuchZu = id => VERSUCHE.find(e => e.id === id);
 
 // Der Versuch zu einem Teil im Schrank (z: Ziel der Taste V): erst zuordnung.js, sonst der Versuch aus dem Geräteblatt, wenn er zum selben Aufbau gehört
-export function versuchAm(z) { const G = z?.geraet?.von, t = z?.teil; if (!G || !t) return null; const passt = id => { const e = id && versuchZu(id); return e?.start.geraet && app[e.start.geraet] === G ? e : null; }; return passt(versuchFuer(t)) || (t.u || []).map(k => passt(lehr.unterlagen[k]?.[3])).find(Boolean) || null; }
+export function versuchAm(z) { const G = z?.geraet?.von, t = z?.teil; if (!G || !t) return null; const passt = id => { const e = id && (G === app.optik316 ? lokalOE.get(id) : versuchZu(id)); return e?.start.geraet && app[e.start.geraet] === G ? e : null; }; return passt(versuchFuer(t)) || (t.u || []).map(k => passt(lehr.unterlagen[k]?.[3])).find(Boolean) || null; }
 // Aufbau aus dem Schrank holen und gleich auf den passenden Versuch stellen. Steht er schon so da, bleibt alles, wie es ist
-export function starteAm(z) {
-  const e = versuchAm(z); if (!e) return false; const G = z.geraet.von, so = () => e.passt?.() ?? false; if (G.ort?.raum && G.ort.raum !== app.steuerung.raum) return starte(e.id); /* fester Platz in einem anderen Raum: hingehen */ return starte(e.id, async () => { const steht = G.t.draussen && G.raum === app.steuerung.raum && so(); z.geraet.hole(); await machePlatz(G); if (!await offen(G)) return null; if (!steht && e.start.stelle) { e.start.stelle(G); app.unruhe(1500); } return G; });
+export function starteAm(z, e = versuchAm(z)) {
+  if (!e) return false;
+  const G = z.geraet.von;
+  if (G.ort?.raum && G.ort.raum !== app.steuerung.raum) {
+    app.melde('Dieser Versuch hat seinen festen Platz in ' + G.ort.raum + '.', 4200);
+    return starte(e.id);
+  }
+  const aufbau = async () => {
+    const steht = G.t.draussen && G.raum === app.steuerung.raum && e.passt?.();
+    if (!z.teil?.draussen && G.vomSchrank) {
+      await G.vomSchrank(z.teil);
+      if (!G.t.draussen) return null;
+    } else z.geraet.hole();
+    if (!await offen(G)) return null;
+    if (!steht && e.start.stelle) { e.start.stelle(G); app.unruhe(1500); }
+    if (z.teil?.draussen || !G.vomSchrank) zumAufbau(G);
+    if (z.teil) G.waehleTeil?.(z.teil);
+    return G;
+  };
+  return starte(e.id, e.start.mitCode ? () => e.start(aufbau) : aufbau);
 }
 
-async function startKondensator() {
+function zumAufbau(G) {
+  const o = G.t.ort;
+  if (o?.rt) geheZu(G.t.raum, o.x, o.z, {seite:o.g, y:o.y+.12, aktuell:true});
+}
+function aufbauAusFach(e) {
+  const G = app[e?.start.geraet];
+  if (!G?.vomSchrank) return null;
+  if (!G.ort?.raum || (G === app.rotorspiegel && G.ort.raum === app.steuerung.raum)) return G;
+  return null;
+}
+function ausFach(id, teil) {
+  const e = (app.steuerung.raum==='A316' && lokalOE.get(id)) || versuchZu(id);
+  const G = aufbauAusFach(e);
+  if (G) {
+    const passend=teil?.geraet?.von===G || G.sensoren?.includes(teil);
+    return starteAm({teil:passend ? teil : null, geraet:{von:G}}, e);
+  }
+  if (id === 'kondensator') return starte(id, () => startKondensator(true));
+  if (e?.start.bahn) return starte(id, () => e.start(true));
+  return starte(id);
+}
+
+async function startKondensator(lokal=false) {
+  if (lokal) {
+    const G = app.kondensator, raum = app.steuerung.raum;
+    if (G.t.draussen && G.t.raum === raum) { zumAufbau(G); G.hole(); return G; }
+    const o = lehr.freierPlatz({mass:{x:1.28,y:.34,z:.64}}, null, true);
+    const K = lehr.teile.find(t => t.modell === 'koffer' && !t.draussen && !t.fort);
+    if (!o || !K) { app.melde('Für diesen Versuch brauchst du einen freien Tisch und einen Elektronikkoffer.'); return null; }
+    if (G.t.draussen) { G.abbauen(); lehr.gibGriffFrei(G.t); }
+    await lehr.stelleHin(K, {...o,x:o.x-.32*Math.cos(o.g),z:o.z+.32*Math.sin(o.g)});
+    geheZu(raum,o.x,o.z,{seite:o.g,aktuell:true}); G.baueAuf(K); return offen(G);
+  }
   app.elektrik.koffer = null; { const T = tisch('A314', 6.56, 3.15), K = lehr.teile.filter(t => t.modell === 'koffer'); if (!app.kondensator.t.draussen) raeumeTisch(app, T, app.kondensator.t, K); }
   let K = lehr.teile.find(t => t.modell === 'koffer' && t.draussen && t.raum === 'A314' && t.ort?.rt), T = K?.ort.rt; if (!K) { K = lehr.teile.find(t => t.modell === 'koffer' && !t.draussen && !t.fort); T = tisch('A314', 6.56, 3.15); if (!K || !T) return null; geheZu('A314', T.x, T.z); const c = Math.cos(T.w), s = Math.sin(T.w); await lehr.stelleHin(K, { raum: 'A314', x: T.x - .32 * c, z: T.z + .32 * s, y: T.y + T.flaechen[0].h1 + .002, g: T.w, rt: T }); }
   geheZu('A314', T.x, T.z); app.steuerung.aktiv = true; if (app.kondensator.t.draussen) app.kondensator.hole(); else app.kondensator.baueAuf(K); return offen(app.kondensator);
 }
 async function startKanal() {
-  const k = app.kanal; if (!k.steht) { stehe(5.2, 12.4, 0, -.2); const geht = () => k.baueAuf(null, { danach: () => {} }); let ok = geht(); for (const V of app.aufbauten.filter(V => V.steht && V.t.raum === 'A315').sort((a, b) => a.seit - b.seit)) { if (ok) break; V.abbauen(); app.melde(`${V.kurz}: abgebaut, der Wellenkanal braucht den Platz.`, 4500); await schlaf(450); ok = geht(); } if (!ok) { app.melde('Für den Wellenkanal ist gerade kein Platz auf den Labortischen.', 4000); return null; } for (let i = 0; i < 160 && !k.steht; i++) await schlaf(50); if (!k.steht) return null; }
+  const k = app.kanal; app.drehscheibe?.stelleHin(false); /* stünde genau davor */ if (!k.steht) { stehe(5.2, 12.4, 0, -.2); const geht = () => k.baueAuf(null, { danach: () => {} }); let ok = geht(); for (const V of app.aufbauten.filter(V => V.steht && V.t.raum === 'A315').sort((a, b) => a.seit - b.seit)) { if (ok) break; V.abbauen(); app.melde(`${V.kurz}: abgebaut, der Wellenkanal braucht den Platz.`, 4500); await schlaf(450); ok = geht(); } if (!ok) { app.melde('Für den Wellenkanal ist gerade kein Platz auf den Labortischen.', 4000); return null; } for (let i = 0; i < 160 && !k.steht; i++) await schlaf(50); if (!k.steht) return null; }
   geheZu(k.raum, k.T.x, k.T.z); app.wellenplatz.oeffne(); return k;
 }
 
 // ---------------------------------------------------------------- Starten
 export async function starte(id, weg = null) { // weg: anderer Weg zum selben Aufbau, zum Beispiel vom Schrank aus
-  const e = versuchZu(id); if (!e) return; if (app.escape?.laeuft || app.tour?.laeuft) { app.melde('Beende zuerst die Tour oder den Escape-Room.'); return; }
-  app.begruessung?.beende?.(); app.tafelfolge?.bleib(); app.ohneFang = true; for (const p of ['messplatz', 'geraeteplatz', 'wellenplatz', 'drehplatz', 'tafelplatz']) if (app[p]?.offen) app[p].schliesse(); if (lehr.hand) lehr.legeZurueck(); jetzt = null; app.steuerung.aktiv = true; app.steuerung.setzePause(false);
+  const e = (app.steuerung.raum==='A316' && lokalOE.get(id)) || versuchZu(id); if (!e) return; if (app.escape?.laeuft || app.tour?.laeuft) { app.melde('Beende zuerst die Tour oder den Escape-Room.'); return; }
+  app.begruessung?.beende?.(); app.tafelfolge?.bleib(); app.ohneFang = true; for (const p of ['messplatz', 'geraeteplatz', 'wellenplatz', 'drehplatz', 'tafelplatz']) if (app[p]?.offen) app[p].schliesse(); if (lehr.hand) {
+    const geraet=app[e.start.geraet];
+    lehr.legeZurueck(lehr.hand, !!geraet && (lehr.hand.geraet?.von===geraet || geraet.einzeln?.includes(lehr.hand)));
+  }
+  jetzt = null; app.steuerung.aktiv = true; app.steuerung.setzePause(false);
   try { const da = await (weg || e.start)(); jetzt = da ? { e, da } : null; if (!da && !app.messplatz.offen && !app.geraeteplatz.offen) { app.ohneFang = false; app.weiter(); } } catch (f) { console.error(f); app.melde('Der Versuch ließ sich nicht aufbauen.'); } finally { app.ohneFang = false; }
   male(); app.unruhe(1500);
 }
@@ -473,27 +593,33 @@ export const auftrag = G => gemalt && jetzt?.da === G ? jetzt.e.id : ''; // Kenn
 
 // ---------------------------------------------------------------- Liste: oben Bereiche und Suche, darunter die Karten nach Kapiteln
 let bereich = 'mechanik';
-function karte(e) { return el('button', { className: 'versuch', onclick: () => { app.ohneFang = true; $('#versuche').close(); starte(e.id); } }, el('b', { textContent: e.titel }), el('span', { textContent: e.frage }), el('small', { textContent: e.raum })); }
-const karten = liste => Object.entries(GRUPPEN).flatMap(([g, [titel]]) => { const l = liste.filter(e => e.gruppe === g); return l.length ? [el('h3', { textContent: titel }), el('div', {}, ...l.map(karte))] : []; });
+function karte(e, kasten) {
+  const lokal = kasten && (aufbauAusFach(e) || e.start.bahn || e.id === 'kondensator');
+  return el('button', { className: 'versuch', onclick: () => { app.ohneFang = true; $('#versuche').close();
+    if (kasten) ausFach(e.id, kasten);
+    else starte(e.id); } }, el('b', { textContent: e.titel }), el('span', { textContent: e.frage }), el('small', { textContent: lokal ? app.steuerung.raum : e.raum }));
+}
+const karten = (liste, kasten) => Object.entries(GRUPPEN).flatMap(([g, [titel]]) => { const l = liste.filter(e => e.gruppe === g); return l.length ? [el('h3', { textContent: titel }), el('div', {}, ...l.map(e => karte(e, kasten)))] : []; });
 const glatt = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), findet = (e, worte) => { const t = glatt([e.titel, e.frage, GRUPPEN[e.gruppe][0], BEREICHE[GRUPPEN[e.gruppe][2]], e.raum].join(' ')); return worte.every(w => t.includes(w)); };
 // Aus welchen Schränken kommt das Material? Genannt in VERSUCHE oder am Schrank, in dem die Teile des Aufbaus liegen
-const herkunft = e => e.orte ||= new Set([...e.schrank || [], ...(app[e.start.geraet]?.einzeln || []).flatMap(t => { const b = (t.kiste || t).bogen, id = b?.schrank?.id || b?.s?.id; return id ? [id] : []; })]);
-const ausSchrank = id => VERSUCHE.filter(e => herkunft(e).has(id)), hier = () => VERSUCHE.filter(e => e.raum === app.steuerung.raum), GROSS = 40; // Bereiche mit vielen Versuchen stehen in der Raumliste nur als Knopf
+const herkunft = e => e.orte ||= (e.id==='schallpaar'||e.gruppe==='steplatz'||GRUPPEN[e.gruppe]&&['waermeplatz','druckplatz','feldplatz','hallplatz','zaehlerplatz','ladungsplatz','kapazitaetsplatz','induktionsplatz','kraftplatz','sicherheitsplatz','magnetplatz','potentialplatz','strahlungsplatz','projektionsplatz'].includes(e.gruppe))?new Set(e.schrank):new Set([...e.schrank || [], ...(app[e.start.geraet]?.einzeln || []).flatMap(t => { const b = (t.kiste || t).bogen, id = b?.schrank?.id || b?.s?.id; return id ? [id] : []; })]);
+const imRaum = raum => raum==='A316' ? VERSUCHE.map(e=>lokalOE.get(e.id)||e) : VERSUCHE;
+const ausSchrank = id => imRaum(id.split('-')[0]).filter(e => herkunft(e).has(id)), hier = () => imRaum(app.steuerung.raum).filter(e => e.raum === app.steuerung.raum), GROSS = 40; // Bereiche mit vielen Versuchen stehen in der Raumliste nur als Knopf
 // wo: Kennung eines Schranks wie A314-4 zeigt, was mit seinem Material geht; { bereich, titel, kasten } öffnet einen Bereich, kasten: Teil, das man auch einfach nehmen kann.
 // Ohne Angabe beginnt die Liste mit den Versuchen des Raums, in dem man gerade steht
 export function zeige(wo = null) {
-  const o = typeof wo === 'string' ? { schrank: wo } : wo || {}, D = $('#versuche'), mein = o.schrank ? ausSchrank(o.schrank) : [], nur = mein.length ? mein : null, L = $('#versuche .liste'), F = $('#versuche .filter'), suche = $('#versuche input'), raum = app.steuerung.raum, da = nur ? [] : hier(), S = nur && schraenke.find(s => s.id === o.schrank);
+  const o = typeof wo === 'string' ? { schrank: wo } : wo || {}, D = $('#versuche'), mein = o.ids ? o.ids.map(versuchZu) : o.gruppe ? VERSUCHE.filter(e => e.gruppe === o.gruppe) : o.schrank ? ausSchrank(o.schrank) : [], nur = mein.length ? mein : null, L = $('#versuche .liste'), F = $('#versuche .filter'), suche = $('#versuche input'), raum = app.steuerung.raum, da = nur ? [] : hier(), S = nur && schraenke.find(s => s.id === o.schrank);
   $('#versuche h2').textContent = o.titel || (nur ? `Versuche aus diesem Schrank${S ? ' · ' + S.titel.replace(/^.*?: /, '') : ''}` : 'Versuche'); bereich = o.bereich || (da.length ? 'hier' : bereich === 'hier' ? 'mechanik' : bereich);
-  const knopfzeile = () => o.kasten && !o.kasten.draussen && !o.kasten.fort ? [el('button', { className: 'alle', textContent: 'Nur den Kasten herausnehmen', onclick: () => { D.close(); lehr.nimm(o.kasten); } })] : [];
+  const knopfzeile = () => (o.kasten?.geraet || o.ids && o.kasten?.modell) && !o.kasten.draussen && !o.kasten.fort ? [el('button', { className: 'alle', textContent: o.ids ? 'Nur das Gerät herausnehmen' : 'Nur den Kasten herausnehmen', onclick: () => { D.close(); lehr.nimm(o.kasten); } })] : [];
   const zaehle = k => (nur || da).filter(e => GRUPPEN[e.gruppe][2] === k).length, wechsle = k => { suche.value = ''; bereich = k; ordne(); };
   const ordne = () => {
     const worte = glatt(suche.value).split(/\s+/).filter(Boolean), viele = nur ? nur.length < 60 ? [] : Object.keys(BEREICHE).filter(k => zaehle(k) > GROSS) : bereich !== 'hier' ? [] : Object.keys(BEREICHE).filter(k => zaehle(k) > GROSS), l = worte.length ? (nur || VERSUCHE).filter(e => findet(e, worte)) : nur ? nur.filter(e => !viele.includes(GRUPPEN[e.gruppe][2])) : (bereich === 'hier' ? da.filter(e => !viele.includes(GRUPPEN[e.gruppe][2])) : VERSUCHE.filter(e => GRUPPEN[e.gruppe][2] === bereich));
     for (const b of F.children) b.setAttribute('aria-pressed', !worte.length && b.value === bereich); F.hidden = !!nur;
-    L.replaceChildren(...worte.length ? [] : knopfzeile(), ...worte.length || !viele.length ? [] : [el('h3', { textContent: 'Aus den Schülerkästen' }), el('div', {}, ...viele.map(k => el('button', { className: 'versuch', onclick: () => nur ? zeige({ bereich: k }) : wechsle(k) }, el('b', { textContent: BEREICHE[k] }), el('span', { textContent: `${zaehle(k)} Versuche ansehen` }), el('small', { textContent: raum }))))], ...karten(l), ...l.length ? [] : [el('p', { textContent: 'Dazu gibt es keinen Versuch. Probiere ein anderes Wort.' })], ...nur ? [el('button', { className: 'alle', textContent: 'Alle Versuche im Rundgang zeigen', onclick: () => { D.close(); app.ohneFang = false; zeige(); } })] : []); D.scrollTop = 0;
+    L.replaceChildren(...worte.length ? [] : knopfzeile(), ...worte.length || !viele.length ? [] : [el('h3', { textContent: 'Aus den Schülerkästen' }), el('div', {}, ...viele.map(k => el('button', { className: 'versuch', onclick: () => nur ? zeige({ bereich: k, kasten: o.kasten || true }) : wechsle(k) }, el('b', { textContent: BEREICHE[k] }), el('span', { textContent: `${zaehle(k)} Versuche ansehen` }), el('small', { textContent: raum }))))], ...karten(l, o.kasten || !!o.schrank), ...l.length ? [] : [el('p', { textContent: 'Dazu gibt es keinen Versuch. Probiere ein anderes Wort.' })], ...nur ? [el('button', { className: 'alle', textContent: 'Alle Versuche im Rundgang zeigen', onclick: () => { D.close(); app.ohneFang = false; zeige(); } })] : []); D.scrollTop = 0;
   };
   F.replaceChildren(...[...da.length ? [['hier', `Hier in ${raum}`]] : [], ...Object.entries(BEREICHE)].map(([k, t]) => el('button', { value: k, textContent: t, onclick: () => wechsle(k) }))); suche.value = ''; suche.oninput = ordne; ordne(); if (!D.open) app.zeige(D);
 }
 export const hatVersuche = z => { const id = z?.schrank?.plan.id; return !!id && VERSUCHE.some(e => herkunft(e).has(id)); };
 export const ausAdresse = () => { const m = location.hash.match(/^#\/?versuch\/([a-z][a-z0-9-]*)$/i); return m && versuchZu(m[1].toLowerCase()) ? m[1].toLowerCase() : null; };
 export const listeAusAdresse = () => /^#\/?versuche$/i.test(location.hash);
-export function richteVersuchslisteEin(a) { app = a; app.versuchsliste = { zeige, starte, starteAm, versuchAm, schritt, hatVersuche, versuchZu, VERSUCHE, ausSchrank }; }
+export function richteVersuchslisteEin(a) { app = a; app.versuchsliste = { zeige, starte, starteAm, ausFach, zumAufbau, versuchAm, schritt, auftrag, hatVersuche, versuchZu, VERSUCHE, ausSchrank }; }

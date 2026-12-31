@@ -50,7 +50,7 @@ export const KAESTEN = {
     9: ['Waagschalen', [], .24, .36, [T('Waagschale mit Bügel', 'm_waagschale', 6)]],
     11: ['Wägesatz', [], .15, .36, [T('Wägesatz', 'm_waegesatz', 4)]],
     10: ['Nadelstäbe', [], .2, .36, [T('Stab mit Spitze', 'm_nadelstab', 6), T('Golfball', 'm_golfball', 1)]],
-    8: ['Kugeln', [], .15, .36, [T('Kugel mit Öse, silbern', 'm_holzkugel', 2, { extra: { r: .034, m: 'styropor' } }), T('Kugel mit Öse, rot', 'm_holzkugel', 2, { extra: { r: .032, m: 'rot' } }), T('Golfball', 'm_golfball', 1)], 'sichtblau'],
+    8: ['Kugeln', [], .15, .36, [T('Kugel mit Öse, silbern', 'm_holzkugel', 2, { extra: { r: .034, m: 'mtstyropor' } }), T('Kugel mit Öse, rot', 'm_holzkugel', 2, { extra: { r: .032, m: 'rot' } }), T('Golfball', 'm_golfball', 1)], 'sichtblau'],
     13: ['Hebel', ['Skala mit Zeiger'], .23, .46, [T('Hebel 42 cm', 'm_hebel', 4), T('Skala mit Zeiger', 'm_hebelskala', 3)]],
     12: ['Schraubenfedern', ['3 N/m · 20 N/m'], .22, .3, [T('Schraubenfeder 3 N/m', 'm_feder3', 6), T('Schraubenfeder 20 N/m', 'm_feder20', 6)]],
     16: ['Fach 3', ['Netzgerät 5 VDC'], .22, .34, [T('Netzgerät 5 V', 'm_netz5', 4)]],

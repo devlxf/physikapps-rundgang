@@ -20,6 +20,9 @@ neueMaterialien({
 });
 export const ngBuchse = (volt, x = 0, z = 0) => [x + NG.x0 + NG.volt.indexOf(volt) * NG.schritt, NG.reihe, z + .0005]; // z: Vorderkante unten
 export const ngNetz = (x = 0, z = 0) => [x - .088, .028, z + .004];
+// Die Netzschnur kommt vorn heraus und läuft links am Gerät vorbei nach hinten. Dort übernimmt das Kabel zum Terminal
+export const ngAnker = (x, z, ab = 0) => [x - .13, .021, z - NG.t - .02, ab];
+export const ngSchnur = (s, x, z) => s.rohr('schwarz', [[x - .088, .028, z + .006], [x - .091, .021, z + .032], [x - .114, .007, z + .042], [x - .134, .0045, z + .014], [x - .137, .004, z - .08], [x - .136, .004, z - .17], [x - .13, .012, z - NG.t - .021]], .0036, 12, 8);
 export function netz671(s, x = 0, z = 0) {
   const { b, h, t, knick, zurueck } = NG, f = new THREE.Shape(); f.moveTo(0, .008); f.lineTo(0, knick); f.lineTo(-zurueck, h); f.lineTo(-t, h); f.lineTo(-t, .008); f.closePath(); s.dazu('hammergrau', new THREE.ExtrudeGeometry(f, { depth: b - .006, bevelEnabled: true, bevelSize: .003, bevelThickness: .003, bevelSegments: 2 }).rotateY(-PI / 2).translate(b / 2 - .003, 0, -.003), x, 0, z);
   const auf = (u, v, d = 0) => [x + u, knick + v * cos(SCHRAEG) + d * sin(SCHRAEG), z - v * sin(SCHRAEG) + d * cos(SCHRAEG)], L2 = { rx: -SCHRAEG }; // Punkt auf der schrägen Front: u quer, v hinauf

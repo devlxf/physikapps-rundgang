@@ -8,6 +8,9 @@ import { tueren } from './bau.js';
 const ABSTAND = 2.15, MASS = 1.82 / 562; // Meter pro Bildpunkt vom Scheitel bis zur Sohle
 // Nach „Schau dich ruhig um“ gehen die Türen zu den vier Räumen auf, eine nach der anderen, und bleiben offen
 export const RAUMTUEREN = ['A313-Flur', 'A314-Flur', 'A315-Flur', 'A316-Flur'];
+// Beim freien Rundgang stehen auch die Türen zwischen den Räumen offen, dann kommt man ohne Umweg überall hin
+export const ZWISCHENTUEREN = ['A313-A314', 'A314-A315', 'A315-A316'];
+const LEISE = .5; // Der Gruß soll nicht lauter wirken als die Führung danach
 const AB = 3.5, TAKT = .22; // Sekunden im Film: Beginn und Abstand
 const satz = ['Herzlich willkommen in der Physik.', 'Schau dich ruhig um.'];
 const weich = THREE.MathUtils.smoothstep;
@@ -87,8 +90,8 @@ export function richteBegruessungEin(app) {
     app.unruhe();
   }
 
-  const stelleTon = () => { video.volume = ton.laut; video.muted = stumm || !ton.wirkt; };
-  ton.beiWechsel.push(() => { if (ton.wirkt && video.muted) stumm = false; stelleTon(); });
+  const stelleTon = () => { video.volume = ton.laut * LEISE; video.muted = stumm || !ton.sprache; };
+  ton.beiWechsel.push(() => { if (ton.sprache && video.muted) stumm = false; stelleTon(); });
 
   async function spiele() {
     try {

@@ -80,7 +80,7 @@ export class LEDVersuch extends Messplatz {
     this.richteEin(app,{name:'Bestimmung von h mit LEDs',kurz:'LED-Versuch',modell:'ledversuch',mass:[.69,.2,.56],
       stamm:['A316',1.55,22.55],teile:k,einzeln:t=>t===netz,leiste:A});
     this.t.u=[...this.karton.u];
-    datenblatt(this.karton,['3B Scientific 8482460','8 Schülergeräte mit je sechs LEDs von 465 bis 950 nm und gemeinsamem Vorwiderstand.','Ein Platz ist hinten rechts am Fenster in A316 eingerichtet. V öffnet den Versuch.','led']);
+    datenblatt(this.karton,['3B Scientific 8482460','8 Schülergeräte mit je sechs LEDs von 465 bis 950 nm und gemeinsamem Vorwiderstand.','Ein Platz ist hinten links am Fenster in A316 eingerichtet. V öffnet den Versuch.','led']);
     this.beginne();
     this.felder=[
       this.wahl('Anode · Wellenlänge in nm','index',LEDs.map(d=>String(d[0])),i=>this.stecke(i)),
@@ -94,7 +94,8 @@ export class LEDVersuch extends Messplatz {
   beginne(){this.an=true;this.volt=this.index=0;this.kamera=false;this.werte=[];this.m=kennlinie(0,0);}
   stecke(i){if(i!==this.index){this.index=i;this.volt=0;}}
   async vorbereiten(){
-    const T=this.stamm;
+    const T=this.amSchrank?lehr.freierPlatz(this.t,null,true)?.rt:this.stamm;
+    if(!T||T.messstrecke){this.app.melde('Für den LED-Versuch ist kein passender Tisch frei.');return;}
     if(!T||this.t.draussen||this.steht)return;
     if(lehr.teile.some(t=>t.ort?.rt===T)){this.app.melde('Bitte räume den hinteren Fenstertisch in A316 frei.');return;}
     this.beginne();
@@ -105,7 +106,7 @@ export class LEDVersuch extends Messplatz {
   }
   async baueAuf(){
     if(!this.frei)return;
-    if(this.app.steuerung.raum!=='A316'){this.app.melde('Der LED-Versuch steht in A316 hinten am Fenster.');return;}
+    if(!this.amSchrank&&this.app.steuerung.raum!=='A316'){this.app.melde('Der LED-Versuch steht in A316 hinten am Fenster.');return;}
     if(!this.t.draussen)await this.vorbereiten();
     if(this.t.raum)this.hole();
   }

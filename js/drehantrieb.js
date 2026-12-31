@@ -20,7 +20,7 @@ import { AN } from './schrankdreh.js';
 import { MO, motorfrequenz, motorstrom, motorgehaeuse, motorfutter, motorbuchse, GZ, gabelzaehler, schieber, Gabelzaehler } from './drehmotor.js';
 
 const { PI, min, max, exp, abs, floor, ceil } = Math, zp = 2 * PI;
-export const NG = [-.385, .13], FAHNE = { r: .115, b: .003, y: -.041 }; // Netzgerät: Mitte und Frontplatte; Zählerfahne: Abstand von der Achse, Breite, Höhe gegen die Futteroberkante
+export const NG = [-.385, .13], NETZ = [NG[0] + .147, .044, NG[1] - .262, [1, -.6]], FAHNE = { r: .115, b: .003, y: -.041 }; // Netzgerät: Mitte und Frontplatte; Zählerfahne: Abstand von der Achse, Breite, Höhe gegen die Futteroberkante
 neueMaterialien({ dalatte: { map: () => leinwand(120, 1320, (g, b, h) => { g.fillStyle = '#e3c58d'; g.fillRect(0, 0, b, h); g.fillStyle = '#f4f1e6'; g.fillRect(b * .3, 0, b * .7, h); const m = h / 330; g.strokeStyle = '#1d2126'; for (let i = -10; i <= 310; i++) { const y = h - (i + 10) * m - m * 5; if (i < 0) continue; g.lineWidth = i % 10 ? 1.4 : 2.6; strich(g, b, y, b - (i % 10 ? i % 5 ? 20 : 32 : 46), y); if (i % 10 === 0) schrift(g, String(i / 10), b * .47, y, 27, '#1d2126', 700); } }), roughness: .7 } });
 // Lineal: Null auf Höhe y0 über dem Tisch, 30 cm lang, Skala zeigt nach vorn
 export const latte = (s, x, z, y0) => { s.dazu('sdbeton', rundkasten(.055, .042, .06, .003), x, .021, z).kasten('leiste', .032, y0 + .315, .005, x, (y0 + .315) / 2 + .004, z).zyl('schwarz', .009, .011, x + .034, .03, z, { ...quer, n: 18 }); s.dazu('dalatte', new THREE.PlaneGeometry(.03, .33), x, y0 + .15, z + .0027); };
@@ -30,7 +30,7 @@ export const marke = s => s.kasten('rot', .04, .005, .008, 0, -.0025, .003).kast
 export function motorplatz(name, { zaehlt = true, lineal, extra } = {}) {
   MODELLE[name] = { schatten: [.4, .4], baue: s => {
     const z = AN.z, h = AN.y + MO.rohr, B = pol => { const [x, y, d] = motorbuchse(pol); return [x, AN.y + y, z + d]; }; s.dazu('dunkelholz', rundkasten(.085, AN.y + MO.boden, .085, .002), 0, (AN.y + MO.boden) / 2, z); lage(s, [0, AN.y, z], [0, 0, 0], motorgehaeuse); stelle(s, 0, z - .1, 0, s => stativ(s, .165, .006)); doppelmuffe(s, 0, h, z - .1);
-    ps2403(s, ...NG, { ohne: [0] }); leitung(s, 'leitrot', stecker(s, 'leitrot', ...psBuchse('A', 'plus', ...NG)), [[-.3, .004, .235], [-.17, .003, .17]], stecker(s, 'leitrot', ...B('plus'), -1)); leitung(s, 'leitblau', stecker(s, 'leitblau', ...psBuchse('A', 'minus', ...NG)), [[-.32, .004, .25], [-.17, .003, .19]], stecker(s, 'leitblau', ...B('minus'), -1));
+    ps2403(s, ...NG, { ohne: [0] }); s.kasten('schwarz', .026, .019, .02, NETZ[0], .035, NETZ[2] - .006); leitung(s, 'leitrot', stecker(s, 'leitrot', ...psBuchse('A', 'plus', ...NG)), [[-.3, .004, .235], [-.17, .003, .17]], stecker(s, 'leitrot', ...B('plus'), -1)); leitung(s, 'leitblau', stecker(s, 'leitblau', ...psBuchse('A', 'minus', ...NG)), [[-.32, .004, .25], [-.17, .003, .19]], stecker(s, 'leitblau', ...B('minus'), -1));
     if (zaehlt) { lage(s, [FAHNE.r, 0, z], [0, 0, 0], gabelzaehler); const Y = GZ.fuss + .02, r = z - GZ.t / 2 - .004; leitung(s, 'leitrot', stecker(s, 'leitrot', ...psBuchse('B', 'plus', ...NG)), [[-.26, .004, .27], [.1, .003, .262], [.3, .003, .2], [.29, .003, .03]], stecker(s, 'leitrot', FAHNE.r - .02, Y, r, 2)); leitung(s, 'leitblau', stecker(s, 'leitblau', ...psBuchse('B', 'minus', ...NG)), [[-.28, .004, .282], [.1, .003, .274], [.315, .003, .205], [.3, .003, .01]], stecker(s, 'leitblau', FAHNE.r - .034, Y, r, 2)); }
     if (lineal) latte(s, ...lineal); extra?.(s);
   } };
@@ -40,9 +40,9 @@ const ARTEN = ['Abschattungen zählen', 'Zeit während der Abschattung', 'Zeit z
 // Unterklassen: fmax (höchste gebrauchte Drehfrequenz, begrenzt die Spannung), aufsatz(W, T) baut in T.dreh, wirke(dt) rechnet, male() stellt die Teile
 // stell ist die Spannung am Motor in Volt
 export class Drehaufbau extends Messplatz {
+  zieheKabel(dt) { this.stromAus(); return super.zieheKabel(dt); }
   fmax = 3; traege = 1.1; zaehlt = true; ton = 30; lineal = null; fahne = FAHNE; Z = new Gabelzaehler();
-  richteDreh(app, { name, kurz, modell, platz = [5.25, 22.55], teile, u, hoch = .55 }) { this.richteEin(app, { name, kurz, modell, mass: [1.12, hoch, .64], stamm: ['A316', ...platz], teile, einzeln: teile, leiste: [0, 0, 0] }); this.t.u = [...u, 'getriebemotor', ...this.zaehlt ? ['gabelzaehler'] : []]; this.beginne(); }
-  verbinde() {} zieheKabel() { return false; }
+  richteDreh(app, { name, kurz, modell, platz = [5.25, 22.55], teile, u, hoch = .55 }) { this.richteEin(app, { name, kurz, modell, mass: [1.12, hoch, .64], stamm: ['A316', ...platz], teile, einzeln: teile, leiste: NETZ }); this.t.u = [...u, 'getriebemotor', ...this.zaehlt ? ['gabelzaehler'] : []]; this.beginne(); }
   anfang(o = {}) { Object.assign(this, { an: false, stell: 0, f: 0, w: .4, uhr0: 0, Z: new Gabelzaehler(), mit: 0, nah: 0, marke: 0, liste: [], hell: null, zeit: 0 }, o); }
   get drehtSich() { return this.f > .02; }
   get umax() { return min(MO.uMax, ceil(this.fmax / MO.jeVolt * 10 - 1e-6) / 10); }

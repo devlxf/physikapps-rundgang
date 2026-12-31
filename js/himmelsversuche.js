@@ -8,6 +8,7 @@ import { Messplatz, knopf, tasten } from './messgeraete.js';
 import { tabelle } from './bodenplatz.js';
 import { lage } from './mechanikteile.js';
 import { diagramm } from './diagramm.js';
+import { mitLabornetz, netzplan } from './labornetz.js';
 import { leuchten, werkbank, zahl } from './versuchsaufbau.js';
 import { GERAEUSCH as Ton } from './ton.js';
 import { GL, GH, globusfuss, erdkugel, himmel, himmelsglobusfuss, himmelskugel } from './schrankdreh.js';
@@ -26,11 +27,11 @@ const winkel = tag => 2 * PI * (tag - 172) / 365.25, GX = -.19, GY = GL.R + .055
 neueMaterialien({ hvlinse: { color: '#fff6dc', roughness: .08, emissive: '#fff0c4', emissiveIntensity: .9 } });
 export function experimentierleuchte(s, h) { // leuchtet nach −x, Linse bei x = −.085
   s.zyl('muffengrau', .062, .016, 0, .008, 0, { r2: .056, n: 48 }).zyl('chrom', .006, h - .03, 0, h / 2, 0, { n: 20 }).kasten('muffengrau', .024, .03, .024, 0, h - .048, 0).zyl('sdmatt', .008, .014, 0, h - .048, .018, { ...tief, n: 14 }); s.zyl('sdmatt', .042, .11, .012, h, 0, { ...quer, n: 48 }).zyl('sdmatt', .045, .008, -.045, h, 0, { ...quer, n: 48 }).zyl('sdmatt', .033, .034, -.064, h, 0, { ...quer, n: 44 }).zyl('chrom', .0345, .006, -.082, h, 0, { ...quer, n: 44 }).zyl('hvlinse', .029, .002, -.0852, h, 0, { ...quer, n: 44 }).zyl('sdmatt', .038, .012, .072, h, 0, { ...quer, r2: .03, n: 44 });
-  for (const i of reihe(7)) s.dazu('schwarz', new THREE.TorusGeometry(.0425, .0014, 6, 44).rotateY(PI / 2), -.03 + i * .013, h, 0); s.rohr('schwarz', [[.075, h - .012, 0], [.115, h - .07, 0], [.12, .06, -.03], [.1, .004, -.11], [-.05, .004, -.19], [-.25, .004, -.23]], .003, 24);
+  for (const i of reihe(7)) s.dazu('schwarz', new THREE.TorusGeometry(.0425, .0014, 6, 44).rotateY(PI / 2), -.03 + i * .013, h, 0);
 }
 MODELLE.globuslampe = { schatten: [.4], baue: s => lage(s, [LX, 0, 0], [0, 0, 0], s => experimentierleuchte(s, GY)) };
 const nachtseite = () => new THREE.ShaderMaterial({ uniforms: { licht: { value: new THREE.Vector3(1, 0, 0) } }, transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying vec3 n; void main(){ n = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 licht; varying vec3 n; void main(){ gl_FragColor = vec4(.012, .02, .06, .86 * smoothstep(.035, -.05, dot(normalize(n), licht))); }' });
-export class Jahreszeiten extends Messplatz {
+export class Jahreszeiten extends mitLabornetz(Messplatz) {
   titel = 'Jahreszeiten';
   wissen = '<li><b>Schiefe Achse</b> · Die Erdachse ist um 23,4° gegen das Lot auf die Bahn geneigt. Sie zeigt das ganze Jahr in dieselbe Richtung, nämlich zum Polarstern.</li><li><b>Jahreszeiten</b> · Im Juni ist die Nordhalbkugel der Sonne zugewandt: Der Tag ist lang, und das Licht trifft steil auf. Im Dezember ist es umgekehrt. Mit dem Abstand zur Sonne hat das nichts zu tun: Anfang Januar ist die Erde ihr sogar am nächsten.</li><li><b>Warum drehst du den Fuß?</b> · In Wirklichkeit wandert die Erde um die Sonne, und die Achse bleibt im Raum fest. Hier bleiben Lampe und Globus am Platz. Dreht man stattdessen den Fuß, trifft das Licht den Globus genauso.</li><li><b>Tag und Nacht</b> · Der Breitenkreis läuft im Sommer zum größeren Teil durch die beleuchtete Hälfte. Am 21. März und am 23. September teilt die Schattengrenze jeden Breitenkreis in zwei gleiche Hälften.</li><li><b>Polartag</b> · Nördlich von 66,6° gibt es Tage, an denen die Sonne nicht untergeht.</li><li><b>Modell</b> · Größen und Abstand stimmen nicht: Wäre die Erde so klein wie der Globus, stünde die Sonne 3,5 km weit weg und hätte 33 m Durchmesser.</li>';
   constructor(app) {
@@ -43,7 +44,9 @@ export class Jahreszeiten extends Messplatz {
       { art: 'bild', name: 'Tabelle der gemessenen Tage', b: 340, h: 250, zeichne: (g, b, h) => tabelle(g, b, h, [['Datum', 60], ['Breite', 150], ['auf', 215], ['unter', 265], ['Tag / h', 315]], this.liste.map(q => [datum(q.tag).replace(/(\S+ \S{3})\S*/, '$1'), zahl(q.b) + '°', uhrzeit(q.a), uhrzeit(q.u), zahl(q.u - q.a, 1)])), wenn: () => this.liste.length > 0 },
       { art: 'bild', name: 'Länge des Tages im Lauf des Jahres', b: 340, h: 200, zeichne: (g, b, h) => diagramm(g, b, h, { x: [0, 365, 'Tag im Jahr'], y: [0, 24, 'Tageslänge in h'], rand: [44, 18, 14, 30], ny: 6 }, [{ farbe: '#ffd05a', punkte: this.liste.filter(q => q.b === this.breite).map(q => [q.tag, q.u - q.a]) }]), wenn: () => this.liste.length > 1 }];
   }
-  verbinde() {} zieheKabel() { return false; }
+  get netzplan() { return netzplan('globus'); }
+  // Ohne Strom bleibt die Leuchte dunkel, und die Nachtseite verschwindet.
+  stromAus() { const s = this.strom; if (s === this.hell || !this.T?.nacht) return false; this.hell = s; for (const n of [this.T.schein, this.T.kegel, this.T.nacht]) n.visible = s; if (!s) this.app.melde('Das Terminal führt keinen Strom. Schalte die Steckdosen am Bedienfeld ein.', 4500); return true; }
   beginne() { Object.assign(this, { tag: 172, breite: 51, h: 12, lauf: false, jahr: false, gerade: 0, nah: 0, auf: null, unter: null, liste: [], neigung: SCHIEFE }); }
   get hoehe() { return sonnenhoehe(this.breite * G2, this.gerade ? 0 : deklination(this.tag), this.h); }
   leer(an) { if (an) this.lauf = !this.lauf; }
@@ -53,8 +56,8 @@ export class Jahreszeiten extends Messplatz {
     const nah = { mitte: this.welt(GX, GY, 0), w, breite: .38, hoch: .38, von: .3, bis: 1.2 }; return this.nah === 1 ? { ...nah, a: 1.25, b: .3 } : this.nah === 4 ? { ...nah, a: 0, b: 1.35 } : { ...nah, a: this.nah === 2 ? 0 : PI, b: .3 };
   }
   baueTeile(g, k, raum) {
-    const W = this.W = werkbank(g, k, raum), T = this.T = {}; T.schein = W.punkt(.2, '#ffe9b0', LX - .088, GY, 0); T.schein.material.opacity = .55; // die Leuchte; ihr Lichtkegel ist nur angedeutet
-    const kegel = W.eben(new THREE.CylinderGeometry(.03, GL.R + .02, LX - GX - .11, 48, 1, true).rotateZ(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe9b0', transparent: true, opacity: .04, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: THREE.AdditiveBlending }), (LX - .085 + GX) / 2, GY, 0); kegel.renderOrder = 6;
+    const W = this.W = werkbank(g, k, raum), T = this.T = {}; T.schein = W.punkt(.2, '#ffe9b0', LX - .088, GY, 0); T.schein.material.opacity = .55; this.hell = true; // die Leuchte; ihr Lichtkegel ist nur angedeutet
+    const kegel = T.kegel = W.eben(new THREE.CylinderGeometry(.03, GL.R + .02, LX - GX - .11, 48, 1, true).rotateZ(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe9b0', transparent: true, opacity: .04, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: THREE.AdditiveBlending }), (LX - .085 + GX) / 2, GY, 0); kegel.renderOrder = 6;
     T.erde = new THREE.Group(); T.erde.position.set(GX, GY, 0); g.add(T.erde); W.gruppe(s => globusfuss(s), 0, 0, 0, T.erde); T.achse = new THREE.Group(); T.erde.add(T.achse); T.spin = new THREE.Group(); T.achse.add(T.spin); const R = GL.R;
     W.gruppe(s => erdkugel(s, R), 0, 0, 0, T.spin); T.nadel = new THREE.Group(); T.spin.add(T.nadel); W.gruppe(s => { s.zyl('chrom', .0009, .024, R + .01, 0, 0, { ...quer, n: 8 }); kugel(s, 'rot', .0045, R + .0225, 0, 0, 18); }, 0, 0, 0, T.nadel);
     T.kreis = W.eben(new THREE.TorusGeometry(1, .0075, 6, 120).rotateX(PI / 2), leuchten({ color: '#ff5a4a', opacity: .95 }), 0, 0, 0, T.achse); T.kreis.renderOrder = 1; T.nacht = W.eben(new THREE.SphereGeometry(R + .0011, 64, 36), nachtseite(), 0, 0, 0, T.erde); T.nacht.renderOrder = 2;

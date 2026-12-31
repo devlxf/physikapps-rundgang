@@ -10,6 +10,7 @@ import { Messplatz, knopf, tasten } from './messgeraete.js';
 import { tabelle, Handuhr } from './bodenplatz.js';
 import { doppelmuffe, kraftmesser, KM } from './mechanikteile.js';
 import { diagramm } from './diagramm.js';
+import { mitLabornetz, netzplan } from './labornetz.js';
 import { werkbank, zahl, klemm } from './versuchsaufbau.js';
 import { GERAEUSCH as Ton, summen } from './ton.js';
 import { WM } from './schrankwellen.js';
@@ -38,7 +39,7 @@ const gestell = s => {
 };
 MODELLE.wellerplatz = { baue: gestell, schatten: [.45, .4], blick: 1 };
 const AUFGABE = ['Einzelner Stoß', 'Dauernde Schwingung mit dem Motor'];
-export class Wellenmaschine extends Messplatz {
+export class Wellenmaschine extends mitLabornetz(Messplatz) {
   titel = 'Wellenmaschine nach Weller';
   get wissen() { return this.motor ? '<li><b>Stehende Welle</b> · Der Motor bewegt den untersten Stab hin und her. Die hinauflaufende und die zurückgeworfene Welle überlagern sich. Bei bestimmten Schwingungsdauern entsteht ein stehendes Muster mit Knoten und Bäuchen.</li><li><b>Beide Enden fest</b> · Die Länge ist ein Vielfaches der halben Wellenlänge: <i>L</i> = <i>k</i> · λ/2.</li><li><b>Oben frei</b> · Dort ist immer ein Bauch, also <i>L</i> = (2<i>k</i> − 1) · λ/4.</li><li><b>Geduld</b> · Die langsamste Eigenschwingung dauert rund 16 s. Nimm den Zeitraffer und warte, bis sich das Muster aufgebaut hat.</li>' : '<li><b>Welle auslösen</b> · Der unterste Stab wird rasch um 80° gedreht und zurückgeführt. Die Störung wandert von Stab zu Stab nach oben, die Stäbe selbst bleiben an ihrem Platz.</li><li><b>Querwelle</b> · Sieh von der Seite auf die roten Spitzen: Sie bewegen sich quer zur Laufrichtung.</li><li><b>Geschwindigkeit</b> · Stoppe die Zeit bis zum obersten Stab. Das System ist 1,15 m hoch.</li><li><b>Laufkörper</b> · Innen lassen sich die Stäbe leichter drehen. Die Welle läuft dann gut doppelt so schnell. Auch straffere Fäden machen sie schneller.</li><li><b>Reflexion</b> · Am festen Ende kommt die Auslenkung auf der anderen Seite zurück, am freien auf derselben. Ändert sich die Trägheit plötzlich, wird ein Teil zurückgeworfen und ein Teil läuft weiter.</li>'; }
   constructor(app) {
@@ -55,7 +56,7 @@ export class Wellenmaschine extends Messplatz {
       { art: 'bild', name: 'Momentbild: Drehung der Stäbe', b: 340, h: 190, zeichne: (g, b, h) => diagramm(g, b, h, { x: [0, 1.2, 'Höhe über dem untersten Stab in m'], y: [-90, 90, 'Winkel in °'], rand: [38, 14, 14, 30] }, [{ farbe: '#ff8d95', punkte: reihe(WM.n).map(i => [i * WM.d, this.z.p[i] * 180 / PI]), r: 3 }]) },
     ];
   }
-  verbinde() {} zieheKabel() { return false; }
+  get netzplan() { return netzplan('weller', this.art); } // nur der Motor braucht Strom
   beginne() { Object.assign(this, { motor: 0, st: 0, fest: 1, F: 40, Tm: 7.9, raffer: 0, nah: 0, weg: 0, k: 1, uhr: new Handuhr(), liste: [], an: false, amp: 0, phase: 0 }); this.stelleKoerper(); this.ruhe(); }
   stelleKoerper() { this.a = laufkoerper(this.st); this.zeige(); }
   ruhe() { this.z = { p: new Float64Array(WM.n), v: new Float64Array(WM.n), t: 0 }; this.stoss = null; this.an = false; this.amp = 0; summen(0, 0, 'weller'); this.zeige(); }
@@ -71,7 +72,7 @@ export class Wellenmaschine extends Messplatz {
 
   // ------------------------------------------------------------ Aufbau
   baueTeile(g, k, raum) {
-    const W = werkbank(g, k, raum), T = this.T = {}; const viele = (geo, m, n) => { const q = new THREE.InstancedMesh(geo, mat(m + '~', raum), n); q.name = m; q.frustumCulled = false; q.raycast = () => {}; g.add(q); k.userData.netze.push(q); return q; };
+    const W = this.W = werkbank(g, k, raum), T = this.T = {}; const viele = (geo, m, n) => { const q = new THREE.InstancedMesh(geo, mat(m + '~', raum), n); q.name = m; q.frustumCulled = false; q.raycast = () => {}; g.add(q); k.userData.netze.push(q); return q; };
     T.stab = viele(new THREE.CylinderGeometry(.0026, .0026, 2 * WM.halb, 10).rotateZ(PI / 2), 'wlstab', WM.n); T.koerper = viele(new THREE.CylinderGeometry(WM.koerper, WM.koerper, WM.breit, 22).rotateZ(PI / 2), 'wlnickel', 2 * WM.n); T.spitze = viele(new THREE.SphereGeometry(.0062, 16, 12), 'rot', 2 * WM.n); T.mitte = viele(new THREE.BoxGeometry(.062, .013, .012), 'wlhalter', WM.n);
     T.buegel = W.gruppe(s => { for (const v of seiten) s.rohr('chrom', [[0, 0, HZ + .012], [v * .1, 0, HZ + .014], [v * .1, 0, -.012], [v * .1, -.012, .009]], .0018, 8, false); s.kasten('muffengrau', .022, .02, .026, 0, 0, HZ); }, 0, hoehe(WM.n - 1) + .008, 0);
     T.oben = W.gruppe(s => { spannstange(s, 0); kraftmesser(s, 100, 0, 'huelse'); }); T.kolben = W.gruppe(s => kraftmesser(s, 100, 0, 'kolben'), 0, 0, 0, T.oben);

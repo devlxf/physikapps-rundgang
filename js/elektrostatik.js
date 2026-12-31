@@ -4,22 +4,24 @@ import { neueMaterialien } from './material.js';
 import { Sammler } from './bau.js';
 import { MODELLE } from './modelle.js';
 import { bild, flaeche, schrift, strich, kugel, ring, quer, seiten } from './nachbau.js';
+import { kastenfuellung } from './reibzeug.js';
 import * as lehr from './lehrmittel.js';
 
 const PI = Math.PI;
-export const winkel = kv => .69 - kv * 1.38 / 7;
+// Zeiger des statischen Voltmeters: bis 2 kV drängt sich die Teilung, weil die Kraft mit U² wächst (Fotos 026/140717, Video 030)
+export const winkel = kv => kv < 2 ? .75 - .052 * kv * kv : .542 - (kv - 2) * .2476;
 neueMaterialien({
   messblau: { color: '#183960', roughness: .36 }, isolatorweiss: { color: '#fff7de', roughness: .27 },
-  fellgrau: { color: '#776457' }, fellbraun: { color: '#45332b' }, fellhell: { color: '#ae987b' },
   kvskala: flaeche(960, 512, '#fffcf3', g => {
     g.save(); g.translate(480, 588);
     for (let i = 0; i <= 70; i++) {
+      if (i < 10 && i) continue;
       g.save(); g.rotate(-winkel(i / 10)); g.lineWidth = i % 10 ? 2 : 5;
       strich(g, 0, -398, 0, i % 10 ? (i % 5 ? -414 : -425) : -440);
-      if (!(i % 10)) schrift(g, i / 10, 0, -484, 74);
+      if (!(i % 10) && i !== 10) schrift(g, i / 10, 0, -484, 74);
       g.restore();
     }
-    g.strokeStyle = '#b4b1a6'; g.lineWidth = 19; g.beginPath(); g.arc(0, 0, 373, -PI / 2 - .7, -PI / 2 + .7); g.stroke();
+    g.strokeStyle = '#b4b1a6'; g.lineWidth = 19; g.beginPath(); g.arc(0, 0, 373, -PI / 2 - .75, -PI / 2 + .7); g.stroke();
     g.restore(); schrift(g, 'kV', 480, 394, 86); schrift(g, 'PHYWE', 840, 458, 24);
   }),
   abstandskala: flaeche(1024, 82, '#ebe6d3', g => {
@@ -104,21 +106,14 @@ function papier(s, geladen) {
     }
   }
 }
-function fell(s) {
-  const geo=new THREE.SphereGeometry(1,28,12).scale(.077,.013,.054);
-  s.dazu('fellgrau',geo,0,.013,0);
-  for(let i=0;i<480;i++){
-    const a=i*2.4,r=Math.sqrt(i/480);
-    s.kasten(['fellbraun','fellgrau','fellhell'][i%3],.005,.02,.004,Math.cos(a)*r*.076,.012+.014*(1-r*r),Math.sin(a)*r*.052,.4*Math.sin(i),a,-.9);
-  }
-}
 Object.assign(MODELLE,{
   volt7:{baue:s=>voltmeter(s)}, bandgenerator:{baue:bandgenerator}, siemens:{baue:siemens},
-  drahtkorb:{baue:s=>{ for(let i=0;i<35;i++) ring(s,'metall',.091,.001,0,.002+i*.007,0,PI/2);
+  drahtkorb:{baue:(s,_,e)=>{ einlegen(s,e?.inhalt,()=>[0,.002,0,.5,0]); for(let i=0;i<35;i++) ring(s,'metall',.091,.001,0,.002+i*.007,0,PI/2);
     for(let i=0;i<72;i++) s.zyl('metall',.001,.24,.091*Math.cos(i*PI/36),.12,.091*Math.sin(i*PI/36),{n:5}); }},
   glimmlampe:{baue:glimmlampe}, papierbueschel:{baue:papier,stufen:['entladen','aufladen']},
-  katzenfell:{baue:fell}, reibstab:{baue:(s,_,e)=>s.zyl(e.farbe || 'acryl',.007,.32,0,.007,0,{...quer,n:24}),laengs:true},
-  ladungsschaufel:{baue:s=>s.zyl('acryl',.005,.17,.018,.006,0,quer).kasten('alublank',.047,.002,.04,-.087,.006,0)},
+  reibstab:{baue:(s,_,e)=>s.zyl(e?.farbe || 'acryl',.0065,e?.l||.3,0,.0065,0,{...quer,n:24}),laengs:true},
+  ladungsschaufel:{baue:(s,_,e)=>s.zyl('acryl',.0048,.085,.066,.006,0,{...quer,n:18}).zyl(e?.farbe||'rot',.0052,.09,-.021,.006,0,{...quer,n:18}).zyl('chrom',.0028,.03,-.072,.006,0,{...quer,n:12})
+    .kasten('alublank',.05,.0016,.043,-.1,.006,0).kasten('alublank',.05,.005,.0014,-.1,.0085,.021).kasten('alublank',.05,.005,.0014,-.1,.0085,-.021)},
   probekugel:{baue:(s,_,e)=>{s.zyl('acryl',.005,.18,.018,.02,0,quer); kugel(s,e.farbe,.02,-.082,.02,0);}},
   kippkontakt:{baue:s=>{schalter(s); hebel(s,1);}}
 });
@@ -140,17 +135,18 @@ const daten = {
   elektroskop:['Zeigerelektroskop','Leitende Kugel, isolierter Kontakt, feststehender Metallstab und drehbarer Zeiger im Schutzring.','Gleichnamige Ladungen stoßen einander ab. Ein Ausschlag allein verrät das Vorzeichen der Ladung noch nicht.'],
   plattenkondensator:['Plattenkondensator · PHYWE 06220.00','Zwei parallele, runde Platten. Eine davon ist entlang der Skala verschiebbar. Zwischen den Platten befindet sich Luft.','Näherung bei kleinem Plattenabstand d und Plattenfläche A   ·   C ≈ ε₀ A / d. Vergleiche im Versuch die Zeit bis zum nächsten Funken bei verschiedenen Abständen.'],
   bandgenerator:['Bandgenerator · PHYWE','Metallhaube mit Anschluss, isolierende Säule, umlaufendes Band, Ladungskämme und Motor.','Das Band transportiert Ladung zur Haube. Auf der leitenden Haube verteilt sich die Ladung außen.'],
-  siemens:['Siemens · MP S Oel','Aufdruck am Sammlungsstück   ·   60 µF, Toleranz +10 / −5 %, 3000 V Gleichspannung, KB, 12.84.','Der Metallbecher hat zwei Schraubanschlüsse, davon einen auf einem Keramikisolator. Im Wimshurst-Aufbau steht der verstellbare Plattenkondensator.'],
+  siemens:['Siemens · MP S Oel','Aufdruck am Sammlungsstück   ·   60 µF, Toleranz +10 / −5 %, 3000 V Gleichspannung, KB, 12.84.','Der Metallbecher hat zwei Schraubanschlüsse, davon einen auf einem Keramikisolator. Mit V baust du den Versuch zum Kurzschließen auf. Lebensgefahr: Den echten Versuch zeigt nur die Lehrkraft.'],
   drahtkorb:['Faradaykäfig','Leitender Drahtkorb mit engem Maschengitter. Im Schrank steht darin der Siemens-Kondensator.','Die frei beweglichen Ladungen auf dem Gitter verteilen sich in einem äußeren elektrischen Feld um und schirmen den Innenraum weitgehend ab.'],
   glimmlampe:['Glimmlampe auf Acrylfuß','Zwei getrennte Elektroden im gasgefüllten Glaskolben. Anschlüsse links und rechts.','Das orange Licht erscheint an der negativen Elektrode (Kathode). Die technische Stromrichtung verläuft durch die Lampe von der Anode zur Kathode. Beim Entladen wechselt die leuchtende Seite.'],
   kippkontakt:['Einpoliger Schalter','Zwei Buchsen, isolierender Sockel und Schalthebel.','Im Wimshurst-Versuch trennt der Schalter den Zweig mit den Glimmlampen und dem Plattenkondensator von der Maschine.'],
   reibstab:['Reibungselektrizität','Isolierender Stab mit glatter Oberfläche.','Beim Reiben mit einem zweiten Material kann Ladung übergehen. Die beiden Reibpartner laden sich dabei entgegengesetzt auf.'],
-  katzenfell:['Reibzeug aus der Sammlung','Fellstück als Reibpartner für die isolierenden Stäbe.','Die Ladungstrennung hängt von beiden Materialien und vom Zustand ihrer Oberflächen ab. Feuchte Luft erleichtert den Ladungsausgleich.'],
+  katzenfell:['Reibzeug aus der Sammlung','Fellstück als Reibpartner für die isolierenden Stäbe.','Nimm es heraus und drücke T: Das Fell reibt am Kunststoffstab und gibt Elektronen ab. Der Stab wird negativ, das Fell positiv, und seine Haare stoßen einander ab. Feuchte Luft erleichtert den Ladungsausgleich.'],
+  reibleder:['Reibzeug aus der Sammlung · Fensterleder','Weiches Leder als Reibpartner für Glas und Kunststoff.','Glas gibt beim Reiben mit Leder Elektronen ab und wird positiv. Derselbe Stab kann mit einem anderen Reibpartner auch das andere Vorzeichen bekommen.'],
   papierbueschel:['Papierbüschel · elektrischer Haarbusch','Leichte Papierstreifen sitzen gemeinsam auf einem leitenden Stiel.','Mit T laden und entladen. Gleichnamig geladene Streifen stoßen sich ab, das Büschel spreizt sich wie die Haare des Struwwelpeters.'],
   ladungsschaufel:['Ladungslöffel mit Isoliergriff','Flache Metallfläche an einem durchsichtigen, isolierenden Griff.','Die kleine Kontaktfläche nimmt beim Berühren eines geladenen Leiters Ladung auf. Mit ihr lässt sich eine Ladungsprobe zum Elektroskop transportieren.'],
   probekugel:['Probekugel auf Isoliergriff','Leitende Kugel auf einem transparenten Stab.','Auf einer einzelnen leitenden Kugel verteilt sich die Ladung bei großem Abstand zu anderen Körpern nahezu gleichmäßig.']
 };
-const VERSUCH = {influenz:'wimshurst',volt7:'wimshurst',elektroskop:'ladung',plattenkondensator:'wimshurst',bandgenerator:'bandgenerator',siemens:'wimshurst',glimmlampe:'wimshurst',kippkontakt:'wimshurst',papierbueschel:'bandgenerator',ladungsschaufel:'ladung',probekugel:'ladung'};
+const VERSUCH = {influenz:'wimshurst',volt7:'wimshurst',elektroskop:'ladung',plattenkondensator:'wimshurst',bandgenerator:'bandgenerator',siemens:'schnellentladung',drahtkorb:'schnellentladung',glimmlampe:'wimshurst',kippkontakt:'wimshurst',papierbueschel:'bandgenerator',ladungsschaufel:'ladung',probekugel:'ladung'};
 export function datenblatt(t, eintrag = daten[t.modell]) {
   if (!eintrag) return;
   const id = 'sammlung-' + t.modell;
@@ -165,35 +161,44 @@ export function fach(t) {
 }
 // Sichtlagerkästen. Die Einlagen sind dieselben Einzelgeräte wie in der Hand.
 neueMaterialien({lagerblau:{color:'#13559a',roughness:.35},lagerhell:{color:'#abd4ea',roughness:.42}});
+// Was noch da ist, als Teil des Behälters zeichnen; ort liefert [x, y, z, Drehung um y, Neigung um x]
+function einlegen(s,inhalt,ort){
+  (inhalt||[]).forEach((t,i)=>{
+    if(t.fort||t.draussen)return;
+    const q=new Sammler(s.raum),[x,y,z,a=0,b=0]=ort(t,i);MODELLE[t.modell].baue(q,0,{...t.extra,imKasten:true});
+    for(const [name,l] of Object.entries(q.teile)) for(const geo of l)s.dazu(name,geo,x,y,z,b,a,0);
+  });
+}
+// Kästen nach dem Foto 026/141559: Platz auf dem Schrankfoto → Farbe, Breite, Tiefe, Höhe; offen: vorn niedrig
+const KASTEN={12:['esKiste',.318,.346,.13],14:['lagerblau',.15,.32,.1,1],15:['lagerblau',.205,.34,.1,1],16:['lagerblau',.15,.34,.1,1],17:['lagerhell',.19,.346,.112],18:['rzGruen',.115,.2,.085,1]};
+const PLATZ={
+  12:{glimmlampe:i=>[-.03+i*.004,.09-.014*i,-.03+i*.055,.25-i*.3],papierbueschel:()=>[-.098,.062,-.06,.1,PI/2],katzenfell:()=>[.055,.05,-.018,.12]},
+  14:{kippkontakt:()=>[-.008,.036,-.085,.3]},
+  15:{reibstab:()=>[.02,.06,.055,1.15,0]},
+  16:{reibstab:i=>[-.045+i*.03,.031+(i%2)*.008,.0,PI/2+(i-1.5)*.04]},
+  17:{ladungsschaufel:i=>[-.028+i*.022,.034+i*.012,.025-i*.03,-PI/2+.36+i*.12],probekugel:i=>[-.018+(i-2)*.082,.02,-.055,-PI/2+.16]},
+  18:{katzenfell:()=>[.002,.05,.0,.6]}
+};
 MODELLE.elektrokiste={
   baue(s,_,{inhalt,platz}){
-    const gross=platz===12, m=platz===17?'lagerhell':'lagerblau', B=gross?.318:.19,T=.346,H=.112;
-    s.kasten(m,B,.008,T,0,.005,0).kasten(m,B,H,.006,0,H/2,-T/2)
-      .kasten(m,B,.046,.006,0,.023,T/2).kasten(m,B+.006,.009,.012,0,.046,T/2);
+    const [m,B,T,H,offen]=KASTEN[platz], voll=!offen, V=H*.42;
+    s.kasten(m,B-.01,.006,T-.01,0,.003,0).kasten(m,B,H,.004,0,H/2,-T/2).kasten(m,B-.004,voll?H:V,.004,0,(voll?H:V)/2,T/2).kasten(m,B+.008,.007,.013,0,voll?H:V,T/2+.002).kasten(m,B+.006,.007,.012,0,H,-T/2);
     const f=new THREE.Shape();
-    f.moveTo(-T/2,0);f.lineTo(T/2,0);f.lineTo(T/2,.046);f.lineTo(T/2-.052,H);f.lineTo(-T/2,H);f.closePath();
+    f.moveTo(-T/2,0);f.lineTo(T/2,0);if(voll)f.lineTo(T/2,H);else{f.lineTo(T/2,V);f.lineTo(T/2-.045,H);}f.lineTo(-T/2,H);f.closePath();
     for(const v of seiten){
-      const x=v*(B/2-.003);
-      s.dazu(m,new THREE.ExtrudeGeometry(f,{depth:.006,bevelEnabled:false}),x+.003,0,0,0,-PI/2);
-      s.kasten(m,.014,.009,T-.047,x,H,-.025);
-      s.kasten(m,.008,.036,.009,v*.063,.024,T/2+.006);
+      const x=v*(B/2-.002);
+      s.dazu(m,new THREE.ExtrudeGeometry(f,{depth:.004,bevelEnabled:false}),x+.002,0,0,0,-PI/2);
+      s.kasten(m,.012,.007,voll?T+.012:T-.04,x+v*.002,H,voll?0:-.022);
+      if(voll)for(const z of [-.3,.3])s.kasten(m,.005,H-.012,.006,x+v*.003,H/2,z*T);
     }
-    s.kasten('papier',.116,.028,.002,0,.025,T/2+.004);
-    if(gross)s.kasten('karton',.004,.065,T-.02,.022,.042,0);
-    inhalt.forEach((t,i)=>{
-      if(t.fort||t.draussen)return;
-      const q=new Sammler(s.raum);MODELLE[t.modell].baue(q,0,t.extra);
-      let x=(i-(inhalt.length-1)/2)*(platz===17?.041:.048),y=.011,z=0,a=PI/2,b=0;
-      if(gross) [x,y,z,a,b]=[[-.074,.013,.124,0,0],[-.074,.013,.054,0,0],[-.073,.012,-.026,0,0],[.09,.053,-.049,0,PI/2],[-.067,.011,-.11,0,0]][i];
-      else if(t.modell==='katzenfell') {x=platz===15?.025:0;z=.032;}
-      else if(platz===17){z=i%2?.035:-.041;a=i%2?-1.57:1.57;}
-      else x=platz===15?-.058:x;
-      for(const [name,l] of Object.entries(q.teile)) for(const geo of l)s.dazu(name,geo,x,y,z,b,a,0);
-    });
+    if(platz===12){for(const v of seiten)s.kasten(m,.05,.012,T+.004,v*(B/2-.03),.006,0);s.kasten(m,.11,.014,.012,0,H-.012,T/2+.005);}
+    if(platz===18)bild(s,'rzSchild',.05,.0105,0,V*.42,T/2+.0024);else if(offen)s.kasten(m,.07,.012,.003,0,V*.4,T/2+.0025);
+    kastenfuellung(s,platz,B,T);
+    const zahl={};einlegen(s,inhalt,t=>(PLATZ[platz][t.modell]||(()=>[0,.02,0]))(platz===17?inhalt.indexOf(t):(zahl[t.modell]=(zahl[t.modell]??-1)+1)));
   }
 };
 // Ein einzelnes Teil in eine Kiste legen. Es wird wie jedes andere Lehrmittel genommen und zurückgelegt.
-const KISTEN = ['elektrokiste','mechanikkasten','holzkiste','phycon','mec2','oelkiste','tikarton'];
+const KISTEN = ['drahtkorb','elektrokiste','mechanikkasten','holzkiste','phycon','mec2','setzkasten','oelkiste','tikarton','wekoffer','wespaltkasten','hspkarton'];
 export function einlage(app, kiste, n, modell, extra) {
   const drin = new THREE.Group();
   app.welt.add(drin);
@@ -201,7 +206,7 @@ export function einlage(app, kiste, n, modell, extra) {
   t.bogen = {stand:true,s:{drin},teile:[t],laden:async()=>{
     drin.position.copy(kiste.draussen && kiste.koerper ? kiste.koerper.position : fach(kiste));
   },zeige:()=>{
-    if(KISTEN.includes(kiste.modell) && kiste.koerper && (kiste.ort?.rt||kiste.ort?.x!==undefined||lehr.hand===kiste)) lehr.stelleUm(kiste,0);
+    if(KISTEN.includes(kiste.modell) && kiste.koerper && (kiste.ort?.rt||kiste.ort?.x!==undefined||lehr.hand===kiste)) lehr.stelleUm(kiste,kiste.stufe);
     else kiste.bogen.neu?.();
     app.unruhe();
   }};
@@ -211,20 +216,23 @@ export function einlage(app, kiste, n, modell, extra) {
 export function bestueckeKisten(app) {
   const fach3 = lehr.teile.filter(t=>t.bogen.bild==='122113');
   const box = i => fach3.find(t=>t.platz===i);
-  const inhalt = (i, n, modell, farbe) => einlage(app, box(i), n, modell, {farbe});
+  const inhalt = (i, n, modell, farbe, mehr) => einlage(app, box(i), n, modell, {farbe,...mehr});
   inhalt(0,'Siemens-Becherkondensator · 60 µF','siemens');
   for(const n of [1,2]) inhalt(12,'Glimmlampe '+n,'glimmlampe');
-  inhalt(12,'Schalter','kippkontakt');
   inhalt(12,'Papierbüschel','papierbueschel');
   inhalt(12,'Katzenfell','katzenfell');
-  for(const n of [1,2]) inhalt(17,'Ladungsschaufel '+n,'ladungsschaufel');
+  inhalt(14,'Schalter','kippkontakt');
+  inhalt(15,'Reibstab · Hartgummi','reibstab','rzPvc',{l:.2});
+  for(const n of [1,2,3]) inhalt(16,'Acrylglasstab '+n,'reibstab');
+  inhalt(16,'Reibstab · rot','reibstab','rot');
+  for(const n of [1,2]) inhalt(17,'Ladungsschaufel '+n,'ladungsschaufel',n>1?'schwarz':'rot');
   inhalt(17,'Probekugel · silberfarben','probekugel','chrom');
-  inhalt(17,'Probekugel · messingfarben','probekugel','messing');
-  for(const i of [14,15,16]) inhalt(i,'Acrylglasstab '+(i-13),'reibstab');
-  inhalt(14,'Reibstab · rot','reibstab','rot');
-  for(const i of [15,18]) inhalt(i,'Katzenfell','katzenfell');
-  for(const k of fach3) if(k.inhalt && k.platz!==0){
-    k.modell='elektrokiste'; k.extra={inhalt:k.inhalt,platz:k.platz};
+  inhalt(17,'Probekugel · dunkel','probekugel','rzKupfer');
+  inhalt(18,'Fensterleder','reibleder');
+  inhalt(18,'Kleines Fellstück','katzenfell',null,{klein:1});
+  for(const k of fach3) if(k.inhalt){
+    if(k.platz) k.modell='elektrokiste';
+    k.extra={inhalt:k.inhalt,platz:k.platz};
   }
   for(const t of lehr.teile) datenblatt(t);
   for(const t of fach3) if(t.inhalt) t.u = [...new Set([...t.inhalt.flatMap(q=>q.u),...t.u])];

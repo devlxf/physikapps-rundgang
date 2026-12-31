@@ -1,9 +1,11 @@
 // Escape-Room in den Physiksälen. Auslöser: Knopf in der Leiste, Startseite oder
 // ein gedrückter Notaus. Die Türen schlagen zu, das Licht fällt aus, die Rollos
-// rasen herunter. Dann beleuchten zwei Laborleuchten einen Versuch: in A314 die
-// schiefe Ebene (gesucht: Beschleunigung), in A316 den Wellenkanal (gesucht:
-// Wellengeschwindigkeit). Der gemessene Wert öffnet das Zahlenschloss einer
-// kleinen Truhe, darin liegt der Schlüssel für die Türen.
+// rasen herunter. Dann beleuchten zwei Laborleuchten einen Versuch. Der gemessene
+// Wert öffnet das Zahlenschloss einer kleinen Truhe, darin liegt der Schlüssel für
+// die Türen. Jeder Raum hat ein Thema und drei Level: A314 Kinematik, A313 Kräfte,
+// A315 Elektrotechnik, A316 Schwingungen und Wellen. Wer ein Level löst, bekommt im
+// selben Raum das nächste. Level 1 in A314 (Fahrbahn) und A316 (Wellenkanal) steht
+// hier, die übrigen zehn Rätsel in raetselaufgaben.js und raetselplatz.js.
 // Abbrechen darf man jederzeit, aber so wie in echten Escape-Rooms: durch den
 // Notausgang. Nach fünf Minuten ohne Eingabe geht er von selbst auf.
 import * as THREE from 'three';
@@ -20,7 +22,9 @@ import { Versuch } from './versuch.js';
 import { G } from './fahrphysik.js';
 import { kanal } from './wellenkanal.js';
 import { WK, tempo, wellenzahl, frequenzBei, spannungFuer } from './wellenphysik.js';
-import { beschrifte, merke, stelleHer } from './tafelbild.js';
+import { beschrifte, beschrifteRaetsel, merke, stelleHer } from './tafelbild.js';
+import { THEMA, aufgabe } from './raetselaufgaben.js';
+import { Raetselplatz } from './raetselplatz.js';
 import { GERAEUSCH as Ton } from './ton.js';
 import { stelleFreiBereit } from './grundzustand.js';
 
@@ -28,10 +32,17 @@ const $ = s => document.querySelector(s), PI = Math.PI, klemm = (x, a, b) => Mat
 const UHR = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, RUHE = 300; // Sekunden ohne Eingabe
 neueMaterialien({ truhe: { color: '#5d3a1e', roughness: .55 }, truhedunkel: { color: '#3a2412', roughness: .7 }, beschlag: { color: '#c39a45', metalness: .75, roughness: .32 }, samt: { color: '#7a1420', roughness: 1 }, goldschluessel: { color: '#ffd35a', metalness: .6, roughness: .25, emissive: '#c98a10', emissiveIntensity: .35 } });
 let app = null; const griffe = [];
-const sp = raum => raum === 'A314' ? z => z : z => SPIEGEL - z, dreh = raum => raum === 'A314' ? 0 : PI; // A316 ist an A315 gespiegelt
 
-// ---------------------------------------------------------------- Die beiden Rätsel
-const RAETSEL = {
+// ---------------------------------------------------------------- Level
+export { THEMA };
+export const RAUMFOLGE = ['A314', 'A313', 'A315', 'A316'];
+const merkmal = raum => 'rundgang.level.' + raum;
+export const geloest = raum => { try { return klemm(+localStorage.getItem(merkmal(raum)) || 0, 0, 3); } catch { return 0; } };   // höchstes gelöstes Level
+export const naechstes = raum => Math.min(3, geloest(raum) + 1), raetselFuer = (raum, level) => level === 1 && ERSTES[raum] || aufgabe(raum, level);
+const schaffe = (raum, level) => { try { if (level > geloest(raum)) localStorage.setItem(merkmal(raum), level); } catch { /* egal */ } };
+
+// ---------------------------------------------------------------- Die großen Versuche der Säle
+const ERSTES = { // Level 1 mit den großen Versuchen der Säle
   A314: {
     titel: 'Die schiefe Ebene', einheit: 'm/s²', formel: 'a', tol: .05, auftrag: 'Bestimme die <b>Beschleunigung a</b> des Laborwagens auf der schiefen Ebene.',
     tipps: ['An der Tafel steht alles, was du brauchst: Der Weg ist s = ½·a·t².', 'Geh zum Versuch und öffne den Versuchsplatz. Starte den Wagen. Die Tabelle zeigt für jede Lichtschranke den Weg s und die Zeit t, beide ab dem Start.', 'Nimm eine einzige Zeile der Tabelle, rechne s in Meter um (30 cm = 0,30 m) und dann a = 2·s/t². Zieh die beiden Zeiten nicht voneinander ab: An der ersten Schranke fährt der Wagen ja schon.'],
@@ -44,8 +55,14 @@ const RAETSEL = {
     nah: (x, w, E) => Math.abs(x / E.lambda - 1) < .06 ? 'Das ist die Wellenlänge. Es fehlt noch die Frequenz.' : Math.abs(x / frequenzBei(kanal.U) - 1) < .03 ? 'Das ist die Frequenz. Es fehlt noch die Wellenlänge.' : '',
   },
 };
-// Mitte des Versuchs, Standort im Blackout, Leuchten; Truhe: Boden [x, z, Grad] oder Tisch [x, z] mit Lage darauf
-const BUEHNE = { x: 5.35, z: 7.75 }, STAND = [4.07, 4.75], LEUCHTEN = [[3.62, 7], [6.75, 6.6]], VERSTECK = [{ x: .3, z: 3.55, w: 90 }, { tisch: [6.56, 1.95], u: .3, v: .02, w: 12 }, { tisch: [1.55, 3.1], u: -.34, v: .02, w: -8 }, { x: 8.2, z: 5.1, w: -90 }];
+// Bühne je Raum: b = Mitte des Versuchs und Blickrichtung in Grad, stand = Standort im Blackout, leuchten, versteck der Truhe
+// (Boden [x, z, Grad] oder Tisch mit Lage darauf) und ausweich = Platz für Möbel, die im Weg stehen
+const SAAL = { b: [5.35, 7.75, 180], stand: [4.07, 4.75], leuchten: [[3.62, 7], [6.75, 6.6]], ausweich: [7.6, 6.6], versteck: [{ x: .3, z: 3.55, w: 90, wo: 'auf dem Boden am Fenster' }, { tisch: [6.56, 1.95], u: .3, v: .02, w: 12 }, { tisch: [1.55, 3.1], u: -.34, v: .02, w: -8 }, { x: 8.2, z: 5.1, w: -90, wo: 'auf dem Boden an der Flurwand' }] };
+const gespiegelt = o => ({ b: [o.b[0], SPIEGEL - o.b[1], 0], stand: [o.stand[0], SPIEGEL - o.stand[1]], ausweich: [o.ausweich[0], SPIEGEL - o.ausweich[1]], leuchten: o.leuchten.map(([x, z]) => [x, SPIEGEL - z]), versteck: o.versteck.map(v => v.tisch ? { ...v, tisch: [v.tisch[0], SPIEGEL - v.tisch[1]] } : { ...v, z: SPIEGEL - v.z, w: 180 - v.w }) });
+export const ORTE = { A314: SAAL, A316: gespiegelt(SAAL),
+  A313: { b: [14.95, 4.75, -90], stand: [13.4, 6.85], leuchten: [[13.75, 3.4], [14.4, 6.35]], ausweich: [14, 1.2], versteck: [{ x: 10.25, z: 4.02, w: 25, wo: 'auf dem Boden zwischen den Labortischen' }, { x: 9.8, z: 4.6, w: 90, wo: 'auf dem Boden vor den Glasschränken' }, { x: 15.3, z: .95, w: -60, wo: 'auf dem Boden in der Ecke hinter dem Rolltisch' }, { tisch: [10.93, 2.45], u: .35, v: -.05, w: 100 }] },
+  A315: { b: [5.42, 13.72, 180], stand: [6.95, 12.25], leuchten: [[4.3, 13.0], [7.4, 13.15]], ausweich: [7.2, 10.9], versteck: [{ x: 3.4, z: 13.25, w: 90, wo: 'auf dem Boden neben dem Schreibtisch' }, { x: 7.75, z: 10.45, w: -40, wo: 'auf dem Boden bei der Leiter' }, { x: 1.35, z: 14.1, w: 130, wo: 'auf dem Boden am Fenster' }, { x: 5.0, z: 11.0, w: 0, wo: 'auf dem Boden vor den Schränken' }] } };
+const tuch = R => R.rollo ? [R.rollo] : R.lamellen; // A313 hat kein Rollo, dort schließen die Lamellen
 
 // ---------------------------------------------------------------- Modelle
 const kiste = (ziel, b, h, t, x, y, z, a) => { const m = new THREE.Mesh(new THREE.BoxGeometry(b, h, t)); m.visible = false; m.position.set(x, y, z); m.userData.aktion = a; ziel.add(m); griffe.push(m); app.griffe.push(m); return m; };
@@ -62,7 +79,7 @@ function baueTruhe(E) {
 }
 const kegelbild = () => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'), v = g.createLinearGradient(0, 0, 0, 128); v.addColorStop(0, 'rgba(255,240,210,.5)'); v.addColorStop(.5, 'rgba(255,240,210,.12)'); v.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = v; g.fillRect(0, 0, 4, 128); return new THREE.CanvasTexture(c); };
 function baueLeuchte(E, i) { // Laborleuchte auf einem Dreifuß-Stativ
-  const r = E.raum, [x, z0] = LEUCHTEN[i], z = sp(r)(z0), g = new THREE.Group(), s = new Sammler(r), ziel = new THREE.Vector3(BUEHNE.x, .88, sp(r)(BUEHNE.z)), ort = new THREE.Vector3(x, 1.72, z); g.position.set(x, 0, z); s.zyl('chrom', .009, 1.66, 0, .86, 0, { n: 20 }).zyl('schwarz', .02, .05, 0, .1, 0, { n: 20 }).kasten('schwarz', .03, .035, .035, 0, 1.6, 0); for (let k = 0; k < 3; k++) { const a = k * 2 * PI / 3 + .5; s.rohr('schwarz', [[0, .11, 0], [Math.cos(a) * .13, .05, Math.sin(a) * .13], [Math.cos(a) * .24, .012, Math.sin(a) * .24]], .009, 8); } s.rohr('schwarz', [[.01, 1.6, 0], [.05, 1.2, .02], [.02, .5, .01], [.1, .02, -.02], [.3, .006, -.1]], .004, 6).fertig(g);
+  const r = E.raum, [x, z] = ORTE[r].leuchten[i], g = new THREE.Group(), s = new Sammler(r), ziel = new THREE.Vector3(ORTE[r].b[0], .88, ORTE[r].b[1]), ort = new THREE.Vector3(x, 1.72, z); g.position.set(x, 0, z); s.zyl('chrom', .009, 1.66, 0, .86, 0, { n: 20 }).zyl('schwarz', .02, .05, 0, .1, 0, { n: 20 }).kasten('schwarz', .03, .035, .035, 0, 1.6, 0); for (let k = 0; k < 3; k++) { const a = k * 2 * PI / 3 + .5; s.rohr('schwarz', [[0, .11, 0], [Math.cos(a) * .13, .05, Math.sin(a) * .13], [Math.cos(a) * .24, .012, Math.sin(a) * .24]], .009, 8); } s.rohr('schwarz', [[.01, 1.6, 0], [.05, 1.2, .02], [.02, .5, .01], [.1, .02, -.02], [.3, .006, -.1]], .004, 6).fertig(g);
   const k = new THREE.Group(), q = new Sammler(r); q.zyl('anthrazit', .045, .1, 0, 0, -.06, { rx: PI / 2, n: 32 }).zyl('schwarz', .085, .1, 0, 0, .03, { rx: PI / 2, r2: .05, n: 36, offen: true }).zyl('edelstahl', .082, .096, 0, 0, .031, { rx: -PI / 2, r2: .046, n: 36, offen: true }).fertig(k); const glas = new THREE.Mesh(new THREE.CircleGeometry(.062, 32), new THREE.MeshBasicMaterial({ toneMapped: false })); glas.position.z = .02; k.add(glas); k.position.set(0, 1.72, 0); k.lookAt(ziel.clone().sub(g.position)); g.add(k);
   const L = ort.distanceTo(ziel) * 1.05, kegel = new THREE.Mesh(new THREE.CylinderGeometry(.07, .62, L, 40, 1, true).translate(0, -L / 2, 0).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: kegelbild(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); kegel.position.z = .08; kegel.renderOrder = 4; k.add(kegel); gruppe(app.welt, r).add(g);
   const U = strahler[r], d = ziel.clone().sub(ort).normalize(); U.spOrt.value[i].set(ort.x + d.x * .1, ort.y + d.y * .1, ort.z + d.z * .1, 0); U.spRichtung.value[i].set(d.x, d.y, d.z, .86);
@@ -71,93 +88,102 @@ function baueLeuchte(E, i) { // Laborleuchte auf einem Dreifuß-Stativ
 
 // ---------------------------------------------------------------- Zustand des Spiels
 let E = null;  // laufendes oder gerade beendetes Spiel
-export const escape = { get laeuft() { return !!E && !E.vorbei; }, get spiel() { return E; }, kann: raum => raum in RAETSEL && !escape.laeuft && !app.tour?.laeuft, starte, verlasse, raeumeAuf };
+export const escape = { get laeuft() { return !!E && !E.vorbei; }, get spiel() { return E; }, kann: raum => raum in THEMA && !escape.laeuft && !app.tour?.laeuft, starte, verlasse, raeumeAuf };
 export let eingabe = 0; for (const n of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(n, () => { eingabe = performance.now(); }, { passive: true, capture: true });
 
-function starte(raum, ausNotaus = null) {
+function starte(raum, { notaus = null, level = naechstes(raum) } = {}) {
   if (!escape.kann(raum) || !app.gebaut) return false; if (E) raeumeAuf(); app.tour?.raeumeAuf(); lass(); lehr.beendeAnsicht(); if (raum === 'A314' && app.freiaufbau.bloecke) app.freiaufbau.ausgang(); if (kanal.fahrt) kanal.flug(9); app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); app.kondensator?.abbauen(); app.impuls?.merke(); for (const v of app.aufbauten) v.abbauen(); app.tafelplatz.schliesse?.(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (lehr.hand) lehr.legeZurueck();
   const st = app.steuerung, S = saele[raum], R = licht[raum]; if (st.raum !== raum) { const [x, z, g] = RAEUME[raum].start; st.setze(x, z, g); }
-  E = { raum, R: RAETSEL[raum], S, t: 0, uhr: 0, stufe: 0, stellung: [0, 0, 0], versuche: 0, tipps: 0, offen: false, hat: false, vorbei: false, notaus: ausNotaus, gemerkt: { lampen: R.lampen.map(l => l.soll), rollo: R.rollo.soll, dauer: R.rollo.dauer, beamer: beamer[raum].an, tafel: null } }; eingabe = performance.now(); if (lehr.siehtAn()) lehr.beendeAnsicht();
+  E = { raum, level, R: raetselFuer(raum, level), S, t: 0, uhr: 0, stufe: 0, stellung: [0, 0, 0], versuche: 0, tipps: 0, offen: false, hat: false, vorbei: false, notaus, gemerkt: { lampen: R.lampen.map(l => l.soll), tuch: tuch(R).map(a => ({ a, soll: a.soll, dauer: a.dauer })), beamer: !!beamer[raum]?.an, tafel: null } }; eingabe = performance.now(); if (lehr.siehtAn()) lehr.beendeAnsicht();
   // steht man in einer Tür, erst einmal hinein
   const r = RAEUME[raum]; st.setze(klemm(st.x, r.x0 + .5, r.x1 - .55), klemm(st.z, r.z0 + .55, r.z1 - .55), st.gier, st.neig); st.halt = true; document.body.classList.add('blackout', 'raetsel'); $('#auftrag').classList.remove('klein');
-  for (const t of tueren) if (t.raeume.includes(raum)) { if (t.soll || t.offen) Ton.tuer(.22); t.soll = 0; t.eile = .26; t.sperre = SPERRE; } Ton.tuer(.2); Ton.riegel(.42); if (ausNotaus) Ton.strom();
-  starr.add(raum); beamer[raum].an = false; R.rollo.dauer = 1.15; R.rollo.soll = 1; R.rollo.letztes = 1; Ton.rollo(1.2 * (1 - R.rollo.ist) + .05);
-  E.vorrat = raum === 'A314' ? lehr.teile.find(t => t.modell === 'fahrbahn' && !t.draussen) : null; E.bereit = E.vorrat?.bogen.laden(); $('#auftrag').hidden = true; app.unruhe(9000); app.traege(); app.beiHand(); return true;
+  for (const t of tueren) if (t.raeume.includes(raum)) { if (t.soll || t.offen) Ton.tuer(.22); t.soll = 0; t.eile = .26; t.sperre = SPERRE; } Ton.tuer(.2); Ton.riegel(.42); if (notaus) Ton.strom();
+  starr.add(raum); if (beamer[raum]) beamer[raum].an = false; for (const { a } of E.gemerkt.tuch) { a.dauer = 1.15; a.soll = a.letztes = 1; } Ton.rollo(1.2 * (1 - E.gemerkt.tuch[0].a.ist) + .05);
+  E.vorrat = raum === 'A314' && level === 1 ? lehr.teile.find(t => t.modell === 'fahrbahn' && !t.draussen) : null; E.bereit = E.vorrat?.bogen.laden(); $('#auftrag').hidden = true; app.unruhe(9000); app.traege(); app.beiHand(); return true;
 }
 const SPERRE = { text: t => E.hat ? 'Tür aufschließen' : t.id.endsWith('Flur') ? 'abgeschlossen · Notausgang öffnen?' : 'abgeschlossen', tun: t => { if (E.hat) gewonnen(t); else { Ton.riegel(); if (t.id.endsWith('Flur')) frageAusgang(); } } };
 
 // Im Dunkeln: Bühne aufbauen
 async function baueBuehne() {
-  const r = E.raum, z = sp(r), Z = z(BUEHNE.z), st = app.steuerung, flaeche = rechteck(BUEHNE.x, Z, 2.1, 1.5), im = T => T.flaechen.some(k => treffen(umriss(k), flaeche, 0)); E.gemerkt.tafel = merke(r); for (const { B } of E.gemerkt.tafel) if (!B.fest) B.schiebe(B.heim); /* ein Versuch kann die Blätter hochgeschoben haben */ beschrifte(r, true); const k = kanal;
+  const r = E.raum, O = ORTE[r], [X, Z, grad] = O.b, W = grad * PI / 180, st = app.steuerung, flaeche = rechteck(X, Z, 2.1, 1.5, W), im = T => T.flaechen.some(k => treffen(umriss(k), flaeche, 0)); E.gemerkt.tafel = merke(r); for (const { B } of E.gemerkt.tafel) if (!B.fest) B.schiebe(B.heim); /* ein Versuch kann die Blätter hochgeschoben haben */ E.level === 1 && r in ERSTES ? beschrifte(r, true) : beschrifteRaetsel(r, E.R); const k = kanal;
   if (k.steht && (r === 'A316' || (k.raum === r && im(k.T)))) { E.gemerkt.kanal = k.merke(); k.abbauen(true); }
-  for (const T of [...moebel]) if (T.raum === r && !T.hub && im(T)) { E.gemerkt.weg = [...(E.gemerkt.weg || []), [T, T.x, T.z, T.w]]; setze(T, T.plan.x, T.plan.z, T.plan.dreh * PI / 180); if (T.raum === r && im(T)) setze(T, 7.6, z(6.6), 0); }
+  for (const T of [...moebel]) if (T.raum === r && !T.hub && im(T)) { E.gemerkt.weg = [...(E.gemerkt.weg || []), [T, T.x, T.z, T.w]]; setze(T, T.plan.x, T.plan.z, T.plan.dreh * PI / 180); if (T.raum === r && im(T)) setze(T, ...O.ausweich, 0); }
   for (const t of lehr.teile) if (t.raum === r && t.ort?.x !== undefined && treffen(rechteck(t.ort.x, t.ort.z, t.mass.x, t.mass.z, t.ort.g), flaeche, 0) && !t.versuch) lehr.legeZurueck(t);
-  if (r === 'A314') {
-    const frei = T => T.plan.art === 'rolltisch' && !T.plan.belegt && !lehr.teile.some(t => t.ort?.rt === T), T = E.tisch = moebel.find(T => frei(T) && T.plan.x === 5.42) || moebel.find(frei); if (T) { E.gemerkt.tisch = [T.x, T.z, T.w]; T.egal = new Map(); setze(T, BUEHNE.x, Z, dreh(r) + PI); } await E.bereit;
-    const t = E.vorrat, y = T ? .752 : 0; if (t) { await lehr.stelleHin(t, { raum: r, x: BUEHNE.x, y, z: Z, g: dreh(r) + PI, rt: T }); const v = E.v = new Versuch(t); v.alles(); v.stelle('faden', false); v.stelle('neigung', wahl([1, 1, 2])); v.stelle('art', 'lauf'); v.spiel = E; const f = v.fahrt; E.wert = G * (Math.sin(f.winkel) - f.mu * Math.cos(f.winkel)) * f.mWagen / (f.mWagen + .004); }
-    strahler[r].spPlatte.value.set(BUEHNE.x - .75, BUEHNE.x + .75, Z - .35, Z + .35); strahler[r].spPlatteY.value = y;
-  } else {
-    k.baueAuf({ raum: r, x: BUEHNE.x, z: Z, w: 0 }, { sofort: true }); k.fuelle(true, true); k.faerbe(true); k.U = Math.round(spannungFuer(wahl([1.8, 1.9, 2, 2.1, 2.2])) * 10) / 10; k.gegen = k.gegenSoll = 0; k.vlies = k.vliesSoll = k.ende = k.endeSoll = 1; k.zeit = 1; k.marken = [.55, .85]; k.schwimmer = 1; k.an = true; k.uhr = null; k.spiel = E; k.maleSchirm(); for (let i = 0; i < 900; i++) k.takt(); k.bewege(); const f = frequenzBei(k.U); E.wert = tempo(f, WK.tiefe); E.lambda = 2 * PI / wellenzahl(2 * PI * f, WK.tiefe);
-    app.wellenplatz.reihen.length = 0; strahler[r].spPlatte.value.set(BUEHNE.x - .8, BUEHNE.x + .72, Z - .085, Z + .085); strahler[r].spPlatteY.value = .75;
+  const platte = (b, t) => { const q = Math.abs(Math.sin(W)) > .7; strahler[r].spPlatte.value.set(X - (q ? t : b), X + (q ? t : b), Z - (q ? b : t), Z + (q ? b : t)); };
+  if (!(r === 'A316' && E.level === 1)) { // ein freier Rolltisch kommt auf die Bühne
+    const frei = T => T.plan.art === 'rolltisch' && !T.plan.belegt && !lehr.teile.some(t => t.ort?.rt === T), T = E.tisch = moebel.find(T => frei(T) && T.plan.x === 5.42) || moebel.find(frei); if (T) { E.gemerkt.tisch = [T.x, T.z, T.w]; T.egal = new Map(); setze(T, X, Z, W); } await E.bereit;
   }
-  E.leuchten = [0, 1].map(i => baueLeuchte(E, i)); for (const l of E.leuchten) l.setze(0); E.staender = LEUCHTEN.map(([x, z0]) => { const T = neuesMoebel({ art: 'leuchte', raum: r, x, z: z(z0), dreh: 0, b: .24, t: .24 }, { name: 'Laborleuchte', quader: [[0, 0, .24, .24, 0, 1.7]] }); T.aktion = { raeume: [r] }; T.nah = .06; return T; });
+  const T = E.tisch;
+  if (!(E.level === 1 && r in ERSTES)) {
+    const y = T ? .752 : 0; E.platz = new Raetselplatz(app, r, E.R, { x: X, y, z: Z, w: W }); E.wert = E.platz.wert; platte(.75, .35); strahler[r].spPlatteY.value = y;
+  } else if (r === 'A314') {
+    const t = E.vorrat, y = T ? .752 : 0; if (t) { await lehr.stelleHin(t, { raum: r, x: X, y, z: Z, g: W, rt: T }); const v = E.v = new Versuch(t); v.alles(); v.stelle('faden', false); v.stelle('neigung', wahl([1, 1, 2])); v.stelle('art', 'lauf'); v.spiel = E; const f = v.fahrt; E.wert = G * (Math.sin(f.winkel) - f.mu * Math.cos(f.winkel)) * f.mWagen / (f.mWagen + .004); }
+    platte(.75, .35); strahler[r].spPlatteY.value = y;
+  } else {
+    k.baueAuf({ raum: r, x: X, z: Z, w: 0 }, { sofort: true }); k.fuelle(true, true); k.faerbe(true); k.U = Math.round(spannungFuer(wahl([1.8, 1.9, 2, 2.1, 2.2])) * 10) / 10; k.gegen = k.gegenSoll = 0; k.vlies = k.vliesSoll = k.ende = k.endeSoll = 1; k.zeit = 1; k.marken = [.55, .85]; k.schwimmer = 1; k.an = true; k.uhr = null; k.spiel = E; k.maleSchirm(); for (let i = 0; i < 900; i++) k.takt(); k.bewege(); const f = frequenzBei(k.U); E.wert = tempo(f, WK.tiefe); E.lambda = 2 * PI / wellenzahl(2 * PI * f, WK.tiefe);
+    app.wellenplatz.reihen.length = 0; strahler[r].spPlatte.value.set(X - .8, X + .72, Z - .085, Z + .085); strahler[r].spPlatteY.value = .75;
+  }
+  E.leuchten = [0, 1].map(i => baueLeuchte(E, i)); for (const l of E.leuchten) l.setze(0); E.staender = O.leuchten.map(([x, z]) => { const T = neuesMoebel({ art: 'leuchte', raum: r, x, z, dreh: 0, b: .24, t: .24 }, { name: 'Laborleuchte', quader: [[0, 0, .24, .24, 0, 1.7]] }); T.aktion = { raeume: [r] }; T.nah = .06; return T; });
   E.truhe = baueTruhe(E); versteckeTruhe();
-  st.setze(STAND[0], z(STAND[1]), Math.atan2(-(BUEHNE.x - STAND[0]), -(Z - z(STAND[1]))), -.17); E.S.notaus.forEach(n => n.an && n.setze(false)); E.fertig = true;
+  st.setze(...O.stand, Math.atan2(-(X - O.stand[0]), -(Z - O.stand[1])), -.17); E.S?.notaus.forEach(n => n.an && n.setze(false)); E.fertig = true;
 }
 function versteckeTruhe() {
-  const r = E.raum, z = sp(r), tischBei = ([x, q]) => moebel.find(T => T.plan.art === 'tisch' && T.raum === r && Math.hypot(T.x - x, T.z - z(q)) < .4), moeglich = VERSTECK.filter(o => o.tisch ? tischBei(o.tisch) && !lehr.teile.some(t => t.ort?.rt === tischBei(o.tisch)) && !tischBei(o.tisch).oben.length : !moebel.some(T => T.raum === r && Math.hypot(T.x - o.x, T.z - z(o.z)) < .6)), o = wahl(moeglich.length ? moeglich : [VERSTECK[0]]), w = o.w * PI / 180;
-  if (o.tisch) { const T = tischBei(o.tisch); T.g.add(E.truhe); E.truhe.position.set(o.u, .75, o.v); E.truhe.rotation.y = w; E.wo = 'auf einem der Tische'; } else { gruppe(app.welt, r).add(E.truhe); E.truhe.position.set(o.x, 0, z(o.z)); E.truhe.rotation.y = r === 'A314' ? w : PI - w; E.wo = o.x < 1 ? 'auf dem Boden am Fenster' : 'auf dem Boden an der Flurwand'; }
+  const r = E.raum, V = ORTE[r].versteck, tischBei = ([x, z]) => moebel.find(T => /^(labor)?tisch$/.test(T.plan.art) && T.raum === r && Math.hypot(T.x - x, T.z - z) < .4), moeglich = V.filter(o => o.tisch ? tischBei(o.tisch) && !lehr.teile.some(t => t.ort?.rt === tischBei(o.tisch)) && !tischBei(o.tisch).oben.length : !moebel.some(T => T.raum === r && Math.hypot(T.x - o.x, T.z - o.z) < .6)), o = wahl(moeglich.length ? moeglich : [V[0]]), w = o.w * PI / 180;
+  if (o.tisch) { const T = tischBei(o.tisch); T.g.add(E.truhe); E.truhe.position.set(o.u, .75, o.v); E.truhe.rotation.y = w; E.wo = 'auf einem der Tische'; } else { gruppe(app.welt, r).add(E.truhe); E.truhe.position.set(o.x, 0, o.z); E.truhe.rotation.y = w; E.wo = o.wo; }
 }
 
 // ---------------------------------------------------------------- Ablauf
 const flacker = (t, von) => { const q = t - von; return q < 0 ? 0 : q < .06 ? 1 : q < .13 ? .12 : q < .2 ? .8 : q < .27 ? .3 : 1; };
 export function escapeSchritt(dt) {
   if (!E) return false; const R = licht[E.raum], st = app.steuerung;
-  if (E.vorbei) { if (E.rest && st.raum !== E.raum) raeumeAuf(); return false; }
+  if (E.vorbei) { if (E.rest && st.raum !== E.raum) raeumeAuf(); else if (E.platz) return E.platz.schritt(dt); return false; }
   if (performance.now() - eingabe > RUHE * 1000 && E.stufe > 3) { verlasse('Fünf Minuten lang hat niemand gespielt. Der Notausgang hat sich geöffnet.'); return true; }
-  const t = E.t += Math.min(dt, .1), ab = (i, zeit) => { if (E.stufe !== i || t < zeit) return false; E.stufe++; return true; };
+  const lebt = E.platz && E.stufe > 2 && E.platz.schritt(dt); const t = E.t += Math.min(dt, .1), ab = (i, zeit) => { if (E.stufe !== i || t < zeit) return false; E.stufe++; return true; };
   if (E.stufe === 0) { const l = R.lampen; l.forEach((q, i) => { const aus = .12 + i * .17; q.soll = t < aus ? (t > aus - .1 ? .3 : q.soll) : 0; }); }
   if (ab(0, 1.5)) { for (const l of R.lampen) l.soll = 0; $('#schwarz').classList.add('an'); }
   if (ab(1, 1.85)) baueBuehne().catch(f => { console.error(f); E.fertig = true; });
   if (E.stufe === 2 && !E.fertig) { E.t = Math.min(E.t, 2.3); return true; }
   if (ab(2, 2.7)) { $('#schwarz').classList.remove('an'); Ton.lampe(.55); Ton.lampe(1.15); E.l0 = t + .55; }
   if (E.stufe === 3) { E.leuchten.forEach((l, i) => l.setze(flacker(t, E.l0 + i * .6))); if (t > E.l0 + 1.7 && $('#auftrag').hidden) { $('#auftrag').hidden = false; male(); }
-    if (t > E.l0 + 4.4) { E.stufe = 4; E.hell = t; R.rollo.dauer = 2.6; R.rollo.soll = E.gemerkt.rollo; R.rollo.letztes = E.gemerkt.rollo; if (E.gemerkt.rollo < 1) Ton.rollo(2.6); R.lampen.forEach((l, i) => { l.soll = E.gemerkt.lampen.some(Boolean) ? E.gemerkt.lampen[i] : 1; }); starr.delete(E.raum); st.halt = false; document.body.classList.remove('blackout'); E.S.ein = true; E.S.pruefe(); app.beiHand(); } }
-  if (E.stufe === 4) { const h = 1 - .82 * sanft(klemm((t - E.hell) / 2, 0, 1)); E.leuchten.forEach(l => l.setze(h)); if (t > E.hell + 2.7) { E.stufe = 5; R.rollo.dauer = E.gemerkt.dauer; licht[E.raum].offen = true; } }
+    if (t > E.l0 + 4.4) { E.stufe = 4; E.hell = t; for (const { a, soll } of E.gemerkt.tuch) { a.dauer = 2.6; a.soll = a.letztes = soll; } if (E.gemerkt.tuch[0].soll < 1) Ton.rollo(2.6); R.lampen.forEach((l, i) => { l.soll = E.gemerkt.lampen.some(Boolean) ? E.gemerkt.lampen[i] : 1; }); starr.delete(E.raum); st.halt = false; document.body.classList.remove('blackout'); if (E.S) { E.S.ein = true; E.S.pruefe(); } app.beiHand(); } }
+  if (E.stufe === 4) { const h = 1 - .82 * sanft(klemm((t - E.hell) / 2, 0, 1)); E.leuchten.forEach(l => l.setze(h)); if (t > E.hell + 2.7) { E.stufe = 5; for (const { a, dauer } of E.gemerkt.tuch) a.dauer = dauer; licht[E.raum].offen = true; } }
   if (E.stufe > 3) { const v = Math.floor(E.uhr); E.uhr += dt; if (Math.floor(E.uhr) !== v) $('#auftrag time').textContent = UHR(E.uhr); }
   if (E.offen && E.auf < 1) { E.auf = Math.min(1, E.auf + dt / .9); const e = sanft(E.auf); E.deckel.rotation.x = -1.75 * e; E.schluessel.position.y = .06 + .1 * e; return true; }
-  if (E.offen && !E.hat) { E.schluessel.rotation.y += dt * 1.2; return true; } return E.stufe < 5;
+  if (E.offen && !E.hat) { E.schluessel.rotation.y += dt * 1.2; return true; } return lebt || E.stufe < 5;
 }
 
 // ---------------------------------------------------------------- Auftrag, Tipps, Zahlenschloss
 function male() {
-  const A = $('#auftrag'), R = E.R; A.querySelector('b').textContent = R.titel; A.querySelector('p').innerHTML = E.hat ? 'Du hast den <b>Schlüssel</b>. Schließ eine der Türen auf!' : E.offen ? 'Die Truhe ist offen. Nimm den <b>Schlüssel</b>!' : `${R.auftrag} Der Wert öffnet das <b>Zahlenschloss</b> einer kleinen Truhe. Sie steht irgendwo im Raum, darin liegt der Schlüssel.`;
+  const A = $('#auftrag'), R = E.R; A.querySelector('b').textContent = `Level ${E.level} · ${R.titel}`; A.querySelector('p').innerHTML = E.hat ? 'Du hast den <b>Schlüssel</b>. Schließ eine der Türen auf!' : E.offen ? 'Die Truhe ist offen. Nimm den <b>Schlüssel</b>!' : `${R.auftrag} Der Wert öffnet das <b>Zahlenschloss</b> einer kleinen Truhe. Sie steht irgendwo im Raum, darin liegt der Schlüssel.`;
   const T = [...R.tipps, `Die Truhe steht ${E.wo}.`], l = $('#auftrag ol'); l.replaceChildren(...T.slice(0, E.tipps).map(t => { const li = document.createElement('li'); li.textContent = t; return li; })); const b = $('#tipp'); b.hidden = E.offen; b.disabled = E.tipps >= T.length; b.lastElementChild.textContent = E.tipps < T.length ? `Tipp ${E.tipps + 1} von ${T.length}` : 'keine Tipps mehr'; app.unruhe();
 }
 function tipp() { if (!escape.laeuft || E.stufe < 4 || E.offen || E.tipps > E.R.tipps.length) return; $('#auftrag').classList.remove('klein'); E.tipps++; male(); }
 const wertDerRaeder = () => E.stellung[0] + E.stellung[1] / 10 + E.stellung[2] / 100;
-function oeffneSchloss() { $('#schloss h2').textContent = 'Zahlenschloss'; $('#schloss p').textContent = `Gesucht ist ${E.R.formel} in ${E.R.einheit}, auf zwei Stellen nach dem Komma gerundet.`; $('#schloss .einheit').textContent = E.R.einheit; $('#schloss .meldung').textContent = ''; maleRaeder(); app.zeige($('#schloss')); $('#schloss .auf').focus(); }
+function oeffneSchloss() { $('#schloss h2').textContent = 'Zahlenschloss'; $('#schloss p').textContent = `Gesucht ist ${E.R.formel} ${E.R.einheit.startsWith('·') ? 'als Vielfaches von ' + E.R.einheit.slice(2) : 'in ' + E.R.einheit}, auf zwei Stellen nach dem Komma gerundet.`; $('#schloss .einheit').textContent = E.R.einheit; $('#schloss .meldung').textContent = ''; maleRaeder(); app.zeige($('#schloss')); $('#schloss .auf').focus(); }
 const maleRaeder = () => document.querySelectorAll('#schloss output').forEach((o, i) => { o.textContent = E.stellung[i]; });
 function drehe(i, d) { E.stellung[i] = (E.stellung[i] + d + 10) % 10; Ton.rad(); maleRaeder(); E.raeder(E.stellung); $('#schloss .meldung').textContent = ''; app.unruhe(); }
 function versuche() {
   const x = wertDerRaeder(), w = E.wert; if (Math.abs(x - w) <= Math.max(.011, E.R.tol * w)) { E.offen = true; E.auf = 0; $('#schloss').close(); Ton.truhe(); male(); app.unruhe(2000); return; }
-  E.versuche++; Ton.falsch(); $('#schloss .meldung').textContent = E.R.nah(x, w, E) || (E.versuche % 3 ? 'Das Schloss bleibt zu. Miss noch einmal nach.' : 'Das Schloss bleibt zu. Brauchst du einen Tipp?'); const d = $('#schloss .raeder'); d.classList.remove('falsch'); void d.offsetWidth; d.classList.add('falsch');
+  E.versuche++; Ton.falsch(); $('#schloss .meldung').textContent = E.R.nah(x, w, E.platz ? E.platz.z : E) || (E.versuche % 3 ? 'Das Schloss bleibt zu. Miss noch einmal nach.' : 'Das Schloss bleibt zu. Brauchst du einen Tipp?'); const d = $('#schloss .raeder'); d.classList.remove('falsch'); void d.offsetWidth; d.classList.add('falsch');
 }
 function nimmSchluessel() { E.hat = true; E.schluessel.visible = false; Ton.schluessel(); male(); app.melde('Schlüssel genommen'); }
 
 // ---------------------------------------------------------------- Ende
 const entsperre = () => { for (const t of tueren) if (t.sperre === SPERRE) { t.sperre = null; t.eile = 0; } };
-function schliesseAb() { E.vorbei = true; E.rest = true; entsperre(); $('#auftrag').hidden = true; $('#schwarz').classList.remove('an'); document.body.classList.remove('blackout', 'raetsel'); app.steuerung.halt = false; starr.delete(E.raum); licht[E.raum].rollo.dauer = E.gemerkt.dauer; if (E.v) E.v.spiel = null; kanal.spiel = null; kanal.melde(); app.beiHand(); }
+function schliesseAb() { E.vorbei = true; E.rest = true; entsperre(); $('#auftrag').hidden = true; $('#schwarz').classList.remove('an'); document.body.classList.remove('blackout', 'raetsel'); app.steuerung.halt = false; starr.delete(E.raum); for (const { a, dauer } of E.gemerkt.tuch) a.dauer = dauer; if (E.v) E.v.spiel = null; kanal.spiel = null; kanal.melde(); app.beiHand(); }
 function gewonnen(t) {
-  const s = E.uhr; schliesseAb(); t.soll = 1; Ton.riegel(); Ton.geschafft(); let best = null; const key = 'rundgang.rekord.' + E.raum; try { best = +localStorage.getItem(key) || null; if (!best || s < best) localStorage.setItem(key, s); } catch { /* egal */ }
+  const s = E.uhr; schliesseAb(); t.soll = 1; Ton.riegel(); Ton.geschafft(); let best = null; const { raum, level } = E, key = 'rundgang.rekord.' + raum + (level > 1 ? '.' + level : ''); schaffe(raum, level); try { best = +localStorage.getItem(key) || null; if (!best || s < best) localStorage.setItem(key, s); } catch { /* egal */ }
   $('#geschafft .zeit').textContent = UHR(s); $('#geschafft .text').textContent = `${E.R.formel} = ${zahl(E.wert)} ${E.R.einheit}, das passt zu deiner Messung (${zahl(wertDerRaeder())} ${E.R.einheit}). ${E.tipps ? `Tipps: ${E.tipps}.` : 'Und das ganz ohne Tipp!'} ${best ? (s < best ? `Neue Bestzeit an diesem Gerät, vorher ${UHR(best)}.` : `Bestzeit an diesem Gerät: ${UHR(best)}.`) : ''}`;
-  const a = E.raum === 'A314' ? 'A316' : 'A314'; $('#weiterraetseln').textContent = `Noch ein Rätsel: ${a}`; $('#weiterraetseln').onclick = () => { $('#geschafft').close(); app.springe(a); setTimeout(() => starte(a), 1300); }; app.zeige($('#geschafft'));
+  $('#geschafft h2').textContent = level < 3 ? `Level ${level} geschafft!` : `${raum} ganz gelöst!`; $('#geschafft .sterne').innerHTML = `<b>${THEMA[raum]}</b> ${[1, 2, 3].map(i => `<i class="${i <= geloest(raum) ? 'an' : ''}">${i}</i>`).join('')}`;
+  // Ein Level weiter im selben Raum. Nach dem dritten geht es in einen Raum, in dem noch etwas offen ist
+  const i = RAUMFOLGE.indexOf(raum), offen = [1, 2, 3].map(k => RAUMFOLGE[(i + k) % 4]).find(r => geloest(r) < 3), ziel = level < 3 ? raum : offen, stufe = level < 3 ? level + 1 : ziel && naechstes(ziel), n = $('#weiterraetseln'); n.hidden = !ziel; if (ziel) n.textContent = ziel === raum ? `Weiter zu Level ${stufe}: ${raetselFuer(ziel, stufe).titel}` : `Nächster Raum: ${ziel}, ${THEMA[ziel]}`;
+  n.onclick = () => { $('#geschafft').close(); if (ziel === raum) { app.weiter(); setTimeout(() => starte(raum, { level: stufe }), 500); } else { app.springe(ziel); setTimeout(() => starte(ziel, { level: stufe }), 1300); } }; app.malEscwahl?.(); app.zeige($('#geschafft'));
 }
 function frageAusgang() { if (escape.laeuft && E.stufe > 3) { app.zeige($('#ausgang')); $('#bleiben').focus(); } }
-function verlasse(grund = 'Notausgang geöffnet. Der Rundgang geht normal weiter.') { if (!escape.laeuft) return; const r = E.raum; app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); for (const d of document.querySelectorAll('#schloss[open], #ausgang[open]')) d.close(); schliesseAb(); const R = licht[r], g = E.gemerkt; R.rollo.soll = g.rollo; R.lampen.forEach((l, i) => { l.soll = g.lampen.some(Boolean) ? g.lampen[i] : 1; }); E.S.ein = true; E.S.pruefe(); raeumeAuf(); const t = tueren.find(t => t.raeume.includes(r) && t.id.endsWith('Flur')); if (t) t.soll = 1; Ton.riegel(); app.melde(grund, 5000); }
+function verlasse(grund = 'Notausgang geöffnet. Der Rundgang geht normal weiter.') { if (!escape.laeuft) return; const r = E.raum; app.messplatz.schliesse(); app.wellenplatz.schliesse(); app.drehplatz.schliesse(); app.geraeteplatz.schliesse(); app.motor?.abbauen(); for (const d of document.querySelectorAll('#schloss[open], #ausgang[open]')) d.close(); schliesseAb(); const R = licht[r], g = E.gemerkt; for (const { a, soll } of g.tuch) a.soll = a.letztes = soll; R.lampen.forEach((l, i) => { l.soll = g.lampen.some(Boolean) ? g.lampen[i] : 1; }); if (E.S) { E.S.ein = true; E.S.pruefe(); } raeumeAuf(); const t = tueren.find(t => t.raeume.includes(r) && t.id.endsWith('Flur')); if (t) t.soll = 1; Ton.riegel(); app.melde(grund, 5000); }
 // Alles, was für das Spiel aufgebaut wurde, wieder weg
 function raeumeAuf() {
-  if (!E) return; if (!E.vorbei) schliesseAb(); const e = E, g = e.gemerkt, r = e.raum; E = null; for (const l of e.leuchten || []) { l.setze(0); l.g.removeFromParent(); } for (const T of e.staender || []) moebel.splice(moebel.indexOf(T), 1); e.truhe?.removeFromParent(); for (const m of griffe) { const i = app.griffe.indexOf(m); if (i >= 0) app.griffe.splice(i, 1); } griffe.length = 0;
+  if (!E) return; if (!E.vorbei) schliesseAb(); const e = E, g = e.gemerkt, r = e.raum; E = null; for (const l of e.leuchten || []) { l.setze(0); l.g.removeFromParent(); } for (const T of e.staender || []) moebel.splice(moebel.indexOf(T), 1); e.truhe?.removeFromParent(); e.platz?.weg(); for (const m of griffe) { const i = app.griffe.indexOf(m); if (i >= 0) app.griffe.splice(i, 1); } griffe.length = 0;
   if (e.v && e.vorrat.draussen) { app.messplatz.schliesse(e.v); if (e.vorrat.versuch) { e.v.timerteil = null; e.v.wegDamit(); } lehr.legeZurueck(e.vorrat); } if (e.tisch && g.tisch) setze(e.tisch, ...g.tisch);
   if (e.fertig) { if (r === 'A316' && kanal.steht) kanal.abbauen(true); kanal.stelleHer(g.kanal); }
   for (const [T, x, z, w] of g.weg || []) setze(T, x, z, w); if (g.tafel) stelleHer(g.tafel); if (g.beamer) beamer[r].an = true; strahler[r].spPlatteY.value = -1; app.beiHand(); app.impuls?.stelleWiederHer(); stelleFreiBereit(app); /* A314, sobald niemand mehr im Saal ist */ app.unruhe(800);
@@ -165,8 +191,8 @@ function raeumeAuf() {
 
 // ---------------------------------------------------------------- Einrichten
 export function richteEscapeEin(a) {
-  app = a; app.escape = escape; beiNotaus.push((raum, n) => { if (escape.kann(raum)) starte(raum, n); });
-  const belegt = auskunft.belegt; auskunft.belegt = T => (E?.truhe && E.truhe.parent === T.g) || belegt(T); const sperrt = auskunft.sperrt; auskunft.sperrt = T => escape.laeuft && (T === E.tisch || (E.raum === 'A316' && T === kanal.T)) ? 'gehört zum Rätsel' : sperrt(T); auskunft.statt = T => escape.laeuft && T === E.tisch && E.v ? { text: 'Versuchsplatz öffnen', tun: () => app.messplatz.oeffne(E.v) } : null;
+  app = a; app.escape = escape; beiNotaus.push((raum, n) => { if (escape.kann(raum)) starte(raum, { notaus: n }); });
+  const belegt = auskunft.belegt; auskunft.belegt = (T, ...flaeche) => (E?.truhe && E.truhe.parent === T.g) || (E?.platz && T === E.tisch) || belegt(T, ...flaeche); const sperrt = auskunft.sperrt; auskunft.sperrt = T => (E?.platz && T === E.tisch) || escape.laeuft && (T === E.tisch || (E.raum === 'A316' && T === kanal.T)) ? 'gehört zum Rätsel' : sperrt(T); auskunft.statt = T => E?.platz && T === E.tisch ? { text: 'Versuchsplatz öffnen', tun: () => app.geraeteplatz.oeffne(E.platz) } : escape.laeuft && T === E.tisch && E.v ? { text: 'Versuchsplatz öffnen', tun: () => app.messplatz.oeffne(E.v) } : null;
   document.querySelectorAll('#schloss .rad').forEach((r, i) => { const [auf, ab] = r.querySelectorAll('button'); auf.onclick = () => drehe(i, 1); ab.onclick = () => drehe(i, -1); r.addEventListener('wheel', e => { e.preventDefault(); drehe(i, e.deltaY < 0 ? 1 : -1); }, { passive: false }); }); let stelle = 0;
   $('#schloss').addEventListener('keydown', e => { if (/^\d$/.test(e.key)) { E.stellung[stelle] = +e.key; stelle = (stelle + 1) % 3; drehe(0, 0); } else if (e.key === ',' || e.key === '.') stelle = 1; else if (e.key === 'Backspace') { stelle = 0; } }); $('#schloss').addEventListener('close', () => { stelle = 0; });
   $('#auftrag header').onclick = () => { $('#auftrag').classList.toggle('klein'); app.weiter(); }; $('#schloss .auf').onclick = versuche; $('#tipp').onclick = () => { tipp(); app.weiter(); }; $('#raus').onclick = frageAusgang; $('#bleiben').onclick = () => $('#ausgang').close(); $('#wirklichraus').onclick = () => verlasse(); $('#fertiggeraten').onclick = () => $('#geschafft').close();

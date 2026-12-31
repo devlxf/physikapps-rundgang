@@ -10,7 +10,6 @@ import { MODELLE } from './modelle.js';
 import * as lehr from './lehrmittel.js';
 import { moebel } from './beweglich.js';
 import { saele } from './terminals.js';
-import { TERMINALSEITEN } from './plan.js';
 import { Sammler } from './bau.js';
 import { flaeche, schrift, lichtfleck, tief, quer } from './nachbau.js';
 import { GERAEUSCH as Ton } from './ton.js';
@@ -37,7 +36,14 @@ export const front = (b, h, grund, texte, zeichne, opts) => flaeche(b, h, grund,
 // Bewegliche und leuchtende Teile eines Aufbaus: gruppe = eigene Gruppe aus Bauteilen, eben = einzelnes Netz ohne Griff, punkt = Lichtschein
 export function werkbank(g, k, raum) {
   const eben = (geo, m, x = 0, y = 0, z = 0, ziel = g) => { const n = new THREE.Mesh(geo, m); n.position.set(x, y, z); n.raycast = () => {}; n.renderOrder = 3; ziel.add(n); return n; }; // erst nach dem Gerät zeichnen, sonst verdeckt es die Anzeige
-  return { g, raum, eben, gruppe(fn, x = 0, y = 0, z = 0, ziel = g) { const s = new Sammler(raum), h = new THREE.Group(); fn(s); s.fertig(h, n => mat(n + '~', raum)); h.position.set(x, y, z); ziel.add(h); k.userData.netze.push(...h.children); for (const n of h.children) { n.raycast = () => {}; n.userData.klar = n.material.opacity < 1; n.renderOrder = n.userData.klar ? 2 : 0; } return h; },
+  return { g, raum, eben,
+    // Austauschbare, mit gruppe() gebaute Geometrie, z. B. auf der Rastersteckplatte.
+    entferne(h) {
+      h.removeFromParent();
+      k.userData.netze=k.userData.netze.filter(n=>n.parent!==h);
+      for(const n of h.children)n.geometry.dispose();
+    },
+    gruppe(fn, x = 0, y = 0, z = 0, ziel = g) { const s = new Sammler(raum), h = new THREE.Group(); fn(s); s.fertig(h, n => mat(n + '~', raum)); h.position.set(x, y, z); ziel.add(h); k.userData.netze.push(...h.children); for (const n of h.children) { n.raycast = () => {}; n.userData.klar = n.material.opacity < 1; n.renderOrder = n.userData.klar ? 2 : 0; } return h; },
     punkt(r, farbe, x, y, z, ziel = g) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: lichtfleck(), color: farbe, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); m.scale.set(r, r, 1); m.position.set(x, y, z); m.raycast = () => {}; ziel.add(m); return m; } };
 }
 
@@ -55,27 +61,63 @@ export function raeumeTisch(app, T, ich = null, bleibt = []) {
   if (weg.length) app.melde(`${weg.join(' und ')}: abgebaut, der neue Versuch kommt an dieselbe Stelle.`, 4500); return weg;
 }
 // ---------------------------------------------------------------- Der Aufbau als Lehrmittel
+// Stromanschluss für etwas, das kein eigener Aufbau ist (Timer an der Rollenfahrbahn, versuch.js): t trägt es, innen ist die Gruppe,
+// anker der Anfang des Kabels darin
+// Steckdosen am Terminalkopf: links zwei schwarze, rechts oben die rote (terminals.js)
+export const dosenplatz = (dose, z) => dose === 'rot' ? new THREE.Vector3(.111, .04, z) : new THREE.Vector3(-.045, dose, z);
+export const netzkabel = (t, innen, anker) => Object.assign(Object.create(Aufbau.prototype), { t, innen, anker, steck: 0, anschluss: null, kabel: null });
 export class Aufbau {
   // name, kurz: für Anzeige und Knopf; modell: Eintrag in MODELLE; mass: Platzbedarf; stamm: [Raum, x, z] des Tisches; teile, einzeln: Filter für den Katalog
   richteEin(app, { name, kurz, modell, mass, stamm, teile, einzeln, leiste }) {
     this.app = app; this.kurz = kurz; this.steck = 0; this.anker = leiste; const heim = this.heim = new THREE.Group(); app.welt.add(heim);
     const t = this.t = { n: name, form: 'Aufbau', u: [], modell, stufe: 0, platz: 0, draussen: false, fest: true, geraet: this, hoch: mass[1], mass: new THREE.Vector3(...mass), // hoch: Bewegte Teile zählen beim festen Modell nicht mit
       dazu: (k, raum) => { const [x, z] = t.mitte, g = this.innen = new THREE.Group(); g.position.set(-x, 0, -z); k.add(g); this.griffe = []; this.kabel = null; this.baueTeile(g, k, raum); } };
+    if (leiste) t.kehrseite = (rt, g) => Aufbau.kehrseite?.(rt, g) || 0; // Rückseite zur Wandsteckdose
     t.bogen = { stand: true, s: { drin: heim }, teile: [t], laden: async () => {}, zeige: () => app.unruhe(300) }; this.einzeln = lehr.teile.filter(einzeln);
-    const ich = this, knopf = wo => t.draussen && t.raum === wo() ? 'Zum ' + kurz : kurz + ' aufbauen', hier = () => app.steuerung.raum; for (const q of lehr.teile) if (teile(q)) q.geraet = { von: this, get raum() { return hier(); }, get knopf() { return knopf(hier); }, hole: () => ich.baueAuf(q) };
+    const ich = this, knopf = wo => t.draussen && t.raum === wo() ? 'Zum ' + kurz : kurz + ' aufbauen', hier = () => app.steuerung.raum; for (const q of lehr.teile) if (teile(q)) q.geraet = { von: this, get raum() { return hier(); }, get knopf() { return knopf(hier); }, hole: () => q.draussen ? ich.baueAuf(q) : ich.vomSchrank(q) };
     const T = this.stamm = stamm && moebel.find(T => T.raum === stamm[0] && T.plan.x === stamm[1] && T.plan.z === stamm[2]); if (T) T.aktion.geraet = { get raum() { return hier(); }, get knopf() { return knopf(hier); }, hole: () => ich.baueAuf() };
     lehr.teile.push(t); (app.aufbauten ||= []).push(this);
   }
   get raum() { return this.t.raum; }
   get knopf() { return 'Experimentieren'; }
   get frei() { return !this.app.escape?.laeuft && !this.app.tour?.laeuft && !lehr.hand; }
-  baueAuf(q = null) {
-    const t = this.t, a = this.app, raum = a.steuerung.raum; if (!this.frei) return; if (t.draussen) { if (t.raum === raum) { this.hole(); return; } this.abbauen(); lehr.gibGriffFrei(t); if (t.draussen) return; }
-    if (q?.draussen) { lehr.legeZurueck(q); lehr.gibGriffFrei(q); } const T = this.stamm?.raum === raum ? this.stamm : q?.ort?.rt; if (T) raeumeTisch(a, T, t); const o = lehr.freierPlatz(t, T ? { x: T.x, z: T.z, rt: T } : null);
-    if (!o) { a.melde(`Für den ${this.kurz} ist in ${raum} kein Tisch frei. Räume einen ab oder nimm ein Teil davon mit in einen anderen Raum, stelle es dort ab und drücke noch einmal V.`, 6500); return; }
-    this.beginne(); this.stelleAuf(o, .45, () => { this.verbinde(2.6); if (a.steuerung.aktiv && a.steuerung.raum === t.raum) a.geraeteplatz.oeffne(this); });
+  async vomSchrank(q) {
+    this.amSchrank = true;
+    let aufbau;
+    try { aufbau = this.baueAuf(q); }
+    finally { this.amSchrank = false; }
+    const ok = await aufbau;
+    if (this.t.raum === this.app.steuerung.raum) this.app.versuchsliste?.zumAufbau(this);
+    return ok;
   }
-  stelleAuf(o, dauer = 0, danach = null) { this.heim.position.set(o.x, o.y + .16, o.z); this.heim.rotation.y = o.g; this.steht = true; this.seit = performance.now(); lehr.verwende(this.einzeln, true); return lehr.stelleHin(this.t, o, dauer, danach); }
+  baueAuf(q = null) {
+    const t = this.t, a = this.app, raum = a.steuerung.raum; if (!this.frei) return;
+    if (t.draussen && t.ort === 'heim') lehr.gibGriffFrei(t);
+    if (t.draussen) { if (t.raum === raum) { this.hole(); return; } this.abbauen(); lehr.gibGriffFrei(t); if (t.draussen) return; }
+    if (q?.draussen) { lehr.legeZurueck(q); lehr.gibGriffFrei(q); } const T = this.amSchrank ? null : this.stamm?.raum === raum ? this.stamm : q?.ort?.rt; if (T) raeumeTisch(a, T, t); const suche = () => lehr.freierPlatz(t, T ? { x: T.x, z: T.z, rt: T } : null, this.amSchrank); let o = suche();
+    if (!o) { o = this.macheTischFrei(suche); }
+    if (!o) { a.melde(`Für den ${this.kurz} ist in ${raum} kein Tisch frei. Räume einen ab oder nimm ein Teil davon mit in einen anderen Raum, stelle es dort ab und drücke noch einmal V.`, 6500); return; }
+    this.beginne(); return this.stelleAuf(o, .45, () => { this.verbinde(2.6); if (a.steuerung.aktiv && a.steuerung.raum === t.raum) a.geraeteplatz.oeffne(this); });
+  }
+  // Alle Tische voll: Der Tisch mit dem ältesten Versuch wird geräumt, zuerst einer, der schon beim Betreten da stand
+  macheTischFrei(suche) {
+    const M = this.t.stellmass || this.t.mass, raum = this.app.steuerung.raum, tische = new Map();
+    for (const v of this.app.aufbauten) { const T = v.t.ort?.rt; if (v === this || v.ort || !v.steht || !v.t.draussen || v.t.raum !== raum || !T || T.plan.belegt || Math.max(T.b, T.t) < M.x || Math.min(T.b, T.t) < M.z) continue; tische.set(T, [...tische.get(T) || [], v]); }
+    const alter = l => Math.max(...l.map(v => (v.vonAnfang ? 0 : 1e12) + (v.seit || 0)));
+    for (const [, l] of [...tische].sort((a, b) => alter(a[1]) - alter(b[1]))) {
+      for (const v of l) { v.abbauen(); lehr.gibGriffFrei(v.t); if (!v.t.draussen) v.pflege(0); }
+      const o = suche(); if (o) { this.app.melde(`${l.map(v => v.kurz).join(' und ')}: abgebaut. In ${raum} waren alle Tische belegt.`, 5000); return o; }
+    }
+    return null;
+  }
+  stelleAuf(o, dauer = 0, danach = null) {
+    // Ein Einzelstück kann nur an einem der Versuchsplätze stehen.
+    const benoetigt = this.einzeln.filter(t => t.einzelstueck);
+    if (benoetigt.length) for (const v of this.app.aufbauten) if (v !== this && v.steht) {
+      const teil = benoetigt.find(t => v.einzeln.includes(t));
+      if (teil) { v.abbauen(); this.app.melde(v.kurz + ' abgebaut. Hier wird „' + teil.n + '“ gebraucht.', 4500); }
+    }
+    this.heim.position.set(o.x, o.y + .16, o.z); this.heim.rotation.y = o.g; this.steht = true; this.seit = performance.now(); lehr.verwende(this.einzeln, true); return lehr.stelleHin(this.t, o, dauer, danach); }
   hole() { if (this.frei && this.t.raum) this.app.geraeteplatz.oeffne(this); }
   abbauen() { if (this.app.geraeteplatz.geraet === this) this.app.geraeteplatz.schliesse(); this.film = null; this.erhelle(); this.loese(1.6); if (this.t.draussen) lehr.legeZurueck(this.t); this.raeumeEin(); }
   raeumeEin() { if (!this.steht) return; this.steht = this.vonAnfang = false; // vonAnfang: stand schon beim Betreten da (grundzustand.js), zählt nicht beim Aufräumen
@@ -99,20 +141,19 @@ export class Aufbau {
   verdunkle() {} erhelle() {} bereite() { this.beginne(); }
 
   // ------------------------------------------------------------ Strom aus dem Deckenterminal
-  verbinde(eile = 0) { // nächstes Terminal der Reihe, höchstens einen guten Meter entfernt
-    const S=saele[this.t.raum]; if(!S||this.anschluss||!this.innen)return;
+  verbinde(eile = 0) { // nächstes Terminal der Reihe, höchstens zwei Meter entfernt
+    const S=saele[this.t.raum]; if(!S||this.anschluss||!this.innen||this.ohneStrom)return;
     this.t.koerper.updateWorldMatrix(true,true);
     const p=this.welt(...this.anker);let best=null;
     for(const q of S.terminals) if(!q.t.lehrer){
       const d=Math.hypot(q.t.x-p.x,q.t.z-p.z);
-      const dose=[-.04,.04].find(y=>!q.dosen.has(y)&&q.stecker?.position.y!==y);
-      if(dose!==undefined&&d<1.35&&(!best||d<best.d))best={q,d,dose};
+      const dose=[-.04,.04,'rot'].find(y=>!q.dosen.has(y)&&q.stecker?.position.y!==y);
+      if(dose!==undefined&&d<(this.reichweite??2.1)&&(!best||d<best.d))best={q,d,dose};
     }
     if(!best)return;
-    const {q,dose}=best,seiten=TERMINALSEITEN[this.t.raum];
-    const A=S.antriebe[Object.keys(seiten).find(k=>seiten[k]===q.t.gruppe)];
+    const {q,dose}=best,A=q.antrieb;
     q.dosen.add(dose);
-    // Mehrere Versuche können an derselben Schiene hängen. Erst der letzte
+    // Mehrere Versuche können an demselben Terminal hängen. Erst der letzte
     // stellt den Zustand vor dem ersten Aufbau wieder her.
     A.versuche??=new Set();
     if(!A.versuche.size)A.vorher=A.soll;
@@ -127,17 +168,29 @@ export class Aufbau {
     if(!A.versuche.size&&A.vorher<1){A.soll=A.letztes=A.vorher;A.eile=eile;}
   }
   get strom() { return !this.anschluss || this.steck < 1 || this.anschluss.S.ein; }
-  // Leitung von der Steckdosenleiste: hinter dem Tisch hinunter oder hinauf ans Terminal. steck: 0 liegt auf dem Tisch, 1 steckt
+  // Kein Strom am Terminal: Das Gerät geht aus und bleibt es, bis man es wieder einschaltet. auch: weitere Schalter außer an und auto
+  stromAus(...auch) {
+    if (this.strom || ![this.an, ...auch.map(k => this[k])].some(Boolean)) return false; this.an = false; for (const k of ['auto', ...auch]) if (this[k]) this[k] = false;
+    this.app.melde('Das Terminal führt keinen Strom. Schalte die Steckdosen am Bedienfeld ein.', 4500); return true;
+  }
+  // Leitung von der Steckdosenleiste: hinter dem Tisch hinunter oder hinauf ans Terminal. steck: 0 liegt auf dem Tisch, 1 steckt.
+  // Vierter Wert im Anker: wohin das Kabel den Anschluss verlässt. 0 gerade nach hinten (Buchse am Gerät), -1 oder 1 zur Seite
+  // (Ende einer Leiste), [x, z] beliebig. Ohne ihn liegt der Anker in der Mitte einer Leiste, das Kabel rückt dann hinter die Buchsen.
+  // ohneStrom: true, wenn der gewählte Versuch gerade kein Netzgerät hat, false, wenn doch (Elektronik- und Optikkasten)
   zieheKabel(dt) {
+    if (this.ohneStrom) { this.amNetz = false; this.loese(1.6); if (this.kabel) { this.kabel.netz.visible = this.kabel.st.visible = false; this.kabel.key = ''; } return false; }
+    if (this.ohneStrom === false && this.t.ort?.rt) { if (!this.anschluss) this.verbinde(1.6); if (this.kabel) this.kabel.netz.visible = true; }
     const o = this.t.ort, V = this.anschluss, g = this.innen; if (!o?.rt || !g) return false; const an = V && V.A.ist > .98; if (this.steck > 0 && (!an || this.weit)) this.steck = 0; else if (an && this.steck < 1) { const war = this.steck; this.steck = Math.min(1, war + dt / .55); if (this.steck === 1) Ton.riegel(); }
     const key = [o.x, o.y, o.z, o.g, this.steck, this.t.licht, !!V].join(); if (this.kabel?.key === key) return false; this.kabel?.netz.geometry.dispose(); if (!this.kabel) { const m = () => new THREE.Mesh(new THREE.BufferGeometry(), mat('schwarz~', this.t.licht)), netz = m(), st = m(); st.geometry = new THREE.CylinderGeometry(.013, .0185, .034, 20).translate(0, .017, 0); g.add(netz, st); netz.raycast = st.raycast = () => {}; this.kabel = { netz, st }; } const K = this.kabel; K.key = key; K.netz.material = K.st.material = mat('schwarz~', this.t.licht);
-    let [x, y, z] = this.anker; const k = o.rt.flaechen[0], E = Math.min(k.b, k.t) / 2 + this.t.mitte[1]; let p; this.weit = false;
+    let [x, y, z, ab] = this.anker; if (ab !== undefined && !Array.isArray(ab)) ab = ab ? [ab, 0] : [0, -1]; const k = o.rt.flaechen[0], E = Math.min(k.b, k.t) / 2 + this.t.mitte[1]; let p; this.weit = false; const W = !V && this.wanddose?.(x, y, z);
     if (V && this.steck > 0) { // Bogen vom Tisch zur reservierten Steckdose
-      this.t.koerper.updateWorldMatrix(true, true); V.q.kopf.updateWorldMatrix(true, false); const D = g.worldToLocal(V.q.kopf.localToWorld(new THREE.Vector3(-.045, V.dose, .06))), n = g.worldToLocal(V.q.kopf.localToWorld(new THREE.Vector3(-.045, V.dose, 1.06))).sub(D).normalize(), e = weich(this.steck); x += Math.sign(D.x - x) * .08; const // hinter den Buchsen, auch bei der kurzen 18-cm-Leiste
-        von = new THREE.Vector3(x, y + .1, z), S = von.lerp(D, e).addScaledVector(n, .09 * Math.sin(e * PI)); this.weit = Math.hypot(D.x - x, D.z - z) > 1.5;
-      const F = n.clone().multiplyScalar(e).addScaledVector(HOCH, 1 - e).normalize(); K.st.position.copy(S); K.st.quaternion.setFromUnitVectors(HOCH, F); const a = S.clone().addScaledVector(F, .034), b = a.clone().addScaledVector(F, .05); b.y -= .02 * e; const hoehe = Math.max(0, S.y - y), c = b.clone().lerp(new THREE.Vector3(x, y, z), .35).addScaledVector(n, .04 * e); c.y = y + hoehe * .52; p = [a, b, c, new THREE.Vector3(x + .02, y + Math.min(.12, hoehe * .2) + .02, z - .012), new THREE.Vector3(x, y - .009, z - .017)];
-    } else p = [[x, y, z], [x + .012, y - .004, z - .02], [x + .02, .004, -E + .012], [x + .02, -.018, -E - .008], [x + .02, -.06, -E + .006], [x + .03, -.075, -E + .1]].map(q => new THREE.Vector3(...q));
-    K.st.visible = !!(V && this.steck > 0); K.netz.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, false, 'centripetal'), 48, .0036, 8); return true;
+      this.t.koerper.updateWorldMatrix(true, true); V.q.kopf.updateWorldMatrix(true, false); const D = g.worldToLocal(V.q.kopf.localToWorld(dosenplatz(V.dose, .06))), n = g.worldToLocal(V.q.kopf.localToWorld(dosenplatz(V.dose, 1.06))).sub(D).normalize(), e = weich(this.steck); if (!ab) x += Math.sign(D.x - x) * .08; const // hinter den Buchsen, auch bei der kurzen 18-cm-Leiste
+        von = new THREE.Vector3(x, y + .1, z), S = von.lerp(D, e).addScaledVector(n, .09 * Math.sin(e * PI)); this.weit = Math.hypot(D.x - x, D.z - z) > 2.25;
+      const F = n.clone().multiplyScalar(e).addScaledVector(HOCH, 1 - e).normalize(); K.st.position.copy(S); K.st.quaternion.setFromUnitVectors(HOCH, F); const a = S.clone().addScaledVector(F, .034), b = a.clone().addScaledVector(F, .05); b.y -= .02 * e; const hoehe = Math.max(0, S.y - y), c = b.clone().lerp(new THREE.Vector3(x, y, z), .35).addScaledVector(n, .04 * e); c.y = y + hoehe * .52; p = [a, b, c, ...ab ? [new THREE.Vector3(x + ab[0] * .075, y + Math.min(.12, hoehe * .2) + .02, z + ab[1] * .075), new THREE.Vector3(x + ab[0] * .042, y - .005, z + ab[1] * .042), new THREE.Vector3(x, y - .009, z)] : [new THREE.Vector3(x + .02, y + Math.min(.12, hoehe * .2) + .02, z - .012), new THREE.Vector3(x, y - .009, z - .017)]];
+    } else if (W) p = W.weg; // Wandsteckdose in A313 und A315, siehe netzanschluss.js
+    else p = [[x, y, z], [x + .012, y - .004, z - .02], [x + .02, .004, -E + .012], [x + .02, -.018, -E - .008], [x + .02, -.06, -E + .006], [x + .03, -.075, -E + .1]].map(q => new THREE.Vector3(...q));
+    if (W) { K.st.position.copy(W.dose); K.st.quaternion.setFromUnitVectors(HOCH, W.n); } this.amNetz = !!W || !!(V && this.steck > 0);
+    K.st.visible = !!W || !!(V && this.steck > 0); K.netz.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, false, 'centripetal'), W?.lang ? 160 : 48, .0036, 8); return true;
   }
   // Nach jedem Bild: Hat jemand den Aufbau weggeräumt? Dann wieder alles in die Schränke. Gibt null zurück, wenn nichts aufgebaut ist
   pflege(dt) {

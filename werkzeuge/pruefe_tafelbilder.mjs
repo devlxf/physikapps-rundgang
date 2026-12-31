@@ -12,6 +12,10 @@ const { Anschrieb } = await import('../js/kreideschrift.js'), { vorne, hinten, T
 const text = fs.readFileSync(new URL('js/versuchsliste.js', ORT), 'utf8'), liste = [...text.matchAll(/\{ id: '([a-z0-9-]+)', gruppe: '([a-z0-9]+)'.*?titel: '([^']+)', frage: '([^']+)'/g)].map(m => ({ id: m[1], titel: m[3], frage: m[4] }));
 for (const m of text.matchAll(/\['((?:cavendish|darda)[a-z]*)', '([^']+)', '([^']+)', \[/g)) liste.push({ id: m[1], titel: m[2], frage: m[3] }); // Reihen, die als kurze Liste dastehen
 const { ELEKTRIK } = await import('../js/elektrikversuche.js'), { OPTIK } = await import('../js/optikversuche.js'); liste.push(...ELEKTRIK, ...OPTIK);
+const { WE, LASERVERSUCHE, LICHTVERSUCHE } = await import('../js/schrankoptikversuche.js');
+liste.push(...WE, ...LASERVERSUCHE, ...LICHTVERSUCHE);
+const { LABOR } = await import('../js/laborauftraege.js');
+liste.push(...Object.values(LABOR).flat());
 const farben = new Set(['weiss', 'gelb', 'rot', 'blau', 'gruen']); let blaetter = 0, enger = 0;
 for (const { id, titel, frage } of liste) {
   const T = TAFELN[id]; if (!T) { melde(`${id}: kein Tafelbild`); continue; } if (!T.f?.length && !T.l?.length) melde(`${id}: weder Formel noch Legende`); if (!T.m) melde(`${id}: kein Merksatz`); for (const z of T.l || []) if (!farben.has(z.split('|')[0])) melde(`${id}: Farbe in „${z}“`);

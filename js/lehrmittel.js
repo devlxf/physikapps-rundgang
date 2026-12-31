@@ -13,6 +13,7 @@ import { schraenke, fotomaterial, projektor, beiFoto, FRISCH } from './schrank.j
 import { gruppen } from './bau.js';
 import { mat, lichtBei } from './material.js';
 import { MODELLE, modell } from './modelle.js';
+import { GERAEUSCH as Ton } from './ton.js';
 import { moebel, beiFahrt, auskunft, rechteck, treffen, umriss, drehe as drehePunkt } from './beweglich.js';
 
 let daten, geraete, app; export const teile = []; export let unterlagen = {}; // Geräteblätter: Kürzel -> [Titel, Gerät, Versuch, Kennung in versuchsliste.js]
@@ -155,9 +156,11 @@ function relief(t) {
     for (const [i, j] of Q) { const c = a + I(i, j), d = c + nx + 1; seite > 0 ? N.ix.push(c, d, c + 1, d, d + 1, c + 1) : N.ix.push(c, c + 1, d, d, c + 1, d + 1); } }
   const drin = orte.filter((_, a) => D[a] > 0), L = drin.length ? drin : orte, gr = k => [Math.min(...L.map(o => o[k])), Math.max(...L.map(o => o[k]))], [x0, x1] = gr(0), [y0] = gr(1), [z0, z1] = gr(2); return { N, m: [(x0 + x1) / 2, liegt ? wert : y0, liegt ? (z0 + z1) / 2 : wert], g: 0, offen: true };
 }
-export async function baue(t) {
+export async function baue(t, nochAktuell = null) {
   if (t.bogen.stand) return baueModell(t, null, 0); // steht frei auf einem Schrank, ohne Foto (motor.js)
-  const map = await haut(t), { N, m, g, offen, durch } = (t.f === 'k' ? kasten : t.f === 'r' ? dreher : relief)(t); t.punkte = null; if (t.modell) { map.dispose(); return baueModell(t, m, g); }
+  const map = await haut(t);
+  if (nochAktuell && !nochAktuell()) { map.dispose(); t.punkte = null; return null; }
+  const { N, m, g, offen, durch } = (t.f === 'k' ? kasten : t.f === 'r' ? dreher : relief)(t); t.punkte = null; if (t.modell) { map.dispose(); return baueModell(t, m, g); }
   const geo = new THREE.BufferGeometry(), a = new THREE.Float32BufferAttribute(N.p, 3); geo.setAttribute('position', a); geo.setAttribute('uv', new THREE.Float32BufferAttribute(N.uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(N.c, 3)); geo.setIndex(N.ix);
   geo.translate(-m[0], -m[1], -m[2]); geo.rotateY(-g); if (!(t.f === 'f' && t.g[0])) geo.scale(1, 1 / t.bogen.stauch, 1); geo.computeBoundingBox(); const b = geo.boundingBox; b.min.y < 0 && geo.translate(0, -b.min.y, 0); geo.computeBoundingBox(); geo.computeBoundingSphere();
   const mat = new THREE.MeshBasicMaterial({ map, vertexColors: true, toneMapped: false, transparent: true, alphaTest: offen ? .5 : 0, side: durch ? THREE.DoubleSide : THREE.FrontSide }); if (!offen) mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a = opacity;'); }; if (t.f === 'r' && GLAS.test(t.form)) mat.opacity = .8; mat.customProgramCacheKey = () => 'teil' + (offen ? 1 : 0);
@@ -183,7 +186,9 @@ const raumlicht = (t, raum) => { if (!t.modell || !raum || t.licht === raum) ret
 const zeige = (t, inHand) => { for (const n of t.koerper.userData.netze) { n.renderOrder = (inHand ? 999 : 0) + (n.userData.klar ? 2 : 0); n.layers.set(inHand ? 1 : 0); } };
 export const umbau = t => { const s = t?.draussen && !t.versuch?.spiel && t.ort !== 'heim' && MODELLE[t.modell]?.stufen; return s ? s[(t.stufe + 1) % s.length] : ''; };
 export function baueUm(t) {
-  if (!umbau(t) || flug?.t === t) return; const s = (t.stufe + 1) % MODELLE[t.modell].stufen.length; t.versuch ? t.versuch.stelle('neigung', s) : stelleUm(t, s);
+  if (!umbau(t) || flug?.t === t) return; const s = (t.stufe + 1) % MODELLE[t.modell].stufen.length; if (t.versuch) { t.versuch.stelle('neigung', s); return; } if (!MODELLE[t.modell].gleitend || t === hand) { stelleUm(t, s); return; }
+  const von = t.stufe, t0 = performance.now(); Ton.riegel(); if (t.klappt) return; t.klappt = true; // Deckel schwingt auf oder zu
+  const lauf = () => { if (!t.draussen || t === hand) { t.klappt = false; if (t.draussen) stelleUm(t, s); return; } const q = Math.min(1, (performance.now() - t0) / 800); stelleUm(t, q < 1 ? von + (s - von) * q * q * (3 - 2 * q) : s); if (q < 1) requestAnimationFrame(lauf); else t.klappt = false; }; lauf();
 }
 export function stelleUm(t, stufe) {
   const da = t === hand; t.stufe = stufe; if (!da) ohne(t); const raeume = t.griff.userData.aktion.raeume, [x, z] = t.mitte; setzeModell(t, t.licht); zeige(t, da);
@@ -199,7 +204,7 @@ const ohne = t => { const i = app.griffe.indexOf(t.griff); if (i >= 0) app.griff
 const lande = () => { const f = flug; if (!f) return; flug = null; soll(f.t); f.t.koerper.position.copy(p); f.t.koerper.quaternion.copy(q); f.danach?.(); }; // Flug sofort zu Ende bringen
 const fliege = (t, dauer, danach) => { if (flug && flug.t !== t) lande(); flug = { t, p: t.koerper.position.clone(), q: t.koerper.quaternion.clone(), zeit: 0, dauer, danach }; app.unruhe(500); };
 export async function nimm(t) {
-  if (hand || beschaeftigt) return; beschaeftigt = true;
+  if (hand || beschaeftigt || imAufbau.has(t)) return; beschaeftigt = true;
   try {
     lande(); if (!t.draussen) { hebeHervor(null); await t.bogen.laden(); t.koerper = await baue(t); t.koerper.position.copy(t.heim.p); t.koerper.quaternion.copy(t.heim.q); t.draussen = true; await erneuere(t.bogen, [t]); }
     else { ohne(t); t.koerper.removeFromParent(); }
@@ -213,21 +218,44 @@ function setzeAb(t, o, dauer) {
   zeige(t, false); raumlicht(t, o.raum); t.raum = o.raum; t.ort = { x: o.x, y: o.y, z: o.z, g: o.g }; if (o.rt) { const T = o.rt; [t.ort.u, t.ort.v] = drehePunkt(o.x - T.x, o.z - T.z, -T.w); t.ort.dg = t.ort.g - T.w; t.ort.h = o.y - T.y; t.ort.rt = T; }
   gruppen[o.raum].add(t.koerper); t.griff.userData.aktion.raeume = [o.raum]; app.griffe.push(t.griff); t.schatten.visible = true; fliege(t, dauer);
 }
-// Ohne Hand hinstellen (Escape-Room, Führung): o = { raum, x, y, z, g, rt }. dauer 0: steht sofort da
+// Erst ein vollständig geladenes Modell steht im Raum. Beim Aufräumen oder
+// Tourstart verliert die alte Vorbereitung ihre Reservierungen, auch wenn
+// createImageBitmap noch an einem Foto arbeitet.
+let imAufbau = new WeakSet();
 export async function stelleHin(t, o, dauer = 0, danach = null) {
-  if (t.draussen || t === hand) return false; await t.bogen.laden(); if (t.draussen) return false; lande(); t.draussen = true; t.koerper = await baue(t); t.koerper.position.copy(t.heim.p); t.koerper.quaternion.copy(t.heim.q); erneuere(t.bogen, [t]); setzeAb(t, o, dauer || .01); if (dauer) flug.danach = danach; else { lande(); danach?.(); } app.beiHand?.(); return true;
+  if (t.draussen || t === hand || imAufbau.has(t)) return false;
+  const lauf = imAufbau, aktuell = () => lauf === imAufbau && !t.draussen;
+  lauf.add(t);
+  try {
+    await t.bogen.laden();
+    if (!aktuell()) return false;
+    const k = await baue(t, aktuell);
+    if (!k || !aktuell()) return false;
+    lande();
+    t.koerper = k;
+    t.draussen = true;
+    k.position.copy(t.heim.p);
+    k.quaternion.copy(t.heim.q);
+    erneuere(t.bogen, [t]);
+    setzeAb(t, o, dauer || .01);
+    if (dauer) flug.danach = danach;
+    else { lande(); danach?.(); }
+    app.beiHand?.();
+    return true;
+  } finally { lauf.delete(t); }
 }
-export function legeZurueck(t = hand) {
+export function legeZurueck(t = hand, sofort = false) {
   if (!t?.draussen || beschaeftigt || t.ort === 'heim') return; t.versuch?.wegDamit(); /* sein Zubehör hängt am Körper, der gleich verschwindet */ beende(); if (hand === t) hand = null; else ohne(t); t.raum = null; const k = t.koerper; zeige(t, false); t.schatten.visible = false; app.welt.add(k); t.ort = 'heim'; ring.visible = false; app.beiHand?.();
   if (flug?.t === t) flug = null; // war noch auf dem Weg in die Hand
-  const weit = k.position.distanceTo(t.heim.p) > 4, ende = () => { t.draussen = false; erneuere(t.bogen, [t]).then(() => { k.removeFromParent(); for (const n of k.userData.netze) { n.geometry.dispose(); if (!t.modell) { n.material.map.dispose(); n.material.dispose(); } } if (t.koerper === k) t.koerper = null; app.unruhe(); }); }; weit ? ende() : fliege(t, .35, ende);
+  const weit = k.position.distanceTo(t.heim.p) > 4, ende = () => { t.draussen = false; erneuere(t.bogen, [t]).then(() => { k.removeFromParent(); for (const n of k.userData.netze) { n.geometry.dispose(); if (!t.modell) { n.material.map.dispose(); n.material.dispose(); } } if (t.koerper === k) t.koerper = null; app.unruhe(); }); }; if (sofort) k.visible = false;
+  weit || sofort ? ende() : fliege(t, .35, ende);
 }
 // Teile, die in einem aufgebauten Versuch stecken, fehlen so lange im Schrank
 export function verwende(l, an, sofort = false) { for (const t of l) if (!!t.fort !== an) { if (an && t.draussen) { legeZurueck(t); if (sofort) lande(); } t.fort = an; if (!t.draussen) erneuere(t.bogen, [t]); } }
 export const draussen = () => teile.filter(t => t.draussen);
 // Stand das schon beim Betreten da (freiaufbau.js, grundzustand.js) und hat es noch niemand benutzt? anfang: der Ort von damals
 export const vonAnfang = t => !!(t.geraet?.t === t && t.geraet.vonAnfang || t.anfang && t.anfang === t.ort);
-export function alleZurueck() { beende(); flug = null; hand = null; ring.visible = false; const l = draussen(); for (const t of l) if (t.versuch) { t.versuch.timerteil = null; t.versuch.wegDamit(); } const jeBogen = new Map(); for (const t of l) { ohne(t); t.draussen = false; t.raum = null; t.ort = 'heim'; t.koerper.removeFromParent(); t.koerper = null; jeBogen.set(t.bogen, [...(jeBogen.get(t.bogen) || []), t]); } for (const [b, l2] of jeBogen) erneuere(b, l2); app.beiHand?.(); app.unruhe(800); }
+export function alleZurueck() { imAufbau = new WeakSet(); beende(); flug = null; hand = null; ring.visible = false; const l = draussen(); for (const t of l) if (t.versuch) { t.versuch.timerteil = null; t.versuch.wegDamit(); } const jeBogen = new Map(); for (const t of l) { ohne(t); t.draussen = false; t.raum = null; t.ort = 'heim'; t.koerper.removeFromParent(); t.koerper = null; jeBogen.set(t.bogen, [...(jeBogen.get(t.bogen) || []), t]); } for (const [b, l2] of jeBogen) erneuere(b, l2); app.beiHand?.(); app.unruhe(800); }
 export function drehe(w = Math.PI / 4) { if (hand) { dreh += w; if (sicht) sicht.b += w; app.unruhe(); } }
 
 // ---------------------------------------------------------------- Wohin damit? Freie Stelle unter dem Fadenkreuz
@@ -254,7 +282,7 @@ function stelle(strahl) {
     }
     const [a, b] = drehePunkt(rand(u, ...U, bx), rand(v, ...V, bz), m.w); x = m.x + a; z = m.z + b; } else { x = rand(x, r.x0, r.x1, bx); z = rand(z, r.z0, r.z1, bz); }
   const ich = rechteck(x, z, hand.mass.x, hand.mass.z, g), hoch = k => k.y0 < y + hand.mass.y - .01 && k.y1 > y + .02, stoesst = k => k !== was && hoch(k) && treffen(ich, umrissVon(k), .01);
-  const voll = T?.plan.belegt && MODELLE[hand.modell]?.laengs && was.y1 > .5; // auf einem beladenen Rolltisch ist kein Platz für lange Geräte
+  const voll = T?.messstrecke || T?.plan.belegt && MODELLE[hand.modell]?.laengs && was.y1 > .5; // auf einem beladenen Rolltisch ist kein Platz für lange Geräte
   const frei = !voll && !hier.some(stoesst) && !klein.some(k => k.raum === raum && stoesst(k)) && !teile.some(q => q !== hand && q.raum && q.ort?.x !== undefined && hoch({ y0: q.ort.y, y1: q.ort.y + q.mass.y }) && treffen(ich, rechteck(q.ort.x, q.ort.z, q.mass.x, q.mass.z, q.ort.g), .01));
   return { raum, x, y, z, g, t, frei, rt: T, auf: was ? 'hier' : 'auf den Boden' };
 }
@@ -264,7 +292,7 @@ export const hindernisse = (raum, ohne = []) => [...koerperIn(raum).map(k => ({ 
 // Schwenkbereich eines Bodenversuchs. Freiräume im Grundriss können durch
 // verschobene Möbel oder abgestellte Lehrmittel belegt sein.
 export function freierBoden(raum, stellen, radius, verwendet) {
-  const hier = [...koerperIn(raum), ...klein.filter(k=>k.raum===raum)];
+  const hier = [...koerperIn(raum).filter(k=>!k.rt||!verwendet.includes(k.rt)), ...klein.filter(k=>k.raum===raum)];
   const andere = teile.filter(t=>t.raum===raum && t.ort?.x!==undefined && !verwendet.includes(t));
   for (const [x,z] of stellen) {
     const platz = rechteck(x,z,2*radius,2*radius);
@@ -275,15 +303,42 @@ export function freierBoden(raum, stellen, radius, verwendet) {
   }
   return null;
 }
-// bei: Ort eines Geräts, neben dem es am liebsten stehen soll
-export function freierPlatz(t, bei = null) {
-  const s = app.steuerung, raum = s.raum, hier = koerperIn(raum), M = t.mass; let best = null;
+// Auch die überstehende Hälfte eines langen Aufbaus belegt einen Nachbartisch.
+export function tischFrei(T) {
+  return !T.oben?.length && !T.messstrecke && !T.plan.belegt &&
+    !teile.some(q => q.ort?.rt === T) && !auskunft.belegt(T, 0, 0, T.b, T.t);
+}
+// Zwei Schülertische mit bündigen Schmalseiten. Die Reihenfolge folgt
+// der lokalen x-Achse, auch wenn die Tischreihe um 180° gedreht ist.
+export function naechstesPaar() {
+  const s = app.steuerung;
+  const frei = moebel.filter(T => T.raum === s.raum && T.plan.art === 'tisch' && T.b >= 1.28 && T.t >= .62 && tischFrei(T));
+  let paar = null, min = Infinity;
+  for (const A of frei) for (const B of frei) {
+    if (A === B || Math.cos(A.w - B.w) < .9992 || Math.abs(A.y - B.y) > .01) continue;
+    const [u,v] = drehePunkt(B.x - A.x, B.z - A.z, -A.w);
+    if (Math.abs(u - (A.b + B.b) / 2) > .07 || Math.abs(v) > .03) continue;
+    const d = Math.hypot((A.x + B.x) / 2 - s.x, (A.z + B.z) / 2 - s.z);
+    if (d < min) { min = d; paar = [A,B]; }
+  }
+  return paar;
+}
+// An den Bildschirmplätzen in A315 (Schreibtisch mit zwei Monitoren, Platte am Fenster) wird gearbeitet, nicht experimentiert
+export const ARBEITSPLATZ = new Set(['schreibtisch', 'arbeitsplatte']);
+export function freierPlatz(t, bei = null, naechster = false) {
+  const s = app.steuerung, raum = s.raum, hier = koerperIn(raum), M = t.stellmass || t.mass; let best = null;
   for (const k of hier) {
-    if (!k.flaeche || !k.rt || k.y1 < .6 || k.rt.plan.belegt || k.rt.plan.art === 'pult' || k.rt.oben?.length) continue; const quer = k.t > k.b, L = quer ? k.t : k.b, Q = quer ? k.b : k.t; if (L < M.x || Q < M.z) continue;
+    if (t.tischErlaubt && !t.tischErlaubt(k.rt)) continue;
+    if (!k.flaeche || !k.rt || k.y1 < .6 || k.rt.plan.art === 'pult' || ARBEITSPLATZ.has(k.rt.plan.art)) continue;
+    if (naechster ? !tischFrei(k.rt) : k.rt.messstrecke || k.rt.plan.belegt || k.rt.oben?.length) continue;
+    const quer = k.t > k.b, L = quer ? k.t : k.b, Q = quer ? k.b : k.t; if (L < M.x || Q < M.z) continue;
     for (const e of [0, -1, 1]) for (const r of [0, Math.PI]) {
       const g = k.m.w + (quer ? Math.PI / 2 : 0) + r, a = e * (L - M.x - .04) / 2, [dx, dz] = drehePunkt(quer ? 0 : a, quer ? a : 0, k.m.w), x = k.m.x + dx, z = k.m.z + dz, y = k.y1, ich = rechteck(x, z, M.x, M.z, g), vorn = Q / 2 + .4, px = x + Math.sin(g) * vorn, pz = z + Math.cos(g) * vorn, hoch = q => q.y0 < y + M.y - .01 && q.y1 > y + .02;
       if (hier.some(q => q !== k && hoch(q) && treffen(ich, umrissVon(q), .01)) || klein.some(q => q.raum === raum && hoch(q) && treffen(ich, umrissVon(q), .01)) || teile.some(q => q !== t && q.raum && q.ort?.x !== undefined && hoch({ y0: q.ort.y, y1: q.ort.y + q.mass.y }) && treffen(ich, rechteck(q.ort.x, q.ort.z, q.mass.x, q.mass.z, q.ort.g), .01))) continue;
-      const wert = Math.hypot(px - s.x, pz - s.z) + Math.abs(e) * .15 + (app.begehbar(px, pz, raum) ? 0 : .8) + (bei ? 3 * Math.hypot(x - bei.x, z - bei.z) + (bei.rt === k.rt ? 0 : 1) : 0); if (!best || wert < best.wert) best = { wert, raum, x, y, z, g, rt: k.rt };
+      // Beim Start am Schrank zählt zuerst der Abstand des Tischs zum Besucher.
+      // Nur bei gleicher Entfernung entscheidet die zugängliche Bedienseite.
+      const abstand = naechster ? Math.hypot(k.m.x - s.x, k.m.z - s.z) : 0;
+      const wert = Math.hypot(px - s.x, pz - s.z) + Math.abs(e) * .15 + (app.begehbar(px, pz, raum) ? 0 : .8) + (t.kehrseite?.(k.rt, g) || 0) + (bei ? 3 * Math.hypot(x - bei.x, z - bei.z) + (bei.rt === k.rt ? 0 : 1) : 0); if (!best || abstand < best.abstand || (abstand === best.abstand && wert < best.wert)) best = { abstand, wert, raum, x, y, z, g, rt: k.rt };
     }
   }
   return best;
@@ -312,7 +367,7 @@ beiFahrt.push(T => { for (const t of teile) if (t.ort?.rt === T && t.koerper) { 
 // Steht etwas auf diesem Stück Tisch? Und liegt etwas quer über zwei Tischen, das beim Verschieben herunterfiele?
 const liegtAuf = (t, T, r, luft) => t.koerper && t.ort?.x !== undefined && Math.abs(t.ort.y - T.flaechen[0].y1) < .02 && treffen(r, rechteck(t.ort.x, t.ort.z, t.mass.x, t.mass.z, t.ort.g), luft), hatPlatte = T => T.flaechen[0].flaeche;
 auskunft.belegt = (T, u, v, b, t) => { const r = umriss({ u, v, b, t }, T.x, T.z, T.w); return teile.some(k => liegtAuf(k, T, r, .005)); };
-auskunft.sperrt = T => { if (T.geist || !hatPlatte(T)) return ''; const r = umriss(T.flaechen[0]), k = teile.find(k => liegtAuf(k, T, r, .03) && moebel.some(q => q !== T && q.raum === T.raum && hatPlatte(q) && liegtAuf(k, q, umriss(q.flaechen[0]), .03))); return k ? 'erst abräumen: ' + k.n : ''; };
+auskunft.sperrt = T => { if (T.messstrecke) return "erst Drehspiegel abbauen"; if (T.geist || !hatPlatte(T)) return ''; const r = umriss(T.flaechen[0]), k = teile.find(k => liegtAuf(k, T, r, .03) && moebel.some(q => q !== T && q.raum === T.raum && hatPlatte(q) && liegtAuf(k, q, umriss(q.flaechen[0]), .03))); return k ? 'erst abräumen: ' + k.n : ''; };
 // Was tun bei Klick auf diese Stelle? treffer = bisher gefundener Griff (Tür, Schrank, abgestelltes Teil)
 export function deute(strahl, treffer) {
   const s = treffer?.object.userData.drinnen, a = treffer?.object.userData.aktion;
@@ -320,6 +375,7 @@ export function deute(strahl, treffer) {
     if (!s || !s.soll || s.offen < .5) return a || null; if (treffer.distance > 2.8) return a; const h = strahl.intersectObject(s.drin, true)[0], K = s.stehend && strahl.intersectObjects(s.stehend.filter(g => g.userData.aktion.raeume.length), false)[0]; if (K && (!h || K.distance < h.distance + .02)) return K.object.userData.aktion; const t = h?.uv && s.boegen?.[h.object.userData.bild]?.bei(h.uv.x, h.uv.y); if (!t) return a;
     return t.aktion ||= { teil: t, u: t.u, geraet: t.geraet, schrank: s, imSchrank: true, text: () => (t.inhalt ? 'auswählen · ' : 'nehmen · ') + t.n, tun: () => t.inhalt ? app.zeigeKiste(t) : nimm(t) };
   }
+  if (hand.modell==='handfeger' && (a?.papier || app.kehrdienst?.aktiv)) return a?.papier ? a : null;
   if (hand.extra?.werkzeug && a?.tafel) return { tafel:a.tafel, text:()=>hand.n+' an der Tafel benutzen', tun:()=>app.tafelplatz.oeffne(a.tafel) };
   const an = a && (a.geraet?.nimmt?.(hand, treffer.point) || haken.aufsetzen?.(hand, a)); if (an) return an; if (s && (s === hand.bogen.s || s === hand.bogen.schrank) && s.soll) return zurueck; const o = stelle(strahl.ray); if (a && !a.teil && !a.rollt && (!o || treffer.distance < o.t)) return a; if (!o) return null; return { ...o, ablage: true, text: () => o.frei ? (o.auf === 'hier' ? 'hier abstellen' : 'auf den Boden stellen') : 'hier ist kein Platz', tun: () => o.frei && stelleAb(o) };
 }
@@ -333,7 +389,7 @@ export function zeigeZiel(z) {
 // ---------------------------------------------------------------- Ansehen: groß vor die Augen halten und mit Maus oder Finger drehen
 const vorhang = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { a: { value: 0 } }, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform float a; void main() { gl_FragColor = vec4(.03, .035, .04, a); }' })); vorhang.frustumCulled = false; vorhang.renderOrder = 998; vorhang.layers.set(1); vorhang.visible = false;
 export const siehtAn = () => !!sicht;
-export function ansehen() { if (sicht) { beende(); return; } if (!hand) return; sicht = { a: MODELLE[hand.modell]?.blick ?? .35, b: dreh - (MODELLE[hand.modell]?.gerade ? 0 : .4), nah: 1 }; app.steuerung.halt = true; app.steuerung.taste = {}; fliege(hand, .25); app.beiHand?.(); }
+export function ansehen() { if (sicht) { beende(); return; } if (!hand) return; sicht = { a: MODELLE[hand.modell]?.blick ?? .35, b: dreh + (MODELLE[hand.modell]?.blickY ?? (MODELLE[hand.modell]?.gerade ? 0 : -.4)), nah: 1 }; app.steuerung.halt = true; app.steuerung.taste = {}; fliege(hand, .25); app.beiHand?.(); }
 function beende() { if (!sicht) return; sicht = null; app.steuerung.halt = false; vorhang.visible = false; if (hand) fliege(hand, .25); app.beiHand?.(); }
 export { beende as beendeAnsicht };
 

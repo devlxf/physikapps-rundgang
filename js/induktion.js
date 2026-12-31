@@ -56,7 +56,23 @@ function geraete(s) {
   const L = ABLAGE; stelle(s, LE[0], LE[1], 0, s => leiste(s, 0, 0, .24), L); for (const [x, X] of [[LE[0] - .067, SC[0]], [LE[0] + .067, PC[0]]]) { s.kasten('schwarz', .042, .05, .034, x, L + .062, LE[1]); kabel(s, 'schwarz', [[x, L + .075, LE[1] + .017], [x, L + .07, LE[1] + .07], [x - .01, L + .09, .27], [x - .02, L + .2, .338], [X - .03, TY - .08, .336], [X - .036, TY - .02, .333], [X - .036, TY + .007, .32], [X - .036, TY + .03, .283], [X - .036, TY + .078, SC[1] + .135], [X - .036, TY + .066, SC[1] + .119]], .0022, 8); }
 }
 // Was vom Rolltisch wegführt, gehört nicht zum Modell: Es wird sonst mitgemessen, und der Tisch stünde neben seinem Platz
-function leitungen(s) {
+function leitungen(s,ort,terminal) {
+  if(ort.raum==='A316'){
+    // In A316 liegt das Pult links. Der Kopf des Lehrerterminals zeigt nach −z.
+    const L=ABLAGE;
+    kabel(s,'grau',[[SC[0]-.058,TY+.026,SC[1]+.1],[.06,TY+.012,.234],[-.28,TY+.004,.268],[-.621,TY+.004,.26],
+      [-.664,.7,.25],[-.689,.24,.214],[-.735,.02,.224],[-.82,.008,.256],[-.87,.07,.29],[-.887,.64,.31],[-.91,.775,.318],[-1.28,.776,.27],[-1.87,.776,.28],[-2.08,.777,.231],[-2.19,.787,.212]],.0024)
+      .kasten('grau',.024,.012,.02,-2.19,.787,.212,0,.2);
+    s.kasten('schwarz',.02,.02,.026,LE[0]+.128,L+.018,LE[1]);
+    const x=terminal.x+.045-ort.x,z=terminal.z-ort.z-.06;
+    kabel(s,'schwarz',[[LE[0]+.138,L+.018,LE[1]],[.46,L+.012,-.02],[.41,L+.006,-.119],[-.31,L+.006,-.16],
+      [-.61,L+.006,-.143],[-.654,.304,-.128],[-.73,.087,-.117],[-.792,.026,-.156],[-.865,.24,-.202],
+      [-.88,.689,-.255],[-.912,.774,-.272],[-1.11,.777,-.263],[-1.43,.777,-.173],[-1.54,.777,.062],
+      [-1.76,.779,.166],[-1.92,.88,.182],[x,1.28,.15],[x,1.51,.018],[x,1.625,z-.056],
+      [x,1.66,z-.05],[x,1.663,z-.021]],.0034);
+    s.zyl('schwarz',.019,.037,x,1.663,z-.018,{rx:PI/2,n:24});
+    return;
+  }
   const L = ABLAGE; kabel(s, 'grau', [[SC[0] - .058, TY + .026, SC[1] + .1], [SC[0] - .1, TY + .012, SC[1] + .115], [.03, TY + .004, .24], [.09, TY + .004, .285], [.18, TY + .004, .3], [.4, TY + .004, .29], [.6, TY + .004, .2], [.652, TY, .17], [.672, TY - .1, .165], [.69, TY - .4, .17], [.73, .03, .2], [.85, .006, .27], [1.2, .005, .36], [1.55, .005, .36], [1.67, .03, .333], [1.692, .3, .315], [1.7, .7, .309], [1.704, .768, .303], [1.72, .7735, .27], [1.76, .7735, .16], [1.83, .7735, .08], [1.895, .782, .035], [1.925, .789, .015]], .0024, 8).kasten('grau', .022, .008, .014, 1.922, .789, .017, 0, .3); // Datenkabel über den Boden zum kleinen Rechner auf dem Pult
   // Netzleitung der Leiste: über das Pult hinauf in die untere Steckdose am Lehrerterminal (pult.js lässt sie frei)
   s.kasten('schwarz', .02, .02, .026, LE[0] + .128, L + .018, LE[1]); kabel(s, 'schwarz', [[LE[0] + .138, L + .018, LE[1]], [LE[0] + .19, L + .012, LE[1] + .01], [.56, L + .006, .07], [.61, L + .004, .1], [.64, L - .04, .105], [.655, .1, .13], [.7, .008, .19], [.9, .006, .36], [1.3, .006, .42], [1.65, .006, .4], [1.755, .03, .333], [1.762, .3, .316], [1.764, .7, .309], [1.767, .77, .304], [1.79, .775, .275], [1.95, .7745, .262], [2.1, .776, .245], [2.2, .81, .22], [2.225, .95, .15], [2.262, 1.2, .0], [2.287, 1.42, -.145], [2.294, 1.6, -.187], [2.295, 1.655, -.17], [2.295, 1.665, -.15]], .0034, 8); s.zyl('schwarz', .019, .034, 2.295, 1.665, -.147, { rx: PI / 2, n: 22 });
@@ -74,16 +90,21 @@ function induktionsspule(s, i) { // Achse längs x: Acrylkörper mit roter Wickl
 MODELLE.induktion = { baue: s => { baueArt(s, { b: TISCH[0], t: TISCH[1] }, s.raum, null, 'rolltisch'); geraete(s); stelle(s, SP[0], SP[2], 0, s => { feldspule(s); s.kasten('schaumweiss', .17, .004, .13, -.02, .007 - SP[1], .02); }, TY + SP[1]); }, schatten: [.4] };
 MODELLE.spuleAcryl = { baue: s => stelle(s, 0, 0, PI / 2, s => feldspule(s), SP[1]) };
 
-const tafellicht = () => licht.A314.lampen.find(l => l.name === 'Tafel'); // leuchtet genau auf das Beamerbild und bleibt deshalb aus
+const tafellicht = raum => licht[raum].lampen.find(l => l.name === 'Tafel'); // leuchtet genau auf das Beamerbild und bleibt deshalb aus
 export class Induktion extends Bodenplatz {
   titel = 'Induktion durch Magnetfeldänderung';
   wissen = '<li><b>Aufbau</b> · Feldspule: 120 Windungen auf 40 cm. Darin liegt die Induktionsspule, sie bewegt sich nicht. Nur das Magnetfeld ändert sich.</li><li><b>Dreieck</b> · Der Strom wächst gleichmäßig und fällt gleichmäßig. Was macht die Spannung dabei? Und was macht sie an den Spitzen?</li><li><b>Alle Formen</b> · Vergleiche die Spannung immer mit der Steigung der Stromkurve, nicht mit ihrer Höhe.</li><li><b>Wovon hängt U ab?</b> · Ändere nur eine Größe, miss mit Dreieckstrom und trage den Mittelwert ein. Im Auswertebild siehst du den Zusammenhang.</li><li><b>Rechnen</b> · U = n · A · ΔB/Δt mit B = µ₀ · n<sub>F</sub>/l · I. Die echte Spule ist nicht unendlich lang, deshalb misst du etwa 4 % weniger.</li><li><b>Rechteck</b> · Der Strom springt. Reicht der Messbereich für die Nadeln in der Spannung?</li>';
   ort = { raum: 'A314', pult: true, x: ORT[0], z: ORT[1], g: PI, stellen: [-.4, 0, .4].map(d => [ORT[0] + d, ORT[1]]), radius: .3, nachbarn: ['wurf', 'wasserwurf', 'wasserrakete', 'raketepult', 'riesenpendel', 'kletterseil', 'seil'], nur: 'Gemessen wird in A314, weil dort Rechner und Beamer stehen. Baue den Versuch dort auf.', voll: 'Rechts neben dem Pult steht etwas im Weg. Schiebe es weg oder drücke auf „Möbel ordnen“.' };
-  constructor(app) {
-    super(); this.richteEin(app, { name: 'Induktion mit CASSY auf dem Rolltisch', kurz: 'Induktionsversuch', modell: 'induktion', mass: [TISCH[0], 1.1, TISCH[1]], teile: t => t.modell === 'spuleAcryl', einzeln: t => t.modell === 'spuleAcryl', leiste: [0, 0, 0] }); this.t.u = ['induktion']; this.beginne();
+  constructor(app,raum='A314') {
+    super();
+    if(raum==='A316'){
+      this.ort={raum,pult:true,x:4.19,z:16.78,g:0,stellen:[3.8,4.19,4.58].map(x=>[x,16.78]),radius:.3,nachbarn:[]};
+      this.v={id:'induktion'};
+    }
+    this.richteEin(app, { name: 'Induktion mit CASSY auf dem Rolltisch', kurz: 'Induktionsversuch', modell: 'induktion', mass: [TISCH[0], 1.1, TISCH[1]], teile: t => raum==='A314' && t.modell === 'spuleAcryl', einzeln: t => raum==='A314' && t.modell === 'spuleAcryl', leiste: [0, 0, 0] }); this.t.u = ['induktion']; this.beginne();
     this.felder = [
       { art: 'bild', name: 'Strom und Induktionsspannung', b: 340, h: 250, zeichne: (g, b, h) => { g.fillStyle = '#14171a'; g.fillRect(0, 0, b, h); this.kurven(g, 40, 16, b - 12, h - 26, false, 11); } },
-      tasten(knopf(() => this.misst ? 'Messung stoppen' : 'Messung starten', () => this.miss(), true, () => !saele.A314.ein && !this.misst), knopf('Löschen', () => { this.reihen = []; this.misst = false; }, false, () => !this.reihen.length)),
+      tasten(knopf(() => this.misst ? 'Messung stoppen' : 'Messung starten', () => this.miss(), true, () => !saele[this.ort.raum].ein && !this.misst), knopf('Löschen', () => { this.reihen = []; this.misst = false; }, false, () => !this.reihen.length)),
       this.wahl('Stromform am Power-CASSY', 'art', FORMEN, v => { this.art = v; this.neueWahl(); }),
       { ...this.regler('Frequenz', 'f', .1, 2, .1, 'Hz', 1, v => { this.f = v; this.neueWahl(); }) }, { ...this.regler('Größte Stromstärke', 'I0', .1, 1, .1, 'A', 1, v => { this.I0 = v; this.neueWahl(); }) },
       this.wahl('Induktionsspule 25 cm²', 'spule', ['100 Wdg.', '200 Wdg.', '300 Wdg.'], v => this.setzeSpule(v)), { art: 'wahl', name: 'Induktionsspule mit 300 Windungen', werte: ['25 cm²', '15 cm²', '10 cm²'], lies: () => this.spule - 2, stelle: v => this.setzeSpule(v + 2) },
@@ -92,7 +113,7 @@ export class Induktion extends Bodenplatz {
       tasten(knopf('Mittelwert eintragen', () => this.trageEin(), false, () => this.misst || !this.auswertbar), knopf('Tabelle leeren', () => { this.punkte = []; }, false, () => !this.punkte.length)),
       { ...this.wahl('Auftragen über', 'xart', ['ΔI/Δt', 'Windungszahl', 'Fläche']), wenn: () => this.punkte.length > 0 }, { art: 'bild', name: 'Auswertung', b: 340, h: 210, zeichne: (g, b, h) => { g.fillStyle = '#14171a'; g.fillRect(0, 0, b, h); this.auswertung(g, 44, 24, b - 14, h - 34, false, 11); }, wenn: () => this.punkte.length > 0 },
       this.wahl('Wo du die Messkurven siehst', 'sicht', ['Alles', 'Aufbau', 'Beamer', 'Monitor', 'Laptop'], v => { if (v === 4) this.stelleLaptop(true); this.sicht = v; app.geraeteplatz.passe(true); app.unruhe(1200); }),
-      tasten(knopf(() => this.lap ? 'Laptop wegstellen' : 'Laptop dazustellen', () => { this.stelleLaptop(!this.lap); this.sicht = this.lap ? 1 : 0; app.geraeteplatz.passe(true); }), knopf(() => beamer.A314.an ? 'Beamer ausschalten' : 'Beamer einschalten', () => this.projiziere(!beamer.A314.an), false, () => !saele.A314.ein)),
+      tasten(knopf(() => this.lap ? 'Laptop wegstellen' : 'Laptop dazustellen', () => { this.stelleLaptop(!this.lap); this.sicht = this.lap ? 1 : 0; app.geraeteplatz.passe(true); }), knopf(() => beamer[this.ort.raum].an ? 'Beamer ausschalten' : 'Beamer einschalten', () => this.projiziere(!beamer[this.ort.raum].an), false, () => !saele[this.ort.raum].ein)),
     ];
   }
   beginne() { Object.assign(this, { art: 1, f: .5, I0: .5, spule: 3, bereich: 0, sicht: 0, lap: false, misst: false, reihen: [], uhr: 0, I: 0, U: 0, punkte: [], xart: 0, schirmkey: '', zeit: 0, versatz: (random() - .5) * 1.2e-5, nr: 0 }); }
@@ -100,24 +121,29 @@ export class Induktion extends Bodenplatz {
   get auswertbar() { const R = this.letzte; return !!R && !R.drin && aenderung(R.art, R.f, R.I0) !== null && R.w.length > 60 && R.w.filter(p => p[3]).length < R.w.length * .15; } // abgeschnittene Kurven zählen nicht, einzelne Nadeln stören nicht
   neueWahl() { if (this.misst) this.miss(); }
   stelleLaptop(an) { if (this.lap === an) return; this.lap = an; Ton.riegel(); this.zeige(); this.app.unruhe(900); }
-  geoeffnet() { super.geoeffnet(); if (saele.A314.ein && !this.reihen.length) this.app.melde(this.lap ? '↑ Die Messkurven erscheinen auf dem Laptop und oben im Beamerbild.' : '↑ Die Messkurven erscheinen hier oben: Der Beamer zeigt das Bild des Computers.', 7000, true); }
+  // Das Tafellicht geht erst aus, wenn jemand den Versuch öffnet; beim Weggehen brennt es wieder
+  geschlossen() { super.geschlossen?.(); if (this.vorher) tafellicht(this.ort.raum).soll = this.vorher.licht; }
+  geoeffnet() { super.geoeffnet();
+    this.zeigeAmPult();
+    if (saele[this.ort.raum].ein && !this.reihen.length) this.app.melde(this.lap ? '↑ Die Messkurven erscheinen auf dem Laptop und oben im Beamerbild.' : '↑ Die Messkurven erscheinen hier oben: Der Beamer zeigt das Bild des Computers.', 7000, true); }
   setzeSpule(v) { if (v === this.spule) return; this.spule = v; this.neueWahl(); Ton.riegel(); this.app.unruhe(); }
   leer(an) { if (an) this.miss(); }
   miss() {
-    if (!this.misst && !saele.A314.ein) return; this.misst = !this.misst; Ton.rad(); if (this.misst) { if (this.reihen.length >= 4) this.reihen.shift(); this.uhr = 0; this.reihen.push({ art: this.art, f: this.f, I0: this.I0, spule: this.spule, w: [], nr: this.nr++ }); } else if ((this.letzte?.w.length || 0) < 5) this.reihen.pop(); this.app.unruhe();
+    if (!this.misst && !saele[this.ort.raum].ein) return; this.misst = !this.misst; if(!this.vonAnfang)Ton.rad(); if (this.misst) { if (this.reihen.length >= 4) this.reihen.shift(); this.uhr = 0; this.reihen.push({ art: this.art, f: this.f, I0: this.I0, spule: this.spule, w: [], nr: this.nr++ }); } else if ((this.letzte?.w.length || 0) < 5) this.reihen.pop(); this.app.unruhe();
   }
   trageEin() { const R = this.letzte, U = plateau(R.w, R.art); if (U === null) return; const [n, A] = SPULEN[R.spule]; R.drin = true; this.punkte.push({ n, A: A * 1e4, d: aenderung(R.art, R.f, R.I0), U: U * 1e3 }); if (this.punkte.length > 14) this.punkte.shift(); Ton.riegel(); }
-  geheHin() { this.app.steuerung.setze(ORT[0] - .25, ORT[1] - 2.35, PI, .02); this.app.unruhe(1500); }
-  projiziere(an) { const B = beamer.A314; if (an) for (const L of tafeln.find(t => t.raum === 'A314').blaetter) L.schiebe(0); B.schalte(an); this.app.unruhe(2500); }
+  geheHin() { this.app.steuerung.setze(this.ort.x - .25, this.ort.z + 2.35*cos(this.ort.g), this.ort.g, .02); this.app.unruhe(1500); }
+  projiziere(an) { const B = beamer[this.ort.raum]; if (an) for (const L of tafeln.find(t => t.raum === this.ort.raum).blaetter) L.schiebe(0); B.schalte(an); this.app.unruhe(2500); }
   tipp() {
-    if (!saele.A314.ein) return 'Die Steckdosen in A314 sind aus. Schalte sie am Bedienfeld ein, sonst bleiben Monitor und Beamer dunkel.'; if (this.misst) return this.art === 1 ? 'Wie sieht die Spannung aus, während der Strom gleichmäßig steigt?' : 'Vergleiche die Spannung mit der Steigung der Stromkurve.'; const R = this.letzte; if (!R) return 'Starte die Messung mit dem roten Knopf oder der Leertaste. Sie dauert 5 Sekunden. ' + (this.lap ? 'Die Kurven zeichnet der Laptop, dasselbe Bild steht oben an der Wand.' : beamer.A314.an ? 'Die Kurven erscheinen oben an der Wand im Beamerbild und auf dem Monitor am Pult.' : 'Die Kurven erscheinen auf dem Monitor am Pult. Schalte den Beamer ein, dann stehen sie auch an der Wand.');
+    if (!saele[this.ort.raum].ein) return 'Die Steckdosen im Raum sind aus. Schalte sie am Bedienfeld ein, sonst bleiben Monitor und Beamer dunkel.'; if (this.misst) return this.art === 1 ? 'Wie sieht die Spannung aus, während der Strom gleichmäßig steigt?' : 'Vergleiche die Spannung mit der Steigung der Stromkurve.'; const R = this.letzte; if (!R) return 'Starte die Messung mit dem roten Knopf oder der Leertaste. Sie dauert 5 Sekunden. ' + (this.lap ? 'Die Kurven zeichnet der Laptop, dasselbe Bild steht oben an der Wand.' : beamer[this.ort.raum].an ? 'Die Kurven erscheinen oben an der Wand im Beamerbild und auf dem Monitor am Pult.' : 'Die Kurven erscheinen auf dem Monitor am Pult. Schalte den Beamer ein, dann stehen sie auch an der Wand.');
     if (R.w.some(p => p[3])) return R.art > 1 ? 'Beim Sprung des Stroms geht die Spannung über den Messbereich hinaus. Wähle einen größeren und vergleiche die Höhe der Nadeln.' : 'Die Kurve ist oben abgeschnitten. Wähle an der µV-Box einen größeren Messbereich.'; if (this.auswertbar) return 'Trage den Mittelwert ein. Ändere dann nur eine Größe und miss wieder.'; if (R.drin && this.punkte.length < 3) return 'Eingetragen. Ändere jetzt nur die Frequenz, nur die Windungszahl oder nur die Fläche.'; return R.drin ? 'Liegen die Punkte auf einer Geraden durch den Ursprung?' : 'Zum Auswerten eignet sich der Dreieckstrom am besten: Dort bleibt die Spannung abschnittsweise gleich.';
   }
   blick() {
-    if (this.sicht === 3) { const P = saele.A314.schirm.m.getWorldPosition(new THREE.Vector3()); return { mitte: P, w: 0, a: 0, b: .08, breite: .6, hoch: .36, von: .35, bis: 1.1 }; }
-    if (this.sicht === 4) return { mitte: this.welt(LT[0] + .02, TY + .1, LT[1] - .1), w: PI + LT[2], a: 0, b: .16, breite: .42, hoch: .27, von: .3, bis: 1.1 };
-    if (!this.sicht) return { mitte: new THREE.Vector3(4.05, 1.42, 7.8), w: PI, a: -.03, b: .07, breite: 2.7, hoch: 2.9, von: 2, bis: 4.4 }; // Rolltisch und Beamerbild zusammen
-    return this.sicht === 2 ? { mitte: new THREE.Vector3(3.8, 2.05, 9.4), w: PI, a: -.04, b: -.05, breite: 2.6, hoch: 1.7, von: 2, bis: 4.4 } : { mitte: this.welt(-.02, TY + .13, 0), w: PI, a: .12, b: .5, breite: 1.3, hoch: .72, von: .6, bis: 2.2 };
+    const w=this.ort.g, oben=w===0;
+    if (this.sicht === 3) { const P = saele[this.ort.raum].schirm.m.getWorldPosition(new THREE.Vector3()); return { mitte: P, w: oben ? PI : 0, a: 0, b: .08, breite: .6, hoch: .36, von: .35, bis: 1.1 }; }
+    if (this.sicht === 4) return { mitte: this.welt(LT[0] + .02, TY + .1, LT[1] - .1), w: w + LT[2], a: 0, b: .16, breite: .42, hoch: .27, von: .3, bis: 1.1 };
+    if (!this.sicht) return { mitte: new THREE.Vector3(4.05, 1.42, oben ? 16.65 : 7.8), w, a: -.03, b: .07, breite: 2.7, hoch: 2.9, von: 2, bis: 4.4 }; // Rolltisch und Beamerbild zusammen
+    return this.sicht === 2 ? { mitte: new THREE.Vector3(3.8, 2.05, oben ? 15.1 : 9.4), w, a: -.04, b: -.05, breite: 2.6, hoch: 1.7, von: 2, bis: 4.4 } : { mitte: this.welt(-.02, TY + .13, 0), w, a: .12, b: .5, breite: 1.3, hoch: .72, von: .6, bis: 2.2 };
   }
 
   // ------------------------------------------------------------ Aufbau
@@ -127,24 +153,57 @@ export class Induktion extends Bodenplatz {
     T.kabel = [0, 1, 2, 3].map(j => W.gruppe(s => { const B = [[[.013, .012], [0, -.013]], [[-.013, .012], [0, -.013]], [[.013, .012], [-.013, .012]], [[.012, 0], [-.012, 0]]][j], x0 = SP[0] + .081, x1 = SC[0], Y = TY + .0488 + .0212; [['gelb', 0], ['gruen', 1]].forEach(([m, i]) => { const [z, h] = B[i], X = x1 + .014 + i * .02, Z = SC[1] + .043; s.zyl(m, .0045, .026, x0 + .013, y + h, SP[2] + z, { ...quer, n: 16 }).zyl(m, .0046, .024, X, Y + .012, Z, { n: 16 }); kabel(s, m, [[x0 + .024, y + h, SP[2] + z], [x0 + .07, y + h - .004, SP[2] + z], [x0 + .13, y - .05, SP[2] + z + .02], [x0 + .16, TY + .09, SP[2] + .1 + i * .012], [X - .075 + i * .02, TY + .072, Z + .05 + i * .012], [X - .03, TY + .1, Z + .06 + i * .008], [X, Y + .05, Z + .015], [X, Y + .022, Z]], .0021, 8); }); }));
     W.gruppe(s => { const an = v => [SP[0] + v * (FELDSPULE.l / 2 + .006), y - .058, SP[2] + .058], Y = TY + .0488; for (const [m, v, [x, z]] of [['rot', 1, ROT], ['blau', -1, BL]]) { const [ex, ey, ez] = an(v), X = PC[0] + x, Z = PC[1] + z; s.zyl(m, .0046, .028, X, Y + .014, Z, { n: 16 }).zyl(m, .0046, .026, ex, ey - .008, ez + .012, { rx: PI / 2 + .75, n: 16 }); kabel(s, m, v > 0 ? [[X, Y + .026, Z], [X - .004, Y + .06, Z - .01], [X - .03, TY + .1, Z - .13], [.12, TY + .075, -.06], [.04, TY + .1, -.05], [ex + .02, ey - .05, ez + .05], [ex, ey - .016, ez + .022]] : [[X, Y + .026, Z], [X + .004, Y + .05, Z + .02], [X + .035, TY + .06, Z + .1], [X - .08, TY + .004, .29], [-.05, TY + .004, .2], [-.3, TY + .004, .1], [ex - .04, TY + .06, ez + .1], [ex - .01, ey - .04, ez + .05], [ex, ey - .016, ez + .022]], .0022, 8); } });
     T.laptop = W.gruppe(rechner); this.schirm ||= leinwand(1440, 840, () => {}); T.laptopbild = laptopSchirm(W, this.schirm, LT[0], LT[1], LT[2], 1.92); T.laptopbild.parent.parent.position.y = TY;
-    W.gruppe(leitungen); T.led = [-.026, .013].map((z, i) => W.punkt(.018, '#ff4030', PC[0] - .004, TY + .0505, PC[1] + z));
+    W.gruppe(s=>leitungen(s,this.ort,this.dose.t)); T.led = [-.026, .013].map((z, i) => W.punkt(.018, '#ff4030', PC[0] - .004, TY + .0505, PC[1] + z));
     this.griff(g, [.46, .15, .16], [SP[0], y, SP[2]], () => 'Nächste Induktionsspule einsetzen', () => this.setzeSpule((this.spule + 1) % 5)); this.griff(g, [.115, .06, .3], [SC[0], TY + .04, SC[1]], () => this.misst ? 'Messung stoppen' : 'Messung starten', () => this.miss()); this.griff(g, [.115, .06, .3], [PC[0], TY + .04, PC[1]], () => 'Stromform: ' + FORMEN[this.art] + ' · weiterschalten', () => { this.art = (this.art + 1) % 4; this.neueWahl(); Ton.rad(); }); this.zeige();
   }
-  get dose() { return saele.A314.terminals.find(q => q.t.lehrer); }
+  get dose() { return saele[this.ort.raum].terminals.find(q => q.t.lehrer); }
   stelleAuf(...w) { // Programm auf Monitor und Beamer; alles, was dafür umgestellt wird, kommt nachher zurück
-    { const q = this.dose; if (q.stecker?.position.y < 0) { q.stecker.removeFromParent(); q.stecker = null; } q.dosen.add(-.04); saele.A314.pruefe(); } // untere Steckdose am Lehrerterminal
-    this.schirm ||= leinwand(1440, 840, () => {}); const S = saele.A314.schirm.m.material, B = beamer.A314; const L = tafellicht(); this.vorher ||= { licht: L.soll, map: S.map, an: B.an, tafel: tafeln.find(t => t.raum === 'A314').blaetter.map(b => b.ziel) }; this.schirmkey = ''; this.male(); S.map = this.schirm; B.quelle = this.schirm; L.soll = 0; if (saele.A314.ein) this.projiziere(true); return super.stelleAuf(...w);
+    { const q = this.dose; if (q.stecker?.position.y < 0) { q.stecker.removeFromParent(); q.stecker = null; } q.dosen.add(-.04); saele[this.ort.raum].pruefe(); } // untere Steckdose am Lehrerterminal
+    this.schirm ||= leinwand(1440, 840, () => {});
+    this.schirmkey = '';
+    this.male();
+    // Beim Direktstart über einen Versuchslink folgen die vorbereiteten Tische
+    // zeitversetzt. Eine bereits geöffnete Messung behält Monitor und Wand.
+    const a=this.app;
+    if (!this.vonAnfang || a.steuerung.raum !== this.ort.raum ||
+        !(a.geraeteplatz.offen || a.messplatz.offen || a.wellenplatz.offen || a.drehplatz.offen || a.tafelplatz.offen)) {
+      this.zeigeAmPult();
+    }
+    return super.stelleAuf(...w);
   }
-  raeumeEin() { const V = this.vorher; if (V) { this.vorher = null; this.dose.dosen.delete(-.04); tafellicht().soll = V.licht; saele.A314.schirm.m.material.map = V.map || schulbild; const B = beamer.A314; B.quelle = null; if (!V.an) B.schalte(false); tafeln.find(t => t.raum === 'A314').blaetter.forEach((b, i) => { if (!b.fest) b.ziel = V.tafel[i]; }); } this.misst = false; super.raeumeEin(); }
+  zeigeAmPult() {
+    const r=this.ort.raum, B=beamer[r], S=saele[r].schirm.m.material, L=tafellicht(r);
+    this.vorher ||= { licht:L.soll, map:S.map, quelle:B.quelle, an:B.an, tafel:B.T.blaetter.map(b=>b.ziel) };
+    S.map=B.quelle=this.schirm;
+    L.soll=this.vonAnfang&&this.app.geraeteplatz.geraet!==this?this.vorher.licht:0;
+    this.projiziere(true);
+  }
+  raeumeEin() {
+    const V=this.vorher, r=this.ort.raum, B=beamer[r];
+    if (this.steht || V) this.dose.dosen.delete(-.04);
+    this.vorher=null;
+    if (V && B.quelle===this.schirm) {
+      tafellicht(r).soll=V.licht;
+      saele[r].schirm.m.material.map=V.map || schulbild;
+      B.quelle=V.quelle;
+      B.schalte(V.an);
+      B.T.blaetter.forEach((b,i)=>b.schiebe(V.tafel[i]));
+    }
+    this.misst=false;
+    super.raeumeEin();
+  }
   zeige() {
     const T = this.T; if (!T) return; const k = SPULEN[this.spule][2]; T.drin.forEach((n, i) => { n.visible = i === k; }); T.liegt.forEach((n, i) => { n.visible = i !== k; }); T.kabel.forEach((n, i) => { n.visible = i === min(3, this.spule); }); for (const l of T.led) l.visible = this.misst; T.laptop.visible = T.laptopbild.visible = this.lap;
   }
 
   // ------------------------------------------------------------ Messen
   aktualisiere(dt) {
-    if (this.misst && !saele.A314.ein) this.miss(); this.zeit += dt; if (this.misst) {
+    if (this.vonAnfang && !this.misst && saele[this.ort.raum].ein && beamer[this.ort.raum].an && beamer[this.ort.raum].quelle===this.schirm) {
+      this.reihen=[];this.miss();
+    }
+    if (this.misst && !saele[this.ort.raum].ein) this.miss(); this.zeit += dt; if (this.misst) {
       const R = this.letzte, alt = this.uhr; this.uhr = min(DAUER, this.uhr + dt); for (let i = floor(alt / INTERVALL + 1e-6) + (R.w.length ? 1 : 0); i * INTERVALL <= this.uhr + 1e-9 && R.w.length < 251; i++) { const t = i * INTERVALL, I = R.I0 * welle(R.art, R.f * t), rausch = sqrt(-2 * log(1 - random())) * cos(2 * PI * random()), m = BEREICH[this.bereich] * 1e-3, U = spannung(R.art, R.f, R.I0, SPULEN[R.spule], t || INTERVALL * .5, t ? INTERVALL : INTERVALL * .5) + this.versatz + rausch * (4e-6 + m * .004); R.w.push([t, I + rausch * 1.5e-3, klemm(U, -m, m), abs(U) > m]); }
-      const p = R.w.at(-1); if (p) [, this.I, this.U] = p; if (this.uhr >= DAUER) { this.misst = false; Ton.rad(); }
+      const p = R.w.at(-1); if (p) [, this.I, this.U] = p; if (this.uhr >= DAUER) { this.misst = false; if(!this.vonAnfang)Ton.rad(); }
     } else { this.I = 0; this.U = this.versatz; }
     this.zeige(); const key = [this.misst ? floor(this.uhr * 8) : 'a', this.reihen.length, this.nr, this.art, this.f, this.I0, this.spule, this.bereich, this.punkte.length, this.xart].join(); if (key !== this.schirmkey) { this.schirmkey = key; this.male(); this.app.unruhe(300); } return this.misst;
   }

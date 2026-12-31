@@ -26,8 +26,10 @@ function blech(s) {
     // Stiel: gefalztes Blech, unten offen, am Ende ein Loch zum Aufhängen
     lage(q, [L / 2, WAND * .62, 0], [0, 0, .16], r => { r.kasten('kehrgruen', .145, .003, .026, .0725, .007, 0); for (const v of seiten) r.kasten('kehrgruen', .145, .014, .0022, .0725, 0, v * .0128); r.zyl('kehrgruen', .0129, .003, .145, .007, 0, { n: 28 }).zyl('schwarz', .0045, .0036, .143, .0071, 0, { n: 18 }).kasten('kehrgruen', .012, .034, .03, .002, -.004, 0); for (const x of [.012, .026]) r.zyl('metall', .0026, .0018, x, .0092, 0, { n: 12 }); });
   });
+}
+export function handfeger(s) {
   // Der Handfeger liegt schräg darüber: Borsten im Blech, der Griff ragt nach vorn heraus
-  lage(s, [-.012, .0595, -.02], [0, -.62, .085], q => {
+  lage(s, [0, .057, 0], [0, 0, 0], q => {
     const holz = new THREE.Shape(); holz.moveTo(-.1, -.021); holz.bezierCurveTo(-.108, -.012, -.108, .012, -.1, .021); holz.lineTo(.05, .023); holz.bezierCurveTo(.08, .021, .085, .0125, .11, .0125); holz.bezierCurveTo(.14, .012, .16, .017, .185, .0165); holz.bezierCurveTo(.207, .015, .207, -.015, .185, -.0165); holz.bezierCurveTo(.16, -.017, .14, -.012, .11, -.0125); holz.bezierCurveTo(.085, -.0125, .08, -.021, .05, -.023);
     const g = new THREE.ExtrudeGeometry(holz, { depth: .011, bevelEnabled: true, bevelSize: .0035, bevelThickness: .0035, bevelSegments: 3, curveSegments: 10 }), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) + .11) / .32, (u.getY(i) + .025) / .05); q.dazu('kehrholz', g.rotateX(-PI / 2));
     q.zyl('schwarz', .0036, .0184, .19, .0055, 0, { n: 16 }); q.dazu('kehrschrift', new THREE.PlaneGeometry(.06, .0225).rotateX(-PI / 2), .148, .0147, 0);

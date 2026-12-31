@@ -13,6 +13,7 @@ import { freistehend } from './freistehend.js';
 import { MODELLE } from './modelle.js';
 import { flaeche, schrift, bild } from './nachbau.js';
 import './beugungsroehre.js';
+import { kehrdienst } from './kehrdienst.js';
 
 const PI = Math.PI;
 neueMaterialien({
@@ -27,13 +28,14 @@ MODELLE.anleitung3bsteht = { baue: s => { s.kasten('papier', .208, .295, .007, 0
 // [Modell, Name, x, z, Drehung, Unterlagen, Höhe über dem Boden, anderes Modell für den Platz im Schrank]; x von links, z von der Vorderkante nach hinten
 const FAECHER = { 'A313-5': [
   [1.4195, [
-    ['millikan', 'Millikan-Gerät LEYBOLD 559 411', .245, -.345, .1, ['efeld2']], ['millikannetz', 'Millikan-Betriebsgerät LEYBOLD 559 421', .4, -.115, -.1, []], ['millikankiste', 'Millikan-Versuch: Öl, Zerstäuber und Kabel', .143, -.108, .05, ['efeld2']]]],
+    ['millikan', 'Millikan-Gerät LEYBOLD 559 411', .245, -.345, .1, ['millikan', 'efeld2']], ['millikannetz', 'Millikan-Betriebsgerät LEYBOLD 559 421', .4, -.115, -.1, ['millikan']], ['millikankiste', 'Millikan-Versuch: Öl, Zerstäuber und Kabel', .143, -.108, .05, ['millikan', 'efeld2']]]],
   [1.0586, [
     ['fadenstrahl', 'Fadenstrahlrohr PHYWE 06959.00', .26, -.36, 0, ['fadenstrahl', 'bfeld2']], ['ringentladung', 'Röhre mit Kupferring (Ringentladung)', .1, -.15, .25, []], ['anleitung3b', 'Anleitung zum Fadenstrahlrohr', .3, -.468, 0, [], 0, 'anleitung3bsteht']]],
   [.6695, [
     ['lcspule', 'Spule hoher Induktivität · 630 H', .085, -.41, 0, ['c40']], ['lcblock', 'Kondensator 40 µF LEYBOLD 517 02', .085, -.2, 0, ['c40']], ['beugungsstyropor', 'Elektronenbeugungsröhre in Styropor', .243, -.2, 0, ['beugung']], ['roehrenhalter', 'Halter für die Elektronenbeugungsröhre', .43, -.355, 0, ['beugung']], ['morsetasten', 'Morsetasten', .43, -.12, 0, []]]]
 ] };
 export function richteRegalstueckeEin(app) {
+  app.kehrdienst=kehrdienst(app);
   for (const [id, faecher] of Object.entries(FAECHER)) {
     const s = schraenke.find(s => s.id === id); if (!s) continue; s.drin.updateWorldMatrix(true, false); const w0 = DREH[s.plan.blick]; s.stehend ||= [];
     for (const [boden, liste] of faecher) for (const [modell, name, x, z, w, u, y = 0, daheim] of liste) {

@@ -1,11 +1,11 @@
-// Kleiderhaken an der Seitenwand des ersten Schranks in A315, daran zwei Jacken. Ursprung: Mitte der
-// Hakenreihe an der Schrankwand, z zeigt in den Raum. Alles steht still und gehört zu den Möbeln.
+// Jacken am fahrbaren Ständer und an der Hakenleiste in A315. Ursprung am Haken, +z zur Vorderseite.
 import * as THREE from 'three';
 import { neueMaterialien } from './material.js';
 import { tief } from './nachbau.js';
 
-const { PI, sin, cos, max } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const { PI, sin, cos, max } = Math;
 neueMaterialien({
+  anoraksaum:{color:'#20242d',roughness:.75},anorakorange:{color:'#f36f13',roughness:.57},anorakrotHell:{color:'#db2432',roughness:.59},
   anorakblau: { color: '#1f3a5f', roughness: .72 }, anorakdunkel: { color: '#16283f', roughness: .8 }, anorakgrau: { color: '#6d7479', roughness: .78 }, anorakrot: { color: '#8e2a26', roughness: .72 }, anorakgruen: { color: '#46543a', roughness: .8 }, anorakgelb: { color: '#d2a12b', roughness: .7 }, anorakschwarz: { color: '#222428', roughness: .7 }, anoraktuerkis: { color: '#2c7f86', roughness: .72 }, reissverschluss: { color: '#aeb4b8', roughness: .35, metalness: .7 },
 });
 // stetiger Verlauf durch Stützstellen [[t, Wert], …]
@@ -16,21 +16,93 @@ function huelle(punkt, n = 34, m = 44) {
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
-export function anorak(s, x, y, stoff, futter, k = 1, lang = .78) { // k: verschiebt die Falten, damit die Jacken nicht gleich aussehen
-  const breit = verlauf([[0, .012], [.05, .045], [.16, .1], [.3, .118], [.7, .122], [1, .13]]), dick = verlauf([[0, .012], [.08, .035], [.2, .052], [.6, .05], [1, .056]]), falte = (t, w) => 1 + .1 * t * sin(6 * w + k * 3 + 1.5 * sin(3 * t + k)) + .05 * t * sin(11 * w - 2 * k) + .02 * sin(17 * t + 3 * w);
-  const vorn = t => dick(t) * (1 + falte(t, 0)); s.dazu(stoff, huelle((t, w) => { const f = falte(t, w); return [breit(t) * sin(w) * f, -t * lang, max(.002, dick(t) * (1 + cos(w) * f))]; }), x, y, 0);
-  s.dazu(futter, huelle((t, w) => [breit(1) * sin(w) * .97 * (1 - t), -lang + .001 + .02 * t, dick(1) * (1 + cos(w) * .97 * (1 - t))], 4, 30), x, y, 0);          // Futter am Saum
-  for (const v of [-1, 1]) { // Ärmel hängen vor der Seite, unten ein Bündchen
-    const c = new THREE.CatmullRomCurve3([V(v * .062, -.1, .05), V(v * .098, -.19, .075), V(v * (.112 + .006 * k), -.36, .09), V(v * .108, -.52, .1), V(v * (.1 - .01 * k), -.64, .098)]), r = verlauf([[0, .02], [.18, .042], [.6, .037], [1, .032]]);
-    const arm = (von, bis, q) => huelle((t, w) => { const u = von + (bis - von) * t, m = c.getPoint(u), R = r(u) * q * (1 + .08 * sin(24 * u + 2 * w + k * v) + .05 * sin(3 * w + k)); return [m.x + R * cos(w), m.y, m.z + R * .82 * sin(w)]; }, 26, 22); s.dazu(stoff, arm(0, .95, 1), x, y, 0).dazu(futter, arm(.94, 1, .9), x, y, 0);
+// Hängende Steppjacke. Zwischen den Nähten wölbt sich die Füllung.
+// Alle Besätze folgen derselben Oberfläche, auch entlang der vertikalen Falten.
+export function anorak(s,x,y,stoff,futter,k=1,lang=.69,aermel=stoff,kapuze=true,breite=1){
+  const kante='anoraksaum';
+  const form=(m,fn,n,b)=>s.dazu(m,huelle(fn,n,b).scale(breite,1,1),x,y,0);
+  const naht=(m,R,fn,n=28)=>s.dazu(m,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({length:n+1},(_,i)=>{
+    const [u,v,w]=fn(i/n);return new THREE.Vector3(x+breite*u,y+v,w);
+  })),n,R,6),x,y,0);
+  const deckel=(m,fn)=>form(m,(t,w)=>{
+    const [u,v,z]=fn(w),[a,,b]=fn(w+PI);
+    return [u+(a-u)*t/2,v,z+(b-z)*t/2];
+  },1,24);
+  const oben=kapuze ? .104 : .052,l=lang-oben;
+  const weit=verlauf([[0,.054],[.08,.099],[.16,.104],[.48,.096],[.76,.102],[.96,.104],[1,.098]]);
+  const dick=verlauf([[0,.03],[.1,.044],[.21,.046],[.5,.041],[.85,.044],[1,.039]]);
+  const polster=a=>Math.pow(Math.abs(sin(PI*a)),.55);
+  const koerper=(t,w)=>{
+    const f=sin(w),c=cos(w),b=polster(12*t);
+    const falte=.0027*sin(6*w+3*t+k)+.0023*sin(11*w-2*t+k)+.0016*sin(3*w+21*t-k);
+    const u=f*(weit(t)+falte+.003*b)+.005*sin(k+t*3);
+    const v=-oben-l*t-(.025+.021*(1-t))*f*f*(1-t)**4+.004*sin(w*3+k+t*6)+.003*sin(4*w+k)*t;
+    const z=.052+c*(dick(t)+falte+.007*b)-.004*t;
+    return [u,v,z];
+  };
+  form(stoff,koerper,72,36);
+  deckel(futter,w=>koerper(1,w));
+  naht(kante,.0032,t=>koerper(1,t*PI*2),38);
+  // Unter dem Kragen bis zur taillierten Schulterpartie geschlossen.
+  form(futter,(t,w)=>{
+    const [u,v,z]=koerper(0,w);return [u*(1-t),v+.009*t,z+(.044-z)*t];
+  },4,32);
+  for(const a of [-1,1]){
+    const radius=verlauf([[0,.012],[.07,.035],[.15,.039],[.42,.035],[.61,.0315],[.86,.029],[1,.024]]);
+    const arm=(t,w)=>{
+      const r=radius(t)+.0033*polster(13*t)+.0013*sin(31*t+w*2+a*k);
+      const u=a*(.068+.047*(1-Math.exp(-11*t))-.012*t+.004*sin(4*t+k*a));
+      const v=-oben-.031-t*(l-.044+.008*sin(a*k))+.007*cos(w+.5*k)+.0025*sin(19*t+w);
+      const z=.048+.023*t+.008*sin(3*t+k*a);
+      return [u+r*sin(w),v,z+r*.93*cos(w)];
+    };
+    form(aermel,arm,78,22);
+    form(kante,(t,w)=>arm(.992+.014*t,w),2,22);
+    deckel(futter,w=>arm(1.006,w));
+    // Taschen mit einliegenden Reißverschlüssen und kleinen Zügen.
+    const tasche=t=>koerper(.605+t*.23,a*(.551+.184*t));
+    naht(kante,.0042,tasche,22);
+    const [u,v,z]=tasche(.04);
+    s.kasten('reissverschluss',.005,.009,.006,x+breite*u,y+v,z+.004)
+      .kasten(kante,.003,.026,.004,x+breite*u,y+v-.014,z+.006);
   }
-  // Kapuze: fällt nach vorn über die Schultern
-  s.dazu(stoff, huelle((t, w) => { const a = t * PI * .98, f = 1 + .06 * sin(5 * w + k) * sin(a); return [.078 * sin(a) * sin(w) * f, -.085 - .085 * (1 - cos(a)), .072 + .03 * sin(a) * cos(w) * f + .02 * sin(a)]; }, 18, 30), x, y, 0);
-  s.rohr('reissverschluss', Array.from({ length: 10 }, (_, i) => { const t = .36 + i * .071; return [x, y - t * lang, vorn(t) + .0012]; }), .0032, 6);
-  for (const v of [-1, 1]) s.rohr(futter, [[x + v * .045, y - .6 * lang, vorn(.6) - .001], [x + v * .058, y - .68 * lang, vorn(.68) - .003], [x + v * .066, y - .76 * lang, vorn(.76) - .008]], .0032, 6);
-  s.rohr(futter, [[x - .012, y + .002, .012], [x, y + .012, .03], [x + .012, y + .002, .012]], .0022, 6);                                                             // Aufhänger
+  // Ein hoher Stehkragen, bei den Kapuzenjacken mit seitlichen Ösen.
+  const kragen=(t,w)=>[.056*sin(w)*(1+.035*sin(4*w+k)),.006-oben-(1-t)*(.053-.013*cos(w)),.05+.042*cos(w)];
+  form(stoff,kragen,9,36);
+  form(futter,(t,w)=>{
+    const [u,v,z]=kragen(0,-w);return [(1-t)*u,v-t*.062,.048+(1-t)*(z-.048)];
+  },6,32);
+  naht(stoff,.004,t=>kragen(0,t*2*PI),32);
+  if(kapuze){
+    // Der dunkle Hohlraum bleibt zur Vorderseite hin offen.
+    const kappe=(t,w)=>{
+      const f=sin(w),c=cos(w),r=sin(.5*PI*(.03+.97*t))*(1+.04*sin(w*5+k+t*2));
+      return [.068*f*r,-.074-.061*c*r-.015*t+.006*f,.003+.063*t+.012*c];
+    };
+    form(stoff,(t,w)=>kappe(t,-w),15,34);
+    form(futter,(t,w)=>{
+      const [u,v,z]=kappe(1,-w);
+      return [u*(1-t),v-(.086+v)*t,z*(1-t)+.014*t];
+    },6,34);
+    naht(stoff,.007,t=>kappe(1,2*PI*t),36);
+    for(const a of [-1,1]){
+      const [u,v,z]=kragen(.19,.46*a);
+      s.zyl('reissverschluss',.0045,.004,x+u*breite,y+v,z+.001,{...tief,n:12});
+      s.zyl(kante,.0027,.006,x+u*breite,y+v,z+.002,tief);
+      s.rohr(futter,[[x+u*breite,y+v,z+.004],[x+u*breite,y+v-.019,.101],[x+u*breite+.006*a,y+v-.053,.105]],.0015,6);
+      s.kasten(kante,.005,.01,.005,x+u*breite+.006*a,y+v-.055,.105);
+    }
+  }
+  const reiss=t=>{const [u,v,z]=koerper(t,0);return [u,v,z+.002];};
+  naht(kante,.0053,reiss,72);
+  naht('reissverschluss',.00135,t=>{const [u,v,z]=reiss(t);return [u,v,z+.0048];},72);
+  const [u,v,z]=reiss(0),[a,b,c]=kragen(0,0);
+  s.rohr(kante,[[x+u*breite,y+v,z],[x+a,y+v+.01,c],[x+a,y+b,c]],.005,8)
+    .kasten('reissverschluss',.007,.014,.006,x+a,y+b-.014,c+.005)
+    .kasten(aermel,.004,.026,.005,x+a,y+b-.029,c+.007);
+  s.rohr(kante,[[x-.022,y-oben,.021],[x-.01,y+.003,.004],[x,y+.01,.004],[x+.01,y+.003,.004],[x+.022,y-oben,.021]],.003,6);
 }
 export function hakenleiste(s) {
   for (let i = 0; i < 6; i++) { const x = (i - 2.5) * .08; s.zyl('chrom', .013, .004, x, 0, .002, { ...tief, n: 24 }).zyl('chrom', .0048, .045, x, .001, .024, { ...tief, n: 16 }).dazu('chrom', new THREE.SphereGeometry(.0105, 20, 14), x, .0015, .048); }
-  anorak(s, -.12, .004, 'anorakblau', 'anorakdunkel', 1); anorak(s, .12, .004, 'anorakgrau', 'anorakrot', -1.4, .72);
+  anorak(s, -.12, .004, 'anorakblau', 'anorakdunkel', 1, .7, 'anorakblau', true, .81); anorak(s, .12, .004, 'anorakgrau', 'anorakrot', -1.4, .72, 'anorakgrau', false, .81);
 }

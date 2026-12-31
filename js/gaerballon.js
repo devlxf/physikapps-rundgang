@@ -10,6 +10,7 @@ import { schrift, bild, kugel, reihe, seiten } from './nachbau.js';
 import { knopf, tasten } from './messgeraete.js';
 import { Bodenplatz, tabelle, schrankgriff } from './bodenplatz.js';
 import { werkbank, zahl, klemm, stecker, leitung } from './versuchsaufbau.js';
+import { bodenkabel } from './bodenkabel.js';
 import { ps2403, psAnzeige, psBuchse } from './laborgeraete.js';
 import { lage } from './mechanikteile.js';
 import { ROHR, KLEMMEN, DRAHT } from './gaerglas.js';
@@ -42,6 +43,12 @@ const wanne = s => { const B = .35, T = .22, H = .15; s.kasten('acryl', B, .005,
 MODELLE.gaerwanne = { baue: wanne, schatten: [.3] };
 
 export class Gaerballon extends Bodenplatz {
+  // Netzkabel hinter dem Hocker hinunter und über den Boden zur nächsten Wandsteckdose
+  zieheKabel() {
+    const o = this.t.ort, K = this.t.koerper; if (!this.innen || !K || !o || o === 'heim') return false; const c = Math.cos(o.g), s = Math.sin(o.g), [mx, mz] = this.t.mitte, W = (x, y, z) => [o.x + c * (x - mx) + s * (z - mz), o.y + y, o.z - s * (x - mx) + c * (z - mz)], [x, y, z] = [NG[0] + .147, HOCH + .035, NG[1] - .262];
+    this.netzkabel ??= bodenkabel(this.app); this.netzkabel(this.t.raum, [W(x, y, z), W(x, y - .01, z - .04), W(x, y - .12, z - .07), W(x, .05, z - .08), W(x, .008, z - .14)]); return false;
+  }
+  raeumeEin() { this.netzkabel?.(null, null); super.raeumeEin(); }
   titel = 'Gärballon mit Heizdraht';
   wissen = '<li><b>Erst schieben, dann blubbern</b> · Die Luft im Ballon wird wärmer und braucht mehr Platz. Bevor die erste Blase kommt, muss sie das Wasser aus dem Rohr drücken. Es steht 5 cm hoch darin.</li><li><b>Abkühlen</b> · Schalte aus und warte. Jetzt fehlt Luft im Ballon, der Druck sinkt unter den Luftdruck. Wer drückt das Wasser im Rohr hoch?</li><li><b>Wie groß ist der Ballon?</b> · Ist er wieder kalt, fehlt genau die aufgefangene Luft. Der Druckunterschied h : 10,3 m ist derselbe Bruchteil wie die fehlende Luft vom Inhalt des Ballons.</li><li><b>Hände statt Strom</b> · Lüfte das Rohr und lege die Hände auf den Ballon. So funktionierte das Thermoskop, der Vorläufer des Thermometers.</li><li><b>Wie warm wurde es?</b> · Bei gleichem Druck wächst das Volumen je Grad um 1/294. Rechne aus der verdrängten Luft die Erwärmung aus.</li><li>Gerechnet wird mit 21 °C, 1013 hPa und einem Ballon, der seine Wärme nur über das Glas abgibt.</li>';
   ort = { raum: 'A313', x: PLATZ[0], z: PLATZ[1], g: 0, stellen: [[PLATZ[0] + NG[0], PLATZ[1] + NG[1] - .1]], radius: .19, nachbarn: [], nur: 'Der Gärballon steht in A313 neben dem ersten Schrank. Baue den Versuch dort auf.', voll: 'Links vor dem Gärballon ist kein Platz für das Netzgerät. Räume dort frei oder drücke auf „Möbel ordnen“.' };

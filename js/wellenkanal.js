@@ -6,6 +6,7 @@
 // Gerät: 3B Scientific 1000807, Maße nach dessen Anleitung.
 import * as THREE from 'three';
 import { Sammler, gruppe, gruppen } from './bau.js';
+import { bodenkabel } from './bodenkabel.js';
 import { mat, texturMat, neueMaterialien, leinwand, lichtBei } from './material.js';
 import { WK, Wasser, bahnen, frequenzBei } from './wellenphysik.js';
 import { moebel, neuesMoebel, setze, frei, schatten, beiFahrt, greife, schiebt } from './beweglich.js';
@@ -101,7 +102,7 @@ class Kanal {
   // ------------------------------------------------------------ Lage
   lege(k, b, f) { const setz = (g, [x, y, z, w]) => { g.position.set(x, y, z); g.quaternion.setFromAxisAngle(HOCH, w); }; setz(this.K.g, k); this.B.forEach((q, i) => { setz(q.g, b[i]); klappe(q, f); }); }
   lageBei(x, z, w) { const c = Math.cos(w), s = Math.sin(w); return [[x, BODEN, z, w], BOCK_X.map(u => [x + c * u, 0, z - s * u, w])]; }
-  folge() { const T = this.T; if (T.raum !== this.raum) this.wechsle(T.raum); this.lege(...this.lageBei(T.x, T.z, T.w), 1); for (const k of this.knoepfe) k.raeume.splice(0, 9, ...T.aktion.raeume); }
+  folge() { const T = this.T; if (T.raum !== this.raum) this.wechsle(T.raum); this.lege(...this.lageBei(T.x, T.z, T.w), 1); this.netzkabel(); for (const k of this.knoepfe) k.raeume.splice(0, 9, ...T.aktion.raeume); }
   wechsle(raum) { this.raum = raum; for (const g of this.stuecke) { gruppe(this.app.welt, raum).add(g); g.traverse(n => { if (n.isMesh && n.name) n.material = mat(n.name, raum); }); } if (this.W) this.W.netz.material = wasserMat(raum); }
   // Freier Platz in der Nähe der Person, möglichst mit Luft zum Herumgehen, Vorderseite zu ihr
   platz() {
@@ -121,7 +122,11 @@ class Kanal {
   merke() { return this.steht ? { raum: this.raum, x: this.T.x, z: this.T.z, w: this.T.w, voll: !this.leer, farbig: this.farbig, an: this.an, U: this.U } : null; }
   stelleHer(k) { if (!k || !this.baueAuf(k, { sofort: true })) return; this.U = k.U; if (k.voll) this.fuelle(true, true); if (k.farbig) this.faerbe(true); this.an = k.an; this.maleSchirm(); }
   leere() { this.an = false; this.f = 0; this.h = this.hSoll = 0; this.farbe = 0; this.farbig = false; this.zeit = 1; this.uhr = null; this.uhrAus = 0; this.wasser?.ruhe(); if (this.W) this.W.netz.visible = false; this.kanne.visible = this.strahl.visible = false; this.maleSchirm(); }
-  zubehoer() { this.K.kabel.visible = this.B[0].schirm.G.visible = this.steht; this.K.marken.forEach(g => { g.visible = this.steht && !this.leer; }); this.bewege(0); }
+  netzkabel() { // vom Netzgerät am linken Bock hinunter und über den Boden zur Wandsteckdose
+    const [x, , z, w] = [this.B[0].g.position.x, 0, this.B[0].g.position.z, this.T.w], c = Math.cos(w), s = Math.sin(w), W = (a, y, b) => [x + c * a + s * b, y, z - s * a + c * b]; this.leitung ??= bodenkabel(this.app);
+    this.leitung(this.T.raum, this.steht ? [W(.07, .597, .19), W(.07, .56, .19), W(.08, .3, .2), W(.09, .04, .21), W(.12, .008, .28)] : null);
+  }
+  zubehoer() { this.netzkabel(); this.K.kabel.visible = this.B[0].schirm.G.visible = this.steht; this.K.marken.forEach(g => { g.visible = this.steht && !this.leer; }); this.bewege(0); }
   fliege(von, nach, auf, danach) { this.fahrt = { von, nach, auf, t: 0, danach }; this.app.unruhe(); }
   flug(dt) {
     const F = this.fahrt; F.t = Math.min(1, F.t + dt / 1.9); const zeiten = F.auf ? [[.35, 1], [0, .6], [.12, .72]] : [[0, .65], [.3, .9], [.4, 1]];

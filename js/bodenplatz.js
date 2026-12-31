@@ -24,7 +24,7 @@ export class Bodenplatz extends Messplatz {
     if (s.raum !== O.raum) { a.melde(O.nur, 5000); return; }
     const weg = macheFrei(a, O.raum, O.nachbarn, this);
     if (O.stellen.some(([x, z]) => Math.hypot(x - s.x, z - s.z) < O.radius + .35)) this.geheHin();
-    const ohne = [...this.einzeln, ...weg.map(v => v.t)]; if (O.stellen.some(p => !lehr.freierBoden(O.raum, [p], O.radius, ohne))) { a.melde(O.voll, 6000); return; }
+    const ohne = [...this.einzeln, ...weg.map(v => v.t), ...(O.moebel || [])]; if (O.stellen.some(p => !lehr.freierBoden(O.raum, [p], O.radius, ohne))) { a.melde(O.voll, 6000); return; }
     this.beginne(); return this.stelleAuf({ raum: O.raum, x: O.x, y: .002, z: O.z, g: O.g }, .45, () => { if (s.aktiv && s.raum === O.raum) this.hole(); });
   }
   stelleAuf(...w) { if (this.ort.pult) haltePult(this.ort.raum, this, true, t => this.app.melde(t, 4000)); const r = super.stelleAuf(...w); if (this.oben) this.oben.visible = false; this.app.unruhe(800); return r; }

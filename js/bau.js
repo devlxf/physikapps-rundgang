@@ -10,6 +10,21 @@ import { flaeche, kachel, mat, bildmat, leinwand, texturMat, lichtlage } from '.
 // Fasst viele Kleinteile je Raum und Material zu einem Netz zusammen, damit
 // die Grafikkarte wenige große statt tausender kleiner Aufträge bekommt.
 const V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+const EINS = new THREE.Vector3(1, 1, 1), GR = new THREE.Vector3(), MA = new THREE.Matrix4(), NM = new THREE.Matrix3(), WUERFEL = new THREE.BoxGeometry(1, 1, 1);
+// Ein Teil verschoben und gedreht als lose Dreiecke ablegen, in einem Zug statt über mehrere Zwischenschritte: Das ist
+// die häufigste Rechnung beim Aufbau (rund 100 000 Teile), sie bestimmt, wie schnell Räume und Schränke fertig sind.
+function stelleHin(geo, M) {
+  const P = geo.attributes.position.array, N = geo.attributes.normal.array, U = geo.attributes.uv.array, ix = geo.index?.array, n = ix ? ix.length : geo.attributes.position.count, p = new Float32Array(n * 3), q = new Float32Array(n * 3), u = new Float32Array(n * 2);
+  const [a, b, c, , d, e, f, , g, h, i, , X, Y, Z] = M.elements, [A, B, C, D, F, G, H, I, J] = NM.getNormalMatrix(M).elements;
+  for (let k = 0; k < n; k++) {
+    const v = ix ? ix[k] : k, j = v * 3, o = k * 3, x = P[j], y = P[j + 1], z = P[j + 2], r = N[j], s = N[j + 1], t = N[j + 2];
+    p[o] = a * x + d * y + g * z + X; p[o + 1] = b * x + e * y + h * z + Y; p[o + 2] = c * x + f * y + i * z + Z;
+    const l = A * r + D * s + H * t, m = B * r + F * s + I * t, w = C * r + G * s + J * t, len = Math.sqrt(l * l + m * m + w * w) || 1; q[o] = l / len; q[o + 1] = m / len; q[o + 2] = w / len;
+    u[k * 2] = U[v * 2]; u[k * 2 + 1] = U[v * 2 + 1];
+  }
+  const z = new THREE.BufferGeometry(); z.setAttribute('position', new THREE.BufferAttribute(p, 3)); z.setAttribute('normal', new THREE.BufferAttribute(q, 3)); z.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return z;
+}
+function umstaendlich(geo, M) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const a in g.attributes) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a); return g.applyMatrix4(M); }
 // Alles, was zu einem Raum gehört, hängt in dessen Gruppe: So lassen sich
 // Räume, die man gerade nicht sehen kann, komplett überspringen.
 export const gruppen = {};
@@ -18,11 +33,13 @@ export class Sammler {
   constructor(raum) { this.raum = raum; this.teile = {}; this.basis = new THREE.Matrix4(); }
   ort(x, y, z, grad = 0) { this.basis.makeRotationY(grad * Math.PI / 180).setPosition(x, y, z); return this; }
   dazu(m, geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const a in g.attributes) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
-    g.applyMatrix4(new THREE.Matrix4().compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), new THREE.Vector3(1, 1, 1))).applyMatrix4(this.basis);
-    (this.teile[m] ||= []).push(g); return this;
+    MA.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), EINS).premultiply(this.basis);
+    (this.teile[m] ||= []).push(geo.attributes.normal && geo.attributes.uv && !geo.attributes.position.isInterleavedBufferAttribute ? stelleHin(geo, MA) : umstaendlich(geo, MA)); return this;
   }
-  kasten(m, b, h, t, x, y, z, rx, ry, rz) { return this.dazu(m, new THREE.BoxGeometry(b, h, t), x, y, z, rx, ry, rz); }
+  kasten(m, b, h, t, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { // alle Kästen sind derselbe Würfel, passend gestreckt
+    if (!(b > 0 && h > 0 && t > 0)) return this.dazu(m, new THREE.BoxGeometry(b, h, t), x, y, z, rx, ry, rz);
+    MA.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), GR.set(b, h, t)).premultiply(this.basis); (this.teile[m] ||= []).push(stelleHin(WUERFEL, MA)); return this;
+  }
   zyl(m, r, h, x, y, z, { r2 = r, n = 14, rx, ry, rz, offen = false } = {}) { return this.dazu(m, new THREE.CylinderGeometry(r2, r, h, n, 1, offen), x, y, z, rx, ry, rz); }
   rohr(m, punkte, r = .012, n = 6, glatt = true) {
     const p = punkte.map(q => new THREE.Vector3(...q));
@@ -214,7 +231,7 @@ function wandschmuck(welt) {
   p('FLUR', 'fluchtplan', 13.5, 2.05, 'N', 8, .46, .33, .012); p('FLUR', 'feuer', 13.52, 2.85, 'N', 8, .16, .16);
   p('FLUR', 'entdecke', 9.9, 1.6, 'W', 8.75, .59, .84); p('GANGS', 'entdecke', 20.85, 1.6, 'W', 8.75, .59, .84);
   p('GANGS', 'fluchtplan', 23.6, 1.95, 'W', 8.75, .46, .33, .012);
-  p('A314', 'bild314', 7.35, 1.65, 'O', 8.5, 1.0, .69, .02); p('A314', 'feuer', 8.05, 1.95, 'O', 8.5, .15, .15); p('A316', 'feuer', 22.8, 1.95, 'O', 8.5, .15, .15); p('A315', 'feuer', 11.495, 2.08, 'O', 8.5, .16, .16);
+  p('A314', 'feuer', 8.05, 1.95, 'O', 8.5, .15, .15); p('A316', 'feuer', 22.8, 1.95, 'O', 8.5, .15, .15); p('A315', 'feuer', 11.495, 2.08, 'O', 8.5, .16, .16);
   // Türschilder aus Glas
   const schild = (raum, text, z2, u, wand, lage) => haengen(welt, raum, texturMat(schildbild(text, z2), raum, { roughness: .2 }), u, 1.55, wand, lage, .15, .15, .012);
   schild('FLUR', 'A314', 'Physik', 9.48, 'W', 8.75); schild('FLUR', 'A315', 'Vorbereitung', 11.57, 'W', 8.75); schild('GANGS', 'A316', 'Physik', 21.32, 'W', 8.75); schild('FLUR', 'A313', 'Sammlung', 14.02, 'N', 8);

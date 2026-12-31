@@ -3,7 +3,8 @@
 // Planeten sind maßstäblich, wie im Raum: 1 Astronomische Einheit = 28,2 cm,
 // Jupiter = 34 cm. Die Sonne wäre 3,3 m groß; an der Wand ist deshalb nur ihr Rand
 // als gebogener gelber Streifen über der Tür angedeutet, hier im richtigen Maßstab.
-import { leinwand, texturMat, zufall } from './material.js';
+import { texturMat, zufall } from './material.js';
+import { maleSpaeter } from './leerlauf.js';
 import { haengen } from './bau.js';
 
 const RAUM = 'A314', WAND = 8.5, SONNE = .73, AE = .282, HOEHE = 2.42, JUPITER = .34 / 142984;
@@ -34,7 +35,7 @@ function sonnenrand() {
   const Z = .0105, NZ = Math.ceil(RAND.b / Z) + 3, NY = Math.ceil(RAND.h / Z) + 3, kern = Array.from({ length: NZ * NY }, () => [r(), r(), r()]);
   const korn = (z, y) => { const u = (z - RAND.z) / Z + 1, v = (RAND.y - y) / Z + 1, a = u | 0, b = v | 0; let d1 = 9, d2 = 9, w = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = kern[Math.min(NY - 1, Math.max(0, b + j)) * NZ + Math.min(NZ - 1, Math.max(0, a + i))], d = Math.hypot(a + i + k[0] - u, b + j + k[1] - v); if (d < d1) { d2 = d1; d1 = d; w = k[2]; } else if (d < d2) d2 = d; } return glatt(d2 - d1, -.1, .6) * .7 + w * .3; };
   const farben = [[0, 214, 70, 14], [.15, 246, 124, 20], [.32, 255, 186, 36], [.52, 255, 224, 84], [1, 255, 244, 160]], ton = m => { let i = 1; while (i < farben.length - 1 && farben[i][0] < m) i++; const [a, b] = [farben[i - 1], farben[i]], t = Math.min(1, Math.max(0, (m - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * t); }, flecken = [[.565, 2.77, .016], [.602, 2.735, .008]];
-  return leinwand(B, H, g => {
+  return maleSpaeter(B, H, g => {
     const bild = g.createImageData(B, H), D = bild.data;
     for (let j = 0; j < H; j++) for (let i = 0; i < B; i++) {
       const z = RAND.z + (i + .5) / S, y = RAND.y - (j + .5) / S, q = Math.hypot(z - kz, y - ky), d = RAND.R - q, w = Math.atan2(y - ky, z - kz), unten = glatt(y, 2.17, 2.42), n = (j * B + i) * 4; let f, a;
@@ -51,9 +52,9 @@ export function baueSonnensystem(welt) {
   haengen(welt, RAUM, texturMat(sonnenrand(), RAUM, { transparent: true, alphaTest: .02, depthWrite: false, roughness: .75 }), RAND.z + RAND.b / 2, RAND.y - RAND.h / 2, 'O', WAND, RAND.b, RAND.h, .0025);
   for (const [name, ae, km, farben, masse, jahr, satz] of PLANETEN) {
     const z = SONNE + AE * ae, d = km * JUPITER, ring = name === 'Saturn', px = d > .2 ? 512 : d > .1 ? 256 : 64, k = ring ? 2.4 : 1.04;
-    klebe(leinwand(px * (ring ? 2 : 1), px * (ring ? 2 : 1), (g, b) => ring ? saturn(g, b / 2, b / 2 / k, farben) : scheibe(g, b / 2, b / 2 / k, farben, km % 97 + 3)), z, HOEHE, d * k);
+    klebe(maleSpaeter(px * (ring ? 2 : 1), px * (ring ? 2 : 1), (g, b) => ring ? saturn(g, b / 2, b / 2 / k, farben) : scheibe(g, b / 2, b / 2 / k, farben, km % 97 + 3)), z, HOEHE, d * k);
     // Blatt darunter
-    if (masse) haengen(welt, RAUM, texturMat(leinwand(420, 594, (g, b, h) => {
+    if (masse) haengen(welt, RAUM, texturMat(maleSpaeter(420, 594, (g, b, h) => {
       g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, b, h); g.save(); g.translate(300, 28); g.scale(.19, .19); g.fillStyle = '#15171c'; g.fillRect(0, 0, 512, 380); g.translate(0, -66); ring ? saturn(g, 256, 100, farben) : scheibe(g, 256, 150, farben, 4); g.restore();
       g.fillStyle = '#1b1d20'; g.font = '700 46px Arial, Helvetica, sans-serif'; g.fillText(name, 30, 78); g.font = '20px Arial, Helvetica, sans-serif';
       [['Abstand zur Sonne', ae.toLocaleString('de') + ' AE'], ['Durchmesser', km.toLocaleString('de') + ' km'], ['Masse', masse], ['Umlaufzeit', jahr]].forEach(([a, w], i) => { g.fillStyle = '#666'; g.fillText(a, 30, 160 + i * 74); g.fillStyle = '#1b1d20'; g.font = '600 26px Arial, Helvetica, sans-serif'; g.fillText(w, 30, 190 + i * 74); g.font = '20px Arial, Helvetica, sans-serif'; });

@@ -9,6 +9,7 @@ import { Messplatz, knopf, tasten } from './messgeraete.js';
 import { Bodenplatz, tabelle, Handuhr } from './bodenplatz.js';
 import { werkbank, zahl, klemm, leuchten } from './versuchsaufbau.js';
 import { diagramm } from './diagramm.js';
+import { mitLabornetz, netzplan } from './labornetz.js';
 import { RR, riesengestell, riesenkranz, gondel, gondelfarbe, reglerknopf } from './bahnteile.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
@@ -23,15 +24,16 @@ neueMaterialien({
   radschirm: { color: '#f1f2ef', roughness: .85 }, leuchtenrot: { color: '#8f1f22', roughness: .4 },
   schirmskala: { map: () => leinwand(150, 1060, (g, b, h) => { g.fillStyle = '#f7f6f1'; g.fillRect(0, 0, b, h); for (let i = -20; i <= 20; i++) { const y = h / 2 - i * 25; g.fillStyle = i ? '#1a1c1e' : '#c5242c'; g.fillRect(0, y - 1.5, i % 5 ? 34 : 62, 3); if (i % 5 === 0) schrift(g, i, 104, y, 34, i ? '#1a1c1e' : '#c5242c', 700); } }), roughness: .8 },
 });
-const leuchte = s => { s.zyl('schwarz', .05, .012, LAMPE, .006, 0, { n: 40 }).zyl('chrom', .006, .23, LAMPE, .12, 0, { n: 18 }).zyl('leuchtenrot', .046, .13, LAMPE, RR.y, 0, { ...quer, n: 44 }).zyl('schwarz', .049, .016, LAMPE + .066, RR.y, 0, { ...quer, n: 44 }).zyl('schwarz', .047, .01, LAMPE - .066, RR.y, 0, { ...quer, n: 44 }); for (const i of reihe(4)) ring(s, 'schwarz', .0462, .0014, LAMPE - .045 + i * .014, RR.y, 0, 0, PI / 2); s.rohr('schwarz', [[LAMPE - .07, RR.y - .02, 0], [LAMPE - .1, .1, -.04], [LAMPE - .05, .006, -.12], [LAMPE + .1, .004, -.16], [.1, .004, -.17]], .0028, 20); };
+const leuchte = s => { s.zyl('schwarz', .05, .012, LAMPE, .006, 0, { n: 40 }).zyl('chrom', .006, .23, LAMPE, .12, 0, { n: 18 }).zyl('leuchtenrot', .046, .13, LAMPE, RR.y, 0, { ...quer, n: 44 }).zyl('schwarz', .049, .016, LAMPE + .066, RR.y, 0, { ...quer, n: 44 }).zyl('schwarz', .047, .01, LAMPE - .066, RR.y, 0, { ...quer, n: 44 }); for (const i of reihe(4)) ring(s, 'schwarz', .0462, .0014, LAMPE - .045 + i * .014, RR.y, 0, 0, PI / 2); };
 const schirm = s => { s.kasten('radschirm', .006, .44, .47, SCHIRM, .245, .05).kasten('schwarz', .04, .03, .2, SCHIRM + .002, .015, .03); for (const v of seiten) s.zyl('chrom', .005, .3, SCHIRM + .009, .16, .03 + v * .08, { n: 14 }); s.dazu('schirmskala', new THREE.PlaneGeometry(.06, .424).rotateY(-PI / 2), SCHIRM - .0036, RR.y, .252); };
 const fest = s => { leuchte(s); schirm(s); s.kasten('trafograu', .11, .06, .12, .22, .03, -.1).kasten('weiss', .09, .0008, .028, .22, .0604, -.06); s.ort(XR, 0, 0); riesengestell(s); s.ort(0, 0, 0); s.rohr('rot', [[XR + .01, .04, -.02], [.02, .01, -.08], [.1, .006, -.12], [.165, .02, -.11]], .0016, 14).rohr('blau', [[XR + .01, .034, -.02], [.02, .006, -.09], [.1, .004, -.13], [.165, .014, -.12]], .0016, 14); };
 MODELLE.riesenradplatz = { baue: fest, schatten: [.3] };
 
-export class Riesenrad extends Messplatz {
+export class Riesenrad extends mitLabornetz(Messplatz) {
   titel = 'Riesenrad: vom Kreis zum Sinus';
   wissen = '<li><b>Schatten</b> · Die Gondel fährt im Kreis, ihr Schatten nur auf und ab. Wo ist er am schnellsten, wo kehrt er um?</li><li><b>Kurve</b> · Lies den Schatten jede Sekunde ab und trage ihn über der Zeit auf. Welche Funktion entsteht?</li><li><b>Zeiger</b> · Der Halbmesser zur Gondel ist der Zeiger. Dreht er sich um den Winkel ω · t, steht der Schatten bei y = r · sin(ω · t).</li><li><b>Tempo</b> · Drehe den Motor schneller. Was ändert sich an der Kurve, was bleibt gleich?</li><li><b>Phase</b> · Starte die Uhr, wenn der Schatten ganz oben ist. Wie heißt die Funktion jetzt?</li>';
-  verbinde() {} zieheKabel() { return false; }
+  get netzplan() { return netzplan('riesenrad'); }
+  stromAus() { if (!super.stromAus('licht', 'stufe')) return false; this.stufe = 0; this.zeige(); return true; }
   constructor(app) {
     super(); const mein = t => t.modell === 'riesenrad'; this.richteEin(app, { name: 'Riesenrad im parallelen Licht', kurz: 'Riesenrad', modell: 'riesenradplatz', mass: [1.2, .5, .58], stamm: ['A314', 1.55, 3.1], teile: mein, einzeln: mein, leiste: [.3, 0, -.15] }); this.t.u = ['riesenrad']; this.beginne();
     this.felder = [
@@ -56,7 +58,7 @@ export class Riesenrad extends Messplatz {
   }
   // ------------------------------------------------------------ Aufbau
   baueTeile(g, k, raum) {
-    const W = werkbank(g, k, raum), T = this.T = {}; T.rad = W.gruppe(riesenkranz, XR, RR.y, 0); T.gondel = reihe(12).map(i => W.gruppe(s => { gondel(s, gondelfarbe(i)); if (i === MARKE) { s.zyl('metall', .0016, FAHNE - .02, 0, 0, FAHNE / 2 + .012, { ...tief, n: 8 }); kugel(s, 'markenrot', .011, 0, 0, FAHNE, 24); } }, 0, 0, 0)); T.knopf = W.gruppe(reglerknopf, .22, .06, -.115);
+    const W = this.W = werkbank(g, k, raum), T = this.T = {}; T.rad = W.gruppe(riesenkranz, XR, RR.y, 0); T.gondel = reihe(12).map(i => W.gruppe(s => { gondel(s, gondelfarbe(i)); if (i === MARKE) { s.zyl('metall', .0016, FAHNE - .02, 0, 0, FAHNE / 2 + .012, { ...tief, n: 8 }); kugel(s, 'markenrot', .011, 0, 0, FAHNE, 24); } }, 0, 0, 0)); T.knopf = W.gruppe(reglerknopf, .22, .06, -.115);
     const x = SCHIRM - .0036, senk = geo => geo.rotateY(-PI / 2), dunkel = leuchten({ color: '#3a3d42', opacity: .78 }); T.hell = W.eben(senk(new THREE.CircleGeometry(.2, 64)), leuchten({ color: '#fff3cf', opacity: .55 }), x - .0002, RR.y, .02); T.linse = W.eben(new THREE.CircleGeometry(.04, 40).rotateY(PI / 2), leuchten({ color: '#fff6dc' }), LAMPE + .0745, RR.y, 0); T.schein = W.punkt(.16, '#fff0c4', LAMPE + .08, RR.y, 0);
     const balken = (b, h) => { const n = W.eben(senk(new THREE.PlaneGeometry(b, h)), dunkel, x - .0006, 0, 0); n.renderOrder = 4; return n; }; T.schatten = [balken(.058, 2 * RD.r)]; T.schatten[0].position.set(x - .0006, RR.y, 0); T.schatten.push(...reihe(12).map(() => balken(.044, .036))); T.punkt = W.eben(senk(new THREE.CircleGeometry(.011, 28)), leuchten({ color: '#1f2124', opacity: .92 }), x - .0008, 0, FAHNE); T.punkt.renderOrder = 5; T.stab = balken(FAHNE - .03, .003);
     this.griff(T.rad, [.36, .36, .08], [0, 0, 0], () => 'Rad drehen', () => {}); this.griffe.at(-1).userData.aktion.zieht = true; this.griff(g, [.12, .09, .13], [.22, .04, -.1], () => this.stufe ? 'Motor ausschalten' : 'Motor einschalten', () => this.schalteMotor()); this.zeige();

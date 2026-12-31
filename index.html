@@ -8,17 +8,395 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#17203a">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/heid-tech.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/stil.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script type="module" src="js/main.js"></script>
+<!-- Ladeliste: werkzeuge/ladeliste.mjs -->
+<link rel="preload" as="fetch" crossorigin href="assets/licht/licht.json">
+<link rel="preload" as="fetch" crossorigin href="assets/licht/gitter.bin">
+<link rel="preload" as="fetch" crossorigin href="assets/licht/licht.png">
+<link rel="preload" as="fetch" crossorigin href="assets/licht/anteil_a.png">
+<link rel="preload" as="fetch" crossorigin href="assets/licht/anteil_b.png">
+<link rel="preload" as="fetch" crossorigin href="daten/fotos.json">
+<link rel="preload" as="fetch" crossorigin href="daten/tour.json">
+<link rel="preload" as="fetch" crossorigin href="daten/sprecher.json">
+<link rel="preload" as="fetch" crossorigin href="assets/bilder/holz.webp">
+<link rel="preload" as="fetch" crossorigin href="assets/bilder/beton.webp">
+<link rel="modulepreload" href="js/affenschuss.js">
+<link rel="modulepreload" href="js/alarmkarte.js">
+<link rel="modulepreload" href="js/anmoderation.js">
+<link rel="modulepreload" href="js/anorak.js">
+<link rel="modulepreload" href="js/arbeitsplatz.js">
+<link rel="modulepreload" href="js/atomauftraege.js">
+<link rel="modulepreload" href="js/atomgeraete.js">
+<link rel="modulepreload" href="js/atomlabor.js">
+<link rel="modulepreload" href="js/atomphysik.js">
+<link rel="modulepreload" href="js/atwood.js">
+<link rel="modulepreload" href="js/bahnkurve.js">
+<link rel="modulepreload" href="js/bahnteile.js">
+<link rel="modulepreload" href="js/balkenwaage.js">
+<link rel="modulepreload" href="js/bandgenerator.js">
+<link rel="modulepreload" href="js/bandschleifer.js">
+<link rel="modulepreload" href="js/bau.js">
+<link rel="modulepreload" href="js/bausteine.js">
+<link rel="modulepreload" href="js/beamer.js">
+<link rel="modulepreload" href="js/begruessung.js">
+<link rel="modulepreload" href="js/beugungsroehre.js">
+<link rel="modulepreload" href="js/beweglich.js">
+<link rel="modulepreload" href="js/blitzlicht.js">
+<link rel="modulepreload" href="js/bodenkabel.js">
+<link rel="modulepreload" href="js/bodenplatz.js">
+<link rel="modulepreload" href="js/bohrmaschine.js">
+<link rel="modulepreload" href="js/bolzenwurf.js">
+<link rel="modulepreload" href="js/brachistochrone.js">
+<link rel="modulepreload" href="js/brandschutz.js">
+<link rel="modulepreload" href="js/cavendish.js">
+<link rel="modulepreload" href="js/coulomb.js">
+<link rel="modulepreload" href="js/dampfmaschine.js">
+<link rel="modulepreload" href="js/dardabahn.js">
+<link rel="modulepreload" href="js/dezimeter.js">
+<link rel="modulepreload" href="js/diagramm.js">
+<link rel="modulepreload" href="js/doppeltisch.js">
+<link rel="modulepreload" href="js/draussen.js">
+<link rel="modulepreload" href="js/drehantrieb.js">
+<link rel="modulepreload" href="js/drehimpuls.js">
+<link rel="modulepreload" href="js/drehmotor.js">
+<link rel="modulepreload" href="js/drehphysik.js">
+<link rel="modulepreload" href="js/drehplatz.js">
+<link rel="modulepreload" href="js/drehscheibe.js">
+<link rel="modulepreload" href="js/druck.js">
+<link rel="modulepreload" href="js/druckgeraete.js">
+<link rel="modulepreload" href="js/druckversuche.js">
+<link rel="modulepreload" href="js/einblick.js">
+<link rel="modulepreload" href="js/elektrikbilder.js">
+<link rel="modulepreload" href="js/elektrikplatz.js">
+<link rel="modulepreload" href="js/elektrikteile.js">
+<link rel="modulepreload" href="js/elektrikversuche.js">
+<link rel="modulepreload" href="js/elektrikversuche2.js">
+<link rel="modulepreload" href="js/elektrikzubehoer.js">
+<link rel="modulepreload" href="js/elektronenbeugung.js">
+<link rel="modulepreload" href="js/elektrostatik.js">
+<link rel="modulepreload" href="js/elektroteile.js">
+<link rel="modulepreload" href="js/energiependel.js">
+<link rel="modulepreload" href="js/erstehilfe.js">
+<link rel="modulepreload" href="js/escape.js">
+<link rel="modulepreload" href="js/eschke.js">
+<link rel="modulepreload" href="js/fachinhalt.js">
+<link rel="modulepreload" href="js/fachkoerper.js">
+<link rel="modulepreload" href="js/fadenstrahl.js">
+<link rel="modulepreload" href="js/fahrphysik.js">
+<link rel="modulepreload" href="js/fallrad.js">
+<link rel="modulepreload" href="js/fallroehren.js">
+<link rel="modulepreload" href="js/federerreger.js">
+<link rel="modulepreload" href="js/federwellen.js">
+<link rel="modulepreload" href="js/feldspulen.js">
+<link rel="modulepreload" href="js/feldversuche.js">
+<link rel="modulepreload" href="js/fensterfluegel.js">
+<link rel="modulepreload" href="js/feuerloescher.js">
+<link rel="modulepreload" href="js/fliehversuche.js">
+<link rel="modulepreload" href="js/fluoreszenz.js">
+<link rel="modulepreload" href="js/formelhefte.js">
+<link rel="modulepreload" href="js/franckhertz.js">
+<link rel="modulepreload" href="js/freiaufbau.js">
+<link rel="modulepreload" href="js/freistehend.js">
+<link rel="modulepreload" href="js/fronten.js">
+<link rel="modulepreload" href="js/funkenregen.js">
+<link rel="modulepreload" href="js/funkenzaehler.js">
+<link rel="modulepreload" href="js/gaerballon.js">
+<link rel="modulepreload" href="js/gaerglas.js">
+<link rel="modulepreload" href="js/galilei.js">
+<link rel="modulepreload" href="js/garderobe.js">
+<link rel="modulepreload" href="js/gartenbahn.js">
+<link rel="modulepreload" href="js/gashahn.js">
+<link rel="modulepreload" href="js/gasplatz.js">
+<link rel="modulepreload" href="js/generatorgeraete.js">
+<link rel="modulepreload" href="js/geraeteplatz.js">
+<link rel="modulepreload" href="js/gewichte.js">
+<link rel="modulepreload" href="js/glaswaren.js">
+<link rel="modulepreload" href="js/grossflaschenzug.js">
+<link rel="modulepreload" href="js/grossstativ.js">
+<link rel="modulepreload" href="js/grundzustand.js">
+<link rel="modulepreload" href="js/gummipfeil.js">
+<link rel="modulepreload" href="js/haengeschrank.js">
+<link rel="modulepreload" href="js/hallgeraet.js">
+<link rel="modulepreload" href="js/hallversuche.js">
+<link rel="modulepreload" href="js/hallwachs.js">
+<link rel="modulepreload" href="js/handyversuche.js">
+<link rel="modulepreload" href="js/hanlage.js">
+<link rel="modulepreload" href="js/himmelsversuche.js">
+<link rel="modulepreload" href="js/hm205.js">
+<link rel="modulepreload" href="js/hochfrequenzgeraete.js">
+<link rel="modulepreload" href="js/hoerweg.js">
+<link rel="modulepreload" href="js/hohlspiegelversuch.js">
+<link rel="modulepreload" href="js/hubschrauber.js">
+<link rel="modulepreload" href="js/impulsversuch.js">
+<link rel="modulepreload" href="js/induktion.js">
+<link rel="modulepreload" href="js/induktionsgeraete.js">
+<link rel="modulepreload" href="js/induktionsversuche.js">
+<link rel="modulepreload" href="js/influenz.js">
+<link rel="modulepreload" href="js/kapazitaetsversuche.js">
+<link rel="modulepreload" href="js/kehrblech.js">
+<link rel="modulepreload" href="js/kehrdienst.js">
+<link rel="modulepreload" href="js/kistenbau.js">
+<link rel="modulepreload" href="js/kletterseil.js">
+<link rel="modulepreload" href="js/kofferfeld.js">
+<link rel="modulepreload" href="js/kofferfrei.js">
+<link rel="modulepreload" href="js/kohlebogen.js">
+<link rel="modulepreload" href="js/kondensator.js">
+<link rel="modulepreload" href="js/kraefteplan.js">
+<link rel="modulepreload" href="js/kraefteplatz.js">
+<link rel="modulepreload" href="js/kraftversuche.js">
+<link rel="modulepreload" href="js/kreideschrift.js">
+<link rel="modulepreload" href="js/kreideskizze.js">
+<link rel="modulepreload" href="js/kreisversuche.js">
+<link rel="modulepreload" href="js/kugelwagen.js">
+<link rel="modulepreload" href="js/kugelwurf.js">
+<link rel="modulepreload" href="js/kundt.js">
+<link rel="modulepreload" href="js/laborauftraege.js">
+<link rel="modulepreload" href="js/laborgeraete.js">
+<link rel="modulepreload" href="js/laborlautsprecher.js">
+<link rel="modulepreload" href="js/labornetz.js">
+<link rel="modulepreload" href="js/laboroptik.js">
+<link rel="modulepreload" href="js/laborphysik.js">
+<link rel="modulepreload" href="js/laborplatz.js">
+<link rel="modulepreload" href="js/laborschall.js">
+<link rel="modulepreload" href="js/ladung.js">
+<link rel="modulepreload" href="js/ladungsmessung.js">
+<link rel="modulepreload" href="js/ladungsversuche.js">
+<link rel="modulepreload" href="js/ledversuch.js">
+<link rel="modulepreload" href="js/leerlauf.js">
+<link rel="modulepreload" href="js/lehrmittel.js">
+<link rel="modulepreload" href="js/leiter.js">
+<link rel="modulepreload" href="js/licht.js">
+<link rel="modulepreload" href="js/lichtbank.js">
+<link rel="modulepreload" href="js/lichtfach.js">
+<link rel="modulepreload" href="js/lichtgeraete.js">
+<link rel="modulepreload" href="js/lichtversuche.js">
+<link rel="modulepreload" href="js/lichtwege.js">
+<link rel="modulepreload" href="js/loopingbahnen.js">
+<link rel="modulepreload" href="js/loopingversuch.js">
+<link rel="modulepreload" href="js/luftkissenbahn.js">
+<link rel="modulepreload" href="js/luftkissentisch.js">
+<link rel="modulepreload" href="js/luftsaeule.js">
+<link rel="modulepreload" href="js/magnetenergie.js">
+<link rel="modulepreload" href="js/magnetrollen.js">
+<link rel="modulepreload" href="js/magnetteile.js">
+<link rel="modulepreload" href="js/magnetversuche.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/material.js">
+<link rel="modulepreload" href="js/mechanikkasten.js">
+<link rel="modulepreload" href="js/mechanikteile.js">
+<link rel="modulepreload" href="js/messbruecke.js">
+<link rel="modulepreload" href="js/messgeraete.js">
+<link rel="modulepreload" href="js/messmikrofon.js">
+<link rel="modulepreload" href="js/messplatz.js">
+<link rel="modulepreload" href="js/mikrowellenlabor.js">
+<link rel="modulepreload" href="js/millikan.js">
+<link rel="modulepreload" href="js/modelle.js">
+<link rel="modulepreload" href="js/modellgas.js">
+<link rel="modulepreload" href="js/moebel.js">
+<link rel="modulepreload" href="js/monochord.js">
+<link rel="modulepreload" href="js/motor.js">
+<link rel="modulepreload" href="js/movistrob.js">
+<link rel="modulepreload" href="js/nachbau.js">
+<link rel="modulepreload" href="js/netz671.js">
+<link rel="modulepreload" href="js/netzanschluss.js">
+<link rel="modulepreload" href="js/nevaversuche.js">
+<link rel="modulepreload" href="js/newtonwiege.js">
+<link rel="modulepreload" href="js/nuklidkarte.js">
+<link rel="modulepreload" href="js/nutrollenseil.js">
+<link rel="modulepreload" href="js/oberfaecher.js">
+<link rel="modulepreload" href="js/oberschrankgeraete.js">
+<link rel="modulepreload" href="js/oelfleck.js">
+<link rel="modulepreload" href="js/ohpfolien.js">
+<link rel="modulepreload" href="js/okular.js">
+<link rel="modulepreload" href="js/optik.js">
+<link rel="modulepreload" href="js/optiklicht.js">
+<link rel="modulepreload" href="js/optikplatz.js">
+<link rel="modulepreload" href="js/optikteile.js">
+<link rel="modulepreload" href="js/optikversuche.js">
+<link rel="modulepreload" href="js/pendelstange.js">
+<link rel="modulepreload" href="js/piezoversuch.js">
+<link rel="modulepreload" href="js/plan.js">
+<link rel="modulepreload" href="js/planeten.js">
+<link rel="modulepreload" href="js/planetenlauf.js">
+<link rel="modulepreload" href="js/ploemopak.js">
+<link rel="modulepreload" href="js/pohlrad.js">
+<link rel="modulepreload" href="js/potentialversuch.js">
+<link rel="modulepreload" href="js/praeparate.js">
+<link rel="modulepreload" href="js/prandtl.js">
+<link rel="modulepreload" href="js/prandtlmodell.js">
+<link rel="modulepreload" href="js/prandtlnetze.js">
+<link rel="modulepreload" href="js/prandtlperson.js">
+<link rel="modulepreload" href="js/projektion.js">
+<link rel="modulepreload" href="js/projektionsauftraege.js">
+<link rel="modulepreload" href="js/projektionsbilder.js">
+<link rel="modulepreload" href="js/pult.js">
+<link rel="modulepreload" href="js/quantenmodell.js">
+<link rel="modulepreload" href="js/quincke.js">
+<link rel="modulepreload" href="js/radmotor.js">
+<link rel="modulepreload" href="js/raetselaufgaben.js">
+<link rel="modulepreload" href="js/raetselplatz.js">
+<link rel="modulepreload" href="js/raumoptik.js">
+<link rel="modulepreload" href="js/rechenwerk.js">
+<link rel="modulepreload" href="js/regalstuecke.js">
+<link rel="modulepreload" href="js/reibzeug.js">
+<link rel="modulepreload" href="js/resonanzmodell.js">
+<link rel="modulepreload" href="js/riesenpendel.js">
+<link rel="modulepreload" href="js/riesenrad.js">
+<link rel="modulepreload" href="js/ringversuch.js">
+<link rel="modulepreload" href="js/roehre.js">
+<link rel="modulepreload" href="js/roentgenprinzip.js">
+<link rel="modulepreload" href="js/rollcontainer.js">
+<link rel="modulepreload" href="js/rotationsphysik.js">
+<link rel="modulepreload" href="js/rotorversuch.js">
+<link rel="modulepreload" href="js/sammlung.js">
+<link rel="modulepreload" href="js/sammlungsauftraege.js">
+<link rel="modulepreload" href="js/sammlungsfaecher.js">
+<link rel="modulepreload" href="js/sammlungsplaetze.js">
+<link rel="modulepreload" href="js/sammlungsplatz.js">
+<link rel="modulepreload" href="js/schallfeld.js">
+<link rel="modulepreload" href="js/schaltung.js">
+<link rel="modulepreload" href="js/schiefeebene.js">
+<link rel="modulepreload" href="js/schrank.js">
+<link rel="modulepreload" href="js/schrankauftraege.js">
+<link rel="modulepreload" href="js/schrankauftraege2.js">
+<link rel="modulepreload" href="js/schrankdach.js">
+<link rel="modulepreload" href="js/schrankdreh.js">
+<link rel="modulepreload" href="js/schrankdrei.js">
+<link rel="modulepreload" href="js/schrankeins.js">
+<link rel="modulepreload" href="js/schrankfuenf.js">
+<link rel="modulepreload" href="js/schranklabor.js">
+<link rel="modulepreload" href="js/schrankoptikversuche.js">
+<link rel="modulepreload" href="js/schrankordner.js">
+<link rel="modulepreload" href="js/schrankplatz.js">
+<link rel="modulepreload" href="js/schrankschwing.js">
+<link rel="modulepreload" href="js/schranksechs.js">
+<link rel="modulepreload" href="js/schranksieben.js">
+<link rel="modulepreload" href="js/schrankstativ.js">
+<link rel="modulepreload" href="js/schrankvorbereitung.js">
+<link rel="modulepreload" href="js/schrankwaagen.js">
+<link rel="modulepreload" href="js/schrankwellen.js">
+<link rel="modulepreload" href="js/schulansicht.js">
+<link rel="modulepreload" href="js/schulbild.js">
+<link rel="modulepreload" href="js/schulgong.js">
+<link rel="modulepreload" href="js/schwingkreis.js">
+<link rel="modulepreload" href="js/schwingung.js">
+<link rel="modulepreload" href="js/segnerrad.js">
+<link rel="modulepreload" href="js/seilkraefte.js">
+<link rel="modulepreload" href="js/seilwellen.js">
+<link rel="modulepreload" href="js/sicherheitsversuche.js">
+<link rel="modulepreload" href="js/sicherungszeichen.js">
+<link rel="modulepreload" href="js/sichtfeld.js">
+<link rel="modulepreload" href="js/sonden.js">
+<link rel="modulepreload" href="js/spektren.js">
+<link rel="modulepreload" href="js/spiegel.js">
+<link rel="modulepreload" href="js/sprecher.js">
+<link rel="modulepreload" href="js/springfrosch.js">
+<link rel="modulepreload" href="js/springkugel.js">
+<link rel="modulepreload" href="js/spulenenergie.js">
+<link rel="modulepreload" href="js/statik.js">
+<link rel="modulepreload" href="js/ste.js">
+<link rel="modulepreload" href="js/stecknetz.js">
+<link rel="modulepreload" href="js/stefrei.js">
+<link rel="modulepreload" href="js/stegeraete.js">
+<link rel="modulepreload" href="js/stemessplatz.js">
+<link rel="modulepreload" href="js/stephysik.js">
+<link rel="modulepreload" href="js/steuerung.js">
+<link rel="modulepreload" href="js/stimmgabeln.js">
+<link rel="modulepreload" href="js/stossphysik.js">
+<link rel="modulepreload" href="js/strahl.js">
+<link rel="modulepreload" href="js/strahlenschrank.js">
+<link rel="modulepreload" href="js/strahler.js">
+<link rel="modulepreload" href="js/strahlungsversuche.js">
+<link rel="modulepreload" href="js/stromwaage.js">
+<link rel="modulepreload" href="js/tafel.js">
+<link rel="modulepreload" href="js/tafelatom.js">
+<link rel="modulepreload" href="js/tafelbahnen.js">
+<link rel="modulepreload" href="js/tafelbild.js">
+<link rel="modulepreload" href="js/tafeldreh.js">
+<link rel="modulepreload" href="js/tafelelektro.js">
+<link rel="modulepreload" href="js/tafelfelder.js">
+<link rel="modulepreload" href="js/tafelfolge.js">
+<link rel="modulepreload" href="js/tafellichtfach.js">
+<link rel="modulepreload" href="js/tafellichtlabor.js">
+<link rel="modulepreload" href="js/tafelmechanik.js">
+<link rel="modulepreload" href="js/tafeloptik.js">
+<link rel="modulepreload" href="js/tafelprojektion.js">
+<link rel="modulepreload" href="js/tafelresonanz.js">
+<link rel="modulepreload" href="js/tafelsammlung.js">
+<link rel="modulepreload" href="js/tafelschraenke.js">
+<link rel="modulepreload" href="js/tafelschrank.js">
+<link rel="modulepreload" href="js/tafelschrank2.js">
+<link rel="modulepreload" href="js/tafelschwing.js">
+<link rel="modulepreload" href="js/tafelversuche.js">
+<link rel="modulepreload" href="js/tafelwellen.js">
+<link rel="modulepreload" href="js/tafelwellenoptik.js">
+<link rel="modulepreload" href="js/tafelwurf.js">
+<link rel="modulepreload" href="js/tageszeit.js">
+<link rel="modulepreload" href="js/taschenrechner.js">
+<link rel="modulepreload" href="js/telefon.js">
+<link rel="modulepreload" href="js/terminals.js">
+<link rel="modulepreload" href="js/teslaversuch.js">
+<link rel="modulepreload" href="js/thermodynamik.js">
+<link rel="modulepreload" href="js/timer.js">
+<link rel="modulepreload" href="js/ton.js">
+<link rel="modulepreload" href="js/tongeraete.js">
+<link rel="modulepreload" href="js/tour.js">
+<link rel="modulepreload" href="js/traegheitsversuch.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/urohr.js">
+<link rel="modulepreload" href="js/vakuum.js">
+<link rel="modulepreload" href="js/vc150.js">
+<link rel="modulepreload" href="js/vc272.js">
+<link rel="modulepreload" href="js/vektormodell.js">
+<link rel="modulepreload" href="js/versorgungsgeraete.js">
+<link rel="modulepreload" href="js/versuch.js">
+<link rel="modulepreload" href="js/versuchsaufbau.js">
+<link rel="modulepreload" href="js/versuchsliste.js">
+<link rel="modulepreload" href="js/vorbereitung.js">
+<link rel="modulepreload" href="js/waermeaufbau.js">
+<link rel="modulepreload" href="js/waermegeraete.js">
+<link rel="modulepreload" href="js/waermeplatz.js">
+<link rel="modulepreload" href="js/wand.js">
+<link rel="modulepreload" href="js/wassereimer.js">
+<link rel="modulepreload" href="js/wasserhahn.js">
+<link rel="modulepreload" href="js/wassermodell.js">
+<link rel="modulepreload" href="js/wasserrakete.js">
+<link rel="modulepreload" href="js/wasserwurf.js">
+<link rel="modulepreload" href="js/webauteile.js">
+<link rel="modulepreload" href="js/wegstellen.js">
+<link rel="modulepreload" href="js/weissebahn.js">
+<link rel="modulepreload" href="js/wellenkanal.js">
+<link rel="modulepreload" href="js/wellenkoffer.js">
+<link rel="modulepreload" href="js/wellenmaschine.js">
+<link rel="modulepreload" href="js/wellenmodelle.js">
+<link rel="modulepreload" href="js/wellenoptik.js">
+<link rel="modulepreload" href="js/wellenphysik.js">
+<link rel="modulepreload" href="js/wellenplatz.js">
+<link rel="modulepreload" href="js/wellenwanne.js">
+<link rel="modulepreload" href="js/weltkarte.js">
+<link rel="modulepreload" href="js/wilberforce.js">
+<link rel="modulepreload" href="js/wimshurst.js">
+<link rel="modulepreload" href="js/winkelschleifer.js">
+<link rel="modulepreload" href="js/wurfversuch.js">
+<link rel="modulepreload" href="js/zaehlergeraete.js">
+<link rel="modulepreload" href="js/zaehlversuche.js">
+<link rel="modulepreload" href="js/zahlenschloss.js">
+<link rel="modulepreload" href="js/zahnradsirene.js">
+<link rel="modulepreload" href="js/zuordnung.js">
+<link rel="modulepreload" href="vendor/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="vendor/three.module.js">
+<!-- Ende der Ladeliste -->
 </head>
 <body>
 <canvas id="bild" tabindex="-1" aria-label="3D-Ansicht der Physikräume"></canvas>
 
 <div id="hud" hidden>
-  <div id="ort"></div>
+  <div id="kopf"><div id="ort"></div><div id="toene" role="group" aria-label="Sprecher und Geräusche"><button type="button" id="sprecherknopf"><svg viewBox="0 0 24 24"><path d="M8.200 2.600c.9 1.500 2 2.700 2 4.300 0 .8-.3 1.300-.1 1.900.4 1.200 1.700 2 2.500 3.200.3.500 0 .9-.5 1l-.8.200c.4.500.9.900.7 1.400-.2.400-.9.400-1.100.700-.2.400.4.800.2 1.300-.4 1.300-1.900 1.200-3.200 1.100-2-.2-3.500-.9-4.300.4L2.800 20.500"/><path class="laut" d="M14.600 13.300a2.200 2.200 0 0 1 0 2.700M16.900 11.200a5.200 5.200 0 0 1 0 6.900M19.200 9.200a8.300 8.300 0 0 1 0 10.900"/><path class="aus" d="M15.500 12l5 5M20.500 12l-5 5"/></svg></button><button type="button" id="tonknopf"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="laut" d="M15 9.300a4 4 0 0 1 0 5.400M17.600 6.700a7.600 7.600 0 0 1 0 10.600"/><path class="aus" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button></div></div>
   <nav id="leiste">
     <div id="tonregler" role="group" aria-label="Lautstärke der Führung" hidden><button type="button"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="laut" d="M15 9.300a4 4 0 0 1 0 5.400M17.600 6.700a7.600 7.600 0 0 1 0 10.600"/><path class="aus" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button><input type="range" min="0" max="1" step=".05" value="1" aria-label="Lautstärke"></div>
     <button data-tun="tour" title="Eine Runde durch alle Räume, ganz von selbst"><svg viewBox="0 0 24 24"><path d="M6 20c-1.7 0-2.5-1-2.5-2.2C3.500 15 9 15.500 9 12.500S3 10 3 7a3 3 0 0 1 3-3h9M12 1l3 3-3 3M13 20h7M17 16v4M17 16l4-2-4-2z"/></svg><span>Tour</span></button>
@@ -38,7 +416,17 @@
   <p id="gruss" aria-live="polite"></p>
   <div id="kreuz"></div>
   <div id="hinweis" hidden><p id="traegt" hidden></p><button id="tun"><kbd>E</kbd><span></span></button><button id="fotos" hidden><kbd>F</kbd><span>Fotos ansehen</span></button><button id="ansehen" hidden><kbd>F</kbd><span>Ansehen</span></button><button id="drehen" hidden><kbd>R</kbd><span>Drehen</span></button><button id="umbauen" hidden><kbd>T</kbd><span></span></button><button id="alle" hidden><kbd>G</kbd><span></span></button><button id="versuch" hidden><kbd>V</kbd><span></span></button><button id="akten" hidden><kbd>U</kbd><span>Geräteblatt</span></button><button id="zurueck" hidden><kbd>Q</kbd><span>Zurücklegen</span></button></div>
-  <div id="knueppel" hidden><i></i></div>
+  <section id="hoerweg" aria-label="Hörgang" hidden>
+    <div><span></span><meter aria-label="Relative Schallamplitude" min="0" max="1.6" value="0"></meter></div>
+    <button><kbd>V</kbd> Zum Generator</button>
+    <div class="wellenwahl"><button data-feld="wellen"><kbd>1</kbd> Wellen</button>
+      <button data-feld="maxima"><kbd>2</kbd> Maxima</button>
+      <button data-feld="minima"><kbd>3</kbd> Minima</button></div>
+  </section>
+  <div id="knueppel" role="group" aria-label="Steuerkreuz zum Gehen">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M43 18l7-7 7 7 M43 82l7 7 7-7 M18 43l-7 7 7 7 M82 43l7 7-7 7"/></svg>
+    <i></i>
+  </div>
   <div id="pause" hidden><b>Pause</b><span>Klick ins Bild, dann geht es weiter</span></div>
 </div>
 
@@ -57,7 +445,7 @@
 </aside>
 
 <aside id="wellen" aria-label="Wellenkanal" hidden>
-  <header><h2>Wellenkanal</h2><button id="wabbau" title="Wasser ablassen und zurück auf den Hängeschrank stellen">Abbauen</button><button class="zu" aria-label="Versuchsplatz verlassen" title="Versuchsplatz verlassen (V)">✕</button></header>
+  <header><h2>Wellenkanal</h2><button id="wabbau" title="Wasser ablassen und zurück auf den Hängeschrank stellen">Abbauen</button><button id="wblatt">Geräteblatt</button><button class="zu" aria-label="Versuchsplatz verlassen" title="Versuchsplatz verlassen (V)">✕</button></header>
   <div class="zeile"><button id="wfuellen"></button><button id="wfaerben" title="Fluorescein ins Wasser geben"></button></div>
   <div class="takt"><button id="wmotor" title="Motor (M)"></button><output id="wstand"></output></div>
   <p id="wtipp"></p>
@@ -115,18 +503,34 @@
     </h1>
     <p>Entdecke die Physikräume und experimentiere.</p>
     <div id="laden"><i></i><span>Räume werden aufgebaut …</span></div>
-    <button id="los" hidden>Rundgang beginnen</button>
-    <div id="wege" hidden><button id="tourstart" title="Eine Runde durch alle Räume, ganz von selbst">Geführte Tour</button><button id="escapestart" title="Türen zu, Licht aus: Finde den Schlüssel">Escape-Room</button><div id="escwahl"><button value="A314">A314: Die schiefe Ebene</button><button value="A316">A316: Der Wellenkanal</button></div></div>
+    <button id="tourstart" hidden title="Eine Runde durch alle Räume, ganz von selbst. Sie dauert gut drei Minuten">Geführte Tour</button>
+    <div id="wege" hidden><button id="los" title="Selbst durch die Räume gehen und alles ausprobieren">Freier Rundgang</button><button id="escapestart" title="Türen zu, Licht aus: Finde den Schlüssel. Vier Räume mit je drei Leveln">Escape-Room</button><div id="escwahl"></div></div>
     <div id="tasten"></div>
     <button id="erklaere" type="button"><span class="info" aria-hidden="true">i</span>So geht es genau</button>
   </div>
 </section>
 
+<dialog id="nuklide" aria-labelledby="nuklid-titel">
+  <header><h2 id="nuklid-titel">Karlsruher Nuklidkarte</h2><button class="zu" aria-label="Schließen">✕</button></header>
+  <div class="kartentasten">
+    <button data-ziel="0">Übersicht</button><button data-ziel="1">Kohlenstoff-14</button><button data-ziel="2">β⁻-Zerfall</button><button data-ziel="3">Legende</button>
+    <button aria-label="Verkleinern" data-zoom="0.625">−</button><button aria-label="Vergrößern" data-zoom="1.6">+</button>
+  </div>
+  <figure tabindex="0" aria-label="Nuklidkarte mit Maus oder Pfeiltasten verschieben, mit Plus und Minus zoomen">
+    <div><img alt="Karlsruher Nuklidkarte, 11. Auflage 2022" draggable="false"><span hidden></span></div>
+  </figure>
+  <div class="karteninfo"><p aria-live="polite"></p>
+    <small>Zum Vergrößern auf ein Feld tippen oder das Mausrad drehen. Zum Verschieben ziehen.</small>
+    <small class="grob" hidden>Die Karte ist urheberrechtlich geschützt. Hier siehst du sie deshalb nur in grober Auflösung.</small>
+  </div>
+</dialog>
 <dialog id="karte"><header><h2>Karte</h2><button class="zu" aria-label="Schließen">✕</button></header><p>Klick auf eine Stelle oder einen Raum, um dorthin zu gehen.</p><div id="raeume"></div><canvas id="plan"></canvas></dialog>
 <dialog id="hilfe"><header><h2>Bedienung</h2><button class="zu" aria-label="Schließen">✕</button></header><div class="tabelle"></div>
   <div id="orte"></div>
   <label>Umsehen <input id="empf" type="range" min="0.4" max="2" step="0.1" value="1"></label>
-  <label>Ton und Geräusche <input id="ton" type="checkbox"></label>
+  <label>Geräusche <input id="ton" type="checkbox"></label>
+  <label>Sprecher <input id="stimme" type="checkbox"></label>
+  <label>Tageszeit <select id="tageszeit"><option value="auto">Automatisch · Heidenheim</option><option value="tag">Tag</option><option value="nacht">Nacht</option></select></label>
   <label>Bildqualität <select id="guete"><option value="auto">automatisch</option><option value="hoch">hoch</option><option value="spar">sparsam</option></select></label></dialog>
 <dialog id="galerie"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><figure><img alt=""></figure><footer><button data-w="-1" aria-label="Vorheriges Foto">‹</button><span></span><button data-w="1" aria-label="Nächstes Foto">›</button></footer></dialog>
 <dialog id="kiste"><header><h2></h2><button class="zu" aria-label="Schließen">✕</button></header><div></div></dialog>
@@ -140,6 +544,6 @@
   <div class="raeder"><div class="rad"><button aria-label="Erste Ziffer höher">▲</button><output>0</output><button aria-label="Erste Ziffer niedriger">▼</button></div><div class="rad"><button aria-label="Zweite Ziffer höher">▲</button><output>0</output><button aria-label="Zweite Ziffer niedriger">▼</button></div><div class="rad"><button aria-label="Dritte Ziffer höher">▲</button><output>0</output><button aria-label="Dritte Ziffer niedriger">▼</button></div><div class="rad"><button aria-label="Vierte Ziffer höher">▲</button><output>0</output><button aria-label="Vierte Ziffer niedriger">▼</button></div></div>
   <p class="meldung" role="status"></p><button class="auf haupt">Schloss öffnen</button></dialog>
 <dialog id="ausgang"><header><h2>Notausgang</h2><button class="zu" aria-label="Schließen">✕</button></header><p>Durch den Notausgang kommst du immer hinaus. Dann ist das Rätsel vorbei: Die Türen gehen auf, der Raum sieht aus wie vorher und der Rundgang geht normal weiter.</p><div class="knoepfe"><button id="bleiben" class="haupt">Weiterspielen</button><button id="wirklichraus">Raum verlassen</button></div></dialog>
-<dialog id="geschafft"><header><h2>Geschafft!</h2><button class="zu" aria-label="Schließen">✕</button></header><p class="zeit"></p><p class="text"></p><div class="knoepfe"><button id="fertiggeraten" class="haupt">Weiter im Rundgang</button><button id="weiterraetseln"></button></div></dialog>
+<dialog id="geschafft"><header><h2>Geschafft!</h2><button class="zu" aria-label="Schließen">✕</button></header><p class="zeit"></p><p class="sterne"></p><p class="text"></p><div class="knoepfe"><button id="weiterraetseln" class="haupt"></button><button id="fertiggeraten">Weiter im Rundgang</button></div></dialog>
 </body>
 </html>

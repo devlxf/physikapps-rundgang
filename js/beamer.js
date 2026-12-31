@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { Sammler, gruppe } from './bau.js';
 import { schulbild } from './schulbild.js';
 import { leinwand, texturMat, auge } from './material.js';
-import { strahler } from './strahler.js';
+import { strahler, MITBEAMER } from './strahler.js';
 import { pulte } from './pult.js';
 import { tafeln } from './tafel.js';
 import { saele } from './terminals.js';
@@ -48,5 +48,5 @@ class Beamer {
   }
 }
 
-export function baueBeamer(welt) { for (const n in strahler) beamer[n] = new Beamer(n, welt); }
+export function baueBeamer(welt) { for (const n of MITBEAMER) beamer[n] = new Beamer(n, welt); }
 export function beamerSchritt(dt) { let b = false; for (const n in beamer) if (beamer[n].schritt(dt)) b = true; return b; }

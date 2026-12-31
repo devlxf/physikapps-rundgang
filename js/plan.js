@@ -22,6 +22,8 @@ export const RAEUME = {
   WC:     { titel: 'Toiletten', name: 'Toiletten', x0: 12, x1: 18, z0: 19.9, z1: 21.7, h: 2.7, boden: 'rot', wand: { N: 'putz', S: 'putz', W: 'putz', O: 'putz' }, decke: 'glatt' },
 };
 
+// Brüstungskanal hinten in A315. Die Front der Steckdosen liegt 6 cm vor der Wand.
+export const KANAL315 = {x:5.8, y:1.22, z:RAEUME.A315.z1, abstand:.68, paar:.0355, front:.06};
 export const SPIEGEL = RAEUME.A314.z0 + RAEUME.A316.z1; // A316 ist das Spiegelbild von A314: z wird zu SPIEGEL - z
 
 // Fensterteilung (Anteile), abgelesen aus Foto 120003 (A316)
@@ -144,12 +146,12 @@ export const MOEBEL = [
   M('rolltisch', 'A315', 3.8, 12.3, { b: 1.3, t: .65, dreh: 88 }),
   M('rolltisch', 'A315', 4.95, 12.45, { b: 1.3, t: .75, dreh: 90, belegt: 'drehteller' }),
   M('rolltisch', 'A315', 5.42, 13.74, { b: 1.5, t: .7 }),
-  M('rolltisch', 'A315', 2.65, 12.17, { b: 1.25, t: .75, dreh: 180, belegt: 'kisten' }), M('papierkorb', 'A315', 1.72, 12.2),
+  M('rolltisch', 'A315', 2.65, 12.17, { b: 1.25, t: .75, dreh: 180, belegt: 'kisten' }), M('papierkorb', 'A315', 1.65, 10.37),
   M('regal', 'A315', 4.0, 14.34, { b: 1.2, t: .4 }),
   M('waschbecken', 'A315', 1.1, 9.95, { dreh: 0 }),
   M('kabelstaender', 'A315', 6.62, 13.5, { farbe: 'rotblau', dreh: 80 }),
-  M('stangen', 'A315', 8.5, 13.95, { b: 1.16, dreh: -90 }), M('leiter', 'A315', 6.98, 10.2), M('loescher', 'A315', 8.38, 11.23, { y: -.24, dreh: -90 }),
-  M('kabelleiste', 'A315', 8.5, 10.615, { b: 1.23, dreh: -90 }), M('verbandkasten', 'A315', 8.5, 13.07, { dreh: -90 }), M('kehrblech', 'A315', 8.36, 11.36, { dreh: -90 }),
+  M('stangen', 'A315', 8.5, 13.95, { b: 1.16, dreh: -90 }), M('leiter', 'A315', 6.98, 10.2),
+  M('kabelleiste', 'A315', 8.5, 10.615, { b: 1.23, dreh: -90 }), M('verbandkasten', 'A315', 8.5, 13.07, { dreh: -90 }), M('tuerkorb','A314',8.29,7.56), M('tuerkorb','A315',8.27,10.87), M('tuerkorb','A316',8.28,23.19),
   // A313
   ...[2.45, 5.6].flatMap(z => [
     M('medienzelle', 'A313', 12.32, z, { b: 1.8, t: .34, dreh: 90 }),
@@ -223,6 +225,27 @@ export const schrankMass = s => ({
 // und wirft deshalb keinen vorberechneten Schatten: js/beweglich.js legt einen
 // mitwandernden darunter.
 export const BEWEGLICH = new Set(['garderobe', 'tisch', 'stuhl', 'stuhlRund', 'drehstuhl', 'drehstuhlHolz', 'labortisch', 'schreibtisch', 'runderTisch', 'pult', 'rolltisch', 'projektorwagen']);
+// Seitlicher Freiraum ab Scharnier. Der Griff ragt rund 5 cm vor das Türblatt.
+// Bei den wandnahen Schränken begrenzt er den Winkel schon kurz vor 90°.
+export function schrankAnschlag(p,seite) {
+  const r=RAEUME[p.raum], rechts=seite>0;
+  const platz={
+    S:rechts?r.x1-p.x-p.b:p.x-r.x0, N:rechts?p.x-p.b-r.x0:r.x1-p.x,
+    O:rechts?p.z-p.b-r.z0:r.z1-p.z, W:rechts?r.z1-p.z-p.b:p.z-r.z0
+  }[p.blick]-.008;
+  const b=p.b<.7?p.b:p.b/2, frei=winkel=>{
+    const c=-Math.cos(winkel), s=Math.sin(winkel);
+    return Math.max(.023*s+Math.max(0,c*b),.052*s+c*(b-.05))<=platz;
+  };
+  if(frei(1.95))return 1.95;
+  let min=0,max=1.95;
+  for(let i=0;i<16;i++){
+    const m=(min+max)/2;
+    if(frei(m))min=m;else max=m;
+  }
+  return min;
+}
+
 const GEDREHT = m => Math.round(Math.abs(m.dreh) / 90) % 2 === 1;
 export function koerper() {
   const k = [], q = (raum, x, z, b, t, y0, y1, r, frei) => k.push({ raum, x0: x - b / 2, x1: x + b / 2, y0, y1, z0: z - t / 2, z1: z + t / 2, r, frei });

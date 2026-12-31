@@ -1,0 +1,47 @@
+Schnittliste der Führung
+=========================
+
+Die Zeiten beziehen sich auf die Originaldateien in Zip/011. Die Schnitte enthalten kurze Atempausen.
+Längere Sprechpausen wurden auf rund 0,62 s verkürzt. Die Sprechgeschwindigkeit blieb unverändert.
+
+Kapitel  Tondatei                 Quelle         Beginn / s   Ende / s
+     01  los.mp3                  diktat02.mp3        9,00      12,88
+     02  vorbereitung.mp3         diktat02.mp3       18,48      26,24
+     03  wimshurst.mp3            diktat02.mp3       32,18      41,72
+     04  funke.mp3                diktat02.mp3       46,84      50,64
+     05  saal.mp3                 diktat02.mp3       55,42      69,72
+     06  koffer.mp3               diktat02.mp3       76,00      80,40
+     07  birne.mp3                diktat02.mp3       86,00      98,78
+     08  bahn.mp3                 diktat01.mp3      133,99     141,20
+     09  pult.mp3                 diktat02.mp3      117,00     131,24
+     10  lehrerzimmer.mp3         diktat02.mp3      136,76     142,00
+     11  drehscheibe.mp3          diktat01.mp3      222,56     229,24
+     12  hallwachs.mp3            diktat02.mp3      158,70     169,14
+     13  saal2.mp3                diktat02.mp3      176,42     181,03
+     14  kanal.mp3                diktat02.mp3      186,71     193,30
+     15  tafel.mp3                diktat02.mp3      198,34     204,68
+     16  steckbriefe.mp3          diktat02.mp3      210,30     213,54
+     17  fadenstrahl.mp3          diktat02.mp3      218,22     226,84
+     18  em.mp3                   diktat02.mp3      233,34     239,13
+     19  ende.mp3                 diktat02.mp3      281,00     293,15
+
+Hörvergleich
+------------
+08 und 11 sind mit den Fassungen aus Diktat 02 vergleichbar. Die laufende Tour verwendet hier Diktat 01.
+Bei 19 läuft der dritte Schluss aus Diktat 02. Als Höralternative liegt die fünfte Fassung vor.
+
+     08  Alternative              diktat02.mp3      103,96     111,76
+     11  Alternative              diktat02.mp3      146,07     153,80
+     19  Alternative              diktat02.mp3      314,66     326,94
+
+Technik
+-------
+Anfangsruhe von Sekunde 1 bis 5 nach Hochpass bei 76 Hz, Pegel in dBFS (RMS, gerundet).
+Diktat 01 liegt bei −65,7 dBFS und Diktat 02 bei −67,5 dBFS. Die Lautheit der einzelnen Kapitel
+wurde auf etwa −19,5 LUFS angeglichen. Die Originaldateien blieben unverändert.
+
+Weitere Aufnahmen
+-----------------
+Die Mikrowellen-Durchsage stammt aus saal2.mp3 von 5,67 bis 9,12 s mit 1,25 s Pause am Ende.
+Die Datei assets/ton/tour/saal2.mp3 ist dagegen Kapitel 13 der Führung.
+Der Satz zum Kehren in assets/ton/sauber.mp3 wurde separat mit der lokalen Tourstimme synthetisiert.

@@ -176,9 +176,20 @@ function vorplatz(ziel) { // Gelände im Norden, auch durch das Gitter des Licht
   s.stelle(ziel); baeume(ziel, [[29.4, GRUND, -7.4, 6.6], [26.6, GRUND, -6.2, 6], [40.4, GRUND, -6.8, 10], [45.6, GRUND, -9.6, 11.5], [50.5, GRUND, -5, 12], [1.6, GRUND, -7.6, 9.4], [-4.6, GRUND, -10.8, 10.4], [-11, GRUND, -6, 10], [44, GRUND, -25, 6.4], [38.6, GRUND, -26, 6], [12, GRUND, -40, 8], [70, GRUND, -34, 9], [-24, GRUND, -36, 9]]);
 }
 
+// Das Nordbild und die Rundumsicht teilen sich die Farbe. Alle Außenteile
+// behalten ihre Texturen und ihre eigene Schattierung.
+const aussenfarben = new Map();
+export function setzeAussicht(hell) {
+  const ton = new THREE.Color(.018,.034,.084).lerp(new THREE.Color(1,1,1),hell);
+  for (const [farbe,tag] of aussenfarben) farbe.copy(tag).multiply(ton);
+}
 export function baueDraussen(welt) {
   for (const n of ['hof', 'nord', 'sued', 'schule']) { const g = teile[n] = new THREE.Group(); g.name = 'draussen-' + n; welt.add(g); }
   aussicht(welt); lichthof(teile.hof); vorplatz(teile.nord); bruecke(teile.sued); hallen(teile.sued);
+  for (const g of Object.values(teile)) g.traverse(o => {
+    const f = o.material?.color;
+    if (f) aussenfarben.set(f, f.clone());
+  });
 }
 // Was draußen ist gerade zu sehen? raum: null = Startbild von außen. Das Gelände im Norden gehört nur zu Fluren und
 // Sammlung: Vor den Westfenstern der Physiksäle läge es auch bei offener Tür wie ein grüner Teppich vor der Stadt

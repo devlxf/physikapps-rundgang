@@ -1,5 +1,5 @@
 {
- "hinweis": "Texte der Führung in der Reihenfolge des Wegs. Unter sprich steht nur, was anders ausgesprochen als geschrieben wird. Unter ton stehen die Aufnahmen: Name des Texts und Datei in assets/ton/tour. Ohne Aufnahme spricht die Stimme des Browsers.",
+ "hinweis": "Texte der Führung in der Reihenfolge des Wegs. Unter sprich steht nur, was anders ausgesprochen als geschrieben wird. Unter ton stehen die Aufnahmen: Name des Texts und Datei in assets/ton/tour. Ohne Aufnahme spricht die Stimme des Browsers. Unter beginn steht, bei welcher Sekunde der Aufnahme jeder Satz anfängt, falls sich der Blick danach richtet.",
  "texte": {
   "los": "Komm mit auf einen Rundgang durch unsere <b>Physik</b>! Er dauert gut drei Minuten.",
   "vorbereitung": "Wir beginnen in der <b>Vorbereitung</b>. In diesen Schränken warten Exponate zur Elektrizität und zur Wärmelehre auf ihren Auftritt.",
@@ -23,6 +23,9 @@
  },
  "sprich": {
   "wimshurst": "Das ist die Wimshörst-Maschine. Zwei Scheiben drehen sich gegeneinander und trennen dabei elektrische Ladungen. So entstehen Spannungen von vielen Tausend Volt."
+ },
+ "beginn": {
+  "saal": [0, 2.4, 7]
  },
  "ton": {
   "los": "los.mp3",

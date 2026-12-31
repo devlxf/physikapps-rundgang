@@ -12,6 +12,11 @@ const klemm = (x, a, b) => Math.min(b, Math.max(a, x));
 const hindernisse = koerper().filter(k => !k.frei && k.y0 < 1.55 && k.y1 > .25);
 hindernisse.push({ raum: 'TREPPE', x0: TREPPENLOCH.x0 - .05, x1: TREPPENLOCH.x1 + .1, z0: TREPPENLOCH.z0 - .05, z1: TREPPENLOCH.z1 }, { raum: 'TREPPE', x0: 15.7, x1: 17.1, z0: 10.89, z1: 10.95 }, { raum: 'TREPPE', x0: 15.5, x1: 15.8, z0: 12.63, z1: 12.93 }, { raum: 'FLUR', x0: 15.5, x1: 15.8, z0: 12.63, z1: 12.93 });
 const drin = (r, x, z, d) => x >= r.x0 + d && x <= r.x1 - d && z >= r.z0 + d && z <= r.z1 - d;
+// Temporäre Stative und Tische eines raumfüllenden Aufbaus.
+export function sperreFlaechen(flaechen) {
+  hindernisse.push(...flaechen);
+  return () => { for (const f of flaechen) { const i = hindernisse.indexOf(f); if (i >= 0) hindernisse.splice(i, 1); } };
+}
 export function durchgang(o, x, z) {
   const rand = o.typ === 'tuer' ? .05 + KOERPER * .75 : KOERPER, [q, l] = o.wand === 'x' ? [x, z] : [z, x];
   return q >= o.von - .35 && q <= o.bis + .35 && l >= o.a + rand && l <= o.b - rand;
@@ -47,18 +52,52 @@ export class Steuerung {
     // Maus: gefangen, sonst Ziehen mit gedrückter Taste. Finger: links gehen, rechts umsehen.
     const zeiger = new Map(); this.zeiger = zeiger;
     flaeche.addEventListener('pointerdown', e => {
-      if (!this.aktiv) return; flaeche.setPointerCapture?.(e.pointerId); const p = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), weg: 0, art: e.pointerType, geh: e.pointerType === 'touch' && e.clientX < innerWidth * .42 && e.clientY > innerHeight * .3 && ![...zeiger.values()].some(q => q.geh) };
-      zeiger.set(e.pointerId, p); if (p.geh) this.beiKnueppel?.(p, 0, 0);
+      if (!this.aktiv) return; flaeche.setPointerCapture?.(e.pointerId); const p = { x: e.clientX, y: e.clientY, t: performance.now(), weg: 0, art: e.pointerType };
+      zeiger.set(e.pointerId, p);
     });
     flaeche.addEventListener('pointermove', e => {
       if (!this.aktiv || this.pause) return; if (this.gefangen && e.pointerType !== 'touch') { if (performance.now() - this.seitFang > 80 && Math.abs(e.movementX) + Math.abs(e.movementY) < 500) this.schau(e.movementX, e.movementY, .0021); return; } // manche Browser melden beim Einfangen einen Riesensprung
       const p = zeiger.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.weg += Math.abs(dx) + Math.abs(dy);
-      if (p.geh) { let a = (p.x - p.x0) / 55, b = (p.y - p.y0) / 55; const l = Math.hypot(a, b); if (l > 1) { a /= l; b /= l; } this.knueppel = l > .12 ? [a, b] : null; this.beiKnueppel?.(p, a, b); } else this.schau(-dx, -dy, p.art === 'touch' ? .0052 : .0034);
+      this.schau(-dx, -dy, p.art === 'touch' ? .0052 : .0034);
     });
-    const ende = e => { const p = zeiger.get(e.pointerId); if (!p) return; zeiger.delete(e.pointerId); if (p.geh) { this.knueppel = null; this.beiKnueppel?.(null); } if (e.type === 'pointerup' && p.weg < 9 && performance.now() - p.t < 450) this.beiTipp?.(e.clientX, e.clientY, p.art); };
+    const ende = e => { const p = zeiger.get(e.pointerId); if (!p) return; zeiger.delete(e.pointerId); if (e.type === 'pointerup' && p.weg < 9 && performance.now() - p.t < 450) this.beiTipp?.(e.clientX, e.clientY, p.art); };
     flaeche.addEventListener('pointerup', ende); flaeche.addEventListener('pointercancel', ende);
     document.addEventListener('pointerlockchange', () => { this.gefangen = document.pointerLockElement === flaeche; this.zeiger.clear(); this.taste = {}; if (this.gefangen) { this.seitFang = performance.now(); this.jeGefangen = true; this.versuch = 0; if (!this.aktiv) { document.exitPointerLock(); return; } this.setzePause(false); } else if (this.aktiv) this.setzePause(true); });
     document.addEventListener('pointerlockerror', () => this.nochmal());
+  }
+  // Eigene Zeiger-ID, damit man gleichzeitig gehen, schauen und antippen kann.
+  steuerkreuz(k) {
+    const griff = k.querySelector('i');
+    let finger = null;
+    const stopp = () => {
+      finger = null;
+      this.knueppel = null;
+      griff.style.transform = '';
+    };
+    const lenke = e => {
+      if (finger !== e.pointerId) return;
+      if (!this.aktiv || this.pause || this.halt) return stopp();
+      const { left, top, width } = k.getBoundingClientRect(), r = width / 2;
+      const x = e.clientX - left - r, y = e.clientY - top - r, l = Math.hypot(x, y);
+      const tempo = klemm((l / r - .13) / .56, 0, 1);
+      this.knueppel = tempo ? [tempo * x / l, tempo * y / l] : null;
+      const f = Math.min(1, .62 * r / (l || 1));
+      griff.style.transform = 'translate(' + x * f + 'px,' + y * f + 'px)';
+    };
+    this.stoppeKreuz = stopp;
+    k.addEventListener('pointerdown', e => {
+      if (finger !== null || e.button !== 0) return;
+      e.preventDefault();
+      k.setPointerCapture(e.pointerId);
+      finger = e.pointerId;
+      lenke(e);
+    });
+    k.addEventListener('pointermove', lenke);
+    for (const art of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      k.addEventListener(art, e => { if (finger === e.pointerId) stopp(); });
+    k.addEventListener('contextmenu', e => e.preventDefault());
+    for (const art of ['blur', 'resize']) addEventListener(art, stopp);
+    document.addEventListener('visibilitychange', stopp);
   }
   // Maus einfangen. Direkt nach Esc weist der Browser das gut eine Sekunde lang ab: dann in kurzen
   // Abständen noch einmal versuchen. Bis es klappt, ist Pause, damit sich nichts halb bedienen lässt.
@@ -76,7 +115,9 @@ export class Steuerung {
   befreie() { const o = freieStelle(this.x, this.z); if (!o || Math.hypot(o[0] - this.x, o[1] - this.z) < .01) return false; [this.x, this.z] = o; this.vx = this.vz = 0; return true; }
   get raum() { return raumBei(this.x, this.z); }
   schritt(dt) {
-    const t = this.aktiv && !this.halt && !this.pause ? this.taste : {}; let v = (t.v || 0) - (t.r || 0), q = (t.e || 0) - (t.l || 0); this.gier += ((t.dl || 0) - (t.dr || 0)) * dt * 1.9; if (this.knueppel && !this.halt) { q += this.knueppel[0]; v -= this.knueppel[1]; }
+    const freiGehen = this.aktiv && !this.halt && !this.pause;
+    if (!freiGehen && this.knueppel) this.stoppeKreuz?.();
+    const t = freiGehen ? this.taste : {}; let v = (t.v || 0) - (t.r || 0), q = (t.e || 0) - (t.l || 0); this.gier += ((t.dl || 0) - (t.dr || 0)) * dt * 1.9; if (this.knueppel && freiGehen) { q += this.knueppel[0]; v -= this.knueppel[1]; }
     if (v || q) { if (!this.last && (!this.ging || !begehbar(this.x, this.z))) this.befreie(); this.ging = true; } else this.ging = false; const l = Math.hypot(v, q); if (l > 1) { v /= l; q /= l; } const tempo = this.last ? this.last.tempo : t.lauf ? 4.2 : 2.1, s = Math.sin(this.gier), c = Math.cos(this.gier), zx = (-s * v + c * q) * tempo, zz = (-c * v - s * q) * tempo, k = 1 - Math.exp(-dt * 11);
     this.vx += (zx - this.vx) * k; this.vz += (zz - this.vz) * k; const dx = this.vx * dt, dz = this.vz * dt, n = Math.ceil(Math.hypot(dx, dz) / .05); const x0 = this.x, z0 = this.z, last = this.last, frei = (x, z) => !sperren.some(f => f(x, z)), drunter = !frei(x0, z0), geht = (x, z) => begehbar(x, z) && (drunter || frei(x, z)) && (!last || last.passt(x, z)); // last: ein Möbel wird geschoben
     for (let i = 0; i < n; i++) { const a = this.x + dx / n, b = this.z + dz / n; if (geht(a, b)) { this.x = a; this.z = b; } else if (Math.abs(dx) > Math.abs(dz) ? geht(a, this.z) : !geht(this.x, b) && geht(a, this.z)) this.x = a; else if (geht(this.x, b)) this.z = b; else { this.vx *= .5; this.vz *= .5; break; } } last?.folge(dt);

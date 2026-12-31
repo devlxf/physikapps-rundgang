@@ -95,7 +95,16 @@ export function baueLicht(welt) {
   }
   for (const t of TAFELN) schalttafel(t, welt);
 }
-const fenster = (a, R) => (1 - treppe(a.ist, 0, .88) * (.45 + .45 * treppe(a.ist, .88, 1))) * (1 - (R.rollo?.ist || 0));
+let tageslicht = 1;
+export function setzeTageslicht(hell) {
+  tageslicht = .026 + .974*hell;
+  for (const R of Object.values(raeume)) if (R.lamellen.length) {
+    R.fertig = false;
+    R.offen = true;
+    R.ruhe = performance.now();
+  }
+}
+const fenster = (a, R) => tageslicht * (1 - treppe(a.ist, 0, .88) * (.45 + .45 * treppe(a.ist, .88, 1))) * (1 - (R.rollo?.ist || 0));
 // Abdunkeln: Lampen aus, Lamellen und Rollos zu. eile: Sekunden im Zeitraffer. Zurück kommt eine Funktion, die alles wieder so stellt wie vorher
 export function verdunkle(raum, eile = 0) {
   const R = raeume[raum]; if (!R) return () => {}; const A = [...R.lamellen, R.rollo].filter(Boolean), lampen = R.lampen.map(l => l.soll), antriebe = A.map(a => a.soll); const fluegel = (R.fluegel || []).map(f => f.soll); for (const f of R.fluegel || []) f.soll = 0; for (const l of R.lampen) l.soll = 0; for (const a of A) { a.soll = a.letztes = 1; a.eile = eile; }

@@ -9,6 +9,11 @@ export const rotorgrenze = (mu, r = RO.r) => sqrt(g0 / (mu * r)) / zp;  // klein
 export const reibungszahl = (f, r = RO.r) => g0 / ((zp * f) ** 2 * r);
 export const stehbilder = (f, fb, n = 6, eps = .012) => { for (let k = 1; k <= n; k++) { const q = k * f / fb; if (abs(q - Math.round(q)) < eps * k && Math.round(q) > 0) return k; } return 0; }; // so viele stehende Marken, 0: nichts steht
 // ---------------------------------------------------------------- Kugelschwebe
+// Kräfte je kg im mitrotierenden System (radial nach außen, vertikal nach oben).
+export function schwebekraefte(a,f,R) {
+  const x = (zp*f)**2 * R*sin(a);
+  return {x,y:-g0,betrag:hypot(x,g0)};
+}
 export const schwebewinkel = (f, R) => { const c = g0 / ((zp * f) ** 2 * R); return c < 1 ? acos(c) : 0; };
 export const schwebehoehe = (f, R) => R * (1 - cos(schwebewinkel(f, R)));
 export function schwebe(q, dt, f, R, daempf = 1.1) { // q = { a, v }: Winkel gegen die Senkrechte; Kugel rollt in der Rinne (Faktor 5/7)

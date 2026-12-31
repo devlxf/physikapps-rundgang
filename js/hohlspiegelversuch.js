@@ -12,7 +12,7 @@ import { lage } from './mechanikteile.js';
 import { diagramm } from './diagramm.js';
 import { rundkasten } from './moebel.js';
 import { tonhandy } from './tongeraete.js';
-import { front, leuchten, schein, werkbank, zahl } from './versuchsaufbau.js';
+import { Aufbau, front, leuchten, schein, werkbank, zahl } from './versuchsaufbau.js';
 import { GERAEUSCH as Ton } from './ton.js';
 import { verdunkle } from './licht.js';
 import { HS, hohlspiegel } from './schrankdreh.js';
@@ -53,7 +53,16 @@ export class Hohlspiegelversuch extends Doppeltisch {
       { art: 'bild', name: 'Messwerttabelle', b: 340, h: 235, zeichne: (g, b, h) => tabelle(g, b, h, [['links / cm', 60], ['rechts / cm', 165], ['Ergebnis', 280]], this.liste.map(q => [zahl(q.q, 1), zahl(q.e, 1), q.art ? q.w + ' dB' : q.w === null ? q.z ? 'brennt' : 'brennt nicht' : zahl(q.w, 1) + ' °C'])), wenn: () => this.liste.length > 0 },
       { art: 'bild', name: 'Schallpegel über dem Abstand vom rechten Spiegel', b: 340, h: 180, zeichne: (g, b, h) => diagramm(g, b, h, { x: [0, 34, 'Abstand rechts in cm'], y: [25, 55, 'Pegel in dB'], rand: [44, 18, 14, 30] }, [{ farbe: '#ffd05a', punkte: this.liste.filter(q => q.art && q.q === this.q).map(q => [q.e, q.w]) }]), wenn: () => this.art === 1 && this.liste.filter(q => q.art).length > 1 }];
   }
-  verbinde() {} zieheKabel() { return false; }
+  // Nur der Lötkolben braucht Strom. Seine Leitung wandert mit dem linken Halter.
+  get loetet() { return !this.art && this.quelle === KOLBEN; }
+  get anker() { return [(this.T?.links?.position.x ?? -SX) + .03, .0225, -.244, 0]; } set anker(v) {}
+  verbinde(eile = 0) { if (this.loetet) Aufbau.prototype.verbinde.call(this, eile); }
+  zieheKabel(dt) {
+    if (!this.loetet) { this.loese(1.6); if (this.kabel) this.kabel.netz.visible = this.kabel.st.visible = false; return false; }
+    if (!this.anschluss) this.verbinde(1.6);
+    if (this.kabel) { this.kabel.netz.visible = true; if (this.kabel.q !== this.q) { this.kabel.key = ''; this.kabel.q = this.q; } }
+    return Aufbau.prototype.zieheKabel.call(this, dt);
+  }
   beginne() { Object.assign(this, { art: 0, quelle: KUGEL, nimmt: 0, q: 16, e: 21, Tq: HEISS[KUGEL], Ts: 293, pappe: false, strahlen: 0, nah: 0, brennt: false, brand: 0, tickt: true, tz: 0, zeit: 0, liste: [], hell: null, dB: 30 }); }
   stelleArt(i) { Object.assign(this, { art: i, q: 16, e: i ? 27 : 21, tickt: true, quelle: KUGEL, Tq: HEISS[KUGEL] }); this.neuesHolz(); if (this.app?.geraeteplatz.geraet === this) this.app.geraeteplatz.neu?.(); this.zeige(); }
   neuesHolz() { this.brennt = false; this.brand = 0; this.Ts = 293; }
@@ -67,7 +76,7 @@ export class Hohlspiegelversuch extends Doppeltisch {
   baueTeile(g, k, raum) {
     const W = this.W = werkbank(g, k, raum), T = this.T = {}; const halter = s => { s.dazu('sdbeton', rundkasten(.05, .026, .07, .003), 0, .013, 0).zyl('edelstahl', .004, Y - .075, 0, (Y - .05) / 2, 0, { n: 16 }).kasten('rot', .0016, .0012, .13, 0, .0245, .09); }; T.links = W.gruppe(halter, 0, 0, 0); T.rechts = W.gruppe(halter, 0, 0, 0);
     const teil = (fn, ziel) => W.gruppe(fn, 0, Y, 0, ziel); T.schale = teil(s => { s.zyl('metall', .022, .004, 0, -.052, 0, { r2: .024, n: 30 }).zyl('sdmatt', .003, .034, 0, -.036, 0, { n: 12 }); ring(s, 'sdmatt', .011, .0016, 0, -.0185, 0, PI / 2); }, T.links); T.kugel = W.eben(new THREE.SphereGeometry(.0215, 32, 20), new THREE.MeshBasicMaterial({ color: '#333', toneMapped: false }), 0, Y, 0, T.links); T.kugel.renderOrder = 0; T.glanz = W.punkt(.2, '#ff7a2a', 0, Y, 0, T.links); T.eis = teil(s => s.dazu('hseis', rundkasten(.032, .032, .032, .005), 0, 0, 0), T.links);
-    T.kolben = teil(s => { s.zyl('chrom', .003, .03, 0, 0, -.012, { ...tief, n: 18 }).zyl('metall', .006, .075, 0, 0, -.064, { ...tief, n: 22 }).zyl('hsgriff', .013, .1, 0, 0, -.15, { ...tief, n: 26, r2: .011 }).rohr('schwarz', [[0, 0, -.2], [0, -.02, -.23], [.01, -.14, -.235], [.03, -Y + .004, -.2]], .0028, 8).zyl('sdmatt', .004, .066, 0, -.039, -.064, { n: 14 }).zyl('sdmatt', .004, .072, 0, -.072, -.032, { ...tief, n: 14 }); }, T.links); T.wasser = teil(s => { s.zyl('glas', .026, .085, 0, -.01, 0, { n: 40, offen: true }).zyl('hswasser', .0245, .066, 0, -.018, 0, { n: 40 }).zyl('sdmatt', .032, .006, 0, -.0555, 0, { n: 30 }).zyl('sdmatt', .004, .08, 0, -.098, 0, { n: 14 }); }, T.links); T.dampf = W.punkt(.09, '#ffffff', 0, Y + .06, 0, T.links); T.dampf.material.opacity = .12;
+    T.kolben = teil(s => { s.zyl('chrom', .003, .03, 0, 0, -.012, { ...tief, n: 18 }).zyl('metall', .006, .075, 0, 0, -.064, { ...tief, n: 22 }).zyl('hsgriff', .013, .1, 0, 0, -.15, { ...tief, n: 26, r2: .011 }).rohr('schwarz', [[0, 0, -.2], [0, -.02, -.23], [.01, -.14, -.235], [.03, -Y + .013, -.2]], .0028, 8).zyl('schwarz', .013, .056, .03, -Y + .0135, -.222, { ...tief, n: 22, r2: .011 }).zyl('sdmatt', .004, .066, 0, -.039, -.064, { n: 14 }).zyl('sdmatt', .004, .072, 0, -.072, -.032, { ...tief, n: 14 }); }, T.links); T.wasser = teil(s => { s.zyl('glas', .026, .085, 0, -.01, 0, { n: 40, offen: true }).zyl('hswasser', .0245, .066, 0, -.018, 0, { n: 40 }).zyl('sdmatt', .032, .006, 0, -.0555, 0, { n: 30 }).zyl('sdmatt', .004, .08, 0, -.098, 0, { n: 14 }); }, T.links); T.dampf = W.punkt(.09, '#ffffff', 0, Y + .06, 0, T.links); T.dampf.material.opacity = .12;
     T.uhr = teil(s => { s.zyl('hsmessing', .024, .016, 0, 0, 0, { ...tief, n: 48 }).zyl('hsmessing', .004, .01, 0, .029, 0, { n: 14 }).zyl('sdmatt', .003, .03, 0, -.038, 0, { n: 12 }); ring(s, 'hsmessing', .0065, .0014, 0, .039, 0); s.dazu('hszifferblatt', new THREE.CircleGeometry(.0205, 44), 0, 0, .0083); }, T.links); T.zeiger = W.eben(new THREE.PlaneGeometry(.0009, .017).translate(0, .006, 0), leuchten({ color: '#b3202a' }), 0, Y, .0088, T.links);
     T.holz = teil(s => { s.zyl('metall', .0035, .016, 0, -.054, 0, { n: 14 }).kasten('leiste', .002, .048, .002, 0, -.0265, 0); }, T.rechts); T.kopf = teil(s => kugel(s, 'rot', .0029, 0, 0, 0, 16), T.rechts); T.asche = teil(s => kugel(s, 'schwarz', .0026, 0, 0, 0, 16), T.rechts); T.flamme = new THREE.Group(); T.flamme.position.y = Y - .002; T.rechts.add(T.flamme); W.eben(flamme(.005, .03), leuchten({ color: '#ff9a2e', opacity: .8 }), 0, 0, 0, T.flamme); W.eben(flamme(.0032, .02), leuchten({ color: '#fff4c8', opacity: .95 }), 0, .001, 0, T.flamme).renderOrder = 4; T.schimmer = W.punkt(.18, '#ffb45e', 0, .014, 0, T.flamme);
     T.fuehler = teil(s => { s.zyl('metall', .0035, .02, 0, -.05, 0, { n: 14 }).zyl('chrom', .0009, .042, 0, -.021, 0, { n: 8 }).zyl('schwarz', .006, .0012, 0, 0, 0, { ...quer, n: 24 }); }, T.rechts); T.thermo = new THREE.Group(); T.thermo.position.set(0, 0, .05); g.add(T.thermo); W.gruppe(s => { s.dazu('sdmatt', rundkasten(.12, .066, .05, .005), 0, .035, 0); s.dazu('hsthermo', new THREE.PlaneGeometry(.114, .06), 0, .035, .0254); }, 0, 0, 0, T.thermo); T.grad = display({ ...W, eben: (geo, m, x, y, z) => W.eben(geo, m, x, y, z, T.thermo) }, -.0065, .0426, .0262, .084, .025);
@@ -80,6 +89,6 @@ export class Hohlspiegelversuch extends Doppeltisch {
   }
   aktualisiere(dt) {
     this.zeit += dt; if (this.art) { const ziel = this.tickt ? schallpegel(this.G) : 30; this.dB += (ziel - this.dB) * (1 - exp(-dt * 6)); this.tz += dt; if (this.tz > .4) { this.tz = 0; const L = this.app.steuerung.raum === this.raum && this.app.geraeteplatz.geraet === this; if (L && this.tickt) Ton.tick(min(1.4, .05 + ((this.dB - 30) / 18) ** 2 * 1.3)); } this.zeige(); return this.tickt; }
-    if (this.quelle === KUGEL) this.Tq = 293 + (this.Tq - 293) * exp(-dt / 160); const ziel = 293 + (this.quelle === NICHTS ? 0 : GROSS[this.quelle] * sensorwaerme(this.Tq, this.G)); if (!this.brennt) { this.Ts += (min(ziel, 293 + (this.nimmt ? 420 : 900)) - this.Ts) * (1 - exp(-dt / (this.nimmt ? 3.5 : 2.4))); if (!this.nimmt && this.Ts > 510) { this.brennt = true; this.brand = 0; Ton.zischt(.5, .5); } } else this.brand += dt; this.zeige(); return true;
+    if (this.quelle === KUGEL || this.loetet && !this.strom) this.Tq = 293 + (this.Tq - 293) * exp(-dt / 160); else if (this.loetet) this.Tq += (HEISS[KOLBEN] - this.Tq) * (1 - exp(-dt / 40)); const ziel = 293 + (this.quelle === NICHTS ? 0 : GROSS[this.quelle] * sensorwaerme(this.Tq, this.G)); if (!this.brennt) { this.Ts += (min(ziel, 293 + (this.nimmt ? 420 : 900)) - this.Ts) * (1 - exp(-dt / (this.nimmt ? 3.5 : 2.4))); if (!this.nimmt && this.Ts > 510) { this.brennt = true; this.brand = 0; Ton.zischt(.5, .5); } } else this.brand += dt; this.zeige(); return true;
   }
 }

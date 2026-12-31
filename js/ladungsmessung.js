@@ -1,12 +1,18 @@
 import { MODELLE } from './modelle.js';
 import { rundkasten } from './moebel.js';
 import { neueMaterialien } from './material.js';
-import { bild, schrift, strich, tief, quer } from './nachbau.js';
+import { bild, schrift, strich, tief, quer, reihe, seiten } from './nachbau.js';
+import { hv25, HV25, hvAnzeige } from './laborgeraete.js';
+import { kondplatte, plattenfuss } from './oberschrankgeraete.js';
 import { werkbank, front, buchse, drehknopf, leiste, netzstecker, leitung, stecker } from './versuchsaufbau.js';
 import { Messplatz, knopf, tasten, zehner, instrument } from './messgeraete.js';
 import { datenblatt } from './elektrostatik.js';
 
-const X=-.253, Z=.053, B=.258, A=[-.15,.036,-.207];
+// D verschiebt Verstärker, Voltmeter und Becher nach links, damit rechts der Kondensator Platz hat (Mitte K, Spannungsquelle bei H)
+const D=-.24, X=-.253+D, Z=.053, B=.258+D, A=[-.15+D,.036,-.207], K=.262, H=[.495,.02], KY=.17, KR=.1, ZL=.07;
+const LOEFFEL=.05*.043, klemm=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Ladung, die der Löffel an einer Platte aufnimmt, in nC: Er deckt ein Stück der Platte ab, U in kV, d in cm
+export const loeffelladung=(U,d)=>8.854e-12*LOEFFEL*(U*1000)/(d/100)*1e9;
 // I-Messverstärker D 532 00 nach dem Foto aus dem Unterricht. Ursprung unten in der Mitte der Frontplatte, das Gehäuse reicht nach -z
 export const MV={knopf:[0,.104],iq:[-.062,.066],u:[-.062,.088],null_:[-.04,.068],offset:[.062,.088],rot:[.062,.066],blau:[.062,.045],schalter:[-.077,.178],hinten:-.23};
 const px=x=>(x+.092)*4000,py=y=>(.206-y)*4000;
@@ -36,77 +42,109 @@ export function messverstaerker(s,fest=false) {
 export const koaxstecker=(s,x,y,z)=>{s.zyl('chrom',.0074,.018,x,y,z+.018,tief).zyl('schwarz',.0052,.03,x,y,z+.04,{...tief,r2:.0036});return [[x,y,z+.054],[x,y-.006,z+.075]];}; // steckt in der BNC-Buchse
 function messung(s) {
   messverstaerker(s.ort(X,0,Z),true);
-  zehner(s.ort(0,0,0));
+  zehner(s.ort(D,0,0));
   MODELLE.faradaybecher.baue(s.ort(B,0,.07));
   s.ort(0,0,0);leiste(s,A[0],A[2],.235);
-  leitung(s,'schwarz',[[X,.067,Z+MV.hinten+.004],[X,.056,-.196]],[[X,.022,-.235],[-.18,.032,-.25]],netzstecker(s,A[0],A[2]),.003);
+  leitung(s,'schwarz',[[X,.067,Z+MV.hinten+.004],[X,.056,-.196]],[[X,.022,-.235],[-.18+D,.032,-.25]],netzstecker(s,A[0],A[2]),.003);
+  leitung(s,'schwarz',[[H[0]+.04,.04,H[1]-HV25.t],[H[0]+.04,.03,H[1]-HV25.t-.02]],[[.2,.005,-.262],[-.2,.005,-.268]],netzstecker(s,A[0]+.066,A[2]),.003);hv25(s,...H);
   s.zyl('chrom',.006,.028,B-.014,.126,.07,quer).zyl('schwarz',.005,.028,B-.04,.126,.07,quer);
   leitung(s,'schwarz',koaxstecker(s,X+MV.iq[0],MV.iq[1],Z),
-    [[-.352,.005,.215],[-.273,.004,.272],[.061,.004,.25],[.159,.062,.141]],[[B-.052,.126,.07],[B-.081,.117,.072]],.0033);
+    [[-.352+D,.005,.215],[-.273+D,.004,.272],[.061+D,.004,.25],[.159+D,.062,.141]],[[B-.052,.126,.07],[B-.081,.117,.072]],.0033);
 }
 Object.assign(MODELLE,{zehner:{baue:s=>zehner(s,true)},ladungsverstaerker:{baue:s=>messverstaerker(s.ort(0,0,.115))},ladungsmessung:{baue:messung,schatten:[.18]}});
 
 export class Ladungsmessung extends Messplatz {
   titel='Ladung messen';
-  wissen='<li>Messverstärker und Becher sind über ein abgeschirmtes Koaxialkabel verbunden. Wähle eine positive oder negative Ladungsprobe.</li><li>Vergleiche den Zeiger beim Eintauchen und Herausziehen. Berühre anschließend die Innenwand und ziehe die Schaufel wieder heraus.</li><li>Am Verstärker ist die Ladung je Volt angegeben. Wie viel Ladung ist im Becher geblieben? Bei negativem Ausschlag die Leitungen am Voltmeter tauschen.</li><li>Das Modell nimmt vollständige Ladungsübertragung bei Kontakt an. Die Nulltaste entlädt den Becher.</li>';
+  wissen='<li>Rechts steht ein Plattenkondensator an der Hochspannungsquelle. Fasse den Löffel am roten Griff an und berühre damit eine Platte. Er nimmt eine kleine Portion Ladung mit.</li><li>Trag die Portion zum Becher. Vergleiche den Zeiger beim Eintauchen, beim Herausziehen und nach dem Berühren der Innenwand.</li><li>Am Verstärker ist die Ladung je Volt angegeben. Bei negativem Ausschlag die Leitungen am Voltmeter tauschen.</li><li>Wie hängt die Portion von der Spannung und vom Plattenabstand ab? Das Modell nimmt ein gleichmäßiges Feld und vollständige Übertragung bei Kontakt an. Die Nulltaste entlädt den Becher.</li>';
   constructor(app) {
     super();
     const teil=t=>['faradaybecher','ladungsverstaerker','zehner'].includes(t.modell);
     const schaufel=t=>t.modell==='ladungsschaufel' && t.n.endsWith('1');
     this.richteEin(app,{name:'Ladungsmessung mit Faradaybecher',kurz:'Ladungsversuch',modell:'ladungsmessung',
-      leiste:A,mass:[.79,.44,.55],teile:t=>teil(t)||t.modell==='ladungsschaufel',einzeln:t=>teil(t)||schaufel(t)});
+      leiste:A,mass:[1.2,.44,.6],teile:t=>teil(t)||t.modell==='ladungsschaufel',einzeln:t=>teil(t)||schaufel(t)});
     for(const t of this.einzeln) if(t.modell==='faradaybecher')datenblatt(t,['Faradaybecher','Isolierter Metallbecher mit Kontakt zum Messverstärker.','V öffnet den Aufbau mit Ladungsschaufel, Messverstärker und Zeigerinstrument.','ladung']);
     this.beginne();
-    this.eintauchen=knopf(()=>this.innenraum?'Herausziehen':'Eintauchen',()=>{this.innenraum=!this.innenraum;},true);
-    this.kontakt=knopf('Wand berühren',()=>{this.q+=this.probe;this.probe=0;this.beruehrt=.5;},false,()=>this.tiefe<.99||!this.probe);
-    this.null=knopf('Nulltaste',()=>{this.q=0;});
+    const tief=()=>this.ort[1]<.33&&Math.abs(this.ort[0]-B)<.04;
+    this.eintauchen=knopf(()=>tief()?'Löffel herausziehen':'In den Becher tauchen',()=>this.fahre(tief()?[[B,.46]]:[...this.hoch(),[B,.46],[B,.3]]),true);
+    this.kontakt=knopf('Wand berühren',()=>this.fahre([[B+.036,.3],[B,.3]]),false,()=>!tief());
+    this.null=knopf('Nulltaste',()=>{this.q=0;this.portionen=0;});
+    const laden=v=>()=>this.fahre([...this.hoch(),[K,.46],[K,.29],[K+v*.06,.29],[K,.29],[K,.46]]);
     this.felder=[
-      this.wahl('Ladung je Probe','menge',['2 nC','5 nC','20 nC']),
-      tasten(...[1,-1].map(v=>knopf(v>0?'Positiv laden':'Negativ laden',()=>{this.probe=v*[2,5,20][this.menge];},false,()=>this.tiefe>0||this.innenraum))),
+      tasten(knopf(()=>this.nah?'Gesamtaufbau':'Löffel ansehen',()=>{this.nah=!this.nah;this.app.geraeteplatz.passe();})),
+      this.regler('Spannung am Kondensator','U',0,10,.5,'kV',1),this.regler('Plattenabstand','d',4,10,1,'cm'),
+      tasten(knopf('Pluspol berühren',laden(1)),knopf('Minuspol berühren',laden(-1))),
       tasten(this.eintauchen,this.kontakt),
       this.wahl('Messbereich · nC je Volt','bereich',['1','10','100','1000']),
       tasten(knopf('Umpolen',()=>{this.pol*=-1;}),this.null,this.schalter),
-      {art:'werte',liste:[['Schaufel',()=>this.probe>0?'positiv':this.probe<0?'negativ':'neutral'],['Voltmeter',()=>this.pol>0?'normal':'umgepolt']]}
+      {art:'werte',liste:[['Löffel',()=>this.probe>0?'positiv geladen':this.probe<0?'negativ geladen':'ungeladen'],['Portionen im Becher',()=>String(this.portionen)],['Voltmeter',()=>this.pol>0?'normal':'umgepolt']]}
     ];
   }
-  beginne(){this.an=true;this.q=this.probe=this.anzeige=this.tiefe=this.bereich=this.beruehrt=0;this.menge=this.pol=1;this.innenraum=false;}
-  blick(){return {mitte:this.welt(-.016,.164,0),w:this.t.ort.g,a:.09,b:.48,breite:.97,hoch:.66,von:.37,bis:2.1};}
+  beginne(){this.an=true;this.nah=false;this.q=this.probe=this.anzeige=this.bereich=this.portionen=0;this.pol=1;this.U=5;this.d=5;this.ort=[B+.12,.46];this.wege=[];this.kleben=0;}
+  hoch(){return [[this.ort[0],.46]];}
+  fahre(wege){this.wege=wege;this.app.unruhe(3000);}
+  // Bewegt den Löffel ein kleines Stück. Becherwand und Platten halten ihn auf, dabei fließt Ladung.
+  rueck(x,y){
+    const [a,b]=this.ort,h=this.d/200;x=klemm(x,B-.16,K+.16);y=klemm(y,.27,.6);
+    if(b<.43&&Math.abs(a-B)<.0365){
+      x=klemm(x,B-.036,B+.036);y=Math.max(y,.29);
+      if(Math.abs(x-B)>.0355&&y<.4&&this.probe){this.q+=this.probe;this.probe=0;this.portionen++;}
+    }else if(b<.4&&Math.abs(a-K)<h){
+      x=klemm(x,K-h+.0016,K+h-.0016);
+      if(Math.abs(x-K)>h-.003&&y<.38)this.probe=this.an?Math.sign(x-K)*loeffelladung(this.U,this.d):0;
+    }else y=Math.max(y,Math.abs(x-B)<.034?.29:Math.abs(x-B)<.065?.436:Math.abs(x-K)<h-.004?.27:Math.abs(x-K)<h+.1?.405:.27);
+    this.ort=[x,y];
+  }
+  zu(x,y){const [a,b]=this.ort,n=Math.max(1,Math.ceil(Math.hypot(x-a,y-b)/.008));for(let i=1;i<=n;i++)this.rueck(a+(x-a)*i/n,b+(y-b)*i/n);}
+  blick(){return this.nah?{mitte:this.welt(.13,.25,.05),w:this.t.ort.g,a:.02,b:.22,breite:.62,hoch:.46,von:.25,bis:2.1}:{mitte:this.welt(-.02,.2,0),w:this.t.ort.g,a:.09,b:.42,breite:1.32,hoch:.72,von:.37,bis:2.1};}
   tipp(){
     if(!this.laeuft)return 'Prüfe Stromversorgung und Netzschalter.';
     if(this.u<0)return 'Der Zeiger liegt am linken Anschlag. Pole das Voltmeter um.';
     if(this.u>10)return 'Der Zeiger steht am Anschlag. Wähle mehr nC je Volt.';
-    if(this.innenraum)return 'Ziehe die Schaufel mit oder ohne Berührung heraus. Vergleiche die Ausschläge.';
-    return this.probe?'Tauche die Schaufel in den Becher.':'Lade die Schaufel und tauche sie in den Becher. Wiederhole die Messung mit mehreren Proben.';
+    if(this.ort[1]<.4&&Math.abs(this.ort[0]-B)<.04)return this.probe?'Berühre mit dem Löffel die Innenwand oder zieh ihn ohne Berührung heraus. Vergleiche die Ausschläge.':'Zieh den Löffel heraus und hole die nächste Portion.';
+    return this.probe?'Trag den Löffel zum Becher und tauche ihn ein.':'Fasse den Löffel am roten Griff und berühre damit eine Platte des Kondensators.';
   }
   baueTeile(g,k,r) {
     const W=werkbank(g,k,r);
-    this.zeige=instrument(W,0,0,0);
+    this.zeige=instrument(W,D,0,0);
     this.rad=W.gruppe(s=>drehknopf(s,0,0,0,.019),X+MV.knopf[0],MV.knopf[1],Z);
     this.schaufel=W.gruppe(s=>MODELLE.ladungsschaufel.baue(s));
     this.schaufel.rotation.z=Math.PI/2;
+    const vz=(s,x,y,z,v,l=.007)=>{s.kasten(v>0?'rot':'blau',.0012,l*.26,l,x,y,z);if(v>0)s.kasten('rot',.0012,l,l*.26,x,y,z);};
+    this.portion=[1,-1].map(v=>W.gruppe(s=>{for(const i of seiten)for(const j of [-1,0,1])for(const w of seiten)vz(s,-.1+i*.012,.006+w*.0016,j*.0125,v,.009);},0,0,0,this.schaufel));
+    for(const q of this.portion)for(const c of q.children)c.renderOrder=2;
+    this.platten=seiten.map(v=>W.gruppe(s=>plattenfuss(s,KY-.012),v*.036,0,ZL));
+    this.scheiben=seiten.map(v=>{const q=W.gruppe(s=>kondplatte(s,KR),0,KY,ZL);q.rotation.y=v>0?Math.PI:0;return q;});
+    this.zeichen=seiten.map(v=>reihe(10).map(i=>W.gruppe(s=>{const w=i*2.4,r=.026+.0062*i;vz(s,0,KY+r*Math.sin(w),ZL+r*Math.cos(w),v,.013);},0,0,0)));
+    this.hv=hvAnzeige(W,...H);this.kabel2={};
+    this.legeKabel=(name,m,...p)=>{const k=p.flat().map(v=>v.toFixed(3)).join();if(this.kabel2[name]?.k===k)return;if(this.kabel2[name])W.entferne(this.kabel2[name].g);this.kabel2[name]={k,g:W.gruppe(s=>leitung(s,m,[p[0]],p.slice(1,-1),[p[p.length-1]],.0023))};};
+    this.ziehgriff(this.schaufel,[.24,.06,.075],[0,.006,0],()=>'Löffel anfassen und bewegen',{beginn:()=>{this.wege=[];return [...this.ort];},zieh:(_,[x,y],[a,b])=>this.zu(a+x,b+y)});
     this.kontrolllicht=W.punkt(.026,0xff301a,X+MV.schalter[0],MV.schalter[1]+.007,Z+.009);
     this.messleitungen=[1,-1].map(pol=>W.gruppe(s=>{
       for(const [m,y,x,d] of [['blau',MV.blau[1],-.084,.178],['rot',MV.rot[1],-.051,.15]]){
-        leitung(s,m,stecker(s,m,X+MV.rot[0],y,Z+.005),[[-.15,.004,d]],stecker(s,m,pol>0?x:-.135-x,.02,.071));
+        leitung(s,m,stecker(s,m,X+MV.rot[0],y,Z+.005),[[-.15+D,.004,d]],stecker(s,m,(pol>0?x:-.135-x)+D,.02,.071));
       }
     }));
-    for(const [x,y,z,b,h] of [[B,.23,.07,.1,.18],[X+MV.null_[0],MV.null_[1],Z,.022,.023],[X+MV.schalter[0],MV.schalter[1],Z,.024,.036],[X,MV.knopf[1],Z,.05,.05]]){
+    for(const [x,y,z,b,h] of [[B,.2,.07,.1,.15],[X+MV.null_[0],MV.null_[1],Z,.022,.023],[X+MV.schalter[0],MV.schalter[1],Z,.024,.036],[X,MV.knopf[1],Z,.05,.05]]){
       const f=x===B?this.eintauchen:x===X?knopf('Messbereich wechseln',()=>this.bereich=(this.bereich+1)%4):y>.1?this.schalter:this.null;
       this.griff(g,[b,h,.075],[x,y,z],f.text,f.tun);
     }
     this.aktualisiere(0);
   }
   aktualisiere(dt) {
-    this.beruehrt=Math.max(0,this.beruehrt-dt);
-    this.tiefe=Math.min(1,Math.max(0,this.tiefe+dt*(this.innenraum?1.8:-1.8)));
-    const f=this.tiefe;
-    // Beim Einführen zuerst über der Öffnung zentrieren, dann senkrecht absenken.
-    const absenkung=Math.max(0,(f-.25)/.75);
-    this.schaufel.position.set(B+.071*Math.max(0,1-4*f)+Math.min(.034,this.beruehrt*.15),.43-absenkung*.13,.07);
+    for(let rest=dt*.55;rest>0&&this.wege.length;){ // selbst gefahrener Weg
+      const [x,y]=this.wege[0],[a,b]=this.ort,l=Math.hypot(x-a,y-b),n=Math.min(rest,l);if(l>1e-6)this.zu(a+(x-a)*n/l,b+(y-b)*n/l);rest-=Math.max(n,1e-4);
+      const m=Math.hypot(this.ort[0]-a,this.ort[1]-b);if(l-n<1e-6||m<n*.2)this.wege.shift();
+    }
+    const [sx,sy]=this.ort,f=Math.abs(sx-B)<.042?klemm((.43-sy)/.13,0,1):0,h=this.d/200;
+    this.schaufel.position.set(sx,sy,ZL);this.portion[0].visible=this.probe>0;this.portion[1].visible=this.probe<0;
+    seiten.forEach((v,i)=>{this.platten[i].position.x=K+v*(h+.04);this.scheiben[i].position.x=K+v*h;const n=Math.round(this.an?this.U:0);this.zeichen[i].forEach((q,j)=>{q.visible=j<n;q.position.x=K+v*(h-.0032);});});
+    this.hv.zeige(this.an,this.U);const zk=ZL+.016,xr=K+h+.04,xl=K-h-.04;
+    this.legeKabel('plus','rot',[H[0]+HV25.plus[0],HV25.plus[1],H[1]+.022],[H[0]+HV25.plus[0]+.004,HV25.plus[1]-.03,H[1]+.07],[H[0]-.02,.004,H[1]+.17],[xr+.045,.03,zk+.08],[xr+.004,KY-.016,zk+.006]);
+    this.legeKabel('minus','blau',[H[0]+HV25.minus[0],HV25.minus[1],H[1]+.022],[H[0]+HV25.minus[0]-.004,HV25.minus[1]-.03,H[1]+.08],[K+.08,.004,ZL+.2],[xl-.02,.006,ZL+.17],[xl-.012,.07,zk+.05],[xl,KY-.016,zk+.006]);
     this.rad.rotation.z=-(120-30*this.bereich)*Math.PI/180;this.kontrolllicht.visible=this.laeuft;
     this.messleitungen[0].visible=this.pol>0;this.messleitungen[1].visible=this.pol<0;
-    this.u=this.laeuft?this.pol*(this.q+this.probe*Math.min(1,Math.max(0,(f-.34)/.6)))/10**this.bereich:0;
-    const ziel=Math.min(10,Math.max(0,this.u));this.anzeige+=(ziel-this.anzeige)*(1-Math.exp(-dt*12));this.zeige(this.anzeige);
-    return Math.abs(this.anzeige-ziel)>.001 || !!this.beruehrt || f!==Number(this.innenraum);
+    this.u=this.laeuft?this.pol*(this.q+this.probe*klemm((f-.34)/.6,0,1))/10**this.bereich:0;
+    const ziel=klemm(this.u,0,10);this.anzeige+=(ziel-this.anzeige)*(1-Math.exp(-dt*12));this.zeige(this.anzeige);
+    return Math.abs(this.anzeige-ziel)>.001 || !!this.wege.length;
   }
 }

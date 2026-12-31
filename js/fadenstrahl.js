@@ -14,7 +14,7 @@ import { MODELLE, helmholtz, fadenrohr, HELMHOLTZ, ROHR } from './modelle.js';
 import { verdunkle, dunkelheit } from './licht.js';
 import { flaeche, schrift, strich, lichtfleck, reihe, seiten, bild, tief, quer } from './nachbau.js';
 import { sieben } from './roehre.js';
-import { Aufbau, stecker, leitung, buchse, drehknopf, leiste, netzstecker, front, leuchten, schein, klemm, zahl, weich } from './versuchsaufbau.js';
+import { Aufbau, stecker, leitung, buchse, drehknopf, leiste, netzstecker, front, leuchten, schein, klemm, zahl, weich, raeumeTisch } from './versuchsaufbau.js';
 import { GERAEUSCH as Ton } from './ton.js';
 import { moebel } from './beweglich.js';
 import * as lehr from './lehrmittel.js';
@@ -27,7 +27,7 @@ neueMaterialien({
   demoblau: { color: '#22364a', roughness: .42 }, geraeterot: { color: '#b5202a', roughness: .36 }, geraetbeige: { color: '#c9c8bd', roughness: .45 }, kabelgelb: { color: '#e0c21c', roughness: .42 }, kabelgrau: { color: '#9da2a6', roughness: .45 }, kabelrot: { color: '#c1222c', roughness: .42 }, kabelblau: { color: '#2674bd', roughness: .42 },
   demoskala: flaeche(1024, 590, '#f3f1ea', (g, b, h) => { const m = b / .262, x0 = b / 2, y0 = h / 2 + .1 * m; g.strokeStyle = '#17191c'; g.lineWidth = 5; g.beginPath(); g.arc(x0, y0, .132 * m, -PI / 2 - ZEIGER, -PI / 2 + ZEIGER); g.stroke(); for (let i = 0; i <= 60; i++) { const a = -PI / 2 + (i / 30 - 1) * ZEIGER, l = i % 20 ? i % 10 ? i % 2 ? .005 : .008 : .012 : .017; g.lineWidth = i % 10 ? 3 : 8; strich(g, x0 + cos(a) * .132 * m, y0 + sin(a) * .132 * m, x0 + cos(a) * (.132 - l) * m, y0 + sin(a) * (.132 - l) * m); if (i % 20 === 0) schrift(g, i / 20, x0 + cos(a) * .151 * m, y0 + sin(a) * .151 * m, 84, '#17191c', 500); } g.strokeStyle = '#8b8d8e'; g.lineWidth = 10; g.strokeRect(3, 3, b - 6, h - 6); }, { roughness: .4 }),
   schild300: front(560, 76, '#efece2', [['300 V ⎓', 470, 40, 42]], g => { g.fillStyle = '#1b1d20'; g.fillRect(36, 26, 130, 26); g.fillStyle = '#efece2'; g.fillRect(84, 31, 40, 16); }), schild3: front(560, 76, '#efece2', [['3 A ⎓', 480, 40, 42]], g => { g.fillStyle = '#1b1d20'; g.fillRect(36, 26, 130, 26); g.fillStyle = '#efece2'; g.fillRect(70, 31, 40, 16); }),
-  ngfront: front(1184, 384, '#d3d6d8', [['DC', 40, 60, 40, '#2b2e33', 500], ['V', 312, 96, 34], ['mA', 580, 96, 30], ['AC', 700, 60, 40, '#2b2e33', 500], ['0 … 300 V', 400, 214, 24], ['−50 … 0 V', 180, 214, 24], ['6,3 V ~', 890, 330, 26], ['−', 112, 254, 34], ['0', 392, 254, 30], ['+', 672, 254, 34]], (g, b, h) => { g.fillStyle = '#3b3f45'; g.fillRect(0, 0, b, 20); g.fillStyle = '#17131a'; g.fillRect(76, 34, 216, 84); g.fillRect(340, 34, 216, 84); g.fillStyle = '#a9aeb2'; g.fillRect(640, 20, 4, 190); }),
+  fsngfront: front(1184, 384, '#d3d6d8', [['DC', 40, 60, 40, '#2b2e33', 500], ['V', 312, 96, 34], ['mA', 580, 96, 30], ['AC', 700, 60, 40, '#2b2e33', 500], ['0 … 300 V', 400, 214, 24], ['−50 … 0 V', 180, 214, 24], ['6,3 V ~', 890, 330, 26], ['−', 112, 254, 34], ['0', 392, 254, 30], ['+', 672, 254, 34]], (g, b, h) => { g.fillStyle = '#3b3f45'; g.fillRect(0, 0, b, 20); g.fillStyle = '#17131a'; g.fillRect(76, 34, 216, 84); g.fillRect(340, 34, 216, 84); g.fillStyle = '#a9aeb2'; g.fillRect(640, 20, 4, 190); }),
   bgfront: front(800, 340, '#d6d5ca', [['NETZGERÄT', 128, 44, 30, '#8a2420', 800], ['0 … 15 V   0 … 10 A', 150, 82, 20], ['V', 442, 206, 22], ['A', 640, 206, 22], ['−', 560, 262, 32], ['+', 690, 262, 32]], g => { g.fillStyle = '#11150f'; g.fillRect(290, 40, 440, 140); }),
 });
 
@@ -40,7 +40,7 @@ function demogeraet(s, { x, y, z }, schild) { // Demonstrations-Messinstrument: 
 function aufbau(s) {
   const A = s.basis.clone(); s.basis.makeTranslation(SP.x, 0, SP.z); helmholtz(s, SP.y); fadenrohr(s, SP.y); s.basis = A;
   // Netzgerät der Röhre: rote Seitenteile
-  { const { x, z } = NG; s.kasten('netzgrau', .3, .1, .23, x, .058, z).dazu('ngfront', new THREE.PlaneGeometry(.296, .096), x, .058, z + .1153); for (const v of seiten) { s.kasten('geraeterot', .012, .112, .262, x + v * .156, .057, z).kasten('schwarz', .003, .03, .12, x + v * .1625, .07, z); for (const w of seiten) s.zyl('schwarz', .008, .004, x + v * .13, .004, z + w * .09, { n: 12 }); } for (let i = 0; i < 9; i++) s.kasten('schwarz', .2, .001, .004, x, .1086, z - .08 + i * .012); const V = z + .1155; for (const u of [-.103, -.048]) drehknopf(s, x + u, .051, V, .0095); s.kasten('schwarz', .014, .02, .004, x + .125, .083, V); [['blau', -.12], ['kabelgrau', -.075], ['schwarz', -.05], ['rot', .02], ['gelb', .072], ['gelb', .102]].forEach(([m, u]) => buchse(s, m, x + u, .026, V)); }
+  { const { x, z } = NG; s.kasten('netzgrau', .3, .1, .23, x, .058, z).dazu('fsngfront', new THREE.PlaneGeometry(.296, .096), x, .058, z + .1153); for (const v of seiten) { s.kasten('geraeterot', .012, .112, .262, x + v * .156, .057, z).kasten('schwarz', .003, .03, .12, x + v * .1625, .07, z); for (const w of seiten) s.zyl('schwarz', .008, .004, x + v * .13, .004, z + w * .09, { n: 12 }); } for (let i = 0; i < 9; i++) s.kasten('schwarz', .2, .001, .004, x, .1086, z - .08 + i * .012); const V = z + .1155; for (const u of [-.103, -.048]) drehknopf(s, x + u, .051, V, .0095); s.kasten('schwarz', .014, .02, .004, x + .125, .083, V); [['blau', -.12], ['kabelgrau', -.075], ['schwarz', -.05], ['rot', .02], ['gelb', .072], ['gelb', .102]].forEach(([m, u]) => buchse(s, m, x + u, .026, V)); }
   demogeraet(s, VM, 'schild300'); demogeraet(s, AM, 'schild3');
   // Netzgerät der Spulen
   { const { x, z } = BG; s.kasten('geraetbeige', .2, .085, .25, x, .0485, z).kasten('geraetbeige', .206, .091, .012, x, .0485, z + .125).dazu('bgfront', new THREE.PlaneGeometry(.196, .083), x, .0485, z + .1313); for (let i = 0; i < 10; i++) s.kasten('schwarz', .003, .03, .0012, x - .101, .05, z - .09 + i * .009).kasten('schwarz', .003, .03, .0012, x + .101, .05, z - .09 + i * .009); drehknopf(s, x - .07, .034, z + .1313, .009); drehknopf(s, x - .04, .034, z + .1313, .009); buchse(s, 'blau', x + .038, .022, z + .1313); buchse(s, 'rot', x + .07, .022, z + .1313); }
@@ -90,7 +90,12 @@ class Fadenstrahlversuch extends Aufbau {
   // In A313 steht der Versuch mitten auf den beiden zusammengestellten Labortischen und zeigt zum breiten Gang
   baueAuf(q = null) {
     const a = this.app, t = this.t; if (!this.frei || t.draussen || a.steuerung.raum !== 'A313') return super.baueAuf(q); const leer = T => T && T.raum === 'A313' && !T.oben.length && !lehr.draussen().some(k => k !== t && k !== q && k.ort?.rt === T);
-    const P = this.paare.find(({ T: [A, B] }) => leer(A) && leer(B) && abs(hypot(A.x - B.x, A.z - B.z) - .8) < .03 && abs(sin(A.w - B.w)) < .03); if (!P) return super.baueAuf(q);
+    const abstand = ({T:[A,B]}) => Math.hypot((A.x+B.x)/2-a.steuerung.x,(A.z+B.z)/2-a.steuerung.z);
+    const paare = this.amSchrank ? [...this.paare].sort((p,q)=>abstand(p)-abstand(q)) : this.paare;
+    const passt = ({ T: [A, B] }) => A && B && abs(hypot(A.x - B.x, A.z - B.z) - .8) < .03 && abs(sin(A.w - B.w)) < .03;
+    // Steht auf beiden Tischpaaren etwas, weicht ein Vorführversuch. Was jemand selbst abgestellt hat, bleibt stehen
+    const raeumbar = T => lehr.draussen().every(k => k.ort?.rt !== T || k === t || k === q || (k.geraet?.t === k && k.geraet.abbauen));
+    let P = paare.find(p => passt(p) && p.T.every(leer)); if (!P && (P = paare.find(p => passt(p) && p.T.every(raeumbar)))) { for (const T of P.T) raeumeTisch(a, T, t, [q]); if (!P.T.every(leer)) P = null; } if (!P) return super.baueAuf(q);
     if (q?.draussen) { lehr.legeZurueck(q); lehr.gibGriffFrei(q); } const [A, B] = P.T, g = P.g + A.w - A.plan.dreh * GRAD; this.beginne();
     return this.stelleAuf({ raum: 'A313', x: (A.x + B.x) / 2, z: (A.z + B.z) / 2, y: A.y + A.flaechen[0].h1 + .002, g, rt: A }, .45, () => { this.verbinde(2.6); if (a.steuerung.aktiv && a.steuerung.raum === t.raum) a.geraeteplatz.oeffne(this); });
   }

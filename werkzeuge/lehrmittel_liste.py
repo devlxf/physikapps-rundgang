@@ -939,7 +939,7 @@ L['122606'] = """
 27.8 40.6 35.8 47.2 r Metalltopf
 37.2 41.2 45.6 47 r Roter Topf
 18.4 46 41.6 52 f Tauchsieder mit Kabel
-40.4 43.8 51.6 50.2 k Küchenwaage
+40.4 43.8 51.6 50.2 k Elektrische Heizplatte
 50.8 43.6 61.4 49.3 k Blauer Kasten mit Muffen
 59 42.4 77.8 49.6 k Schülerkasten: Klemmen
 74 39.6 95.6 48.6 k Schülerkasten: Stativmaterial

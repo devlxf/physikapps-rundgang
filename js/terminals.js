@@ -74,7 +74,19 @@ function terminal(S, t, welt) {
   };
   for (const v of [-1, 1]) griffkasten(kopf, .06, .066, .04, v * FELD + (v < 0 ? -MODUL : MODUL), -REIHE, z, { raeume: r, reichweite: 2.4, tun: () => t.lehrer ? S.netzgeraet.schliesseAn() : lampe(),
     text: () => t.lehrer ? (S.netzgeraet.an ? 'Netzgerät abklemmen' : 'Netzgerät an die Bananenbuchsen anschließen') : q.birne ? (q.birne.kaputt ? 'durchgebrannte Lampe entfernen' : 'Lampe entfernen') + ' · ' + S.spannungstext() : 'Lampe 12 V anschließen · ' + S.spannungstext() });
-  q.stelle = a => { const e = a * a * (3 - 2 * a); arm.rotation.x = -PI / 2 * (1 - e); r.length = 0; if (a > .97) r.push(raum); q.unten = a > .8; };
+  if(!t.lehrer){
+    const a=q.antrieb=new Antrieb('Terminal',5);
+    a.stelle=()=>q.stelle(a.ist);
+    // Die Taste liegt in der freien Mitte. Die Anschlüsse und der Notaus
+    // bleiben separat erreichbar, auch wenn man von vorne darauf schaut.
+    const taste=einzelteile(kopf,raum,s=>s.kasten('anthrazit',.068,.046,.006,0,0,z+.004)
+      .kasten('weiss',.024,.005,.002,-.009,0,z+.008,0,0,.62)
+      .kasten('weiss',.024,.005,.002,.009,0,z+.008,0,0,-.62));
+    q.hub=griffkasten(kopf,.176,.175,.157,0,0,0,{raeume:[raum],reichweite:2.25,
+      text:()=>a.text(),tun:()=>{a.eile=0;a.druecke();}});
+    q.pfeil=taste;
+  }
+  q.stelle = a => { const e = a * a * (3 - 2 * a); arm.rotation.x = -PI / 2 * (1 - e); r.length = 0; if (a > .97) r.push(raum); q.unten = a > .8; if(q.pfeil)q.pfeil.rotation.z=a>.5?0:PI; };
   q.stelle(t.lehrer ? 1 : 0); return q;
 }
 
@@ -92,8 +104,18 @@ function bedienfeld(S, welt) {
   notaus(S, g, X(3), -O + .006, Z - .008, 'am Bedienfeld', [S.raum], .017);
   const feld = (i, y, text, tun, h = .06) => griffkasten(g, .08, h, .04, X(i), y, Z - .01, { raeume: [S.raum], reichweite: 2.2, text, tun });
   feld(1, 0, () => { const n = S.notaus.find(n => n.an); return S.ein ? 'Steckdosen aller Terminals ausschalten' : n ? `Steckdosen gesperrt: zuerst den Notaus ${n.ort} entriegeln` : 'Steckdosen aller Terminals einschalten'; }, () => { if (S.ein) S.ein = false; else if (!S.notaus.some(n => n.an)) S.ein = true; S.pruefe(); }, .125);
-  const A = S.antriebe; feld(7, O, () => A.links.text(), () => A.links.druecke()); feld(8, O, () => A.rechts.text(), () => A.rechts.druecke());
-  const l = Object.values(A), runter = () => l.some(a => a.soll < 1); feld(7, -O, () => l.some(a => a.laeuft) ? 'alle Terminals anhalten' : 'alle Terminals ' + (runter() ? 'herunterfahren' : 'hochfahren'), () => { if (l.some(a => a.laeuft)) { for (const a of l) a.soll = a.ist; return; } const s = runter() ? 1 : 0; for (const a of l) { a.soll = s; a.letztes = s; } });
+  const gruppentaste=(i,y,name,l)=>{
+    const ziel=()=>l.some(a=>a.laeuft)?-1:l.some(a=>a.soll<1)?1:0;
+    feld(i,y,()=>name+[' anhalten',' hochfahren',' herunterfahren'][ziel()+1],()=>{
+      const z=ziel();
+      for(const a of l){a.eile=0;if(z<0)a.soll=a.ist;else a.soll=a.letztes=z;}
+    });
+  };
+  for(const [seite,i] of [['links',7],['rechts',8]]){
+    const ort=TERMINALSEITEN[S.raum][seite];
+    gruppentaste(i,O,'Terminals '+seite+' ('+ort+')',S.terminals.filter(q=>q.antrieb&&q.t.gruppe===ort).map(q=>q.antrieb));
+  }
+  gruppentaste(7,-O,'Alle Terminals',S.antriebe);
 }
 
 // ---------------------------------------------------------------- Pult: Netzgerät und Bildschirm
@@ -125,7 +147,7 @@ function pultgeraete(S) {
 // ---------------------------------------------------------------- Aufbau, Stromkreis, Takt
 export function baueTerminals(welt) {
   for (const raum of new Set(TERMINALS.map(t => t.raum))) {
-    const S = saele[raum] = { raum, ein: true, notaus: [], antriebe: {}, terminals: [] };
+    const S = saele[raum] = { raum, ein: true, notaus: [], terminals: [] };
     // Spannung an den Bananenbuchsen
     Object.defineProperty(S, 'U', { get: () => S.ein && S.netzgeraet?.an && S.netzgeraet.ausgang ? STUFEN[S.netzgeraet.stufe] : 0 }); S.spannungstext = () => S.U ? `es liegen ${zahl(S.U, 0)} V an` : 'keine Spannung';
     S.pruefe = () => { // nach jedem Schaltvorgang: Leuchten und Verbraucher nachziehen
@@ -133,7 +155,7 @@ export function baueTerminals(welt) {
       for (const t of S.terminals) if (t.stecker) t.stecker.glut.setze(S.ein ? .8 : 0); S.schirm.m.visible = S.schirm.an && S.ein; S.offen = true;
     };
     for (const t of TERMINALS) if (t.raum === raum) S.terminals.push(terminal(S, t, welt));
-    for (const seite of ['links', 'rechts']) { const gruppe = TERMINALSEITEN[raum][seite], a = S.antriebe[seite] = new Antrieb(`Terminals ${seite} (${gruppe})`, 5), l = S.terminals.filter(t => t.t.gruppe === gruppe); a.stelle = () => l.forEach(t => t.stelle(a.ist)); }
+    S.antriebe=S.terminals.map(q=>q.antrieb).filter(Boolean);
     bedienfeld(S, welt); pultgeraete(S);
     // Notaus neben der Tür (Fotos 121426, 115959)
     { const r = RAEUME[raum], g = new THREE.Group(); raum === 'A314' ? g.position.set(r.x1, 1.5, 9.5) : g.position.set(7.08, 1.56, r.z0); g.rotation.y = raum === 'A314' ? -PI / 2 : 0; gruppe(welt, raum).add(g); einzelteile(g, raum, s => s.kasten('gelb', .075, .075, .03, 0, 0, .015)); notaus(S, g, 0, 0, .03, 'neben der Tür', [raum], .02); }
@@ -143,7 +165,7 @@ export function baueTerminals(welt) {
 export function terminalSchritt(dt) {
   let bewegt = false;
   for (const raum in saele) {
-    const S = saele[raum]; for (const a of Object.values(S.antriebe)) if (a.schritt(dt)) bewegt = true; if (!S.offen) continue; bewegt = true; let ruhig = true, I = 0; const U = S.U;
+    const S = saele[raum]; for (const a of S.antriebe) if (a.schritt(dt)) bewegt = true; if (!S.offen) continue; bewegt = true; let ruhig = true, I = 0; const U = S.U;
     for (const t of S.terminals) if (t.birne) { // Glühfaden: wird träge heller; ab 16 V brennt er durch
       const b = t.birne, soll = b.kaputt ? 0 : (U / 12) ** 2.6; b.hell += (soll - b.hell) * Math.min(1, dt * 9); if (Math.abs(soll - b.hell) > .004) ruhig = false; else b.hell = soll; if (!b.kaputt && b.hell > 1.95) { b.kaputt = true; b.hell = 3; ruhig = false; } b.glut.setze(b.hell); if (!b.kaputt && U) I += .5 * (U / 12) ** .58;
     }

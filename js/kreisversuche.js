@@ -11,32 +11,68 @@ import { GERAEUSCH as Ton } from './ton.js';
 import { Drehaufbau, motorplatz } from './drehantrieb.js';
 import { MO } from './drehmotor.js';
 import { AN, KS, kugelrinne, FR, reglerachse, reglerarm, reglerhuelse, MR, reifachse, reifband, KR, kugelrahmen, drehkugel, RP, pendelrahmen } from './schrankdreh.js';
-import { schwebe, abplattung, ellipse, FL, RV, reglerwinkel, reglerhub, ventil, KP, ausgewogen, kugelpaar, pendel } from './rotationsphysik.js';
+import { schwebe, schwebekraefte, abplattung, ellipse, FL, RV, reglerwinkel, reglerhub, ventil, KP, ausgewogen, kugelpaar, pendel } from './rotationsphysik.js';
 
 const { PI, sin, cos, atan2, hypot, abs, min, max, round } = Math, zp = 2 * PI, teil = (...n) => t => n.includes(t.modell);
 // ---------------------------------------------------------------- Kugelschwebe
 const SL = [.25, AN.z, AN.y + KS.mitte - KS.R]; motorplatz('schwebeplatz', { lineal: SL });
+// Pfeile im mitlaufenden Koordinatensystem der weißen Kugel. Der gemeinsame
+// Maßstab hält die Pfeile auch bei 3 Hz innerhalb des Bildausschnitts.
+function parallelogramm(W,T) {
+  const g=new THREE.Group();T.dreh.add(g);
+  function pfeil(farbe){
+    const m=leuchten({color:farbe}),stiel=W.eben(new THREE.CylinderGeometry(.0011,.0011,1,8),m,0,0,0,g);
+    const kopf=W.eben(new THREE.ConeGeometry(.0036,.009,12),m,0,0,0,g);
+    return (x,y)=>{
+      const l=hypot(x,y),spitze=min(.009,l*.45);
+      stiel.visible=kopf.visible=l>.002;
+      if(!stiel.visible)return;
+      stiel.scale.y=l-spitze;kopf.scale.y=spitze/.009;
+      for(const n of [stiel,kopf]){
+        const v=n===stiel?(l-spitze)/(2*l):1-spitze/(2*l);
+        n.position.set(x*v,y*v,0);n.rotation.z=-atan2(x,y);
+      }
+    };
+  }
+  const gewicht=pfeil('#ffb133'),fliehkraft=pfeil('#58d9ff'),summe=pfeil('#e959a5');
+  const gestrichelt=Array.from({length:12},()=>W.eben(new THREE.BoxGeometry(1,1,.001),leuchten({color:'#fffbed'}),0,0,0,g));
+  return (an,a,f)=>{
+    g.visible=!!an;if(!an)return;
+    const k=schwebekraefte(a,f,KS.R),s=.079/k.betrag,x=-s*k.x,y=s*k.y;
+    g.position.copy(T.kugeln[1].position);g.position.z=.016;
+    gewicht(0,y);fliehkraft(x,0);summe(x,y);
+    gestrichelt.forEach((n,j)=>{
+      const v=(j%6+.5)/6;
+      n.visible=abs(x)>.002;
+      n.position.set(j<6?x*v:x,j<6?y:y*v,-.0009);
+      n.scale.set(j<6?abs(x)/11:.0008,j<6?.0008:abs(y)/11,1);
+    });
+  };
+}
 export class Kugelschwebe extends Drehaufbau {
   titel = 'Kugelschwebe'; fmax = 3; lineal = SL;
-  wissen = '<li><b>Warum steigen die Kugeln?</b> · Auf der Kreisbahn braucht jede Kugel eine Kraft zur Achse hin. Die Rinne kann nur senkrecht zu ihrer Oberfläche drücken. Erst wenn die Kugel schräg an der Rinne liegt, hat diese Kraft einen Anteil nach innen.</li><li><b>Gleichgewicht</b> · tan <i>α</i> = <i>ω</i>² · <i>r</i> / <i>g</i> und <i>r</i> = <i>R</i> · sin <i>α</i>. Daraus folgt cos <i>α</i> = <i>g</i> / (<i>ω</i>² · <i>R</i>).</li><li><b>Höhe</b> · <i>h</i> = <i>R</i> − <i>g</i> / <i>ω</i>². Die Masse kürzt sich heraus: Metall und Holz liegen gleich hoch.</li><li><b>Mindestfrequenz</b> · Unterhalb von <i>ω</i>² = <i>g</i> / <i>R</i> bleiben die Kugeln unten. Mit <i>R</i> = 15 cm sind das 1,29 Umdrehungen in der Sekunde.</li><li><b>Anfassen</b> · Schiebe eine Kugel mit der Maus ein Stück die Rinne hinauf und lass sie los, im Stillstand und beim Drehen. Beim Drehen hilft das Bild „Kamera dreht mit“. Wohin kehrt sie zurück?</li><li><b>Sicherheit</b> · Am echten Gerät nicht in den drehenden Ring greifen. Die Kugeln beim Abschalten im Blick behalten.</li>';
+  wissen = '<li><b>Kräfteparallelogramm</b> · An der weißen Kugel zeigen Orange die Gewichtskraft, Hellblau die Fliehkraft im mitrotierenden System und Rosa ihre Summe. Im Gleichgewicht wirkt die Rinne genau entgegen. Wähle „Kamera dreht mit“. Die Pfeile haben einen gemeinsamen, automatisch angepassten Maßstab.</li><li><b>Warum steigen die Kugeln?</b> · Auf der Kreisbahn braucht jede Kugel eine Kraft zur Achse hin. Die Rinne kann nur senkrecht zu ihrer Oberfläche drücken. Erst wenn die Kugel schräg an der Rinne liegt, hat diese Kraft einen Anteil nach innen.</li><li><b>Gleichgewicht</b> · tan <i>α</i> = <i>ω</i>² · <i>r</i> / <i>g</i> und <i>r</i> = <i>R</i> · sin <i>α</i>. Daraus folgt cos <i>α</i> = <i>g</i> / (<i>ω</i>² · <i>R</i>).</li><li><b>Höhe</b> · <i>h</i> = <i>R</i> − <i>g</i> / <i>ω</i>². Die Masse kürzt sich heraus: Metall und Holz liegen gleich hoch.</li><li><b>Mindestfrequenz</b> · Unterhalb von <i>ω</i>² = <i>g</i> / <i>R</i> bleiben die Kugeln unten. Mit <i>R</i> = 15 cm sind das 1,29 Umdrehungen in der Sekunde.</li><li><b>Anfassen</b> · Schiebe eine Kugel mit der Maus ein Stück die Rinne hinauf und lass sie los, im Stillstand und beim Drehen. Beim Drehen hilft das Bild „Kamera dreht mit“. Wohin kehrt sie zurück?</li><li><b>Sicherheit</b> · Am echten Gerät nicht in den drehenden Ring greifen. Die Kugeln beim Abschalten im Blick behalten.</li>';
   constructor(app) {
     super(); this.richteDreh(app, { name: 'Kugelschwebe am Experimentiermotor', kurz: 'Kugelschwebe', modell: 'schwebeplatz', platz: [5.25, 22.55], teile: teil('halbring', 'schwebekugeln'), u: ['halbring'], hoch: .6 });
     this.felder = [...this.motorfelder, this.regler('Marke am Lineal', 'marke', 0, 150, 1, 'mm'), this.wahl('Bild', 'mit', ['im Raum', 'Kamera dreht mit']), this.wahl('Blick', 'nah', ['ganzer Aufbau', 'waagerecht auf die Kugeln', 'Lichtschranke'], i => { this.nah = i; this.app.geraeteplatz.passe(true); }),
+      this.wahl('Kräfteparallelogramm', 'kraefte', ['aus','weiße Kugel'], i=>{this.kraefte=i;if(i){this.mit=1;this.nah=1;}this.stelleAlles();this.app.geraeteplatz.passe(true);}),
+      {art:'werte',wenn:()=>this.kraefte,liste:[['Orange · Gewicht je kg',()=>'9,81 N/kg'],['Blau · Fliehkraft je kg',()=>zahl(schwebekraefte(this.q[1].a,this.f,KS.R).x,2)+' N/kg'],['Rosa · Summe je kg',()=>zahl(schwebekraefte(this.q[1].a,this.f,KS.R).betrag,2)+' N/kg']]},
       this.eintrag(() => ({ T: this.dauer, h: this.marke })), this.tafel([['T in s', 80], ['h in cm', 220]], q => [zahl(q.T, 3), zahl(q.h / 10, 1)]),
       this.bild('Höhe über dem Quadrat der Umlaufdauer', () => ({ x: [0, .65, 'T² in s²'], y: [0, 16, 'h in cm'] }), () => [{ farbe: '#ffd05a', punkte: this.liste.map(q => [q.T ** 2, q.h / 10]) }])];
   }
-  beginne() { this.anfang({ q: [{ a: .03, v: 0 }, { a: .024, v: 0 }] }); }
+  beginne() { this.anfang({ kraefte: 0, q: [{ a: .03, v: 0 }, { a: .024, v: 0 }] }); }
   messbar() { return super.messbar() && this.q.every(q => q.hand == null && abs(q.v) < .05); }
   tipp() { return this.q.some(q => q.hand != null) ? 'Lass die Kugel los. Rollt sie nach unten oder zurück auf ihre Höhe?' : !this.an ? 'Schalte das Netzgerät ein. Beide Kugeln liegen unten in der Rinne, du kannst sie mit der Maus verschieben.' : this.q[0].a < .02 ? 'Drehe die Spannung langsam hoch. Ab welcher Umlaufdauer verlassen die Kugeln den tiefsten Punkt?' : this.veraltet ? 'Die Schranke zeigt noch die alte Zeit. Drücke RESET, dann misst sie neu.' : !this.nah ? 'Welche Kugel liegt höher, die aus Metall oder die aus Holz? Schau waagerecht auf das Lineal.' : this.liste.length > 3 ? 'Verlängere die Gerade im Diagramm bis T² = 0. Welche Höhe ergibt sich, und was bedeutet sie?' : 'Stelle die Marke auf die Mitte der Kugeln und trage ein. Wiederhole das bei anderen Drehzahlen.'; }
-  blick() { return this.nah === 1 ? this.sicht(this.achse(.17, .05), 0, .02, .4, .3) : this.nah === 2 ? this.gabelsicht : this.sicht(this.achse(.05, -.13), .12, .22, .98, .52); }
+  blick() { return this.nah === 1 ? this.sicht(this.achse(.135, this.kraefte?-.035:.012), this.kraefte&&this.mit?.4:0, .02, .58, .36) : this.nah === 2 ? this.gabelsicht : this.sicht(this.achse(.05, -.13), .12, .22, .98, .52); }
   aufsatz(W, T) { W.gruppe(kugelrinne, 0, 0, 0, T.dreh); T.kugeln = ['sdrot', 'weiss'].map(m => W.gruppe(s => { kugel(s, m, .0098, 0, 0, 0, 32); s.zyl('schwarz', .0024, .0008, 0, 0, .0096, { rx: PI / 2, n: 12 }); }, 0, 0, 0, T.dreh));
+    T.kraftbild=parallelogramm(W,T);
     // Beide Kugeln lassen sich in der Rinne verschieben. Dreht sich der Ring, zählt nur die Höhe des Zeigers: So stört man das Gleichgewicht und schaut, wohin die Kugel zurückkehrt
     T.kugeln.forEach((K, i) => this.ziehgriff(K, [.034, .034, .034], [0, 0, 0], () => !this.drehtSich && this.q[0].a < .15 && this.q[1].a < .15 ? 'Kugel in der Rinne verschieben' : ['rote', 'weiße'][i] + ' Kugel verschieben', { beginn: () => { const q = this.q[i]; q.hand = q.a; return q.a; }, zieh: ([x, y], [, dy], a0) => {
       const c = cos(T.dreh.rotation.y), nurHoehe = this.drehtSich || abs(c) < .35, X = x / c, j = !nurHoehe && a0 < .15 ? X < 0 ? 1 : 0 : i, w = nurHoehe ? Math.acos(klemm(cos(a0) - dy / KS.R, -.2, 1)) : atan2(j ? -X : X, max(.001, AN.y + KS.mitte - y)); // unten liegen beide nebeneinander: Die Seite entscheidet, welche mitgeht
       this.q[1 - j].hand = null; this.q[j].hand = klemm(w, .004, 1.75);
     }, lass: () => { for (const q of this.q) if (q.hand != null) { q.a = q.hand; q.v = 0; q.hand = null; } } })); }
   wirke(dt) { this.q.forEach(q => { if (q.hand != null) { q.a += (q.hand - q.a) * min(1, dt * 22); q.v = 0; } else schwebe(q, dt, this.f, KS.R); }); return this.q.some(q => q.hand != null || abs(q.v) > .002); }
-  male(T) { T.kugeln.forEach((k, i) => { const v = i ? -1 : 1, a = this.q[i].a; k.position.set(v * KS.R * sin(a), KS.mitte - KS.R * cos(a), 0); k.rotation.z = -v * a * KS.R / .0098; }); }
+  male(T) { T.kugeln.forEach((k, i) => { const v = i ? -1 : 1, a = this.q[i].a; k.position.set(v * KS.R * sin(a), KS.mitte - KS.R * cos(a), 0); k.rotation.z = -v * a * KS.R / .0098; }); T.kraftbild(this.kraefte,this.q[1].a,this.f); }
 }
 // ---------------------------------------------------------------- Fliehkraftregler
 const RL = [.225, AN.z, AN.y + FR.oben - 2 * FR.steg - .0115]; motorplatz('reglerplatz', { lineal: RL });

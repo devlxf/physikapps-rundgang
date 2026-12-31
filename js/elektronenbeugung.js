@@ -67,7 +67,7 @@ export class Elektronenbeugung extends Messplatz {
       this.wahl('Blick', 'nah', ['ganzer Aufbau', 'Leuchtschirm', 'Röhre von der Seite'], i => { this.nah = i; this.app.geraeteplatz.passe(true); }),
     ]; this.tasten = { KeyP: () => this.schalte(), KeyL: () => this.hell ? this.erhelle() : this.verdunkle() };
   }
-  baueAuf(q) { const R = this.app.roehre; if (this.frei && !this.t.draussen && this.app.steuerung.raum === R.raum) R.stelleHin(false); return super.baueAuf(q); }
+  baueAuf(q) { const R = this.app.roehre; if (!this.amSchrank && this.frei && !this.t.draussen && this.app.steuerung.raum === R.raum) R.stelleHin(false); return super.baueAuf(q); }
   beginne() { Object.assign(this, { heizt: false, waerme: 0, kv: 0, kvIst: 0, D: 20, DIst: 20, mess: 0, liegt: 0, nah: 0, liste: [], bildVon: '' }); }
   schalte() { this.heizt = !this.heizt; Ton.riegel(); this.app.unruhe(5000); }
   verdunkle() { if (this.hell) return; this.hell = verdunkle(this.raum, 0); Ton.lampe(); Ton.rollo(2); this.app.unruhe(); }

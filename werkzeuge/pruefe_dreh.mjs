@@ -5,6 +5,11 @@ const pruefe = (was, ist, soll, tol) => { const ok = abs(ist - soll) <= tol; if 
 const wahr = (was, w) => { if (!w) fehler++; console.log(`${w ? '  ok ' : 'FEHLER'} ${was}`); };
 // Rotor
 const f0 = D.rotorgrenze(.75); pruefe('Rotor: Reibungszahl aus der Grenzfrequenz', D.reibungszahl(f0), .75, 1e-9); wahr('Rotor: Grenzfrequenz zwischen 2 und 3,5 Hz', f0 > 2 && f0 < 3.5); pruefe('Stroboskop: f = f_Blitz zeigt eine Marke', D.stehbilder(3, 3), 1, 0); pruefe('Stroboskop: doppelte Blitzfrequenz zeigt zwei', D.stehbilder(3, 6), 2, 0); pruefe('Stroboskop: halbe Blitzfrequenz zeigt eine', D.stehbilder(3, 1.5), 1, 0); pruefe('Stroboskop: 2/3 zeigt zwei', D.stehbilder(3, 2), 2, 0);
+// Die Diagonale aus Gewicht und Fliehkraft steht im Gleichgewicht senkrecht zur Rinne.
+for(const f of [1.5,2,2.7]){
+  const a=D.schwebewinkel(f,.15),k=D.schwebekraefte(a,f,.15);
+  pruefe('Kräfteparallelogramm bei '+f+' Hz',Math.atan2(k.x,-k.y),a,1e-8);
+}
 // Kugelschwebe: Endlage der Bewegungsgleichung gegen cos α = g/(ω² R)
 for (const f of [1.1, 1.5, 2.2]) { const q = { a: .02, v: 0 }; for (let i = 0; i < 3000; i++) D.schwebe(q, .01, f, .15); pruefe(`Kugelschwebe ${f} Hz: Winkel`, q.a, Math.max(.004, D.schwebewinkel(f, .15)), .003); } pruefe('Kugelschwebe: Höhe ist R − g/ω²', D.schwebehoehe(2, .15), .15 - 9.81 / (4 * PI) ** 2, 1e-9);
 // Rotierendes Pendel: Schwingungsdauer, Ebene bleibt

@@ -13,8 +13,42 @@ Ordner
   js/schrank.js           Schränke und ihr Inhalt; je Raum steht immer nur eine Schranktür offen
   js/regalstuecke.js      Was in Fächern ohne Foto als Körper steht: Millikan, Fadenstrahlrohr, Schwingkreis, Cavendish
   js/fachkoerper.js       stellt Teile, die bisher zum Schrankfoto gehörten, als eigene Körper ins Fach
-  js/fachinhalt.js        was in den Schränken von A314, in Schrank 3 und 4 von A315 und in Schrank 1, 2 und 3 von A316 wo steht
+  js/fachinhalt.js        Stellplätze in A314, in Schrank 1 bis 4 von A315 und in Schrank 1 bis 3 von A316
+  js/schrankvorbereitung.js  zwölf Fächer in A315-1 und A315-2, Zuordnung der Geräte zu den Fotos und Versuchen
+  js/vorbereitung.js      Geräte, Werkzeug und Zubehör der beiden Schränke
   js/kehrblech.js         Kehrblech und Handfeger in A315
+  js/kehrdienst.js        Fundstellen in A314 und A316, Animation und Ton
+  js/brandschutz.js       Gesicherte Schaumlöscher an den Gangtüren
+  js/sammlung.js          Schiebewiderstände, Glimmlampe, Glasgeräte, Geräte und Kästen in A313
+  js/sammlungsfaecher.js  Stellplätze in A313-N1, A313-O2, A313-N3 und A313-N4
+  js/magnetenergie.js     Leybold-Spule, PHYWE-Zeiger, Umschalter, Quelle und Glimmlampe
+  js/spulenenergie.js     Modell für Stromanstieg, Glimmentladung und magnetische Energie
+  js/stemessplatz.js      Geräte aus A314, A313 und A315 für Gleich- und Wechselspannung
+  js/tageszeit.js         Sonnenhöhe und Dämmerung in Heidenheim aus der Systemzeit, Automatik beim Start
+  js/modellgas.js         Leybold 376 01, Stöße im Zylinder, Antriebe und Höhenverteilung
+  js/waermeplatz.js       Acht Versuche zur Wärmelehre, Schränke A313-N3, A313-N4 und A314-7
+  js/oberfaecher.js       Stellplätze: Schrank 2 in A313, Oberschränke in A313 und A315
+  js/kistenbau.js         Kisten, Sichtkästen, Koffer und Glasrohre für diese Fächer
+  js/glaswaren.js         Bechergläser, Kolben und Zylinder mit dünner Wand und Teilung
+  js/druckgeraete.js, oberschrankgeraete.js, zaehlergeraete.js   die Geräte darin
+  js/sammlungsauftraege.js  22 Versuche dazu: Aufgaben, Startwerte, Formeln (ohne Grafik)
+  js/sammlungsplatz.js    gemeinsamer Unterbau; druckversuche.js, feldversuche.js, hallversuche.js,
+                          zaehlversuche.js bauen sie auf, sammlungsplaetze.js meldet sie an
+  js/tafelsammlung.js     Tafelbilder dazu
+  js/netzanschluss.js     Netzkabel zur Wandsteckdose oder zum Deckenterminal
+  js/labornetz.js         Buchsen und Steckdosenleisten der Laborplätze
+  js/bodenkabel.js        Wandsteckdosen in A313 und A315, Kabel über den Boden zur Dose oder zum Deckenterminal
+  js/gashahn.js           Gasanschlüsse in A313: außer Betrieb, ein Klick sagt das
+  js/anmoderation.js      gesprochene Einführung zu jedem Versuch, die beiden Stummschalter
+  js/gasplatz.js          Glasrohr in A313 mit 112 Kugeln, Elektromagnet und Lautsprecher
+  js/nuklidkarte.js       Karlsruher Nuklidkarte in A314 mit Beschnitt, Grauton und Lesefenster
+  js/stegeraete.js        A313-N1, zwei Fächer nach den Fotos 122525 und 122528
+  js/ste.js               Vier vorbereitete Messaufbauten und freies Experimentieren mit dem Leybold-Stecksystem
+  js/stefrei.js           Bedienelemente, Steckplan, 3D-Bausteine und Leitungen der DIN-A3-Platte
+  js/stecknetz.js         Knotenpotenziale, Kurzschlussschutz, Zeitverhalten und vier Beispiele
+  js/stephysik.js         Spannungsteiler, Brücke, Gleichrichtung und Resonanz
+  js/ploemopak.js         A316-7, Auflicht-Illuminator mit Filterrevolver
+  js/fluoreszenz.js       Spektren der Modellproben und Signal am Okular
   js/rollcontainer.js     Rollcontainer in A315 mit Schubladen, Schreibtisch, iPads auf dem Rolltisch
   js/garderobe.js         fahrbare Garderoben in A314 und A316: Jacken aufhängen, Ständer rollen
   js/lehrmittel.js        Lehrmittel nehmen, ansehen, abstellen, zurücklegen, umbauen
@@ -179,7 +213,7 @@ Ordner
   js/zuordnung.js         welcher Versuch zu welchem Teil im Schrank gehört (Taste V)
   js/wassereimer.js       Wassereimer im senkrechten Kreis, geschleudert von der Figur in A316
   js/telefon.js           Telefon am Arbeitsplatz in A315
-  js/anorak.js            Kleiderhaken und zwei Jacken am ersten Schrank in A315
+  js/anorak.js            Steppjacken der Garderoben und der Hakenleiste in A315
   js/wasserhahn.js        Vier Wasserhähne zum Aufdrehen (Spülen und Waschbecken)
   js/alarmkarte.js        Grün-rote Karte für den Feueralarm an den Spülen in A314 und A316, mit kleiner Übung
   js/fensterfluegel.js    Schmale Fenster kippen und öffnen; sperrt so lange den blickdichten Sichtschutz
@@ -188,7 +222,7 @@ Ordner
   js/erstehilfe.js        Verbandkasten in A315 und Augenduschen an den Spülen in A314 und A316
   js/gewichte.js          Gewichte, Wägesätze und Körper im Schrank A315-3 als einzelne 3D-Körper
   js/balkenwaage.js       Balkenwaage vom Schrank in A314: Dichte, ungleiche Arme
-  js/statik.js            Statikbaukasten: Schiene, Ausleger, Brücke, Werbetafel; Koffer und Tafelgerät
+  js/statik.js            Statikbaukasten: Schiene, Ausleger, Brücke, Werbetafel; Tischklemmen oder Tafelgerät
   js/kraefteplan.js       Kräfteparallelogramm: Rechnung und Zeichnung für statik.js und seilkraefte.js
   js/grossstativ.js       Lange Stativstangen, Muffen, Tischklemmen und gelbe Rollen der Großversuche
   js/seilkraefte.js       Schnur über dem Mittelgang oder am Pult, verdeckte Kraftmesser, Winkelmesser
@@ -221,18 +255,47 @@ Ordner
   js/tafelbild.js         bringt Anschriebe auf die Tafel; feste Bilder für Alltag, Tour und Escape-Room
   js/tafelfolge.js        merkt, welcher Versuch zuletzt aufgebaut wurde, und schreibt sein Tafelbild an
   js/tafelversuche.js     setzt das Tafelbild zu einem Versuch zusammen (vorderes und hinteres Blatt)
-  js/tafelmechanik.js, tafelfelder.js, tafelelektro.js, tafeloptik.js, tafelbahnen.js, tafelwurf.js, tafelschraenke.js, tafelwellen.js, tafelschwing.js, tafelresonanz.js   Inhalt der 286 Tafelbilder
+  js/tafelmechanik.js, tafelfelder.js, tafelelektro.js, tafeloptik.js, tafelbahnen.js, tafelwurf.js, tafelschraenke.js, tafelwellen.js, tafelschwing.js, tafelresonanz.js, tafelwellenoptik.js, tafellichtlabor.js, tafellichtfach.js   Inhalt der 350 Tafelbilder
   js/kreideskizze.js      Zeichenbausteine für die Skizzen, Schaltpläne und Strahlengänge
-  js/escape.js            Escape-Room: Ablauf, Truhe, Zahlenschloss, Tipps
+  js/escape.js            Escape-Room: Ablauf, Level, Bühnen, Truhe, Zahlenschloss, Tipps
+  js/raetselaufgaben.js   zehn Rätsel: Aufträge, Tipps, Zufallswerte, Rechnungen (ohne Grafik)
+  js/raetselplatz.js      die Aufbauten dazu auf einem Rolltisch
+  js/schrankauftraege.js  25 Versuche aus den Schränken 2 bis 5 in A313; ladungsversuche.js, kapazitaetsversuche.js,
+                          induktionsversuche.js, kraftversuche.js, sicherheitsversuche.js bauen sie auf
+  js/schrankplatz.js, fronten.js, generatorgeraete.js, versorgungsgeraete.js, elektroteile.js, magnetteile.js   Geräte dazu
+  js/schrankauftraege2.js weitere Versuche aus den Schränken (Texte und Rechnungen); aufgebaut werden sie in magnetversuche.js
+                          (Magnetspiel, Feldzylinder, Inklination, Torsionsdrehwaage), induktionsgeraete.js (Schleife im Magnetfeld,
+                          Schmelzrinne, Trafo zum Selbstwickeln), nevaversuche.js, piezoversuch.js, hallgeraet.js (Germanium),
+                          strahlungsversuche.js (UV-Schirm, Zinksulfidschirm, Strahlungswürfel in A316) und
+                          potentialversuch.js (Äquipotenziallinien in A314). Tafelskizzen dazu in tafelschrank2.js
+  js/projektionsauftraege.js, projektionsbilder.js, projektion.js   vier Projektionen in A316
+                          Der Schatten des Tischtennisballs: Lampe hinten auf dem Tisch, Ball und Gitter auf einem Rolltisch 1,3 m vor der
+                          Wand. GITTER in projektionsauftraege.js enthält Abstände und Fadenlänge
+  js/kofferfrei.js, kofferfeld.js   freies Bauen mit dem Elektronikkoffer, Ziehen aus Liste und Koffer
+  js/sicherungszeichen.js Schild, Glut und Tausch der durchgebrannten Sicherung am Multimeter
+  js/reibzeug.js          Inhalt der Sichtkästen in A313-3, Katzenfell mit einzelnen Haaren (Bewegung: haarig() in material.js), Leder
+  js/funkenregen.js       glühende Metallspritzer beim Kurzschluss des Leistungskondensators (kapazitaetsversuche.js)
+  js/ringversuch.js       Netzspule 562 21 mit eingebautem Schalter, U-Kern, Aluminiumring; Vorlage 027/170213 und 141603
+  js/laborlautsprecher.js Lautsprecher und Vorsteckleuchten in A315-1
+  js/hochfrequenzgeraete.js   Hochfrequenz- und Mikrowellengeräte in A316-6
+  js/zuordnung.js         welches Gerät zu welchen Versuchen gehört
   js/tour.js              geführte Tour: Weg, was unterwegs passiert, Tonregler
   js/sprecher.js          liest die Texte der Tour vor: Aufnahme, sonst Stimme des Browsers
   js/grundzustand.js      Ausgangszustand vor der Tour: alles abbauen, schließen, zurückstellen
   js/wassermodell.js      Wassermodell des Stromkreises als Bild für den Beamer in A314
-  js/ton.js               Geräusche und Funkenknall aus assets/ton/funke.wav, Lautstärke für alles
+  js/ton.js               Lautstärke, Geräusche, Funkenknall, Durchsage und Gong aus assets/ton
+  js/atomgeraete.js       Geräte in A316-7, gemeinsame Hochspannungsquelle aus A313
+  js/atomlabor.js         Versuchsplätze zu Fotoeffekt, Röhren, Paul-Falle und Kernphysik
+  js/atomphysik.js        Rechenmodelle zu den Versuchen in Schrank 7
+  js/atomauftraege.js     Aufgaben, Messgrößen und Protokollspalten
+  js/tafelatom.js         Tafelbilder und Skizzen zu den Versuchen in Schrank 7
   js/schulgong.js         Schulgong nach der Uhr des Rechners, Stundenzeiten in der Hilfe
   js/planeten.js          Planeten in A314 und ihre Infotafeln
   js/material.js          Oberflächen
-  js/sonden.js            nimmt beim Start das Licht jedes Raums auf
+  js/sonden.js            nimmt das Licht jedes Raums auf: zuerst den Startraum, die übrigen danach
+  js/leerlauf.js          Arbeit, die in den Pausen zwischen zwei Bildern erledigt wird
+  js/sichtfeld.js         zeichnet nur Räume, die man durch offene Türen und Scheiben sehen kann, und lässt Teile weg,
+                          die im Bild kleiner als zwei Bildpunkte wären (abGroesse)
   js/spiegel.js           Spiegelung im Fußboden
   js/steuerung.js         Gehen, Umsehen, Anstoßen
   js/ui.js                Hinweise, Karte, Fotoansicht, Geräteblatt
@@ -247,8 +310,9 @@ Ordner
   assets/video/           freigestellte Aufnahme des Lehrers für den Rundgang
   assets/licht/           berechnetes Licht, getrennt nach Lampengruppen und Fenstern:
                           licht.png für Wände, Böden und Decken,
-                          raum.bin (Raumgitter, alle 20 cm ein Wert) für die Möbel
-  werkzeuge/              Programme, die daten/ und assets/ erzeugen
+                          gitter.bin (Raumgitter, alle 20 cm ein Wert) für die Möbel
+  werkzeuge/              Programme, die daten/ und assets/ erzeugen; nach jedem neuen Modul node werkzeuge/ladeliste.mjs,
+                          das trägt alle Module in index.html ein, damit der Browser sie gleichzeitig holt
   vendor/                 three.js 0.188
 
 Maße
@@ -289,7 +353,8 @@ Taste U zeigt das Geräteblatt. Die Texte stehen in daten/blaetter.json, ein Ein
 Blatt: „Kürzel: [Titel, was das Gerät ist, was man damit untersucht, Versuch]“. Der
 vierte Wert ist die Kennung aus js/versuchsliste.js, dann erscheint der Knopf „Aufbauen“;
 „liste“ führt zu allen Versuchen des Schranks. Ganze Anleitungen als Bilder gibt es im
-Programm nicht mehr. Der alte Ordner unterlagen/ wird nicht mehr gelesen.
+hochgeladenen Programm nicht. Nur auf dem eigenen Rechner (localhost) zeigt das Geräteblatt zusätzlich
+Links zu den PDF-Anleitungen aus unterlagen/pdf/. Die Zuordnung schreibt werkzeuge/anleitungen.py.
 Aus Fotos lassen sich Glas, Drähte und Gestänge nicht sauber ausschneiden. Rund 150
 Teile sind darum nachgebaut: Form nach den Abbildungen in den Anleitungen der
 Hersteller (nur als Vorlage, kein Bild davon steckt im Programm), Farbe und Ausführung
@@ -333,9 +398,13 @@ Bananenbuchsen auf einer Seite: am Pult zur Lehrkraft, sonst zur Klasse. Die
 Bananenbuchsen sind mit dem Lehrerterminal verbunden; Spannung liefert das
 Netzgerät auf dem Pult (0 bis 24 V). Ein Notaus nimmt allen Steckdosen des Raums
 den Strom. Er wird entriegelt und danach am Bedienfeld wieder eingeschaltet.
-Die Terminals fahren links und rechts getrennt. Gemeint ist die Sicht vom Pult zur
-Klasse: In A314 ist links die Fensterseite, in A316 die Türseite. Das Terminal am
-Pult gehört zur Seite, auf der es hängt.
+Jedes Schülerterminal hat einen eigenen Antrieb. Die Taste in der Mitte ist bis
+2,25 m erreichbar. Die Gruppentasten links und rechts beziehen sich auf die Sicht
+vom Pult zur Klasse. In A314 ist links die Fensterseite, in A316 die Türseite.
+Das Lehrerterminal mit Monitor und Einspeisung ist fest.
+Bei automatischer Tageszeit wird die Sonnenhöhe alle zehn Sekunden aus UTC
+für 48,68° Nord und 10,15° Ost berechnet. Zwischen −6° und +7° ändert sich
+der Lichtanteil der Fenster stetig. Tag und Nacht lassen sich manuell festlegen.
 Ist alles dunkel, leuchten noch die grünen Fluchtwegschilder über den Türen
 (NOTLICHT in js/plan.js, Stärke NOTLICHT_STAERKE in js/material.js) und die
 Kontrolllämpchen der Schalter.
@@ -458,8 +527,15 @@ Streifen im Original.
 
 Escape-Room
 -----------
-Oben in js/escape.js stehen beide Rätsel mit Text, Tipps und erlaubter Abweichung
-(tol: 5 % für a, 8 % für c), darunter die Plätze von Versuch, Leuchten und Truhe.
+Vier Räume mit je drei Leveln. Level 1 in A314 und A316 benutzt die großen Versuche der Säle und
+steht oben in js/escape.js (ERSTES), die übrigen zehn Rätsel in js/raetselaufgaben.js mit Text, Tipps
+und erlaubter Abweichung (tol). ORTE in js/escape.js nennt je Raum Bühne, Standort, Leuchten und
+Verstecke der Truhe. Das höchste gelöste Level steht im Browser unter rundgang.level.<Raum>.
+Für die Rätsel kommt der freie Rolltisch aus A315 auf die Bühne und danach zurück. Der Aufbau
+leiht sich nichts aus den Schränken. A313 hat kein Rollo, dort schließen die Lamellen. A315 hat keine
+Tafel, darum steht bei jedem Rätsel ein Merkzettel auf dem Tisch.
+werkzeuge/pruefe_raetsel.mjs löst jedes Rätsel 400-mal aus den gerundeten Anzeigen und prüft die Hinweise.
+Zu Level 1 in A314 und A316:
 Der gesuchte Wert wird aus derselben Physik berechnet, mit der gemessen wird. Neigung
 (5° oder 10°) und Frequenz (1,8 bis 2,2 Hz) wechseln zufällig. Typische Fehler
 (½ vergessen, nur λ eingegeben) bekommen einen eigenen Hinweis. Der häufigste bei der
@@ -511,8 +587,8 @@ Begrüßung im Flur
 Beim Start über „Rundgang beginnen“ oder „Geführte Tour“ erscheint der Lehrer
 einmal im Flur. Der Film läuft 4,6 Sekunden. Wer gleich losgeht, blendet ihn
 aus. Der direkte Einstieg in einen Fachraum oder Escape-Room bleibt unverändert.
-Die Tour wartet auf das Ende der Begrüßung. Bei den automatischen Wiederholungen
-läuft sie ohne Film. Blockiert der Browser den Ton beim Direktstart über #/tour,
+Die Tour wartet auf das Ende der Begrüßung. Nur der Knopf „Noch einmal“
+startet eine weitere Runde ohne Film. Blockiert der Browser den Ton beim Direktstart über #/tour,
 bleiben die Untertitel sichtbar.
 
 Mit FFmpeg (libx264), OpenCV und NumPy aus der Originalaufnahme neu erzeugen
@@ -678,6 +754,100 @@ js/taschenrechner.js  Verhalten, Farben und die Schrift assets/schrift/LcdDot.tt
 js/haengeschrank.js  Maße aus Foto 120736 geschätzt. Behälter mit Altöl und grauer Karton fehlen auf Wunsch der Lehrkraft.
 js/strahlenschrank.js  Vorlage: Foto 121008. Etikett mit eigenem Text, ohne Seriennummer. Radium in den Weckern ist eine Vermutung.
 js/bodenplatz.js   nachbarn wirkt in beide Richtungen: Nennt Versuch A den Versuch B, baut auch B den Versuch A ab.
+js/stegeraete.js   Schrankfotos aus 012 und Leybold-Unterlagen zu den Messwiderständen 536.
+    Maße und Buchsenanordnung folgen den Rastersteckplatten DIN A3 und DIN A4.
+    https://www.leybold-shop.de/57675.html
+    https://www.leybold-shop.de/57674.html
+    https://www.leybold-shop.de/727657n.html
+    Die große Demonstrationstafel ist ein eigenes Modell nach dem älteren Aufbaufoto.
+    Vier vorbereitete Versuche und die frei bestückbare DIN-A3-Platte in A313-N1.
+js/stecknetz.js    48 Buchsenkreuze. Leitungen und geschlossene Schalter verbinden Knoten ideal.
+    Gleichspannung 1 bis 6 V, ideales Voltmeter, Lampe mit konstanten 100 Ω, Diode mit 0,7 V und 5 Ω.
+    Kondensator 220 µF und Spule 100 mH mit 20 Ω. Implizites Euler-Verfahren mit höchstens 5 ms
+    Schrittweite. Ausschalten setzt Kondensatorspannung und Spulenstrom zurück.
+    Wechselspannung mit 256 Schritten pro Periode. Die Messwerte sind Effektivwerte
+    einschließlich Gleichanteil. Bei mehreren Speichern begrenzt das Modell das
+    Einschwingen auf zwölf Perioden. Bei langen Zeitkonstanten können Abweichungen bleiben.
+    Die vorbereiteten Schaltungen verwenden bei Bedarf den Generator aus A315-2 und das HAMEG aus A313-O2.
+    Der freie Wechselspannungsaufbau verwendet die beiden Geräte aus A315-2.
+    Elektroden und Glaszelle folgen dem Blatt Leybold 552 14, das Glasrohr der Anleitung 376 01.
+    Die Widerstandswerte außer 30 Ω sind beispielhaft der Leybold-Reihe zugeordnet.
+    Der Generator liegt in A315-2, in A313-O2 gibt es keinen.
+    Vorbild für den Umschaltversuch ist Aufbau-Energie-in-Spule.jpg aus 014.
+    Nach dem Umschalten gilt L dI/dt = −RI − U_B bis der Strom null erreicht.
+    Angenommen sind sofortige Zündung und eine konstante Brennspannung von 65 V.
+    Das Diagramm zeigt den Verlauf im jeweiligen Schaltzustand und die aktuelle Zeit.
+    Die Kristallanalyse speichert jeden erreichten Zehntelgrad im Bereich 4 bis 56 Grad.
+    Neue Kristalle oder Röhrenparameter leeren die Messreihe und starten bei Betrieb neu.
+js/praeparate.js    Fünf gezeichnete Präparate neben Zwiebelhaut und Objektmikrometer.
+    Der Bildausschnitt wird zunächst scharf in einen Puffer gezeichnet. Der Feintrieb
+    ändert nur den Filter auf diesem Bild. Tisch- und Objektivwechsel erneuern den Puffer.
+js/waermegeraete.js   Schrankmodelle der Wärmelehre, auch auf der Labormatte verwendet.
+js/waermeaufbau.js    Acht 3D-Aufbauten mit Fühlern, Anzeigen, Kolben und Flüssigkeitsstand.
+js/waermeplatz.js     Versuchsbedienung und Messreihen. Ein Durchgang dauert 18 s in Echtzeit.
+js/thermodynamik.js   Gerätekarten aus 016 für 384 16, 384 20, 386 48, 316 72 und 382 15.
+    Angenommen sind Wärmeströme, Verlustkoeffizienten, Kocherdaten, Wärmeaustauschzeiten
+    und Probendichten. Im Gasversuch ist die Erwärmung des Bades linear vorgegeben.
+    Die Dichte von Wasser wird für 0 bis 30 °C angenähert. Kalibrierbeispiel 53,81 ml,
+    3,05 µl/mm, Glas 27,9 · 10⁻⁶/K. Der Anfangsstand 22 mm ist für die Anzeige gewählt.
+    Stickstoff nach NIST Chemistry WebBook, https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=4
+    Tests in werkzeuge/pruefe_thermodynamik.mjs und werkzeuge/pruefe_waerme_browser.mjs.
+js/sammlungsauftraege.js   Kennwerte nach den Anleitungen in den Ordnern 017 bis 022 (Leybold, PHYWE, NEVA).
+    Angenommen sind Angleichzeiten der Thermometer, Restluft, Trafoverluste, Kennlinien von Diode, Triode
+    und Solarpanel, die Isolierzeit des Elektroskops bei feuchter Luft und die Form der Franck-Hertz-Kurve.
+    Die Minima liegen 4,9 V auseinander. Flüssigkeiten der Dampfdruckapparate nach der Antoine-Gleichung.
+    Die Flammsonde brennt mit einer kleinen Kartusche, weil die Gasanschlüsse außer Betrieb sind.
+    Im Bedienfeld steht nur, was das Gerät anzeigt. Gesuchte Größen rechnet man selbst aus.
+    Tests in werkzeuge/pruefe_sammlungsversuche.mjs.
+Strom   js/versuchsaufbau.js sucht in A314 und A316 das nächste Schülerterminal, höchstens 2,1 m entfernt.
+    Drei Aufbauten passen an ein Terminal: zwei schwarze Steckdosen und die rote.
+    js/netzanschluss.js nimmt in A313 und A315 die nächste Dose, sonst legt js/bodenkabel.js eine Verlängerung.
+    Neues Gerät mit Netzstecker an einem Laborplatz: Zeile in LABORNETZ (js/labornetz.js) mit der Lage der Buchse.
+    Ein Tischaufbau mit einer einzigen Buchse erbt von amStrom (js/lichtbank.js), ein Aufbau auf dem Fußboden der Säle von
+    amTerminal (js/bodenkabel.js, dort reicht das Kabel 3,2 m weit). Steht ein Teil weit weg, bekommt er ein zweitkabel.
+    Ohne Strom schaltet stromAus() das Gerät aus und sagt, dass die Steckdosen am Bedienfeld aus sind. Weitere Schalter
+    außer an und auto stehen als Namen in Klammern: stromAus('stufe'). Nur einen Stecker ohne Aufbau liefert netzkabel
+    (js/versuchsaufbau.js), so hängt der Timer 2-1 an der Rollenfahrbahn.
+    Der Ultraschallplatz vorn in A316 liegt mit einem zweitkabel am vordersten Terminal der Türseite.
+    Der Anker eines Kabels hat vier Werte: x, y, z und die Richtung, in der es den Anschluss verlässt. 0 heißt gerade nach
+    hinten (Buchse am Gerät), -1 oder 1 zur Seite (Ende einer Steckdosenleiste), [x, z] beliebig. Fehlt der vierte Wert, liegt
+    der Anker in der Mitte einer Leiste und das Kabel rückt 8 cm zur Seite, damit es hinter den Steckern bleibt.
+    Elektronik- und Optikkasten haben Versuche ohne Netzgerät. Dort sagt ohneStrom, ob ein Kabel gebraucht wird. Stehen zwei
+    Geräte mit eigenem Stecker da (zwei Netzgeräte, Tischlampe, Föhn), bekommt das zweite über anker2 sein eigenes Kabel.
+    Die zwei Rolltische in A313 (Vakuumpumpe, Elektronenstrahlröhre) haben unten eine Steckdosenleiste. Ihre Zuleitung legt
+    tischkabel (js/bodenkabel.js): an der Medienzelle hinter dem Tisch hinauf, nach dem Wegrollen über den Boden.
+Fläche neben dem Pult in A316: Induktion, Ultraschall, Spektrometer am Lehrerplatz, Wassereimer und Winkelschleifer
+    brauchen sie abwechselnd. Wer dort neu aufbaut, räumt den alten Versuch ab (Feld nachbarn in ort).
+js/gasplatz.js    Glasrohr nach Leybold 376 01 aus 015, Innenhöhe 40 cm, Durchmesser 65 mm.
+    Das Modell verwendet 100 kleine, acht gelbe und vier größere blaue Glaskugeln.
+    js/modellgas.js berechnet die Bewegung in Schritten von 1/1200 s. Radien, Stoßverluste,
+    Resonanzkurve und Hub sind Modellannahmen. Die Höhenverteilung in zehn Abschnitten,
+    die mittlere Höhe und die Bewegungsenergie werden mit 0,24 s Zeitkonstante geglättet.
+    In der freien Begehung wählt js/freiaufbau.js den Lautsprecher am Tisch (10,93 | 2,45)
+    und stellt Franck-Hertz in A315 mit der Front zum Eingang auf den Rolltisch.
+    Die Luftkissenbahn steht am Stammplatz mit der Stirnseite direkt auf dem Boden.
+    Tests in werkzeuge/pruefe_modellgas.mjs und werkzeuge/pruefe_gasplatz_browser.mjs.
+js/nuklidkarte.js   Karlsruher Nuklidkarte, 11. Auflage 2022, aus 015.
+    Die UV-Koordinaten und das Lesefenster blenden links und rechts je 48 Pixel und oben und
+    unten je 54 Pixel aus. Der Wanddruck ist stärker entsättigt als die vergrößerte Ansicht.
+    Die Positionen für C-14, N-14 und Legende beziehen sich auf die Originaldatei mit 4096 × 2819 Pixeln.
+    Der Scan (unterlagen/nuklidkarte.avif) ist geschützt und wird nie hochgeladen. assets/bilder/nuklidkarte.avif
+    ist 1024 Pixel breit, einzelne Felder sind darauf nicht lesbar.
+js/freiaufbau.js   Freie Begehung in A315 mit Franck-Hertz statt Drehscheibe auf dem Rolltisch.
+    Die Dose für das Röntgengerät in js/atomlabor.js und das Modell der Leiste in js/moebel.js
+    teilen sich die Maße KANAL315 aus js/plan.js. Die angenommene Reichweite beträgt 1,36 m.
+js/schrankvorbereitung.js   Fächer nach den Fotos 120616 und 120638 und den Geräteunterlagen aus 013.
+    Abmessungen geschätzt, Kleinteile in herausnehmbaren Gruppen. Das Datenblatt des Wandlers 337 63
+    nennt Leybold-Heraeus, der Dateiname nennt PHYWE. Die Beschriftung folgt dem Datenblatt.
+    Der Anschlag in plan.js begrenzt die Öffnung jedes Türflügels entsprechend dem Wandabstand.
+    Tests in werkzeuge/pruefe_vorbereitung.mjs und werkzeuge/pruefe_vorbereitung_browser.mjs.
+js/ploemopak.js    Beispielhafte Filterbestückung A, I 2/3 und N 2 nach der Tabelle auf Seite 25.
+    https://earth2geologists.net/Microscopes/documents/Leitz_LaborluxS_instructions.pdf#page=25
+    Die Absorptions- und Emissionskurven sind Modellannahmen. Das Signal ist relativ zur idealen
+    Anregung und Transmission angegeben. Die Filterbestückung des Schulexemplars ist unbekannt.
+    Tests in werkzeuge/pruefe_ste.mjs und werkzeuge/pruefe_ste_browser.mjs.
+js/brandschutz.js  Die Löscher an den Gangtüren bleiben gesichert. Zum Übungsplatz siehe DGUV,
+    FBFHB-026, Seite 6. https://publikationen.dguv.de/widgets/pdf/download/article/4106#page=6
 js/statik.js       Vorlage: Fotos des geöffneten Holzkoffers und des Dynamometers in A313, Beispiele aus den
     eigenen Arbeitsblättern (Wilhelms-Eck, Brücke, Werbetafel). Die runden Kraftmesser zeigen Newton
     für Zug und Druck (auf Wunsch, die alten Geräte haben eine Kilopond-Skala). Stablängen und Messbereich sind geschätzt. Test: pruefe_statik.mjs
@@ -685,8 +855,8 @@ js/fachkoerper.js  Name, Geräteblatt und Modell eines Lehrmittels bleiben, nur 
     Stellplatz ersetzt. Gebaut wird erst, wenn jemand vor dem Schrank steht, je Bild ein Teil. Kästen mit vielen
     Versuchen bieten beim Anklicken gleich deren Liste an, darin auch „Nur den Kasten herausnehmen“. NEUBAU in
     js/schrank.js nennt die Fächer ganz ohne Foto.
-js/schulgong.js    Dreiklang abwärts (e, cis, a: 660, 550, 440 Hz), jeder Ton einmal, wie üblicher Gong-Baustein (js/ton.js, gong). STUNDEN enthält die elf Stunden. Es läutet zu Beginn und am Ende, auch am Wochenende, nach der
-    Uhr des Rechners. Abschalten und Probehören gehen in der Hilfe. Der Ton ist gerechnet. Test: pruefe_schulgong.mjs
+js/schulgong.js    Aufnahme aus 009 als assets/ton/schulgong.wav (js/ton.js, gong). STUNDEN enthält die elf Stunden. Es läutet zu Beginn und am Ende, auch am Wochenende, nach der
+    Uhr des Rechners. Abschalten und Probehören gehen in der Hilfe. Test: pruefe_schulgong.mjs
 js/cavendish.js    Vorlage: Foto 121730. Die Waage bleibt an der Schrankwand. Kugelmassen, Abstände, Schwingungsdauer
     (zehn Minuten) und Lichtweg stehen in CW und folgen einer üblichen Bauart, am eigenen Gerät ist nichts
     nachgemessen. Der Schwenkarm wirkt auch auf die entfernten Kugeln, G kommt deshalb 7 bis 8 % zu klein heraus.
@@ -754,7 +924,81 @@ js/wellenmodelle.js Wellenkette: 27 gekoppelte Drehpendel, Masse und Trägheit d
 js/wellenwanne.js  Wellengleichung auf einem Gitter mit 1,2 mm Weite. Wellenlänge aus Schwere und Oberflächenspannung bei 6 mm Tiefe,
     über der Glasplatte 1,2 mm. Vergrößerung 1,5 auf der Mattscheibe. Dämpfung des Wassers vernachlässigt.
 js/monochord.js    Stahlsaite 0,35 mm, 0,755 g je Meter, 71 N für 128 Hz. js/quincke.js: 7 % Verlust auf dem längeren Weg angenommen.
-    Test für alle acht: pruefe_wellen.mjs
+js/hoerweg.js      Lautsprecherbrett mit Leybold S 12. Zwei Punktquellen im Abstand von 90 cm (geschätzt),
+    freie Schallausbreitung mit 343,4 m/s. Die aktuelle Ohrposition kommt aus der Rundgangsteuerung.
+    Test der Schallwege mit pruefe_wellen.mjs
+A316, Schrank 4. Schrankbild 120321, ältere Aufnahme und Geräteblätter aus 003 sowie das Unterrichtsfoto der Wanne.
+js/lichtfach.js      Sechs Fächer, 34 Greifziele mit dem orangefarbenen Fernrohr. OE1 nutzt das Modell aus optikteile.js und einen eigenen Platz
+    in A316. Nur die 27 Tischversuche von OE1 sind in dieser Instanz verfügbar. Die Kasteninhalte von OP 5 und
+    Haftoptik sind auf den Vorlagen nicht vollständig sichtbar und daher nur als geschlossene Kästen dargestellt.
+js/lichtversuche.js  17 Versuche mit Arbeitsaufträgen aus laborauftraege.js und Tafelbildern in tafellichtfach.js.
+js/lichtwege.js      Brechung und Totalreflexion, Abbildung, sphärische Aberration, Dispersion und Abtastung.
+    Die Ansicht Winkel zeichnet die Bögen in der Strahlebene. Bezugswellenlänge bei Weißlicht ist 589 nm.
+    Das große Vollprisma im vierten Fach ist nach Foto mit gleichseitigem Querschnitt modelliert.
+    Angenommen sind 144 mm Kantenlänge, 180 mm Höhe und Kronglas mit nD = 1,52 und nF − nC = 0,009.
+    Die Strahlen treffen nach Brechung auf Schirm A oder nach Totalreflexion und Austritt durch die
+    Grundseite auf Schirm B. Die Wellenlängen laufen von 405 bis 680 nm.
+    Der Hohlspiegel und die Linsen haben exemplarische Brennweiten. Für die Blenden 461 60 ist eine plankonvexe
+    Modelllinse mit 150 mm Brennweite angesetzt. Die RGB-Filter, die Dispersion des Geradsichtprismas und
+    die Strahlhelligkeiten sind angenähert. Der Blitzversuch verwendet die Bereiche des PHYWE 21805.93.
+A316, Schrank 5. Vorlagen waren das Schrankfoto 120353, die Bestandsliste, die Fotos und Gerätehefte aus 001,
+    die nachgereichten Detailaufnahmen und das Blatt zur Experimentierleuchte III aus 003.
+    Die neuen Anleitungen und Skizzen sind selbst verfasst. Die Originalhefte werden für den Rundgang nicht benötigt.
+js/fachinhalt.js     Plätze im Schrank und Stapel von unten nach oben 2/3/5 und 4/1. Die Anordnung der übrigen
+    Teile, einzelne Gehäusemaße und die Aufteilung der Einlagen sind rekonstruiert.
+js/webauteile.js     Fünf gleiche Kästen mit herausnehmbarem Einsatz. Kleine Teile bilden teilweise eine Gruppe.
+js/wellenkoffer.js   Aufbauten WE 1 bis 13 nach dem MEKRUPHY-Schülerheft 2021 mit dem VC150 aus dem Unterrichtsfoto.
+js/wellenoptik.js    Ultraschall bei 41 kHz und 344 m/s. Die Spannungen sind Modellwerte. Richtwirkung, Dämpfung,
+    Wärmekeil und Größenordnung der Amplituden orientieren sich an den Beispielen im Lehrerheft. WE 9 verwendet
+    Fresnel-Integrale. WE 11 vergleicht die Näherung aus dem Heft (erstes Nebenmaximum mit d = 12,5 mm)
+    mit der ersten Nullstelle der Einzelspaltfunktion für b = 25 mm.
+js/lichtgeraete.js   Schrankmodelle einschließlich Lasereinsätzen, Lampen, Reitern und Karton mit Bausätzen.
+    Dreifuß, Kondensor und Seitenklappe der Leuchte 08143.00 sind nach der Gerätezeichnung gestaltet.
+    Die vorderen sieben Reiter folgen der neuen Aufnahme, die hinteren Reiter sind teilweise verdeckt.
+js/lichtbank.js      Fernfeldbeugung mit Einzelspalthülle, 532 nm laut Aufdruck und für Rot angenommene 650 nm.
+    Die beiden Schirmansichten verwenden dieselbe Textur und denselben horizontalen Maßstab.
+    Der optionale Lichtfächer nutzt dasselbe Fernfeldprofil aus wellenoptik.js. Seine Linien verbinden
+    die Blende mit den hellen Maxima im gewählten Ausschnitt. Die Querrichtung ist dafür vergrößert.
+    Am Gitter sind 24 wirksame Spalte mit 0,1 mm Abstand angesetzt. Die Öffnungen sind zur Ansicht vergrößert.
+    Dünne Linsen, Unschärfe schematisch. Glimmer d = 0,07 mm, n = 1,58 angenommen. Die Projektion im Tischaufbau
+    ist verkleinert. Die vorhandene Hallwachs-Lampe wird für Pohl verwendet.
+js/spektren.js       Simulierter Betrieb des 3B-Spektrometers mit PHYWE III am A316-Pult. Die vorherige Anzeige
+    wird beim Abbauen wiederhergestellt. Keine USB-Verbindung zu echter Hardware. Relative Intensitäten,
+    Linienbreiten, 3000-K-Wendel, weiße LED der Taschenlampe, Fluoreszenzkurve und Tönung sind Annahmen.
+    AstroMedia 406.HSP in zehn Bauschritten und Leybold 467 02 mit Auszug. Das Grünkaleidoskop ist als Rohr
+    mit grünen Steinen und zwei Spiegeln modelliert. Spiegelwinkel und Gestaltung sind frei gewählt.
+js/schrankoptikversuche.js, js/tafelwellenoptik.js   22 Arbeitsaufträge mit Tafelbildern.
+    Prüfen mit node werkzeuge/pruefe_wellenoptik.mjs und node werkzeuge/pruefe_tafelbilder.mjs
+A316, Schränke 2, 5 und 6. Grundlage sind die Fotos, Unterrichtsblätter, die Gerätekarten aus 002 und die beiden
+    PhysikApps zur Dipolpolarisation und zur Wellenlänge im Medium. Die 3D-Modelle sind aus geometrischen Körpern aufgebaut.
+    Abmessungen von Zubehör, Anschlüsse und Aufbewahrungsorte innerhalb der Fächer sind teils geschätzt.
+js/versuchsaufbau.js, js/lehrmittel.js und js/messmikrofon.js
+    Beim Rückflug wird ein aus der Hand verwendetes Gerät sofort ausgeblendet. Für die Platzsuche bleibt
+    die Stellfläche des Messmikrofons bei 1,16 m × 0,62 m. Ein überstehendes Kabel vergrößert das sichtbare Modell.
+js/spektren.js, js/okular.js    Zwanzig einzeln entnehmbare Bögen. Das Gesichtsfeld erscheint nur beim Blick durch
+    das Okular. Die Lampen auf dem Stativ sind ein didaktischer Wechselsatz. Relative Linienintensitäten,
+    Spaltwirkung und Fokussierung sind modelliert. Die Lampenfassungen sind schematisch.
+js/schranklabor.js   Schrankfoto 120414. Fünf Fächer mit 35 separat anwählbaren Geräten und Gruppen.
+js/laborauftraege.js und js/tafellichtlabor.js    24 Versuche einschließlich Doppelpendel und Newtonscher Ringe.
+js/laborplatz.js, js/laborphysik.js    Gemeinsame Bedienung, Messkurven und Rechenmodelle.
+js/laborschall.js    Leybold 346 45 mit effektiver elastischer Kopplung. Die Massen sind punktförmig, die Stäbe
+    masselos. Ultraschall mit 40 kHz und 344 m/s, Doppelspalt 35 mm, Spannungsbegrenzung als Modell.
+    Das Lautsprecherpaar nutzt die Wegdifferenz zweier kohärenter Kugelwellen bei gleicher Amplitude.
+js/dezimeter.js    Leybold 587 51 bei 433,92 MHz, in der Simulation auf 434 MHz gerundet. Die fünf idealisierten
+    Medien folgen den PhysikApps. Der reale Satz 587 54 zeigt einen qualitativen Lampenwechsel im flachen Tank.
+    Sein kurzer Dipol ist laut Geräteblatt etwa 6 cm lang. Die Lecherleitung 587 53 ist 84 cm lang.
+js/mikrowellenlabor.js    Die neun Messreihen folgen dem Arbeitsblatt zu den Eigenschaften elektromagnetischer Wellen.
+    Frequenz 9,45 GHz angenommen. Die Spannungen sind Näherungen. Für Amplitudenmodulation wird der Prüfton
+    mit der angenommenen Spitzenaussteuerung von 1 V moduliert. PHYWE 03543-00 mit 6 mV/Pa und bis zu 1000-facher
+    Verstärkung. Das Diagramm zeigt den Träger zur besseren Lesbarkeit mit stark verminderter Frequenz.
+js/laboroptik.js    Newtonsche Ringe im reflektierten Licht, Weißlicht als Summe einzelner Farben. Für den Drehspiegel
+    gilt a = f + b mit f = 5 m und b = 7,1 m in der Grundstellung. Der Lichtweg ist verkürzt, die Drehung verlangsamt.
+    Die Phasenmessung verwendet den einfachen Weg und den Mischfaktor 600. Die Michelson-Grundplatte 471 85 misst
+    500 × 350 mm. Der Trieb 471 91 ist 100 zu 1 untersetzt, ohne mechanisches Spiel modelliert.
+    Das Mikroskop verwendet ein 10-faches Okular und ein modelliertes Präparat. Zum Zubehör aus 002 gehören
+    der doppelseitige Spiegel 463 12 und der separate HF-Generator 587 40 mit vereinfachter loser Kopplung.
+    Prüfen mit node werkzeuge/pruefe_labor.mjs und node werkzeuge/pruefe_tafelbilder.mjs
+    werkzeuge/pruefe_a316_browser.mjs prüft die Etuirückgabe, den erneuten Aufbau, den Bausatzbestand und die Okulare.
 js/kohlebogen.js   Kennlinie des Bogens nach Ayrton, 230 V mit 33 oder 66 Ω davor. Anordnung der Kohlen, Abbrand und Temperaturen
     sind angenommen, die Banden im Spektrum (Cyan und C₂) liegen an den bekannten Stellen.
 js/wilberforce.js  Zwei gekoppelte Schwingungen, gerechnet mit D = 3 cm, 1 mm Stahldraht, 145 Windungen, 300 g. Alles angenommen.
@@ -765,7 +1009,7 @@ js/schrankdreh.js  Vorlage: Foto der Lehrkraft von Schrank 1. Weggelassen, weil 
 js/schrankwaagen.js Vorlage: Foto 120703 und Angaben der Lehrkraft. Schülerwaagen nach dem Aussehen gedeutet als OHAUS CS und KERN EMB,
     die genaue Typenbezeichnung ist nicht zu lesen. Beide Schaumstoffkästen enthalten eine Gabellichtschranke; auf dem Foto ist
     der rechte leer. Wozu das Plexiglasgefäß mit schwarzem Boden dient, ist nicht geklärt, einen Versuch dazu gibt es nicht.
-js/schrankstativ.js Vorlage: Foto 120720 und Angaben der Lehrkraft. Angenommen: Im hellblauen Kasten „Fe“ liegen die gelben Rollen, im
+js/schrankstativ.js Vorlage: Foto 120720 und Angaben der Lehrkraft. Angenommen: Im hellblauen Kasten liegen die gelben Rollen, im
     zweiten die Holzklötze. Seilversuche nehmen nur einen Satz Rollen und Tischklemmen (Platz 8 und 10), der Rest bleibt im Schrank.
 js/drehmotor.js    Vorlage: Anleitungen 3B 1021806 und PHYWE 11207.08. Etwa 36 Umdrehungen je Minute und Volt nach dem Hersteller, unter
     0,3 V bleibt er stehen (angenommen). Es gibt keine Drehzahlanzeige: Man zählt mit der Gabellichtschranke.
@@ -854,7 +1098,7 @@ js/impulsversuch.js Vorlage: Anleitung zur Luftkissenbahn 11202.88. Schlitten mi
     ab (Zeitkonstante 70 s, Stoßzahl .95, angenommen). Die Bahn braucht zwei Tische; vorbereiten()
     prüft, ob sie zusammenstehen und leer sind. Vor dem Escape-Room wird sie abgebaut und danach
     wieder hingestellt (merke, stelleWiederHer). Beim Rundgang gibt es sie zweimal: aufgebaut in
-    A314 und hochkant neben dem Hängeschrank in A315. Der Holzklotz darunter ist angenommen.
+    A314 und hochkant auf dem Boden neben dem Hängeschrank in A315.
 js/bahnkurve.js    Die gebogene Bahn ist eine Zykloide durch Start und Ziel. Auf dem Foto hängt die
     Schiene etwas tiefer durch, damit wäre sie langsamer als möglich. Der Regler „Durchhang“ zeigt es.
 Leuchtende Anzeigen legt werkbank().eben mit renderOrder 3 an. Ohne das zeichnet der
@@ -868,12 +1112,16 @@ WEG in js/tour.js ist die Liste der Wegpunkte: Ort, Blickpunkt, Haltezeit, Name 
 Texts und was dort passiert. Die Texte stehen in daten/tour.json. Unter sprich steht, was
 anders ausgesprochen als geschrieben wird, unter ton die Aufnahmen aus assets/ton/tour.
 Die Tour wartet vor jedem neuen Text und am Ende eines Halts, bis der Sprecher fertig ist.
-Die Aufnahmen sind mit einer örtlich nachgebildeten Stimme erzeugt (Chatterbox, Vorlage: Ton der
-Begrüßung). Das Werkzeug liegt im Ordner Sprecherstimme neben dem Projekt: reihe.py spricht
-mehrere Fassungen, vergleiche.py findet darunter solche mit fehlenden oder angehängten Lauten,
-waehle.py nimmt die beste, gleicht Tempo und Lautstärke an und trägt sie in tour.json ein.
-Englische Wörter: „Escape Room“ ohne Bindestrich und „Törminnel“ klingen am englischsten (wortklang.py vergleicht mit einem
-englisch gesprochenen Bezugssatz). Der Schlusstext bekommt einen Anlaufsatz, der wieder abgeschnitten wird (vorspann).
+Die kurze Durchsage für den Mikrowellenversuch liegt in assets/ton/mikrowelle.wav.
+Sie stammt aus saal2.mp3. Die Pause vor der Wiederholung ist Teil der Datei.
+Das Oszillogramm nutzt dieselben Abtastwerte.
+
+Die genauen Schnittzeiten stehen in 01_Doku/ton_schnittliste.txt.
+Die 19 Texte sind Originalaufnahmen. Nur Kapitel 8 und 11 stammen aus diktat01.mp3.
+Die übrigen Kapitel stammen aus diktat02.mp3, einschließlich des dritten Schlusses.
+Bei 76 Hz setzt ein Hochpass gegen Trittschall ein. Die Sprachdateien wurden auf
+etwa −19,5 LUFS abgeglichen. Der separate Satz für den Kehrdienst in sauber.mp3
+spricht seit dem 31.12.2026 die neue Stimme (Abschnitt Anmoderation der Versuche).
 Ändert sich ein Text, muss seine Aufnahme neu entstehen oder unter ton gelöscht werden; dann
 spricht der Browser.
 Ist der Ton aus, zählt die Lesezeit. Test: pruefe_sprecher.mjs, Vorlage für eine Aufnahme:
@@ -924,6 +1172,40 @@ Wenn sich etwas ändert
   Browser die alten Bilder.
   Die Python-Programme brauchen numpy, opencv, Pillow und ImageMagick.
 
+Anmoderation der Versuche
+-------------------------
+Texte in daten/sprecher.json: texte (Kennung: Text), sprich (abweichende Lautschrift für die Stimme, etwa
+„Händi“), ton (Kennung: Datei in assets/ton/versuche/). Ein Text hat höchstens 200 Zeichen, stellt meist eine
+Frage und verrät das Ergebnis nicht. Er darf vom Infokasten „Was sich untersuchen lässt“ abweichen.
+Neuer Versuch: Text eintragen, dann im Ordner ~/testapps/Sprecherstimme einen Auftrag schreiben (Muster neu/auftrag2.json),
+mit neu/los.sh sprechen lassen, mit neu/schneiden.py zuschneiden und node werkzeuge/pruefe_anmoderation.mjs laufen lassen.
+Ohne Aufnahme bleibt es still. Seit dem 31.12.2026 gilt die neue Stimme: Stimmprofil aus dem ganzen Diktat, Tonfall aus einem
+kurzen Ausschnitt, keine Tonhöhenverschiebung mehr. Der alten Stimme fehlten oberhalb von 3 kHz 13 bis 30 dB, darum klang sie
+dumpf. neu/spektrum.py vergleicht das Klangspektrum mit den echten Aufnahmen. Die Dateien haben 24 kHz, 64 kbit/s und sind mit
+etwa −20,5 LUFS so laut wie die Führung. neu/pruefen.py vergleicht jede Aufnahme im Zeitverlauf mit einer Computerstimme und
+meldet, wo etwas fehlt oder zu viel ist. Das ersetzt das Anhören nicht.
+
+Laden und Einräumen
+-------------------
+Vor dem Start lädt die Seite nur, was der erste Raum braucht. Danach baut js/leerlauf.js die Schrankinhalte in kleinen Stücken
+vor, den Raum mit der Kamera zuerst, dann die Nachbarräume, vordere Glasschränke vor geschlossenen. Wer einen Raum betritt,
+findet die Regale deshalb schon voll. Bilder werden neben dem Hauptfaden entpackt. Das Raumlicht für die Möbel steht in
+assets/licht/gitter.bin (erzeugt von werkzeuge/licht.mjs).
+
+Fremder Aufbau vor der Kamera
+-----------------------------
+Steht auf dem Nachbartisch ein anderer Versuch weniger als 14 cm vor der Kamera, blendet js/geraeteplatz.js (raeumeSicht) ihn aus,
+solange der Versuchsplatz offen ist.
+
+Schlusskontrolle
+----------------
+node werkzeuge/pruefe_namen.mjs sucht in allen Modulen nach Namen und Importen, die es nicht gibt (ein paar Sekunden).
+Es meldet auch doppelt vergebene Modell- und Materialnamen. MODELLE und die Materialien gelten für das ganze Projekt: Wer einen
+Namen zum zweiten Mal vergibt, überschreibt den ersten, und auf dem Tisch steht dann das falsche Gerät.
+So ein Fehler zeigt sich sonst erst, wenn jemand genau diese Stelle anklickt.
+node werkzeuge/bilderuebersicht.mjs baut jeden Versuch einmal auf und schreibt unterlagen/versuche.html: Bild,
+Direktlink, Anmoderation zum Anhören und Hinweise auf Fehler. Bleibt auf diesem Rechner. Aufruf steht oben im Skript.
+
 Ausblick
 --------
   1. Weitere Versuche. Rollenfahrbahn, Wellenkanal, Drehscheibe, Vakuumpumpe,
@@ -938,9 +1220,9 @@ Ausblick
      kommen zwei Wurfgeräte, Gummipfeile, Springfrösche und Bälle hinzu, dazu Fallröhren, Messbrücke und Winkelschleifer.
      Aus Schrank 1 in A316 stammen vierzehn Geräte zu Kreisbewegung, Trägheit, Hohlspiegeln, Erde und Himmel.
      Aus Schrank 2 in A316 sind Drehpendel, Standzylinder, Stimmgabeln, Resonanzmodell, Schwingungserreger, vier Pendel und
-     das Messmikrofon bedienbar, dazu die beiden Loopingbahnen von den Schränken. Das Doppelpendel wartet noch auf einen Versuch.
+     das Messmikrofon bedienbar, dazu die beiden Loopingbahnen von den Schränken. Beim Doppelpendel sind die rechte Masse und die Kopplung verstellbar.
      Die Deckenterminals liefern Strom.
-  2. Weitere Rätsel im Escape-Room, etwa ein Weg durch mehrere Räume.
+  2. Ein Escape-Room über mehrere Räume hinweg.
 
 Veröffentlichung
 ----------------
@@ -950,5 +1232,5 @@ Die Kachel dazu steht auf /editor (Repository devlxf.github.io).
 Suchmaschinen sollen den Rundgang nicht aufnehmen (noindex in index.html).
 Nach geänderten Bildern in sw.js die Nummer hinter "rundgang-" erhöhen, sonst
 zeigen Browser die alten.
-Anleitungen der Hersteller (alter Ordner unterlagen/) dürfen nie mit hochgeladen
+Anleitungen der Hersteller (Ordner unterlagen/) dürfen nie mit hochgeladen
 werden (Urheberrecht); der Ordner steht in .gitignore.

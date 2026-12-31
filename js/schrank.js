@@ -3,7 +3,7 @@
 // werkzeuge/schrank_kamera.py). Damit wird es wie mit einem Diaprojektor auf
 // die nachgebauten Regalböden, Seitenwände und Gegenstände zurückgeworfen.
 import * as THREE from 'three';
-import { SCHRAENKE, DREH, schrankMass } from './plan.js';
+import { SCHRAENKE, DREH, schrankMass, schrankAnschlag } from './plan.js';
 import { Sammler, gruppe } from './bau.js';
 import { bildmat, mat, lichtBei } from './material.js';
 
@@ -65,7 +65,7 @@ function feld(netz, P, ort, quelle, n, m, hell) {
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const c = a + i * (m + 1) + j, d = c + m + 1; netz.ix.push(c, d, c + 1, d, d + 1, c + 1); }
 }
 const BD = .02; // Dicke der Regalböden
-const NEUBAU = { 'A316-1': [0, 1, 2, 3, 4, 5, 6], 'A316-2': [0, 1, 2, 3, 4, 5], 'A314-1': [0, 1, 2, 3, 4, 5], 'A314-2': [0, 1, 2, 3, 4], 'A314-3': [0, 1, 2, 3, 4, 5, 6], 'A313-5': [0, 1, 2], 'A314-4': [0, 1, 2, 3, 4, 5, 6, 7], 'A314-5': [0, 1, 2, 3, 4, 5, 6, 7], 'A314-6': [0, 1, 2, 3, 4], 'A314-7': [0, 1, 2, 3, 4, 5], 'A316-3': [0, 1, 2, 3, 4, 5, 6], 'A315-3': [0, 1, 2, 3, 4, 5, 6], 'A315-4': [0, 1, 2, 3, 4, 5], 'A313-N2': [5], 'A315-H1': [0, 1], 'A315-H2': [1], 'A315-R': [0, 1], 'A315-S': [0, 1] }; // Fächer ganz ohne Foto: Böden und Inhalt sind eigene Körper (regalstuecke.js, fachinhalt.js)
+const NEUBAU = { 'A313-2': [0, 1, 2, 3, 4], 'A313-3': [0, 1, 2, 3, 4], 'A313-4': [0, 1, 2, 3, 4], 'A315-1': [0, 1, 2, 3, 4, 5], 'A315-2': [0, 1, 2, 3, 4, 5], 'A313-N1': [0, 1, 2, 3, 4, 5, 6], 'A313-O1': [0, 1, 2], 'A313-O2': [0, 1, 2], 'A313-O3': [0, 1, 2], 'A313-O4': [0, 1, 2], 'A313-O5': [0, 1, 2], 'A315-O1': [0, 1], 'A315-O2': [0, 1], 'A315-O3': [0, 1], 'A315-O4': [0, 1], 'A313-N3': [0, 1, 2, 3, 4, 5, 6, 7], 'A313-N4': [0, 1, 2, 3, 4], 'A316-7': [0, 1, 2, 3, 4, 5], 'A316-4': [0, 1, 2, 3, 4, 5], 'A316-6': [0, 1, 2, 3, 4], 'A316-5': [0, 1, 2, 3, 4, 5, 6], 'A316-1': [0, 1, 2, 3, 4, 5, 6], 'A316-2': [0, 1, 2, 3, 4, 5], 'A314-1': [0, 1, 2, 3, 4, 5], 'A314-2': [0, 1, 2, 3, 4], 'A314-3': [0, 1, 2, 3, 4, 5, 6], 'A313-5': [0, 1, 2, 3, 4], 'A314-4': [0, 1, 2, 3, 4, 5, 6, 7], 'A314-5': [0, 1, 2, 3, 4, 5, 6, 7], 'A314-6': [0, 1, 2, 3, 4], 'A314-7': [0, 1, 2, 3, 4, 5], 'A316-3': [0, 1, 2, 3, 4, 5, 6], 'A315-3': [0, 1, 2, 3, 4, 5, 6], 'A315-4': [0, 1, 2, 3, 4, 5], 'A313-N2': [0, 1, 2, 3, 4, 5], 'A315-H1': [0, 1], 'A315-H2': [1], 'A315-R': [0, 1], 'A315-S': [0, 1] }; // Fächer ganz ohne Foto: Böden und Inhalt sind eigene Körper (regalstuecke.js, fachinhalt.js)
 const MITTELWAND = .581; // Hängeschränke in A315: senkrechte Trennwand zwischen linker und rechter Hälfte
 function inhalt(d, s) {
   const netze = {}, n = d.boeden.length, neu = NEUBAU[s.id] || [];
@@ -126,7 +126,7 @@ function schrank(p, welt) {
     const nr = 2 * (+p.id.split('-')[1] - 1) + i + 1; if (p.orbital?.[nr]) zettel(p.orbital[nr], .25, .3, mx, H - .72);
     const it = INNEN[p.id]; if (it && (it.endsWith('L') ? v < 0 : v > 0)) { const m = new THREE.Mesh(new THREE.PlaneGeometry(B - .01, 1.9), bildmat(`assets/bilder/${it}.webp`, p.raum)); m.rotation.y = Math.PI; m.position.set(mx, H / 2, -.002); bl.add(m); }
     if (p.strahlung) { const m = new THREE.Mesh(new THREE.CircleGeometry(.075, 3, Math.PI / 2), mat('gelb', p.raum)); m.position.set(mx, H * .72, D + .002); bl.add(m); const w = new Sammler(p.raum); w.zyl('schwarz', .008, .002, mx, H * .72, D + .003, { rx: Math.PI / 2 }); for (let j = 0; j < 3; j++) w.dazu('schwarz', new THREE.RingGeometry(.013, .034, 12, 1, j * 2 * Math.PI / 3 + Math.PI / 3 * 0 + Math.PI / 6 * 4, Math.PI / 3), mx, H * .72, D + .003); w.kasten('gelb', .13, .05, .001, mx, H * .5, D + .001).fertig(bl); }
-    const griff = new THREE.Mesh(new THREE.BoxGeometry(B, H, .05)); griff.visible = false; griff.position.set(mx, H / 2, .01); bl.add(griff); griff.userData.aktion = aktion(s); s.blaetter.push({ g: bl, v }); g.add(bl);
+    const griff = new THREE.Mesh(new THREE.BoxGeometry(B, H, .05)); griff.visible = false; griff.position.set(mx, H / 2, .01); bl.add(griff); griff.userData.aktion = aktion(s); s.blaetter.push({ g: bl, v, anschlag: schrankAnschlag(p,v) }); g.add(bl);
   }
   const tref = new THREE.Mesh(new THREE.BoxGeometry(b, h, .02)); tref.visible = false; tref.position.set(b / 2, h / 2, -.03); tref.userData.aktion = aktion(s); tref.userData.drinnen = s; g.add(tref);
   g.updateMatrixWorld(true); s.mitte = new THREE.Vector3(b / 2, h / 2, 0).applyMatrix4(g.matrixWorld);
@@ -139,7 +139,7 @@ export function baueSchraenke(welt) { for (const p of SCHRAENKE) { if (!daten[p.
 let naechste = 0;
 export function schraenkeSchritt(dt, ort, raum) {
   let bewegt = false;
-  for (const s of schraenke) if (s.offen !== s.soll && !(s.soll > s.offen && s.wartet?.())) { s.offen += Math.sign(s.soll - s.offen) * Math.min(dt / .8, Math.abs(s.soll - s.offen)); const e = s.offen * s.offen * (3 - 2 * s.offen); for (const b of s.blaetter) b.g.rotation.y = b.v * e * 1.95; if (!s.offen) s.schloss?.zu(); bewegt = true; }
+  for (const s of schraenke) if (s.offen !== s.soll && !(s.soll > s.offen && s.wartet?.())) { s.offen += Math.sign(s.soll - s.offen) * Math.min(dt / .8, Math.abs(s.soll - s.offen)); const e = s.offen * s.offen * (3 - 2 * s.offen); for (const b of s.blaetter) b.g.rotation.y = b.v * e * b.anschlag; if (!s.offen) s.schloss?.zu(); bewegt = true; }
   const jetzt = performance.now(); if (jetzt < naechste) return bewegt; naechste = jetzt + 250;
   for (const s of schraenke) {
     const w = s.mitte.distanceTo(ort), hier = s.plan.raum === raum;

@@ -14,6 +14,7 @@ import { diagramm } from './diagramm.js';
 import { LGB, LOK, PRITSCHE, KW, gleis, gleisbogen, lok, treibrad, kuppelstange, niederbord, abschuss, trafo, reglerknopf } from './bahnteile.js';
 import { Flug, KB, ruht } from './kugelwagen.js';
 import { GERAEUSCH as Ton } from './ton.js';
+import { amTerminal } from './bodenkabel.js';
 
 const { PI, sin, cos, abs, atan2, max, min, floor, round, hypot } = Math;
 // ---------------------------------------------------------------- Rechnung (auch von werkzeuge/pruefe_gartenbahn.mjs benutzt)
@@ -39,7 +40,10 @@ const schranke = s => { for (const v of seiten) s.kasten('schrankengrau', .03, .
 const stativ = s => { for (const i of reihe(3)) { const a = PI / 2 + i * 2 * PI / 3; s.rohr('schwarz', [[0, .17, 0], [cos(a) * .09, .004, sin(a) * .09]], .004, 8, false); } s.zyl('schwarz', .008, .05, 0, .19, 0, { n: 16 }).kasten('schwarz', .05, .008, .02, 0, .214, 0); lage(s, [0, .256, 0], [0, PI, PI / 2], q => { q.dazu('hyhuelle', new THREE.ExtrudeGeometry(rundeck(.074, .155, .01), { depth: .008, bevelEnabled: false }), 0, 0, -.004).zyl('scheibendunkel', .006, .001, .02, .06, .0045, { rx: PI / 2, n: 20 }); }); };
 export const abschussgeraet = s => { s.dazu('kunstmatt', new THREE.ExtrudeGeometry(rundeck(.27, .07, .006), { depth: .034, bevelEnabled: true, bevelSize: .001, bevelThickness: .001, bevelSegments: 1 }).rotateX(-PI / 2), 0, .0005, 0); bild(s, 'warnschild', .034, .029, -.095, .036, .008, -PI / 2); abschuss(s, .035); };
 
-export class Gartenbahn extends Bodenplatz {
+export class Gartenbahn extends amTerminal(Bodenplatz) {
+  get trafoOrt() { return this.plan ? [-1.2, .1] : [-.1, 0]; }
+  netzweg() { const [x, z] = this.trafoOrt; return [[x + .042, .03, z - .08], [x + .044, .022, z - .1], [x + .05, .007, z - .13]]; }
+  zieheKabel(dt) { if (this.stromAus('regler_')) this.regler_ = 0; return super.zieheKabel(dt); }
   titel = 'Gartenbahn';
   wissen = '<li><b>Gleichförmige Bewegung</b> · Lass den Fahrregler unverändert und miss die Zeit für verschieden lange Strecken. Was fällt dir am Verhältnis von Weg und Zeit auf?</li><li><b>Handyvideo</b> · Filme die Vorbeifahrt am Maßband und klicke im Video immer auf die Spitze der Lok. So entsteht ein Zeit-Ort-Diagramm.</li><li><b>Kreis</b> · Im Kreis misst eine einzige Lichtschranke die Umlaufzeit. Der Halbmesser bis zur Gleismitte beträgt 60 cm.</li><li><b>Kugel auf der Geraden</b> · Der Wagen fährt unter der Kugel genauso schnell weiter, wie sie selbst nach vorn fliegt.</li><li><b>Kugel in der Kurve</b> · Nach dem Abschuss wirkt auf die Kugel keine Kraft mehr zur Kurvenmitte. Der Wagen biegt ab, die Kugel nicht. Suche das Tempo, bei dem sie gerade noch trifft.</li>';
   ort = { raum: 'A314', x: 6.4, z: 7.75, g: PI, stellen: [[4.85, 7.75], [5.35, 7.2], [5.35, 8.3], [6.4, 7.2], [6.4, 8.3], [7.45, 7.2], [7.45, 8.3], [7.95, 7.75]], radius: .25, nachbarn: ['kugelwagen', 'wurf', 'wasserwurf', 'induktion'], nur: 'Die Gartenbahn braucht die freie Fläche vorn in A314. Baue sie dort auf.', voll: 'Auf der freien Fläche rechts neben dem Pult steht etwas im Weg. Schiebe es weg oder drücke auf „Möbel ordnen“.' };
@@ -102,7 +106,7 @@ export class Gartenbahn extends Bodenplatz {
     this.griff(T.wagen, [.3, .24, .12], [0, .15, 0], () => this.flug.art === 'daneben' ? 'Kugel wieder einlegen' : 'Kugel abschießen', () => { if (this.art === KUGEL) this.schiesse(); }); this.griff(T.trafo, [.16, .1, .19], [0, .05, 0], () => this.regler_ ? 'Halt' : 'Abfahrt', () => { this.regler_ = this.regler_ ? 0 : 6; Ton.riegel(); }); this.zeige();
   }
   zeige() {
-    const T = this.T; if (!T?.lok) return; for (const n of this.t.koerper?.children || []) if (n !== this.innen) n.visible = false; /* Platzhalter, nur für die Lage */ const G = this.G, tempo_ = this.art === TEMPO, ls = tempo_ && !this.wie, setz = (n, [x, z, w]) => { n.position.set(x, LGB.oben, z); n.rotation.y = w; }; T.oval.visible = T.kabel.visible = !!this.plan; T.kreis.visible = T.kabelK.visible = !this.plan; T.trafo.position.set(this.plan ? -1.2 : -.1, 0, this.plan ? .1 : 0); T.trafo.rotation.y = 0; T.band.visible = T.handy.visible = tempo_ && this.wie === 1; T.band.visible ||= ls && !!this.plan;
+    const T = this.T; if (!T?.lok) return; for (const n of this.t.koerper?.children || []) if (n !== this.innen) n.visible = false; /* Platzhalter, nur für die Lage */ const G = this.G, tempo_ = this.art === TEMPO, ls = tempo_ && !this.wie, setz = (n, [x, z, w]) => { n.position.set(x, LGB.oben, z); n.rotation.y = w; }; T.oval.visible = T.kabel.visible = !!this.plan; T.kreis.visible = T.kabelK.visible = !this.plan; T.trafo.position.set(this.trafoOrt[0], 0, this.trafoOrt[1]); T.trafo.rotation.y = 0; T.band.visible = T.handy.visible = tempo_ && this.wie === 1; T.band.visible ||= ls && !!this.plan;
     T.ls[0].visible = ls; T.ls[1].visible = ls && !!this.plan; T.ls[0].position.x = this.plan ? GB.ls1 : 0; T.ls[1].position.x = GB.ls1 + this.d / 100; T.ls.forEach(n => { n.led.visible = n.visible && this.vorneGerade && abs(this.spitze - .12 - n.position.x) < .13; });
     setz(T.lok, fahrzeug(this.s, LOK.achse[1], G)); setz(T.wagen, this.wagenort); const w = -this.s / LOK.rad; for (const r of T.rad) r.rotation.z = w; T.stange.position.set(cos(w) * LOK.zapfen, LOK.rad + sin(w) * LOK.zapfen, 0); T.rohr.visible = !tempo_; T.knopf.rotation.y = 2.3 - this.regler_ * .46;
     const f = this.flug, M = this.muendung; T.kugel.visible = !tempo_; if (f.art === 'drin') T.kugel.position.set(M[0], M[1] - .09 * this.rein, M[2]); else T.kugel.position.set(...f.p); T.geist.forEach((n, i) => { const q = !tempo_ && this.bilder[i]; n.visible = !!q; if (q) n.position.set(q.x, q.y, q.z); });

@@ -41,7 +41,7 @@ export class Impulsversuch extends Messplatz {
   constructor(app) {
     super(); this.bahn = new Stossbahn(); this.uhr = new Timer(this.bahn); this.uhr.art = 'dunkel';
     this.bahn.beiSchranke = (i, d, t) => { this.uhr.schranke(i, d, t); }; this.bahn.beiDurchgang = d => { if (this.misst && this.liste.length < 6) this.liste.push(d); }; this.bahn.beiStoss = v => { if (this.offen) Ton.plopp(klemm(v * .5, .05, .35)); };
-    this.richteEin(app, { name: 'Impulserhaltung mit der Luftkissenbahn', kurz: 'Impulsversuch', modell: 'impulsversuch', mass: [2.56, .36, .6], stamm: ['A314', 1.55, 1.95], teile: t => !!(t.lkbahn || t.kiste?.lkbahn), einzeln: () => false, leiste: [LEISTE[0] - .13, .018, LEISTE[1]] });
+    this.richteEin(app, { name: 'Impulserhaltung mit der Luftkissenbahn', kurz: 'Impulsversuch', modell: 'impulsversuch', mass: [2.56, .36, .6], stamm: ['A314', 1.55, 1.95], teile: t => !!(t.lkbahn || t.kiste?.lkbahn), einzeln: () => false, leiste: [LEISTE[0] - .125, .027, LEISTE[1], -1] });
     this.t.u = ['luftkissen']; this.tisch2 = moebel.find(T => T.raum === 'A314' && T.plan.x === 2.86 && T.plan.z === 1.95); if (this.tisch2) this.tisch2.aktion.geraet = this.stamm.aktion.geraet; this.beginne();
     const masse = (i, name) => this.wahl(name, 'm' + i, MASSEN.map(m => m * 1e3 + ' g'), k => { this['m' + i] = k; this.zurueck(); }), mit = f => ({ wenn: () => f(this.art) });
     this.felder = [
@@ -74,9 +74,13 @@ export class Impulsversuch extends Messplatz {
   geschlossen() { super.geschlossen(); summen(0, 0, 'geblaese'); }
 
   // ------------------------------------------------------------ Aufstellen: über zwei Tische
-  tischmitte() { const [A, B] = [this.stamm, this.tisch2]; if (!A || !B || A.raum !== B.raum) return null; const d = hypot(A.x - B.x, A.z - B.z), w = atan2(Math.sin(A.w - B.w), Math.cos(A.w - B.w)), [u, v] = drehe(B.x - A.x, B.z - A.z, -A.w); return d < 1.38 && abs(w) < .04 && abs(v) < .03 && u > 0 && !A.oben.length && !B.oben.length ? { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 } : null; }
+  tischmitte(A=this.stamm, B=this.tisch2) { if (!A || !B || A.raum !== B.raum) return null; const d = hypot(A.x - B.x, A.z - B.z), w = atan2(Math.sin(A.w - B.w), Math.cos(A.w - B.w)), [u, v] = drehe(B.x - A.x, B.z - A.z, -A.w); return d < 1.38 && abs(w) < .04 && abs(v) < .03 && u > 0 && !A.oben.length && !B.oben.length ? { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 } : null; }
   async vorbereiten(still = true) {
-    const T = this.stamm, a = this.app; if (this.t.draussen || this.steht || !T) return false; const m = this.tischmitte(), voll = lehr.teile.some(t => t !== this.t && t.draussen && t.raum && (t.ort?.rt === T || t.ort?.rt === this.tisch2));
+    const a = this.app;
+    const [T,B] = this.amSchrank ? lehr.naechstesPaar() || [] : [this.stamm,this.tisch2];
+    if (!T) { if (!still) a.melde('Für die Luftkissenbahn ist kein Tischpaar frei.'); return false; }
+    if (this.t.draussen || this.steht) return false;
+    const m = this.tischmitte(T,B), voll = lehr.teile.some(t => t !== this.t && t.draussen && t.raum && (t.ort?.rt === T || t.ort?.rt === B));
     if (!m || voll) { if (!still) a.melde(voll ? 'Räume zuerst die beiden Tische hinten links ab.' : 'Die Bahn ist zwei Meter lang. Schiebe die beiden Tische hinten links wieder zusammen und stelle die Stühle herunter.', 6000); return false; }
     this.beginne(); this.eigen ||= new THREE.Box3().setFromObject(modell('impulsversuch', 0, 'A314')); const e = this.eigen, [x, z] = drehe(VERSATZ[0] + (e.min.x + e.max.x) / 2, VERSATZ[1] + (e.min.z + e.max.z) / 2, T.w);
     await this.stelleAuf({ raum: T.raum, x: m.x + x, z: m.z + z, y: T.y + T.flaechen[0].h1 + .002, g: T.w, rt: T }, 0); return true;

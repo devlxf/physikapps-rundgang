@@ -1,5 +1,5 @@
-// Drehscheibe mit Stellmotor auf dem Rolltisch in A315 (Fotos 120528, 120535, 120543). Beim freien Begehen ist der
-// Rolltisch leer; aufgebaut wird sie für die Führung und über die Versuchsliste (stelleHin).
+// Drehscheibe mit Stellmotor auf dem Rolltisch in A315 (Fotos 120528, 120535, 120543). Beim freien Begehen steht
+// dort der Franck-Hertz-Versuch. Die Führung und die Versuchsliste bauen die Scheibe auf.
 // Am Netzgerät lässt sich nur die Spannung stellen. Wie schnell sich die Scheibe
 // dreht, zeigt nichts an: Dafür klebt ein blauer Punkt auf ihr. Drei rote
 // Gummistopfen stehen auf der Scheibe: Reicht die Haftreibung nicht mehr, rutschen
@@ -11,6 +11,7 @@ import { mat, texturMat } from './material.js';
 import { RAEUME, koerper } from './plan.js';
 import { moebel, beiFahrt, drehe } from './beweglich.js';
 import { DREHTISCH, drehtisch, drehplatte, drehstopfen } from './nachbau.js';
+import { bodenkabel } from './bodenkabel.js';
 import { DS, omegaBei, grenze, gleite } from './drehphysik.js';
 import { GERAEUSCH as Ton, summen } from './ton.js';
 
@@ -33,13 +34,18 @@ class Drehscheibe {
     const P = app, frei = 'Spannung einstellen und experimentieren'; kiste(T.g, .3, .075, .03, fx, y + fy + .04, fz + .008, () => P.drehplatz.offen ? 'Motor ' + (this.an ? 'ausschalten' : 'einschalten') : frei, () => P.drehplatz.offen ? this.schalte() : P.drehplatz.oeffne());
     kiste(T.g, .4, .075, .4, DREHTISCH.x, OBEN + .012, 0, () => !P.drehplatz.offen ? frei : this.fehlt() ? 'Motor anhalten und Stopfen wieder aufsetzen' : 'Motor ' + (this.an ? 'ausschalten' : 'einschalten'), () => !P.drehplatz.offen ? P.drehplatz.oeffne() : this.fehlt() ? this.setzeAuf() : this.schalte());
     for (const s of this.stopfen) { s.griff = kiste(s.g, .09, .08, .09, 0, .018, 0, () => 'Stopfen wieder aufsetzen', () => this.setzeAuf(), 2.8); Object.assign(s.griff.userData.aktion, { raeume: s.raeume = [], dreh: null, stopfen: s }); a.pop(); this.sitzt(s); }
-    beiFahrt.push(t => { if (t === T) for (const k of this.aktionen) k.raeume.splice(0, 9, ...(this.da ? T.aktion.raeume : [])); else for (const s of this.stopfen) if (s.auf === t && s.art === 'liegt') { s.art = 'fliegt'; s.auf = null; s.vx = s.vy = s.vz = s.dreh = 0; } }); this.male(); this.da = true; this.dinge = T.g.children.filter(n => !vorher.has(n)); // alles, was auf dem Rolltisch steht
+    beiFahrt.push(t => { if (t === T) this.netzkabel(); if (t === T) for (const k of this.aktionen) k.raeume.splice(0, 9, ...(this.da ? T.aktion.raeume : [])); else for (const s of this.stopfen) if (s.auf === t && s.art === 'liegt') { s.art = 'fliegt'; s.auf = null; s.vx = s.vy = s.vz = s.dreh = 0; } }); this.male(); this.da = true; this.dinge = T.g.children.filter(n => !vorher.has(n)); // alles, was auf dem Rolltisch steht
   }
   teil(baue, ziel) { const s = new Sammler(this.T.raum), g = new THREE.Group(); baue(s); s.fertig(g); ziel.add(g); return g; }
-  // Beim freien Rundgang bleibt der Rolltisch leer. Aufgebaut wird die Drehscheibe für die Führung und aus der Versuchsliste
+  // Die Versuchsliste räumt zuerst den Rolltisch für die Drehscheibe frei.
+  // Netzkabel vom Labornetzgerät über die Tischkante zur Wandsteckdose; fährt mit dem Rolltisch mit
+  netzkabel() {
+    const T = this.T, [x, , z] = DREHTISCH.feld, c = Math.cos(T.w), s = Math.sin(T.w), h = z - .262, W = (a, y, b) => [T.x + c * a + s * b, y, T.z - s * a + c * b]; this.kabel ??= bodenkabel(this.app);
+    this.kabel(T.raum, this.da ? [W(x + .06, .8, h), W(x + .06, .79, h - .03), W(x + .07, .76, h - .09), W(x + .06, .762, -.37), W(x + .06, .73, -.425), W(x + .05, .35, -.43), W(x + .03, .04, -.44), W(x, .008, -.5)] : null);
+  }
   stelleHin(da) {
     if (this.da === da) return; this.da = da; this.T.plan.belegt = da ? 'drehteller' : undefined; for (const n of this.dinge) if (!n.userData.aktion) n.visible = da; for (const k of this.aktionen) k.raeume.splice(0, 9, ...(da ? this.T.aktion.raeume : []));
-    if (!da) { this.setzeAuf(true); this.an = false; this.w = 0; this.rampe = 0; summen(0, 34); this.brummt = false; } this.app.beiHand?.(); this.app.unruhe?.(600);
+    if (!da) { this.setzeAuf(true); this.an = false; this.w = 0; this.rampe = 0; summen(0, 34); this.brummt = false; } this.netzkabel(); this.app.beiHand?.(); this.app.unruhe?.(600);
   }
   stand = () => `${zahl(this.U, 1)} V`;
   fehlt = () => this.stopfen.some(s => s.art !== 'haftet' || s.r !== s.r0);
