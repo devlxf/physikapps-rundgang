@@ -17,7 +17,8 @@ import { kugel, ring, drehteil, bild, schrift, strich, flaeche, lichtfleck, tief
 import { GERAEUSCH as Ton } from './ton.js';
 
 const PI = Math.PI, { sin, cos, abs, sqrt, hypot } = Math, Y = .752, klemm = (x, a, b) => Math.min(b, Math.max(a, x)), stufe = (x, a, b) => { const t = klemm((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, zahl = (x, n = 0) => x.toFixed(n).replace('.', ',').replace('-', '−');
-const ORT = { roehre: [.2, .03], netz: [.43, -.2], heizung: [.42, .21], generator: [-.05, .275] }; // auf dem Tisch: +x nach Norden, +z zum Fenster
+const ORT = { roehre: [.2, .03], netz: [.43, -.2], heizung: [.42, .21], generator: [-.05, .275] }; // im Aufbau: +x nach Norden, +z zum Fenster
+const RUECK = -.29; // so weit rückt der ganze Aufbau nach Süden, damit er mitten auf dem Tisch steht (der Tisch reicht von −.8 bis .8)
 export const ER = { achse: .15, anode: .079, platten: [.102, .122], abstand: .014, laenge: .02, schirm: .306, radius: .0495, spule: [.115, .155], uMax: 350, e_m: 1.7588e11, bProA: 1.28e-3 };
 const MITTE = (ER.platten[0] + ER.platten[1]) / 2; export const ARM = ER.schirm - MITTE; // Plattenmitte bis Schirm
 const woelbung = r => ER.schirm - .015 * (r / ER.radius) ** 2, glas = z => z < .128 ? .0148 : .0148 + (z - .128) * .0345 / .157;
@@ -76,9 +77,10 @@ function drumherum(s) { // Leitungen, Netzkabel, Vielfachmessgerät
   s.ort(0, Y, 0, 0); const k = (m, p, r = .0021) => s.rohr(m, p, r, 8, 9), ein = i => [.222, hoehe(i), -.104], N = x => ORT.netz[1] + (x / 1096 - .5) * .274;
   k('blau', [[.39, .026, N(75)], [.35, .006, -.325], [.24, .003, -.34], [.08, .003, -.35], [-.03, .003, -.325], [-.04, .003, -.26], [.03, .004, -.2], [.14, .03, -.16], ein(4)]); k('gelb', [[.368, .026, N(290)], [.33, .006, -.285], [.25, .003, -.3], [.18, .003, -.28], [.16, .004, -.22], [.19, .012, -.16], ein(5)]); k('schwarz', [[.39, .026, N(290)], [.345, .006, -.25], [.29, .003, -.235], [.24, .003, -.24], [.2, .02, -.215], [.2, .08, -.165], ein(1)]); k('rot', [[.39, .026, N(500)], [.35, .006, -.2], [.3, .006, -.195], [.26, .05, -.2], [.232, .12, -.165], ein(0)]);
   k('grau', [[.366, .013, .206], [.33, .003, .18], [.3, .003, .1], [.285, .003, 0], [.28, .006, -.1], [.255, .05, -.155], ein(2)]); k('grau', [[.364, .013, .25], [.32, .003, .23], [.285, .003, .12], [.268, .003, .01], [.265, .006, -.1], [.244, .04, -.15], ein(3)]);
-  k('schwarz', [[.676, .04, -.24], [.72, .02, -.25], [.785, .004, -.262], [.812, -.03, -.27], [.8, -.2, -.24], [.75, -.32, -.24], [.5, -.3, -.24], [.434, -.352, -.2]], .0042); k('schwarz', [[.68, .03, .2], [.73, .012, .2], [.79, .004, .19], [.812, -.03, .18], [.79, -.2, .16], [.74, -.36, .1], [.56, -.3, -.12], [.518, -.352, -.2]], .0042);
+  // Netzkabel: über den Tisch zur Nordkante und hinunter zur Leiste. t zählt ab Tischmitte, nicht ab Aufbau
+  const t = ([x, y, z]) => [x - RUECK, y, z]; k('schwarz', [[.676, .04, -.24], [.72, .015, -.245], [.78, .0045, -.255], ...[[.6, .0045, -.28], [.72, .0045, -.27], [.785, .004, -.265], [.812, -.03, -.27], [.8, -.2, -.24], [.75, -.32, -.24], [.5, -.3, -.24], [.434, -.352, -.2]].map(t)], .0042); k('schwarz', [[.68, .03, .2], [.73, .012, .2], [.79, .0045, .205], ...[[.6, .0045, .225], [.72, .0045, .2], [.79, .004, .19], [.812, -.03, .18], [.79, -.2, .16], [.74, -.36, .1], [.56, -.3, -.12], [.518, -.352, -.2]].map(t)], .0042);
   // Leiste auf der unteren Platte, ihre Zuleitung legt wegstellen.js
-  s.kasten('schwarz', .3, .034, .046, .35, -.406, -.2).kasten('anthrazit', .288, .003, .038, .35, -.3878, -.2).zyl('ledrot', .004, .003, .485, -.3865, -.2, { n: 12 }); for (const x of [.266, .35]) s.zyl('schwarz', .021, .003, x, -.3874, -.2, { n: 26 }); for (const x of [.434, .518]) s.zyl('schwarz', .019, .026, x, -.374, -.2, { r2: .015, n: 24 });
+  s.ort(-RUECK, Y, 0, 0); s.kasten('schwarz', .3, .034, .046, .35, -.406, -.2).kasten('anthrazit', .288, .003, .038, .35, -.3878, -.2).zyl('ledrot', .004, .003, .485, -.3865, -.2, { n: 12 }); for (const x of [.266, .35]) s.zyl('schwarz', .021, .003, x, -.3874, -.2, { n: 26 }); for (const x of [.434, .518]) s.zyl('schwarz', .019, .026, x, -.374, -.2, { r2: .015, n: 24 });
   s.ort(0, 0, 0, 0);
 }
 export function roehrentisch(s) { netzgeraet(s); heizgeraet(s); geraet(s); drumherum(s); }
@@ -90,7 +92,7 @@ export const spulenweg = (i, ua) => { const l = ER.spule[1] - ER.spule[0]; retur
 class Roehre {
   titel = 'Elektronenstrahlröhre'; knopf = 'Experimentieren'; an = false; uH = 6; uA = 250; uW = 0; uP = 40; iS = 80; f = 50; art = 0; waerme = 0; phase = 0; zeit = 0; mitte = [.0015, -.001]; spur = []; hell = 0; dunkelWar = null;
   constructor(app, T) {
-    this.app = app; this.T = T; const g = this.g = new THREE.Group(); T.g.add(g); this.teil(roehrentisch, g); const frei = (x, z, w) => { const G = new THREE.Group(); G.position.set(x, Y, z); G.rotation.y = w * PI / 180; g.add(G); return G; }, G = this.G = frei(...ORT.roehre, -90), leuchten = (o = {}) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, ...o });
+    this.app = app; this.T = T; const g = this.g = new THREE.Group(); g.position.x = RUECK; T.g.add(g); this.teil(roehrentisch, g); const frei = (x, z, w) => { const G = new THREE.Group(); G.position.set(x, Y, z); G.rotation.y = w * PI / 180; g.add(G); return G; }, G = this.G = frei(...ORT.roehre, -90), leuchten = (o = {}) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, ...o });
     const tafel = (ziel, b, h, x, y, z, px) => { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / b); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), leuchten({ map: t })); m.position.set(x, y, z); m.renderOrder = 1; ziel.add(m); return { c, t, g: c.getContext('2d'), m }; };
     this.anzeige = tafel(frei(...ORT.netz, -90), .274, .1, 0, .066, .0012, 1096); this.anzeige2 = tafel(frei(...ORT.heizung, -86), .196, .098, 0, .058, .0062, 800);
     // Schirm: Leuchtbild auf der gewölbten Innenseite, von beiden Seiten sichtbar
@@ -101,7 +103,7 @@ class Roehre {
     this.kern = netz(schlauch(), '#ffc37a', 2); this.schein = netz(schlauch(), '#ff7436', 1); const F = 96, fg = new THREE.BufferGeometry(), idx = []; fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((F + 1) * 3), 3)); for (let i = 1; i < F; i++) idx.push(0, i, i + 1); fg.setIndex(idx); this.faecher = netz(fg, '#ff9a55', 1); this.F = F;
     this.glut = netz(new THREE.SphereGeometry(.0034, 16, 12), '#ff8a3a', 2); this.glut.position.z = .0665; this.glutschein = netz(mergeGeometries([0, 1, 2].map(i => new THREE.PlaneGeometry(.029, .056).rotateX(PI / 2).rotateZ(i * PI / 3))), '#ff5a22', 1); this.glutschein.position.z = .066;
     // grüner Schein auf der Tischplatte und an den Wänden des Kegels
-    const verlauf = lichtfleck(); this.glutschein.material.map = verlauf; this.tischlicht = new THREE.Mesh(new THREE.PlaneGeometry(.88, .73).rotateX(-PI / 2), leuchten({ map: verlauf, color: '#35ff5c', blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2 })); this.tischlicht.position.set(-.16, Y + .0012, 0); { const u = this.tischlicht.geometry.attributes.uv, P = this.tischlicht.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, (P.getX(i) - .06) / .9 + .5, (P.getZ(i) - ORT.roehre[1]) / .9 + .5); } g.add(this.tischlicht);
+    const verlauf = lichtfleck(); this.glutschein.material.map = verlauf; this.tischlicht = new THREE.Mesh(new THREE.PlaneGeometry(.78, .73).rotateX(-PI / 2), leuchten({ map: verlauf, color: '#35ff5c', blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2 })); this.tischlicht.position.set(-.115, Y + .0012, 0); { const u = this.tischlicht.geometry.attributes.uv, P = this.tischlicht.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, (P.getX(i) - .015) / .9 + .5, (P.getZ(i) - ORT.roehre[1]) / .9 + .5); } g.add(this.tischlicht);
     const kegel = new THREE.LatheGeometry([[.0168, .13], [.0212, .152], [.036, .22], [.0496, .2906]].map(a => new THREE.Vector2(...a)), 40).rotateX(PI / 2); this.kegelschein = netz(kegel, '#2cff58', 2); { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const q = c.getContext('2d'), v = q.createLinearGradient(0, 64, 0, 0); v.addColorStop(0, 'rgba(255,255,255,0)'); v.addColorStop(1, 'rgba(255,255,255,1)'); q.fillStyle = v; q.fillRect(0, 0, 4, 64); this.kegelschein.material.map = new THREE.CanvasTexture(c); }
     for (const m of [this.leucht, this.kern, this.schein, this.faecher, this.glut, this.glutschein, this.tischlicht, this.kegelschein]) m.visible = false;
     // Ablenkspule am Ring mit eigenem Stromversorgungskästchen
@@ -116,7 +118,7 @@ class Roehre {
   teil(baue, ziel) { const s = new Sammler(this.T.raum), g = new THREE.Group(); baue(s); s.fertig(g); ziel.add(g); return g; }
   raeumeAuf() { if (this.dunkelWar) this.verdunkle(false); this.an = false; this.waerme = 0; this.spur.length = 0; this.male(); }
   get raum() { return this.T.raum; }
-  blick() { return { mitte: this.T.g.localToWorld(new THREE.Vector3(.1, Y + .13, .02)), w: this.T.w, a: -PI / 2 + .62, b: .42, breite: .78, hoch: .5 }; }
+  blick() { return { mitte: this.g.localToWorld(new THREE.Vector3(.1, Y + .13, .02)), w: this.T.w, a: -PI / 2 + .62, b: .42, breite: .78, hoch: .5 }; }
   baueFelder() {
     const un = () => this.app.unruhe();
     return [

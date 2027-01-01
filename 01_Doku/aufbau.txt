@@ -547,6 +547,8 @@ Zeitlupe und eine qualitative Abhängigkeit des Leuchtens von Abstand und
 Anregung. Die Hochfrequenzschwingung selbst wird zeitlich nicht aufgelöst.
 
 Elektronenstrahlröhre: nach den Betriebsfotos und der Anleitung zum Versuch 066/01.
+Der Aufbau steht mitten auf dem Rolltisch (RUECK in js/roehre.js verschiebt ihn als Ganzes).
+Die Steckdosenleiste auf der unteren Platte bleibt dabei stehen, die Netzkabel laufen hin.
 Ablenkung zwischen den Platten y = U_P·l·s/(2·d·U_A), dazu Spule und Sägezahn. Nach
 Anleitung: Grenzwerte, Plattenmaße, Sägezahn 3,5 bis 650 Hz. Angenommen: Feld der Spule
 (1,28 mT je Ampere), Vorheizzeit, Kennlinie des Wehneltzylinders, Helligkeiten.
