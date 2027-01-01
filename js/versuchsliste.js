@@ -1,3 +1,4 @@
+import { KAPITEL as GROSSKAPITEL, GROSS } from './grossauftraege.js';
 import { ATOM } from './atomauftraege.js';
 // Liste aller Versuche im Rundgang: L, Knopf „Versuche“ oder V an einem Schrank, in dem
 // Material für Versuche liegt. Ein Klick bringt einen in den Raum, baut auf, stellt alles
@@ -125,6 +126,7 @@ export const GRUPPEN = {
   fachlicht: ['Strahlenoptik und Stroboskop', 'A316', 'optik'],
   laserbank: ['Laser und Beugung', 'A316', 'quant'], lichtbank: ['Spektren und optische Geräte', 'A316', 'quant'],
   laborwagen: ['Laborwagen im Mittelgang oder im Flur', 'A314', 'mechanik'],
+  ...Object.fromEntries(Object.entries(GROSSKAPITEL).map(([k, [t]]) => [k, [t, 'A314', 'virtuell']])),
   getriebe: ['Zahnräder, Riemen und Getriebe', 'A314', 'virtuell'], standfest: ['Standsicherheit', 'A314', 'virtuell'], fahrrad: ['Physik am Fahrrad', 'A314', 'virtuell'],
   bahn: ['Bewegungen auf der Fahrbahn', 'A314', 'mechanik'], luft: ['Luftkissenbahn: ohne Reibung', 'A314', 'mechanik'], kraft: ['Kräfte, Hebel und Rollen', 'A314', 'mechanik'], schwing: ['Schwingungen und Auftrieb', 'A314', 'mechanik'], kreis: ['Kreisbewegung und Fliehkraft', 'A316', 'mechanik'], himmel: ['Erde und Himmel', 'A316', 'mechanik'],
   darda: ['Darda-Bahn: Energie, Looping, Stoß', 'A314', 'mechanik'], dreh: ['Kreisbewegung und Schwingung', 'A314', 'mechanik'], modell: ['Stoß, Vektoren, weiße Fahrbahn', 'A314', 'mechanik'],
@@ -148,6 +150,7 @@ export const VERSUCHE = [
     schritte: ['Lege für beide Wagen Geschwindigkeit und Startort fest und schreibe die Gesetze s(t) auf.', 'Setze die Gesetze gleich und berechne Zeit und Ort des Treffpunkts.', 'Lege die Markierung an den berechneten Ort und starte die Wagen.', 'Vergleiche mit dem Schnittpunkt der Geraden. Lass dir zum Schluss die Rechnung an der Tafel zeigen.'], start: boden('laborwagen', G => G.stelle(1, { v: .4 }, { v: -.6, s0: 5 })), passt: () => !!app.laborwagen.art },
   { id: 'wageneinholen', gruppe: 'laborwagen', schrank: MECH, titel: 'Ein Wagen holt den anderen ein', frage: 'Nach welcher Strecke ist der Vorsprung aufgeholt?',
     schritte: ['Wagen B startet mit Vorsprung und fährt langsamer als Wagen A. Schreibe beide Gesetze auf.', 'Berechne, wann und wo Wagen A den Wagen B einholt.', 'Lege die Markierung hin und starte.', 'Gib Wagen B statt des Vorsprungs eine frühere Abfahrt: Wagen A bekommt dafür eine Startzeit t₀.'], start: boden('laborwagen', G => G.stelle(1, { v: .5 }, { v: .2, s0: 1.5 })), passt: () => !!app.laborwagen.art },
+  ...GROSS.map(e => ({ ...e, start: boden('grossprojektion', G => G.stelle(e.id)), passt: () => app.grossprojektion.id === e.id })),
   { id: 'zahnraddreh', gruppe: 'getriebe', titel: 'Zahnräder: Umdrehungen zählen', frage: 'Wie oft dreht sich das große Rad, wenn man das kleine dreht?',
     schritte: ['Drehe den Antrieb um eine ganze Umdrehung. Wie weit kommt der rote Punkt am Abtrieb?', 'Zähle, wie viele Umdrehungen des Antriebs eine Umdrehung des Abtriebs ergeben. Das ist die Übersetzung i.', 'Ändere die Zähnezahlen und vergleiche i mit dem Verhältnis der Zähne.', 'Setze ein Zwischenrad ein. Was ändert sich, was bleibt?'], start: boden('getriebe', G => G.stelle(0, { a: 1, b: 4 })), passt: () => app.getriebe.v.id === 'zahnraddreh' },
   { id: 'zahnradmoment', gruppe: 'getriebe', titel: 'Zahnräder wandeln das Drehmoment', frage: 'Wie hält ein kleines Gewicht einem großen die Waage?',
