@@ -5,10 +5,12 @@ export const ORTE = {
   saal: { raum: 'A314', x: 4.25, z: 4.3, g: Math.PI, leer: true, hin: [4.25, .95, Math.PI] },
   quersaal: { raum: 'A314', x: 4.25, z: 4.5, g: Math.PI, leer: true, hin: [4.25, 1.1, Math.PI] },
   nordsaal: { raum: 'A316', x: 4.25, z: 20.2, g: 0, leer: true, hin: [4.25, 23.5, 0] },
+  flur: { raum: 'FLUR', x: 12.2, z: 11.9, g: 0, leer: false, hin: [12.2, 14.9, 0] },
+  gang: { raum: 'A314', x: 4.055, z: 4.5, g: Math.PI, leer: false, hin: [4.055, 1.2, Math.PI], stellen: [2.2, 3.1, 4, 4.9, 5.8, 6.6].map(z => [4.055, z]) },
   riff: { raum: 'A314', x: 4.25, z: 4.85, g: Math.PI, leer: false, hin: [4.055, 1.35, Math.PI] },
 };
 // Kennung → Platz; wer hier fehlt, schwebt in der Mitte von A314 zwischen den Tischen
-export const ORT = { tauchen: 'riff', foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
+export const ORT = { tauchen: 'riff', foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kraefteaddition: 'flur', rollstuhlstoss: 'flur', seilkraft: 'flur', querwagen: 'gang', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
 export const KAPITEL = {
   gweltraum: ['3D-Projektion · Weltraum und Gravitation', 'weltraum', ['erdumfang', 'kepler', 'sonnensystem', 'newtonkanone', 'erdfeld', 'saalfeld']],
   goptik: ['3D-Projektion · Licht', 'optik', ['michelsonmorley', 'holographie', 'augegross', 'teleskopgross']],
@@ -29,6 +31,8 @@ export const KAPITEL = {
   gschall: ['3D-Projektion · Fledermaus mit Echoortung', 'schall', ['fledermaus']],
   gteilchen: ['3D-Projektion · Teilchen beschleunigen', 'teilchen', ['linac', 'magnetron']],
   gmodern: ['3D-Projektion · Relativität und Quanten', 'modern', ['relativitaet', 'katze']],
+  gstuhl: ['Große Versuche mit Rollstühlen im Flur', 'stuhl', ['kraefteaddition', 'rollstuhlstoss']],
+  gzug: ['Große Versuche mit Rollwagen und Rollen', 'zug', ['querwagen', 'seilkraft']],
   gstoss: ['3D-Projektion · Impuls und Stoß', 'stoss', ['shufflepuck', 'billard']],
 };
 const a = (id, titel, frage, ...schritte) => ({ id, gruppe: Object.keys(KAPITEL).find(k => KAPITEL[k][2].includes(id)), titel, frage, schritte });
@@ -84,4 +88,8 @@ export const GROSS = [
   a('magnetron', 'Magnetron im Mikrowellenherd', 'Wie werden aus kreisenden Elektronen Mikrowellen?', 'Nimm den glatten Block und stelle das Magnetfeld auf null. Erhöhe es dann langsam und beobachte den Strom zur Anode.', 'Bestimme für drei Spannungen das Magnetfeld, bei dem der Strom abreißt. Vergleiche mit der roten Kurve.', 'Setze die Kammern ein. Bei welcher Spannung entstehen Speichen?', 'Erwärme das Wasser und berechne aus Spannung, Strom und Mikrowellenleistung den Wirkungsgrad.'),
   a('relativitaet', 'Mit dem Rad fast so schnell wie das Licht', 'Wie sähe eine Straße aus, wenn das Licht nur 30 km/h schnell wäre?', 'Fahre langsam an und beschreibe, was mit den Häusern am Rand deines Blickfelds geschieht.', 'Schalte Verzerrung, Farbe und Helligkeit einzeln ein und aus. Was bewirkt jede?', 'Tritt immer weiter. Wie entwickelt sich das Tempo?', 'Vergleiche nach einer schnellen Fahrt deine Armbanduhr mit der Kirchturmuhr.'),
   a('katze', 'Schrödingers Katze', 'Ist die Katze wach oder schläft sie, solange niemand nachsieht?', 'Verfolge die Kette vom Atom bis zur Katze und erkläre, was jedes Teil tut.', 'Schließe die Kiste, warte eine Halbwertszeit und öffne sie. Wiederhole das zehnmal.', 'Öffne 100 Kisten nach verschiedenen Zeiten und vergleiche mit der Kurve.', 'Vergleiche die beiden Vorstellungen. Kannst du sie durch Öffnen unterscheiden?'),
+  a('kraefteaddition', 'Zwei Seile, eine Richtung: Kräfte addieren', 'Wohin rollt der Stuhl, wenn zwei Personen in verschiedene Richtungen ziehen?', 'Sieh dir die beiden Seile an und sage voraus, wohin der Stuhl rollt. Hebe dann die Füße.', 'Zeichne beide Kräfte maßstäblich auf und konstruiere die Diagonale im Parallelogramm.', 'Lass beide Kräfte gleich und ändere nur den Winkel. Wie ändert sich die Zeit für den ersten Meter?', 'Ziehe im rechten Winkel mit verschiedenen Kräften. Prüfe das Ergebnis mit dem Satz des Pythagoras.'),
+  a('rollstuhlstoss', 'Abstoßen auf zwei Stühlen', 'Wer wird schneller, wenn sich zwei voneinander abstoßen?', 'Beide sind gleich schwer. Lass sie sich abstoßen und vergleiche die Abstände der Punkte.', 'Ändere eine Masse und notiere beide Geschwindigkeiten.', 'Lass nur eine Person drücken. Was ändert sich?', 'Berechne für alle Versuche m · v auf beiden Seiten und formuliere eine Regel.'),
+  a('querwagen', 'Quer über den fahrenden Tisch', 'Kommt der Messwagen später an, wenn der Tisch unter ihm wegfährt?', 'Lass den Messwagen über den ruhenden Tisch fahren und notiere die Zeit.', 'Schiebe nun den Tisch durch den Gang. Sage voraus, was die Uhr anzeigt.', 'Miss für drei Tempi des Tischs, wie weit der Messwagen im Saal seitlich versetzt ankommt.', 'Betrachte die Bahn vom Saal aus und vom Tisch aus. Zeichne beide.'),
+  a('seilkraft', 'Welche Kraft wirkt im Seil?', 'Was zeigt der Kraftmesser, wenn an beiden Enden des Seils 1 kg hängt?', 'Hänge an beide Seiten 1 kg. Sage voraus, was der Kraftmesser anzeigt, und sieh dann nach.', 'Ersetze eine Seite durch einen festen Haken. Was ändert sich?', 'Hänge ungleiche Massen an und lass los. Vergleiche die Kraft im Seil vorher und nachher.', 'Lege einen Klotz auf den Tisch und vergleiche die Kräfte links und rechts von ihm.'),
 ];

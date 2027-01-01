@@ -5,13 +5,13 @@ import { readFileSync } from 'node:fs';
 import * as S from '../js/sammlungsauftraege.js';
 const lies=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),nahe=(x,y,e)=>assert(Math.abs(x-y)<=e,x+' ≠ '+y);
 const L=[...S.DRUCK,...S.FELD,...S.HALL,...S.ZAEHL],blaetter=JSON.parse(lies('daten/blaetter.json')),titel=JSON.parse(lies('daten/geraete.json')).titel;
-assert.equal(L.length,23);assert.equal(new Set(L.map(v=>v.id)).size,23);
+assert.equal(L.length,24);assert.equal(new Set(L.map(v=>v.id)).size,24);
 for(const v of L){
   assert(v.titel&&v.frage.endsWith('?')&&v.schritte.length>=3&&v.teile.length&&v.schrank.length,v.id);
   for(const s of v.schrank)assert(titel[s],v.id+': Schrank '+s);
   assert(!/—|;/.test([v.titel,v.frage,...v.schritte].join(' ')),v.id+': Satzzeichen');
 }
-const eigene=['luftgewicht','siedekolben','dampfdruck','vakuskop','hgsammler','feldspaene','flammsonde','kolbelektroskop','plattenabstand','hallsilber','hallwismut','hallgermanium','diode555','triode555','solarpanel','spulentrafo'];
+const eigene=['luftgewicht','siedekolben','dampfdruck','vakuskop','hgsammler','boyle','feldspaene','flammsonde','kolbelektroskop','plattenabstand','hallsilber','hallwismut','hallgermanium','diode555','triode555','solarpanel','spulentrafo'];
 for(const k of eigene)assert(blaetter[k],'Geräteblatt '+k);
 // Luft: 1,2 g je Liter bei Zimmertemperatur, die ausgepumpte Kugel ist um genau diese Masse leichter
 nahe(S.luftdichte(S.P0,20),1.204,.002);nahe(S.kugelmasse(S.P0,20)-S.kugelmasse(0,20),S.luftdichte(S.P0,20)*S.KUGEL.V,1e-9);
@@ -37,4 +37,6 @@ nahe(S.kapazitaet(5)*2,S.kapazitaet(2.5),1e-15);nahe(S.kapazitaet(5,2),2*S.kapaz
 for(let n=1;n<5;n++)nahe(S.minima(n+1)-S.minima(n),4.9,1e-9);
 const I=[];for(let U=0;U<=30;U+=.1)I.push(S.hgstrom(U,170));const tief=I.map((v,i)=>i&&i<I.length-1&&v<I[i-1]&&v<=I[i+1]?i/10:0).filter(Boolean);assert(tief.length>=3,'Minima '+tief);for(let i=1;i<tief.length;i++)nahe(tief[i]-tief[i-1],4.9,.35);
 nahe(S.fallzeit(.6),.3497,1e-3);nahe(S.daempfung(S.GALVA.Rgrenz),1,1e-9);
-console.log('23 Sammlungsversuche geprüft: Aufgaben, Schränke, Geräteblätter und Rechnungen. Minima bei '+tief.map(t=>t.toFixed(1)).join(', ')+' V.');
+// Boyle-Mariotte: p · V bleibt gleich, 1 kg auf 6,67 cm² sind 147 hPa, schnelles Zusammendrücken erwärmt die Luft, danach gleicht sie sich an
+{const n=S.boylemenge(100);nahe(S.boyledruck(n,100),S.P0,1e-9);nahe(S.boyledruck(n,50),2*S.P0,1e-9);nahe(S.gewichtsdruck(1)-S.P0,147.1,.1);nahe(S.boylewaerme(20,100,-50,0,20,1),293.15*2**.4-273.15,1e-9);nahe(S.boylewaerme(80,50,0,20,20,1.1),20,.01);}
+console.log('24 Sammlungsversuche geprüft: Aufgaben, Schränke, Geräteblätter und Rechnungen. Minima bei '+tief.map(t=>t.toFixed(1)).join(', ')+' V.');

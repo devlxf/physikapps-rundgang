@@ -25,8 +25,18 @@ export const DRUCK=[
     ['p_{1} V_{1} = p_{2} V_{2}','1 Torr = 1,333 hPa'],'In Stellung III wird Gas zusammengepresst, bis sein Druck messbar ist. Dampf, der dabei flüssig wird, fehlt in der Anzeige.',['Stellung','p / Torr','p / hPa','Leuchterscheinung'],['drVakuskop','drehschieber','aqZwischen','aqEntladung','phywe25'],[...N2,'A316-7']),
   auf('hgsammler','Quecksilber sicher aufsammeln','Warum darf kein einziges Tröpfchen liegen bleiben?',
     ['In der Schale liegen Tröpfchen aus einem zerbrochenen Thermometer. Klicke eine Stelle an: Der Deckel mit dem Schaumstoff drückt sich auf.','Der Schaumstoff fasst nur wenig. Schraube den Deckel auf, dann fließt das Quecksilber durch das Sieb in den Boden.','Arbeite weiter, bis nichts mehr übrig ist. Wie viel Quecksilber war es?'],
-    ['m = ρ V','ρ_{Hg} = 13,5 g/cm^3'],'Quecksilber verdunstet schon bei Zimmertemperatur. Sein Dampf ist giftig, deshalb sammelt man jedes Tröpfchen ein.',['Stelle','Rest','Schaumstoff','Behälter / g'],['drHgsammler'],N2)
+    ['m = ρ V','ρ_{Hg} = 13,5 g/cm^3'],'Quecksilber verdunstet schon bei Zimmertemperatur. Sein Dampf ist giftig, deshalb sammelt man jedes Tröpfchen ein.',['Stelle','Rest','Schaumstoff','Behälter / g'],['drHgsammler'],N2),
+  auf('boyle','Boyle-Mariotte im Wasserbecken','Wie hängen Druck und Volumen einer eingeschlossenen Luftmenge zusammen?',
+    ['Öffne den Hahn, stelle den Kolben auf 100 ml und schließe den Hahn wieder. Jetzt ist die Luft eingeschlossen.','Schiebe den Kolben langsam hinein. Lies bei mindestens sechs Stellungen das Volumen am Glas und den Druck am Manometer ab.','Trage den Druck über dem Volumen auf, danach über 1/V. Welche Auftragung ergibt eine Gerade?','Lass das Wasser ab und drücke schnell. Beobachte den Zeiger nach dem Loslassen. Wozu steht der Kolbenprober im Wasser?'],
+    ['p \\cdot V = konst.','p_{1} V_{1} = p_{2} V_{2}','p = p_{0} + m g / A'],'Bei gleicher Temperatur sind Druck und Volumen antiproportional: halbes Volumen, doppelter Druck.',['V / ml','p / hPa','m / kg'],['drSpritzenkasten'],['A313-O2'])
 ];
+// Kolbenprober im Wasserbecken: Querschnitt in m², Skalenlänge für 100 ml in m, größter Druck am Manometer, Zeitkonstanten des Temperaturausgleichs in s (Wasser, Luft, angenommen)
+export const BOYLE={A:6.67e-4,hub:.15,voll:100,leer:30,pmax:2500,tau:[1.1,9],kappa:1.4,bad:[20,20,50]};
+export const boylemenge=(V,T=20)=>P0*V/(273.15+T);                       // eingeschlossene Luft p · V / T in hPa · ml / K
+export const boyledruck=(menge,V,T=20)=>menge*(273.15+T)/V;
+export const gewichtsdruck=m=>P0+m*9.81/BOYLE.A/100;                      // hPa unter dem Kolben, wenn Gewichtsstücke der Masse m darauf liegen
+// Ein Zeitschritt für die Temperatur der Luft: Zusammendrücken erwärmt sie, die Umgebung gleicht sie wieder an
+export const boylewaerme=(T,V,dV,dt,bad,tau)=>{const K=(T+273.15)*(V/(V+dV))**(BOYLE.kappa-1)-273.15;return bad+(K-bad)*exp(-dt/tau);};
 // Masse der offenen Kugel bei p0 und 20 °C enthält die Luft in ihr nicht als Gewicht: Auftrieb und Inhalt heben sich dann auf.
 export const KUGEL={V:1,m0:142.38,rest:12,hub:203,voll:P0+3000};
 export const luftdichte=(p,T)=>1.2929*(p/1013.25)*273.15/(273.15+T);              // g/l

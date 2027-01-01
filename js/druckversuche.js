@@ -11,6 +11,7 @@ import { luftkugel,stabthermometer,siedekolben,SIEDE,hgsammler,deckel } from './
 import { glasrohr } from './kistenbau.js';
 import { DRUCK,P0,KUGEL,kugelmasse,BAEDER,THERMO,angleich,ablesung,FLUESSIG,dampf,saeule,HG } from './sammlungsauftraege.js';
 import { vakuversuch } from './vakuversuch.js';
+import { boyle } from './boyle.js';
 import { Sammlungsplatz,regler,wahl,um } from './sammlungsplatz.js';
 import { digitalwaage } from './echtgeraete.js';
 
@@ -195,7 +196,7 @@ const hgversuch={
     A.zeige=z=>{const e=weich(z.weg),a=ort(z.von),b=ort(z.ort);kappe.position.set(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e+.09*sin(PI*e),a[2]+(b[2]-a[2])*e);if(z.ort<0)kappe.rotation.y=(1-e)*4;tropfen.forEach((g,i)=>{g.visible=!!z.rest[i]||i===z.ort&&z.weg<.8;});};
   }
 };
-export const DRUCKVERSUCHE={luftgewicht,thermovergleich,siedekolben:siedeversuch,dampfdruck:dampfversuch,vakuskop:vakuversuch,hgsammler:hgversuch};
+export const DRUCKVERSUCHE={luftgewicht,thermovergleich,siedekolben:siedeversuch,dampfdruck:dampfversuch,vakuskop:vakuversuch,hgsammler:hgversuch,boyle};
 export class Druckplatz extends Sammlungsplatz{
   constructor(app){super(app,'druckplatz','Luftdruck, Dampf und Quecksilber',DRUCK,[11.73,5.6],.4,'A313');}
   get versuche(){return DRUCKVERSUCHE;}
