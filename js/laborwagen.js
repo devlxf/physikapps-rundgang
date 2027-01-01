@@ -56,7 +56,7 @@ neueMaterialien({
   ...Object.fromEntries(reihe(LANG + 1).map(m => ['meterkarte' + m, blatt(m + ' m', '#f7f7f2')])),
   wagenkarte0: blatt('A', '#FDC300'), wagenkarte1: blatt('B', '#48AE83', '#ffffff'), treffkarte: blatt('T', '#E94362', '#ffffff'), treffband: { color: '#E94362', roughness: .7 }, ratekarte: blatt('T ?', '#56B7E0'), rateband: { color: '#56B7E0', roughness: .7 }, wagenzeiger: { color: '#e02a24', roughness: .5 },
 });
-const zelt = (s, m, x, z, b = .15, h = .105) => { bild(s, m, b, h, x, h / 2 * .94, z - .014, -.34, PI); bild(s, m, b, h, x, h / 2 * .94, z + .014, -.34, 0); }; // gefaltete Karte, von beiden Seiten lesbar
+export const zelt = (s, m, x, z, b = .15, h = .105) => { bild(s, m, b, h, x, h / 2 * .94, z - .014, -.34, PI); bild(s, m, b, h, x, h / 2 * .94, z + .014, -.34, 0); }; // gefaltete Karte, von beiden Seiten lesbar
 MODELLE.laborwagenplatz = { baue: s => { for (const m of reihe(LANG)) bild(s, 'gangband' + m, .05, 1, 0, .0016, m + .5 - MITTE, -PI / 2, 0, PI); s.kasten('leistenholz', .07, .006, .02, 0, .003, -MITTE - .012); for (const m of reihe(LANG + 1)) zelt(s, 'meterkarte' + m, -.27, m - MITTE); }, schatten: [0] };
 
 const NORMAL = { v: .4, s0: 0, t0: 0 }, ZWEI = { v: -.6, s0: 5, t0: 0 };
