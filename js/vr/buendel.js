@@ -149,7 +149,7 @@ export class Buendel {
     }
   }
   bogen(raum) { let B = this.boegen.get(raum); if (!B) this.boegen.set(raum, B = new Bogen(this.V.renderer, /^A31/.test(raum) ? 1536 : 512)); return B; }
-  flach(o) { const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); return BOX2.copy(g.boundingBox).applyMatrix4(o.matrixWorld).getSize(V3).y < .005; }
+  flach(o) { const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); return BOX2.copy(g.boundingBox).applyMatrix4(o.matrixWorld).getSize(V3).y < .013; }
   handgeraet(u, o) { return !!o.parent?.userData.netze || !!u.o.userData.netze || u.k.some(n => n.userData.netze?.includes?.(o)); } // ihr Zeichenhaken gilt nur auf dem Bildschirm
   // Passt das Bild dieses Netzes auf den Bogen? Gemusterte Flächen, die es wiederholen, nicht
   aufBogen(o, m, r, u) {

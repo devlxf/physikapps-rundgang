@@ -32,7 +32,7 @@ export async function starte(app, sitzung, haupt) {
 
 class Brille {
   constructor(app, sitzung, haupt) {
-    Object.assign(this, { app, sitzung, haupt, renderer: app.renderer, imBild: false, kopf: new THREE.Vector3(0, AUGE, 0), gier: 0, neig: 0, ort: { x: 0, z: 0 }, dt: .014, alle: [], nach: new Map(), sichtbar: [], strahl: new THREE.Ray(), reihe: [], nr: 1, gemeldet: null, tourort: null, augen: { b: 1680, h: 1760 }, messung: { bild: 0, mittel: 0 } });
+    Object.assign(this, { app, sitzung, haupt, renderer: app.renderer, imBild: false, pannen: 0, kopf: new THREE.Vector3(0, AUGE, 0), gier: 0, neig: 0, ort: { x: 0, z: 0 }, dt: .014, alle: [], nach: new Map(), sichtbar: [], strahl: new THREE.Ray(), reihe: [], nr: 1, gemeldet: null, tourort: null, augen: { b: 1680, h: 1760 }, messung: { bild: 0, mittel: 0 } });
     this.haende = { left: new Hand('left'), right: new Hand('right') }; this.bilder = new Haende(); this.gang = new Gang(this); this.griff = new Griff(this); this.zeiger = new Zeiger(this); this.schiebe = new Schiebe(this); this.platz = new Platz(this);
     this.g = new THREE.Group(); this.g.name = 'VR'; this.g.add(this.bilder.g, this.gang.g); this.auge = new THREE.PerspectiveCamera(90, 1, .05, app.kamera.far); this.sehfeld = new THREE.Frustum(); this.buendel = new Buendel(this); this.anfang = 0;
   }
@@ -68,7 +68,10 @@ class Brille {
     if (this.laeuft) { st.schritt(0); app.weiter(); app.beiHand?.(); } app.unruhe(1500);
   }
   // ================================================================ Jedes Bild der Brille
-  bild(t, frame) {
+  bild(t, frame) { // Ein Fehler in einem Versuch darf die Brille nicht einfrieren lassen: melden und mit dem nächsten Bild weitermachen
+    try { this.bild2(t, frame); this.pannen = 0; } catch (e) { if (!this.pannen) console.error(e); this.imBild = this.zeichnet = false; if (++this.pannen > 200 && !this.vorbei) { this.pannen = 0; this.sitzung.end().catch(() => {}); } }
+  }
+  bild2(t, frame) {
     if (this.vorbei) return; const t0 = performance.now(), G = this.gang; this.frame = frame; this.zielflaeche = this.renderer.getRenderTarget(); if (!G.lies(frame)) return;
     if (!G.raum) { const st = this.app.steuerung; if (G.roh.y < 1.3) G.sitz = AUGE - G.roh.y; this.laeuft ? G.stelle(st.x, st.z, st.gier) : G.stelle(300, 300, 0); this.ort = { x: st.x, z: st.z }; G.neu = true; }
     this.lies(); this.halteTakt(t); const l = this.reihe; this.reihe = []; for (const [, f] of l) try { f(t); } catch (e) { console.error(e); }
@@ -154,7 +157,7 @@ class Brille {
     this.sichtbar = l; for (const T of l) T.nahe = T.g.position.distanceTo(kopf) - (T.davor ? 5 : 0) - (T.art === 'extra' ? 9 : 0); [...l].sort((a, b) => b.nahe - a.nahe).forEach((T, i) => T.ordne(1000 + i * 4)); const t = this.app.tour, q = t.laeuft && !t.stand.fertig && !this.app.begruessung.aktiv ? winkel(this.app.steuerung.gier - this.gier) : 0; this.pfeil.visible = Math.abs(q) > .75 && !this.gang.warte; if (this.pfeil.visible) { const s = Math.sign(q); this.pfeil.position.set(kopf.x - Math.sin(this.gier + s * .3) * .9, kopf.y - .12, kopf.z - Math.cos(this.gier + s * .3) * .9); this.pfeil.lookAt(kopf); this.pfeil.scale.set(-s, 1, 1); }
   }
   legeVor(T) { // gerade voraus, so weit weg, dass man sie ganz sieht
-    const M = T.okular && this.platz.M; T.lage = M ? Math.atan2(this.kopf.x - M.x, this.kopf.z - M.z) : this.gier; const gier = T.lage; T.messe(); const b = T.b * T.mass, h = T.h * T.mass, d = T.okular ? .7 : klemm(Math.max(b * 1.15, h * 1.2), .8, 1.35), auge = this.augenhoehe(), tief = .1 + (T.art === 'menue' ? .12 : 0), kisten = this.laeuft ? lehr.hindernisse(this.app.steuerung.raum) : []; let k = 1;
+    const M = T.okular && this.platz.M; T.lage = M ? Math.atan2(this.kopf.x - M.x, this.kopf.z - M.z) : this.gier; const gier = T.lage; T.messe(); const b = T.b * T.mass, h = T.h * T.mass, d = T.okular ? .7 : klemm(Math.max(b * .95, h), .72, 1.15), auge = this.augenhoehe(), tief = .1 + (T.art === 'menue' ? .12 : 0), kisten = this.laeuft ? lehr.hindernisse(this.app.steuerung.raum) : []; let k = 1;
     // Steht dort etwas, kommt die Tafel näher und wird im selben Maß kleiner. So sieht sie gleich groß aus
     const y = k => Math.max(h * k / 2 + .12, auge - tief * k), steckt = k => { const s = Math.sin(gier), c = Math.cos(gier); for (const i of [-.5, 0, .5]) for (const j of [-.5, 0, .5]) if (verbaut(this.kopf.x - s * d * k + c * b * k * i, y(k) + h * k * j, this.kopf.z - c * d * k - s * b * k * i, this.app.steuerung.raum, kisten)) return true; return false; }; if (this.laeuft) while (k > .5 && steckt(k)) k -= .1;
     T.g.scale.setScalar(k); T.stelle(P.set(this.kopf.x - Math.sin(gier) * d * k, y(k), this.kopf.z - Math.cos(gier) * d * k), R.set(this.kopf.x, auge, this.kopf.z));
