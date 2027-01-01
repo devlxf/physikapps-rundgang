@@ -161,6 +161,15 @@ Ordner
   js/oelfleck.js          Ölfleckversuch und Modellversuch mit Erbsen, Nudeln, Gummibärchen
   js/springfrosch.js      Springfrösche: Wurf nach oben, Höhe aus der Flugzeit
   js/galilei.js           Galileische Kanone und Stoß mit blauem, rotem und weißem Ball
+  js/laborwagen.js        Selbstfahrende Messwagen auf dem Maßband im Mittelgang von A314, einer oder zwei mit Treffpunkt
+  js/messblatt.js         Messwerttabelle und Diagramm für die Tafel, js/livetafel.js schreibt sie während des Versuchs mit
+  js/virtuell.js          Gemeinsames der virtuellen Experimente: Platte, Beschriftung, Kraftpfeile, Platz vorn in A314
+  js/zahnrad.js           Stirnräder, Innenverzahnung, Zahnstange, Kegelrad, Schnecke und wie sie ineinandergreifen
+  js/getriebe.js          Virtuell: Zahnräder, Riemen, zwei Stufen, fünf Getriebearten
+  js/standsicherheit.js   Virtuell: Klotz kippen, Lkw am Hang, Baukran
+  js/fahrrad.js           Virtuell: Fahrrad auf der Rolle mit der Figur der Lehrkraft, sieben Versuche. Rechnungen in
+                          fahrradphysik.js, Bauteile in fahrradteile.js
+  js/tafelwagen.js, tafelvirtuell.js   Tafelbilder dazu
   js/fallroehren.js       Zwei Fallröhren an der Vakuumpumpe (Ablauf in vakuum.js)
   js/messbruecke.js       Schleifdraht-Messbrücke auf den Schränken in A313
   js/atwood.js            Atwoodsche Fallmaschine: Meterstab und Handstoppuhr, Kraft an der Rolle
@@ -946,6 +955,20 @@ js/zahlenschloss.js  Im Code steht nur eine Prüfzahl. Vier Ziffern lassen sich 
 js/gummipfeil.js   Tempo des Pfeils angenommen (8,2 m/s), er trifft auf 2 m etwa 29 cm zu tief.
 js/springfrosch.js Drei Frösche mit angenommenem Absprungtempo (3,1 bis 4,3 m/s).
 js/galilei.js      Ballmassen (3 kg, 0,5 kg, 0,06 kg) und Stoßzahlen angenommen. Jeder Stoß wird einzeln gerechnet.
+js/laborwagen.js   Modell nach der Anleitung PHYWE 11061.00 (liegt nur lokal in unterlagen/). Maßband 6 m, Tempo bis 0,6 m/s und die
+    Anlaufzeit null sind angenommen. Das Blatt an der Tafel wächst nur, wenn das Tafelbild des Versuchs dort steht.
+    Der Grundaufbau von A314 (freiaufbau.js) stellt nichts auf einen Platz, den ein laufender Versuch als Nachbar nennt.
+    Test: pruefe_laborwagen.mjs
+js/getriebe.js     Ohne Schlupf und Verluste. Eine Lagerreibung von 3 % hält das Gleichgewicht der Gewichte ruhig. Zähne mit geraden
+    Flanken, der Eingriff ist gerechnet. Test: pruefe_getriebe.mjs (auch ob sich Zähne durchdringen)
+js/standsicherheit.js Klotz 36 × 20 × 12 cm. Lkw 8 t leer, 12 t Ladung, Spurweite 2,1 m, Maßstab 1 : 5. Kran 28 kN, Standbreite 4 m,
+    Ballast 6 m hinter dem Turm, Wind 3,2 kN in 11 m Höhe, Maßstab 1 : 20. Alles angenommen, in Anlehnung an die Aufgaben der
+    Lehrkraft. Test: pruefe_standsicherheit.mjs
+js/fahrrad.js      Angenommen sind Reifenradius 34,5 cm, Kurbel 17 cm, Kettenteilung 12,7 mm, Luftwiderstand, Rollreibung, Haftreibungszahlen
+    (trocken 0,6, nass 0,4, Laub 0,25, Eis 0,1) und der Dynamo: 6 V und 3 W bei 15 km/h an 15 Ω und 60 Ω, vier Polpaare. Mit
+    steigendem Tempo bremst die Spule den Strom, darum bleibt die Spannung fast gleich. Wer schneller tritt, bringt weniger Kraft
+    auf das Pedal. Bremst nur das Hinterrad, wird es entlastet. Die Beine der Figur folgen den Pedalen (bein()), dafür liefert
+    prandtlperson.js Ober- und Unterschenkel, Schuh und Becken einzeln. Test: pruefe_fahrrad.mjs
 js/fallroehren.js  Die Röhren hängen an der Tür von Schrank 2 in A314. Der drehbare Rahmen ist dazuerfunden, in echt dreht
     man die Röhre von Hand. Luftwiderstand sinkt mit dem Druck. Test für diese fünf: pruefe_fallwurf.mjs
 js/messbruecke.js  Vorlage: Foto 122021. Draht 4 Ω, Flachbatterie, Instrument ±100 µA, Vergleichswiderstände und die vier

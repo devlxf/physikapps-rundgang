@@ -106,7 +106,7 @@ const BLATT = {
   m_fang: ['Fangschalter · Kugelfallgerät PHYWE', 'Becher mit Metallring auf einer Stange. Fällt die Kugel hinein, stoppt der Schalter die Uhr.', 'Zusammen mit dem Auslöser aus Fach 17 misst man Fallzeiten bei verschiedenen Höhen.'],
   m_kugelausloeser: ['Auslöser für die Fallkugel · PHYWE', 'Der Halter klemmt eine Stahlkugel zwischen zwei Kontakten. Beim Loslassen startet die Uhr.', 'Gehört zum Fangschalter aus Fach 16.'],
   m_wagen: ['Messwagen · PHYWE 11306.00', 'Leichtlaufender Wagen für die Rollenfahrbahn, mit Buchsen für Stecker und Platz für Zusatzgewichte.', 'Die Fahrbahnen stehen im Schrank A313-1. Mit V am Wagen oder an der Bahn beginnt der Versuch.'],
-  m_motorwagen: ['Messwagen mit Antrieb · PHYWE 11061.00', 'Ein Motor mit Drehknopf treibt den Wagen gleichmäßig an, ein Schalter kehrt die Richtung um.', 'Damit entsteht eine gleichförmige Bewegung, ohne dass die Fahrbahn geneigt werden muss.'],
+  m_motorwagen: ['Messwagen mit Antrieb · PHYWE 11061.00', 'Ein Motor treibt den Wagen gleichmäßig an. Am Schieber stellt man das Tempo ein, zwei Umschalter wählen Richtung und Bereich.', 'Mit V fährt er im Mittelgang am Maßband entlang, das Diagramm entsteht an der Tafel.'],
   m_hebel: ['Hebel · 42 cm', 'Auf jeder Seite zehn Stifte im Abstand von 2 cm.', 'Mit V öffnest du den Versuchsplatz „Kräfte und Hebel“.'],
   m_doppelrolle: ['Doppelrolle · 65 mm und 40 mm', 'Zwei leicht drehbare Rollen in einem gemeinsamen Bügel.', 'Aus zwei Doppelrollen entsteht der Flaschenzug mit vier tragenden Seilstücken.'],
   m_losgross: ['Lose Rolle · 65 mm', 'Rolle im Bügel mit Haken an beiden Enden.', 'Eine lose Rolle hängt an zwei Seilstücken.'],

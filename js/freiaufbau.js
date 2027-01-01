@@ -123,7 +123,7 @@ async function baueStationen() {
     V.t.anfang=V.t.ort;
   });
   await tue(async () => { const v = await stelleBahnFrei({ neigung: 1, bild: 's-t2', wege: [.2, .5] }); if (v) v.t.anfang = v.t.ort; });
-  for (const n of ['wasserrakete', 'flaschenzugpult']) await tue(async () => { const V = app[n], O = V?.ort; if (!da(V) || V.ort.nachbarn.some(k => app[k]?.t.draussen)) return; V.beginne(); await V.stelleAuf({ raum: O.raum, x: O.x, y: .002, z: O.z, g: O.g }, 0, () => fertig(V)); });
+  for (const n of ['wasserrakete', 'flaschenzugpult']) await tue(async () => { const V = app[n], O = V?.ort; if (!da(V) || V.ort.nachbarn.some(k => app[k]?.t.draussen) || app.aufbauten.some(A => A.t.draussen && A.ort?.nachbarn?.includes(n))) return; /* auch nicht, wenn ein anderer Versuch den Platz für sich braucht */ V.beginne(); await V.stelleAuf({ raum: O.raum, x: O.x, y: .002, z: O.z, g: O.g }, 0, () => fertig(V)); });
   app.beiHand?.(); app.unruhe(1500);
 }
 // ---------------------------------------------------------------- Zettel auf den leeren Tischen

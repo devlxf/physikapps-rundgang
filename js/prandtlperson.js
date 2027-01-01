@@ -115,28 +115,40 @@ function oberkoerper(s,teil){
 
 const amStuhl=v=>new THREE.Matrix4().makeRotationY(.09*v).setPosition(.112*v,.202,.234)
   .multiply(new THREE.Matrix4().makeRotationX(.17));
+// Ein Schuh, Ursprung unter dem Knöchel, die Sohle liegt .035 darunter
+export function einSchuh(s) {
+  const schale=(m,x,y,z,b,h,t)=>s.dazu(m,new THREE.SphereGeometry(1,24,16).scale(b,h,t),x,y,z);
+  schale('alexSohle',0,-.013,.018,.058,.022,.136);
+  schale('alexSenkel',0,-.024,.018,.057,.013,.132);
+  form(s,schuh,[[.089,.042,.053,-.037],[.061,.05,.077,-.022],[.044,.053,.101,-.004],
+    [.035,.054,.121,.011],[.021,.057,.134,.017],[0,.057,.135,.017],[-.011,.052,.13,.017]]);
+  schale('alexLeder',0,.043,-.055,.052,.052,.056);
+  schale('alexSenkel',0,.061,.008,.032,.027,.066);
+  for(let i=0;i<5;i++){
+    const z=-.011+i*.016,y=.09-.002*i-.0012*i*i;
+    for(const w of seiten){
+      s.rohr('alexSohle',[[w*.051,.023,z],[w*.025,y-.007,z]],.004,6,false);
+      s.rohr('alexSohle',[[w*.026,y-.007,z],[0,y+.001,z+.008],[-w*.025,y-.014,z+.016]],.0022,6);
+    }
+  }
+  for(let i=0;i<5;i++)s.rohr('alexLeder',[[-.053,-.023,i*.022],[.053,-.023,i*.022]],.003,5,false);
+}
 function schuhe(s,lage=amStuhl) {
   const alt=s.basis.clone();
-  for(const v of seiten) {
-    s.basis.copy(alt).multiply(lage(v));
-    const schale=(m,x,y,z,b,h,t)=>s.dazu(m,new THREE.SphereGeometry(1,24,16).scale(b,h,t),x,y,z);
-    schale('alexSohle',0,-.013,.018,.058,.022,.136);
-    schale('alexSenkel',0,-.024,.018,.057,.013,.132);
-    form(s,schuh,[[.089,.042,.053,-.037],[.061,.05,.077,-.022],[.044,.053,.101,-.004],
-      [.035,.054,.121,.011],[.021,.057,.134,.017],[0,.057,.135,.017],[-.011,.052,.13,.017]]);
-    schale('alexLeder',0,.043,-.055,.052,.052,.056);
-    schale('alexSenkel',0,.061,.008,.032,.027,.066);
-    for(let i=0;i<5;i++){
-      const z=-.011+i*.016,y=.09-.002*i-.0012*i*i;
-      for(const w of seiten){
-        s.rohr('alexSohle',[[w*.051,.023,z],[w*.025,y-.007,z]],.004,6,false);
-        s.rohr('alexSohle',[[w*.026,y-.007,z],[0,y+.001,z+.008],[-w*.025,y-.014,z+.016]],.0022,6);
-      }
-    }
-    for(let i=0;i<5;i++)s.rohr('alexLeder',[[-.053,-.023,i*.022],[.053,-.023,i*.022]],.003,5,false);
-  }
+  for(const v of seiten){s.basis.copy(alt).multiply(lage(v));einSchuh(s);}
   s.basis.copy(alt);
 }
+// Einzelne Teile der Beine für Versuche, in denen sie sich bewegen (fahrrad.js). Oberschenkel: von der Hüfte im Ursprung
+// längs +y, Unterseite nach +z. Unterschenkel: vom Knie im Ursprung längs -y, Schienbein nach +z. l: Streckung
+export function becken(s,hoch=0,b=1){
+  const g=new THREE.SphereGeometry(1,40,24).scale(.187*b,.111,.154),lage=g.attributes.uv;
+  for(let i=0;i<lage.count;i++)lage.setXY(i,(jeans[0]+20+216*lage.getX(i))/ATLAS,1-(jeans[1]+120+90*lage.getY(i))/ATLAS);
+  s.dazu('alexKopf',g,0,hoch,0);
+}
+const OBERSCHENKEL=[[0,.087,.089,0,0],[.091,.097,.097,0,.08],[.14,.093,.092,0,.12],[.18,.092,.09,0,.17],[.26,.084,.085,0,.25],[.33,.078,.079,0,.33],[.39,.077,.074,0,.417],[.424,.069,.061,0,.45],[.451,.049,.043,0,.475],[.464,.001,.001,0,.5]],
+  UNTERSCHENKEL=[[.039,.061,.052,0,.43],[0,.073,.073,0,.46],[-.056,.075,.078,0,.509],[-.076,.071,.069,0,.53],[-.091,.073,.075,0,.55],[-.14,.072,.077,0,.61],[-.25,.057,.065,0,.73],[-.331,.052,.06,0,.837],[-.368,.055,.06,0,.9],[-.38,.05,.054,0,.93],[-.396,.055,.059,0,.973],[-.412,.053,.056,0,1]];
+export const oberschenkel=(s,l=1)=>form(s,jeans,OBERSCHENKEL.map(([y,...r])=>[y*l,...r]),true);
+export const unterschenkel=(s,l=1)=>form(s,jeans,UNTERSCHENKEL.map(([y,...r])=>[y*l,...r]));
 
 export function person(s,teil=''){
   if(teil!=='beine')oberkoerper(s,teil==='brust'?'rumpf':teil);
@@ -149,15 +161,10 @@ export function person(s,teil=''){
     const x=.108*v;
     s.basis.copy(alt).multiply(new THREE.Matrix4().makeTranslation(x,.734,.006))
       .multiply(new THREE.Matrix4().makeRotationX(PI/2+.18));
-    form(s,jeans,[[0,.087,.089,0,0],[.091,.097,.097,0,.08],[.14,.093,.092,0,.12],
-      [.18,.092,.09,0,.17],[.26,.084,.085,0,.25],[.33,.078,.079,0,.33],
-      [.39,.077,.074,0,.417],[.424,.069,.061,0,.45],[.451,.049,.043,0,.475],[.464,.001,.001,0,.5]],true);
+    oberschenkel(s);
     s.basis.copy(alt).multiply(new THREE.Matrix4().makeTranslation(x,.664,.391))
       .multiply(new THREE.Matrix4().makeRotationX(.449));
-    form(s,jeans,[[.039,.061,.052,0,.43],[0,.073,.073,0,.46],[-.056,.075,.078,0,.509],
-      [-.076,.071,.069,0,.53],[-.091,.073,.075,0,.55],[-.14,.072,.077,0,.61],
-      [-.25,.057,.065,0,.73],[-.331,.052,.06,0,.837],[-.368,.055,.06,0,.9],
-      [-.38,.05,.054,0,.93],[-.396,.055,.059,0,.973],[-.412,.053,.056,0,1]]);
+    unterschenkel(s);
   }
   s.basis.copy(alt);
   schuhe(s);

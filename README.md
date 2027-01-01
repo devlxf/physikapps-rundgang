@@ -75,6 +75,8 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | Tageslicht automatisch, Tag oder Nacht | H, „Tageszeit“ | „Hilfe“ → „Tageszeit“ |
 | Holzkoffer mit dem Statikbaukasten (Schrank 5 in A314), Dynamometer auf dem Schrank in A313 | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
 | Großversuche vorn am Pult in A314: Schnur mit Kräfteparallelogramm, Flaschenzug, Wasserrakete | L, Gruppe „Großversuche vorn am Pult“ | Knopf „Versuche“ |
+| Laborwagen im Mittelgang von A314: fahren, Messwert nehmen | V am Wagen aus Schrank 4, M für einen Messwert | Knopf „Versuche“ |
+| Virtuelle Experimente: Getriebe, Standsicherheit, Fahrrad | L, „Virtuelle Experimente“ | Knopf „Versuche“ |
 | Feldspulen und Spulen mit Schlitz (Schrank 4 in A313) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
 | Taschenrechner TI-30X Plus (Hängeschrank 2 in A315, einzeln im Stapel und in zwei Kartons) | V, auch mit dem Rechner in der Hand; danach Tastatur oder Maus | Knopf „Rechnen“ |
 | Strahlenschutzschrank in A315 aufschließen | E: Zahlenschloss, vier Ziffern eingeben. Den Code kennt die Lehrkraft | antippen |
@@ -464,6 +466,33 @@ Messpunkte. **Messwert eintragen** hält die letzten acht Messungen fest.
   Das [Dilatometer](./#/versuch/dilatometer) daneben zeigt den Pegel in der
   Kapillare. Vergleiche in der Detailansicht die Skala mit den beiden Kurven
   im Bereich **0 – 8 °C**. Welches Minimum liegt bei knapp 4 °C?
+
+## Laborwagen im Mittelgang von A314
+
+Der blaue Messwagen mit Antrieb aus Schrank 4 fährt von allein und immer gleich schnell. Auf dem Boden im Mittelgang
+liegt ein Maßband von 6 m. An der hinteren Tafel entstehen dabei die Messwerttabelle und das t-s-Diagramm.
+
+- [Ein Wagen](./#/versuch/laborwagen): Geschwindigkeit einstellen, losfahren, Zeit und Ort messen. Die Messwerte nimmst du
+  selbst auf, im Takt der Uhr oder an jedem vollen Meter.
+- [Anderer Start](./#/versuch/wagenstart): Startort, Startzeit und Rückwärtsfahrt mit negativer Geschwindigkeit
+- [Treffpunkt](./#/versuch/wagentreff) und [Einholen](./#/versuch/wageneinholen): Zwei Wagen mit eigenen Werten. Rechne aus,
+  wo sie sich treffen, lege dort die Markierung hin und lass sie erst dann fahren. Auf Wunsch steht die Rechnung mit deinen
+  Werten an der vorderen Tafel.
+
+## Virtuelle Experimente
+
+Diese Versuche zeigen Dinge, die es in der Sammlung nicht gibt. Sie stehen in der Versuchsliste (**L**) unter **Virtuelle
+Experimente** und erscheinen vorn in A314 auf einer dunklen Platte mit leuchtendem Rand, solange sie gewählt sind.
+
+- **Getriebe**: [Umdrehungen zählen](./#/versuch/zahnraddreh), [Drehmomente vergleichen](./#/versuch/zahnradmoment),
+  [Riementrieb](./#/versuch/riementrieb), [zwei Stufen](./#/versuch/getriebestufen), [Getriebearten](./#/versuch/getriebearten)
+  mit Kegelrädern, Schnecke, Zahnstange, Innenverzahnung und Planetengetriebe
+- **Standsicherheit**: [Klotz](./#/versuch/kippklotz), [Lkw am Hang](./#/versuch/lkwhang), [Baukran](./#/versuch/baukran)
+- **Fahrrad auf der Rolle**: [Hebelgesetz an der Kurbel](./#/versuch/kurbelhebel), [Drehmoment bis zum
+  Reifen](./#/versuch/radmoment), [Übersetzung](./#/versuch/radgang), [Anfahren](./#/versuch/radanfahren) mit v-t-Diagramm an
+  der Tafel, [Reibung und Bremsweg](./#/versuch/radbremsen), [Lichtanlage](./#/versuch/radlicht) mit Fehlersuche,
+  [Dynamo](./#/versuch/raddynamo) mit Oszilloskop. Die Lehrkraft sitzt auf dem Rad und tritt. Mit **Auf dem Rad: ohne**
+  siehst du Kurbel und Kette frei.
 
 ## Elektrostatik, Magnetfelder und Sicherheit aus den Schränken 2 bis 5 in A313
 

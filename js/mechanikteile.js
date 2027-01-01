@@ -109,7 +109,17 @@ M('m_teller', liegend(.0118, s => lage(s, [0, .05, 0], [0, 0, 0], q => gewichtst
 export const messwagen = (s, stifte = true) => { for (const v of seiten) s.dazu('wagenblau', KAPPE, v * .059, 0, 0, 0, PI / 2, 0).kasten('eloxiert', .108, .009, .026, 0, .0375, v * .032).kasten('eloxiert', .108, .009, .026, 0, .0125, v * .032).kasten('eloxiert', .108, .026, .018, 0, .025, v * .028); s.kasten('eloxiert', .108, .003, .06, 0, .034, 0).kasten('schwarz', .104, .008, .04, 0, .012, 0); for (const x of [-.038, .038]) for (const z of [-.03, .03]) s.zyl('schwarz', .008, .005, x, .008, z, { ...tief, n: 22 }); if (stifte) for (const v of seiten) stecker4(s, v * .068, .024, v); };
 M('m_wagen', s => messwagen(s));
 export const klotz400 = s => s.kasten('stahlklotz', .1, .0118, .046, 0, .0059, 0);
-M('m_motorwagen', s => { s.kasten('wagenblau', .15, .044, .058, 0, .033, 0).kasten('wagenblau', .154, .006, .062, 0, .056, 0).kasten('schwarz', .06, .0015, .03, -.03, .0597, 0).zyl('klemmschwarz', .011, .012, .036, .065, 0, { n: 28 }).kasten('weiss', .002, .001, .009, .036, .0714, -.005).kasten('rot', .013, .006, .008, .062, .062, 0); for (const x of [-.052, .052]) for (const v of seiten) s.zyl('schwarz', .014, .008, x, .014, v * .034, { ...tief, n: 30 }).zyl('hellgrau', .007, .0084, x, .014, v * .034, { ...tief, n: 20 }); for (const v of seiten) stecker4(s, v * .079, .024, v); });
+// Messwagen mit Antrieb, PHYWE 11061.00, Maße nach der Anleitung: Gehäuse 114 × 64 × 52 mm auf dem Fahrgestell, Räder auf drei Achsen, oben zwei
+// Umschalter mit Pfeilen (beide gleich: er fährt dorthin) und der weiße Schieber für das Getriebe. teil: ohne 'raeder' und 'bedienung' für laborwagen.js
+export const WG = { r: .0175, achse: .034, spur: .03, hoch: .09, schalter: [-.037, .0072], schieber: [.02, .042] };
+export const wagenrad = s => { for (const v of seiten) s.zyl('schwarz', WG.r, .008, 0, 0, v * WG.spur, { ...tief, n: 36 }).zyl('hellgrau', .0125, .0086, 0, 0, v * WG.spur, { ...tief, n: 3 }).zyl('chrom', .0022, .0094, 0, 0, v * WG.spur, { ...tief, n: 12 }); };
+export const wagenschalter = (s, x = 0, y = 0, z = 0) => s.kasten('klemmschwarz', .01, .003, .006, x, y + .0015, z).kasten('klemmschwarz', .004, .011, .0055, x - .0028, y + .0065, z, 0, 0, .25);
+export const motorwagen = (s, teil = '') => {
+  const y = .026; s.kasten('wagenblau', .114, .064, .052, 0, y + .032, 0).kasten('wagenblau', .1165, .004, .0545, 0, y + .002, 0).dazu('motorwagenoben', new THREE.PlaneGeometry(.112, .05).rotateX(-PI / 2), 0, y + .0643, 0).kasten('schwarz', .1, .008, .04, 0, y - .004, 0);
+  for (const v of seiten) { s.kasten('klemmschwarz', .012, .018, .003, v * .0625, y + .012, .0095).kasten('klemmschwarz', .012, .018, .003, v * .0625, y + .012, -.0095).zyl('weiss', .0065, .016, v * .064, y + .012, 0, { ...tief, n: 20 }); for (const u of seiten) s.zyl('weiss', .0115, .004, 0, .0145, v * .0235, { ...tief, n: 28 }).zyl('metall', .002, .006, 0, .0145, v * .0235, { ...tief, n: 10 }); }
+  if (!teil) { for (const v of seiten) { lage(s, [v * WG.achse, WG.r, 0], [0, 0, 0], wagenrad); wagenschalter(s, WG.schalter[0], y + .0645, v * WG.schalter[1]); } s.kasten('weiss', .008, .007, .013, .031, y + .068, 0); }
+};
+M('m_motorwagen', s => motorwagen(s));
 M('m_lochstab', s => { stange(s, .1, .005); for (const v of seiten) s.zyl('schwarz', .0021, .0102, v * .042, .005, 0, { n: 12 }); });
 M('m_kmhalter', s => s.zyl('chrom', .005, .05, -.03, .0105, 0, { ...quer, n: 20 }).kasten('klemmschwarz', .012, .02, .022, 0, .0105, 0).kasten('klemmschwarz', .024, .02, .004, .016, .0105, .009).kasten('klemmschwarz', .024, .02, .004, .016, .0105, -.009));
 M('m_explosion', s => { s.zyl('alublank', .018, .034, -.002, .0225, 0, { ...quer, r2: .007, n: 34 }).zyl('acryl', .0225, .0014, .018, .0225, 0, { ...quer, n: 40 }).zyl('chrom', .002, .05, -.042, .0225, 0, { ...quer, n: 14 }).zyl('chrom', .002, .03, .034, .0225, 0, { ...quer, n: 14 }); s.rohr('schwarz', reihe(73).map(i => [.02 + i / 72 * .022, .0225 + .0062 * cos(i * PI / 6), .0062 * sin(i * PI / 6)]), .0007, 5); });
@@ -154,6 +164,12 @@ M('m_netzkabel', s => { s.rohr('schwarz', reihe(52).map(i => { const a = i * .5,
 // ---------------------------------------------------------------- Oberflächen
 const vollton = (b, h, m) => ({ map: () => leinwand(b, h, m), roughness: .5 });
 neueMaterialien({
+  motorwagenoben: { map: () => leinwand(896, 400, (g, b, h) => { // Oberseite, Fahrtrichtung waagerecht
+    g.fillStyle = '#3b43a8'; g.fillRect(0, 0, b, h); const X = x => (x / .112 + .5) * b, Y = z => (z / .05 + .5) * h; g.fillStyle = '#f4f6f8';
+    for (const v of seiten) { const x = X(-.037), y = Y(v * .0152); g.beginPath(); g.moveTo(x - v * 62, y); g.lineTo(x - v * 14, y - 30); g.lineTo(x - v * 14, y - 11); g.lineTo(x + v * 40, y - 11); g.lineTo(x + v * 40, y + 11); g.lineTo(x - v * 14, y + 11); g.lineTo(x - v * 14, y + 30); g.fill(); }
+    g.beginPath(); g.moveTo(X(.018), Y(.0165)); g.lineTo(X(.046), Y(.0165)); g.lineTo(X(.046), Y(.0095)); g.fill(); g.fillStyle = '#14171c'; g.fillRect(X(.018), Y(-.0035), X(.046) - X(.018), 42); // Keil am Schieber: klein ist langsam
+    g.save(); g.translate(X(-.004), h / 2); g.rotate(-PI / 2); schrift(g, 'PHYWE', 0, 26, 62, '#f4f6f8', 900); schrift(g, '11061.00', 0, -28, 32, '#f4f6f8', 600); g.restore();
+  }), roughness: .42 },
   kmrot: { color: '#d1332b', roughness: .35 }, kmhellgruen: { color: '#9ccb3b', roughness: .35 }, kmbraunrot: { color: '#8f3322', roughness: .35 }, kmgruen: { color: '#1f8a46', roughness: .35 }, kmorange: { color: '#e8801f', roughness: .35 }, kmblau: { color: '#2257b5', roughness: .35 },
   ...Object.fromEntries(Object.keys(KRAFTMESSER).map(N => ['kmskala' + N, kmskala(+N)])),
   silberbronze: { color: '#b9b3a2', roughness: .38, metalness: .75 }, rollenhell: { color: '#d9dcdd', roughness: .35 }, rollengelb: { color: '#f2c01c', roughness: .38 }, buegel: { color: '#8d9397', roughness: .32, metalness: .8 }, hebelgrau: { color: '#cfd2d1', roughness: .4 }, muffengrau: { color: '#6d7377', roughness: .45, metalness: .55 },

@@ -88,12 +88,16 @@ export function schreibe(B, name, dauer = 0) {
   const K = new Anschrieb(); BILDER[name](K, ...B.flaeche); bringeAn(B, K.s, dauer);
 }
 function bringeAn(B, striche, dauer) {
-  brichAb(B); B.stift; B.wische(); B.beschrieben = true; B.hand = false; if (!dauer) { for (const s of striche) maleStrich(B, s); B.tex.needsUpdate = true; return; }
+  brichAb(B); B.stift; B.wische(); B.beschrieben = true; B.hand = false; B.fassung = (B.fassung || 0) + 1; if (!dauer) { for (const s of striche) maleStrich(B, s); B.tex.needsUpdate = true; return; }
   laufend.push({ B, s: striche, i: 0, j: 0, tempo: striche.reduce((n, s) => n + s.p.length + 2, 0) / dauer, rest: 0 });
 }
+// Für Blätter, die während eines Versuchs weiterwachsen (livetafel.js): von den Maßen des Blatts auf die Tafel im Raum vergrößern,
+// alles neu anschreiben oder nur die neuen Striche dazusetzen
+export function passeAn(B, K) { const [b, h] = B.flaeche, k = Math.min(b / BLATT[0], h / BLATT[1]), u = (b - BLATT[0] * k) / 2, v = (h - BLATT[1] * k) / 2; for (const s of K.s) { s.p = s.p.map(([x, y]) => [u + x * k, v + y * k]); s.dick *= k; } return K.s; }
+export function schreibeMit(B, striche, neu, dauer = .5) { if (neu) bringeAn(B, striche, 0); else if (striche.length) laufend.push({ B, s: striche, i: 0, j: 0, tempo: striche.reduce((n, s) => n + s.p.length + 2, 0) / dauer, rest: 0 }); return B.fassung; }
 // Tafelbild zu einem Versuch, passend vergrößert. A313 hat nur ein Blatt; in A314 rutscht das vordere hoch, damit beide zu sehen sind
 export function schreibeVersuch(raum, id, titel, frage, { dauer = 0, schieben = true } = {}) {
-  blaetter(raum).forEach((B, i) => { const K = new Anschrieb(), [b, h] = B.flaeche, k = Math.min(b / BLATT[0], h / BLATT[1]), u = (b - BLATT[0] * k) / 2, v = (h - BLATT[1] * k) / 2; (i ? hinten : vorne)(K, id, titel, frage); for (const s of K.s) { s.p = s.p.map(([x, y]) => [u + x * k, v + y * k]); s.dick *= k; } bringeAn(B, K.s, dauer); });
+  blaetter(raum).forEach((B, i) => { const K = new Anschrieb(); (i ? hinten : vorne)(K, id, titel, frage); bringeAn(B, passeAn(B, K), dauer); });
   if (schieben) zeigeBeideBlaetter(raum);
 }
 // Beim erneuten Öffnen eines Versuchs die Position unabhängig vom Anschrieb korrigieren.

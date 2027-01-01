@@ -47,8 +47,8 @@ export function werkbank(g, k, raum) {
     punkt(r, farbe, x, y, z, ziel = g) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: lichtfleck(), color: farbe, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); m.scale.set(r, r, 1); m.position.set(x, y, z); m.raycast = () => {}; ziel.add(m); return m; } };
 }
 
-// Den Lehrer gibt es nur einmal: Wer ihn in einem Versuch braucht (Drehstuhl in A313, Kletterseil in A314, Winkelschleifer in A316), holt ihn aus dem anderen
-const MIT_FIGUR = ['prandtl', 'kletterseil', 'winkelschleifer', 'wassereimer'];
+// Den Lehrer gibt es nur einmal: Wer ihn in einem Versuch braucht (Drehstuhl in A313, Kletterseil in A314, Winkelschleifer in A316, Fahrrad in A314), holt ihn aus dem anderen
+const MIT_FIGUR = ['prandtl', 'kletterseil', 'winkelschleifer', 'wassereimer', 'fahrrad'];
 export function holeFigur(app, ich) {
   app.begruessung?.beende(); for (const v of MIT_FIGUR.map(n => app[n])) if (v && v !== ich && v.t.draussen) { v.abbauen(); app.melde(`${v.kurz}: abgebaut, denn die Versuchsperson wird jetzt hier gebraucht.`, 5000); }
 }
