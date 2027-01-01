@@ -77,7 +77,7 @@ export class Grossprojektion extends Bodenplatz {
   stelleAuf(...w) { if (this.ort.leer) { this.app.messplatz?.offen && this.app.messplatz.schliesse(); this.zurueckImSaal = leere(this.app, this.ort.raum, [this.t]); } return super.stelleAuf(...w); }
   blick() {
     if (this.def?.blick) { const b = this.def.blick(this.z, this); return { ...b, mitte: this.welt(...b.mitte), auge: b.auge && this.welt(...b.auge), w: this.ort.g + (b.w || 0) }; }
-    const B = this.def?.blicke?.[this.nah] || [], [x = 0, y = 0, z = 0, breite = 2.9, hoch = 1.9, a = 0, b = .12] = typeof B[1] === 'function' ? B[1](this.z, this) : B.slice(1); return { mitte: this.welt(x, y + HOCH, z), w: this.ort.g, a, b, breite, hoch, von: .35, bis: this.ort.leer ? 5.5 : 4 };
+    const B = this.def?.blicke?.[this.nah] || [], [x = 0, y = 0, z = 0, breite = 2.9, hoch = 1.9, a = 0, b = .12] = typeof B[1] === 'function' ? B[1](this.z, this) : B.slice(1); return { mitte: this.welt(x, y + HOCH, z), w: this.ort.g, a, b, breite, hoch, von: .35, bis: this.ort.leer ? 5.5 : 4, ...(b > 1 && this.ort.leer && { nahgrenze: .75 }) }; // von oben stört sonst die Lampe an der Decke
   }
   // ------------------------------------------------------------ Anfassen
   // Griff zum Ziehen: ebene ist [nx, ny, nz, d] in den Maßen der Bühne oder eine Funktion dafür. zieh([x, y, z], [dx, dy, dz], Anfang) bekommt den Punkt darauf

@@ -13,12 +13,14 @@ export const KAPITEL = {
   gweltraum: ['3D-Projektion · Weltraum und Gravitation', 'weltraum', ['erdumfang', 'kepler', 'sonnensystem', 'newtonkanone', 'erdfeld', 'saalfeld']],
   goptik: ['3D-Projektion · Licht', 'optik', ['michelsonmorley', 'holographie', 'augegross', 'teleskopgross']],
   gmotor: ['3D-Projektion · Motoren und Kreisprozesse', 'motor', ['ottomotor', 'stirlingmotor', 'carnotprozess']],
+  gdampf: ['3D-Projektion · Dampfmaschine', 'dampf', ['dampfmaschinegross']],
   gkraftwerk: ['3D-Projektion · Kraftwerke', 'kraftwerk', ['kohlekraftwerk', 'gaskraftwerk', 'kernkraftwerk']],
   gelektrik: ['3D-Projektion · Strom und Spannung', 'elektrik', ['leuchtstoffroehre', 'zuendanlage', 'gewitterwolke', 'faradaykaefig']],
   genergie: ['3D-Projektion · Energie aus Sonne, Wind und Chemie', 'energie', ['solarzelle', 'windradgenerator', 'brennstoffzelle', 'braunsteinzelle']],
   gresonanz: ['3D-Projektion · Resonanz an Bauwerken', 'resonanz', ['taipei101', 'tacomabruecke']],
   grakete: ['3D-Projektion · Raketen', 'rakete', ['raketenrad', 'wasserraketepark', 'silvesterrakete']],
   gpendel: ['3D-Projektion · Riesige Pendel', 'pendel', ['foucault', 'kinderschaukel', 'hemmungspendel', 'newtonriesig']],
+  gstoss: ['3D-Projektion · Impuls und Stoß', 'stoss', ['shufflepuck', 'billard']],
 };
 const a = (id, titel, frage, ...schritte) => ({ id, gruppe: Object.keys(KAPITEL).find(k => KAPITEL[k][2].includes(id)), titel, frage, schritte });
 export const GROSS = [
@@ -55,4 +57,7 @@ export const GROSS = [
   a('kinderschaukel', 'Auf der Kinderschaukel', 'Wovon hängt es ab, wie schnell eine Schaukel schwingt?', 'Stoppe zehn Schwingungen und berechne die Schwingungsdauer T.', 'Ändere nacheinander Masse, Starthöhe und Schaukellänge, immer nur eine Größe.', 'Vergleiche mit T = 2π · √(L : g).', 'Berechne aus der Starthöhe die größte Geschwindigkeit. Wo ziehen die Seile am stärksten?'),
   a('hemmungspendel', 'Das übergroße Hemmungspendel', 'Wie hoch steigt ein Pendel, wenn ein Stift den Faden verkürzt?', 'Lass die Kugel ohne Stift los und lies die Höhen der Umkehrpunkte ab.', 'Setze den Stift ein. Schätze zuerst die neue Höhe, dann miss sie.', 'Schiebe den Stift schrittweise tiefer. Ab wann überschlägt sich die Kugel?', 'Erkläre das Ergebnis mit Höhenenergie und Bewegungsenergie.'),
   a('newtonriesig', 'Die riesige Newtonsche Wiege', 'Woher weiß die Wiege, wie viele Kugeln links losgelassen wurden?', 'Lass eine, zwei und drei Kugeln los. Was geschieht auf der anderen Seite?', 'Prüfe mit m · v und ½ · m · v²: Warum fliegt nicht eine Kugel doppelt so schnell weg?', 'Mache die rechte Kugel schwerer. Was ändert sich?', 'Verringere die Elastizität und beobachte die Wiege einige Zeit.'),
+  a('shufflepuck', 'Shufflepuck auf dem Luftkissentisch', 'Was bleibt gleich, wenn zwei Scheiben zusammenstoßen?', 'Spiele eine Runde. Wie muss der Schläger sich bewegen, damit der Puck besonders schnell wird?', 'Wechsle zu „Stöße messen“. Berechne für drei gerade Stöße die Impulse vorher und nachher.', 'Vergleiche elastische und unelastische Stöße: Was ist mit der Bewegungsenergie?', 'Stelle einen seitlichen Versatz ein und addiere die Impulse als Pfeile.'),
+  a('billard', 'Der Billardtisch', 'In welche Richtung laufen zwei Billardkugeln nach dem Stoß?', 'Stoße die weiße Kugel genau auf die Mitte der anderen. Was machen beide Kugeln?', 'Ändere die Richtung um wenige Grad und miss den Winkel zwischen den beiden Spuren.', 'Begründe das Ergebnis mit Impuls- und Energieerhaltung.', 'Triff die weiße Kugel oben oder unten. Warum läuft sie nach dem Stoß vor oder zurück?'),
+  a('dampfmaschinegross', 'Die große Dampfmaschine', 'Wie treibt Dampf ein Schwungrad an?', 'Verfolge den Dampf vom Kessel durch den Schieber in den Zylinder. Auf welcher Seite drückt er gerade?', 'Welche Aufgabe haben Schieber, Kreuzkopf, Schwungrad und Fliehkraftregler?', 'Verringere die Füllung und vergleiche Arbeit und Dampfverbrauch je Umdrehung.', 'Vergleiche das p-V-Diagramm mit dem des Ottomotors. Wie viele Arbeitshübe gibt es hier je Umdrehung?'),
 ];
