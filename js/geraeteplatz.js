@@ -112,13 +112,14 @@ function zeigeOkular(bild) {
 }
 // Mit dem Auge dicht am Gerät (nahgrenze im Blick) zeigt die Kamera auch, was nur wenige Zentimeter entfernt ist
 const NAH = .06, naheGrenze = (K, n) => { if (K.near !== n && K.near < .5) { K.near = n; K.updateProjectionMatrix(); } };
-// Steht auf dem Nachbartisch etwas unmittelbar vor der Kamera, verschwindet es, solange der Versuchsplatz offen ist
-const verdeckt = new Set(), RAUM3 = new THREE.Box3(), zuletzt = new THREE.Vector3(1e9, 0, 0);
+// Steht auf dem Nachbartisch etwas unmittelbar vor der Kamera oder zwischen ihr und dem Versuch, verschwindet es, solange der Versuchsplatz offen ist
+const { min } = Math, STRAHL3 = new THREE.Ray(), STELLE = new THREE.Vector3(), verdeckt = new Set(), RAUM3 = new THREE.Box3(), zuletzt = new THREE.Vector3(1e9, 0, 0);
+let geprueft = 0;
 function raeumeSicht() {
   if (!offen) { for (const t of verdeckt) if (t.koerper) t.koerper.visible = true; verdeckt.clear(); /* ohne Körper: inzwischen weggeräumt, etwa beim Start des Escape-Rooms */ zuletzt.x = 1e9; return; }
   for (const t of verdeckt) if (t === G.t || t.ort?.rt && t.ort.rt === G.t?.ort?.rt) { if (t.koerper) t.koerper.visible = true; verdeckt.delete(t); } // inzwischen selbst geöffnet
-  if (zuletzt.distanceToSquared(letzt.p) < 1e-4) return; zuletzt.copy(letzt.p); const ich = G.t;
-  for (const t of lehr.draussen()) { if (!t.koerper || !t.griff || t === ich || t.ort?.rt && t.ort.rt === ich?.ort?.rt || t.raum !== G.raum || !t.koerper.visible && !verdeckt.has(t)) continue; const nah = RAUM3.setFromObject(t.griff).distanceToPoint(letzt.p) < .14; if (nah) verdeckt.add(t); else verdeckt.delete(t); t.koerper.visible = !nah; }
+  const jetzt = performance.now(); if (zuletzt.distanceToSquared(letzt.p) < 1e-4 && jetzt - geprueft < 600) return; geprueft = jetzt; /* auch ohne Bewegung: im Hintergrund kann ein Versuch dazukommen */ zuletzt.copy(letzt.p); const ich = G.t; STRAHL3.origin.copy(letzt.p); STRAHL3.direction.subVectors(Z, letzt.p).normalize();
+  for (const t of lehr.draussen()) { if (!t.koerper || !t.griff || t === ich || t.ort?.rt && t.ort.rt === ich?.ort?.rt || t.raum !== G.raum || !t.koerper.visible && !verdeckt.has(t)) continue; RAUM3.setFromObject(t.griff); const davor = STRAHL3.intersectBox(RAUM3, STELLE), nah = RAUM3.distanceToPoint(letzt.p) < .14 || !!davor && davor.distanceTo(letzt.p) < min(1.3, letzt.p.distanceTo(Z) - .2); if (nah) verdeckt.add(t); else verdeckt.delete(t); t.koerper.visible = !nah; }
 }
 function kamera(dt) { // überblendet zwischen Rundgang und Versuchsplatz
   const K = app.kamera; if (verdeckt.size && !offen) raeumeSicht(); if (!offen && k <= 0) return; k = klemm(k + (offen ? dt : -dt) / .6, 0, 1); const e = k * k * (3 - 2 * k);

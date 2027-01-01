@@ -19,6 +19,7 @@ import { baueTafeln, richteTafelEin, tafelSchritt, tafelGriff, tafelLos, tafelpl
 import { schalteMonitoreEin } from './schulbild.js';
 import { baueBeamer, beamer, beamerSchritt } from './beamer.js';
 import { baueTafelbilder, kreideSchritt } from './tafelbild.js';
+import { vorBild, nachBild } from './wucht.js';
 import { richteTafelfolgeEin, schritt as tafelfolgeSchritt } from './tafelfolge.js';
 import { baueWellenkanal, kanalSchritt } from './wellenkanal.js';
 import { baueDrehscheibe, drehscheibeSchritt } from './drehscheibe.js';
@@ -291,7 +292,7 @@ function schleife(t) {
   const geht = !lage.equals(kamera.matrixWorld); if (bewegt || geht) { lage.copy(kamera.matrixWorld); app.unruhe(150); einrichten.bewegt(t, geht); }
   if (groesseOffen || t < unruhigBis || t - letztes > 1000) {
     if(groesseOffen)passePufferAn();
-    letztes = t; const an = bodenspiegel.an; if (an.value !== spiegelziel) { an.value += Math.max(-dt * 1.5, Math.min(dt * 1.5, spiegelziel - an.value)); app.unruhe(100); } const zu = sichtbarkeit(raum); tuerenLicht(raum); if (laeuft) ui.schritt(); const ganz = laeuft ? engeEin(welt, gruppen, feld, raum, blickMatrix, kamera.position) : () => {}; const klein = n => abGroesse(kamera, laeuft ? flaeche.height : 0, n * (grob || guete === 'spar' ? 1.6 : 1)); try { if (laeuft && bodenspiegel.an.value) { klein(kleinteile.spiegel); ohneSchrankinhalt(kamera.position, 4, () => zeichneSpiegel(renderer, welt, kamera, app.pano, zu)); welt.matrixWorldAutoUpdate = false; } klein(laeuft ? kleinteile.bild : 0); renderer.render(welt, kamera); } finally { welt.matrixWorldAutoUpdate = true; ganz(); abGroesse(kamera, 1, 0); } app.bilder++;
+    letztes = t; const an = bodenspiegel.an; if (an.value !== spiegelziel) { an.value += Math.max(-dt * 1.5, Math.min(dt * 1.5, spiegelziel - an.value)); app.unruhe(100); } const zu = sichtbarkeit(raum); tuerenLicht(raum); if (laeuft) ui.schritt(); const ganz = laeuft ? engeEin(welt, gruppen, feld, raum, blickMatrix, kamera.position) : () => {}; const klein = n => abGroesse(kamera, laeuft ? flaeche.height : 0, n * (grob || guete === 'spar' ? 1.6 : 1)); try { if (laeuft && bodenspiegel.an.value) { klein(kleinteile.spiegel); ohneSchrankinhalt(kamera.position, 4, () => zeichneSpiegel(renderer, welt, kamera, app.pano, zu)); welt.matrixWorldAutoUpdate = false; } klein(laeuft ? kleinteile.bild : 0); if (vorBild(kamera, dt)) app.unruhe(120); renderer.render(welt, kamera); } finally { nachBild(kamera); welt.matrixWorldAutoUpdate = true; ganz(); abGroesse(kamera, 1, 0); } app.bilder++;
     // zu langsam? Dann zuerst auf den Bodenspiegel verzichten, er kostet fast ein zweites Bild, danach die Auflösung etwas senken. Was das
     // Einrichten im Hintergrund kostet, zählt nicht mit
     if (guete === 'auto' && laeuft && !steuerung.pause && t > schonzeit && roh < 150 && document.hasFocus()) { traege = traege * .985 + (einrichten.ohne > 27 ? .015 : 0); // sehr lange Pausen bedeuten: Fenster verdeckt, nicht Rechner zu langsam

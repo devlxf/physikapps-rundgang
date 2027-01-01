@@ -107,6 +107,13 @@ export const GERAEUSCH = {
   rad() { rauschen(0, .022, .16, 3400, { q: 4 }); },
   // Schlagartige Entladung eines Kondensators; laut wächst mit der Energie
   knall(laut = 1) { rauschen(0, .045, laut, 5200, { q: .5, an: .0005 }); rauschen(.004, .22, .8 * laut, 1500, { nach: 260, q: .5, an: .001 }); klang(0, .3, .9 * laut, 150, 34, 'sine', .001); rauschen(.09, .5, .12 * laut, 700, { nach: 200, q: .4 }); },
+  // Ohrenbetäubend: Schlag, Druckwelle bis in den Bauch, Nachhall im Saal und danach ein leises Pfeifen im Ohr
+  krach(laut = 1) {
+    GERAEUSCH.knall(laut); rauschen(0, .09, laut, 7600, { q: .3, an: .0004 }); rauschen(0, .5, laut, 900, { nach: 90, q: .3, an: .0006 }); klang(0, .9, laut, 92, 21, 'sine', .001); klang(0, .16, .6 * laut, 420, 60, 'sawtooth', .0008);
+    [.055, .1, .17, .26, .38, .55].forEach((w, i) => rauschen(w, .34 + i * .12, laut * .34 * .68 ** i, 1500 - i * 190, { nach: 180, q: .35, an: .004 })); rauschen(.12, 2.1, .16 * laut, 420, { nach: 90, q: .3, an: .05 }); if (laut > .7) klang(.3, 2.6, .014 * laut, 4150, 4130, 'sine', .25);
+  },
+  // Isolierung kurz vor dem Durchschlag: Knistern
+  knistern(laut = .3) { for (let i = 0; i < 4; i++) rauschen(Math.random() * .12, .012, laut * (.3 + .7 * Math.random()), 3000 + 4000 * Math.random(), { q: 2, an: .0005 }); },
   falsch() { klang(0, .13, .4, 130, 85, 'triangle'); klang(.16, .2, .4, 105, 65, 'triangle'); },
   truhe() { GERAEUSCH.riegel(); for (let i = 0; i < 9; i++) klang(.18 + i * .055, .06, .07, 260 + 34 * i + Math.random() * 60, 300 + 30 * i, 'sawtooth'); },
   schluessel() { for (const [w, f] of [[0, 3100], [.05, 4200], [.12, 3600], [.2, 4700]]) klang(w, .16, .07, f, f * .97, 'triangle'); },
