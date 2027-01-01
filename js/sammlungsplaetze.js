@@ -28,4 +28,8 @@ import { Ablenkplatz } from './ablenkversuch.js';
 // Rauchkammer unter dem Mikroskop, Schrank 6 in A316
 import { Rauchplatz } from './rauchversuch.js';
 
-export const SAMMLUNGSPLAETZE=[Druckplatz,Feldplatz,Hallplatz,Zaehlerplatz,Ladungsplatz,Kapazitaetsplatz,Induktionsplatz,Kraftplatz,Sicherheitsplatz,Magnetplatz,Potentialplatz,Projektionsplatz,Strahlungsplatz,Hoerplatz,Flammenplatz,Zaehlkern,Nebelplatz,Ablenkplatz,Rauchplatz];
+// Bastelboot in der Wanne (A314) und Elektrolyse mit den Glaswaren aus A313
+import { Mhdplatz } from './mhdboot.js';
+import { Elektrolyseplatz } from './elektrolyse.js';
+
+export const SAMMLUNGSPLAETZE=[Druckplatz,Feldplatz,Hallplatz,Zaehlerplatz,Ladungsplatz,Kapazitaetsplatz,Induktionsplatz,Kraftplatz,Sicherheitsplatz,Magnetplatz,Potentialplatz,Projektionsplatz,Strahlungsplatz,Hoerplatz,Flammenplatz,Zaehlkern,Nebelplatz,Ablenkplatz,Rauchplatz,Mhdplatz,Elektrolyseplatz];

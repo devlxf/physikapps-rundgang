@@ -6,6 +6,7 @@ import { HOERGRENZE, SALZFLAMME } from './schrankauftraege3.js';
 import { RAUCHKERN } from './kernauftraege.js';
 import { ATOM } from './atomauftraege.js';
 import { PROJEKTION } from './projektionsauftraege.js';
+import { MHD, ELYSE } from './wasserauftraege.js';
 // Die Reihenfolge entspricht den Stationen im Schrank und den Messreihen in den Arbeitsblättern.
 const v=(id,titel,frage,...schritte)=>({id,titel,frage,schritte});
 export const FACHLICHT={
@@ -85,7 +86,7 @@ export const LABOR={
   feldplatz:FELD,
   hallplatz:HALL,
   zaehlerplatz:ZAEHL,
-  ladungsplatz:LADUNG,kapazitaetsplatz:KAPAZ,induktionsplatz:INDUKT,kraftplatz:KRAFT,sicherheitsplatz:SICHER,magnetplatz:MAGNET,potentialplatz:POTENTIAL,strahlungsplatz:STRAHLUNG,hoerplatz:HOERGRENZE,flammenplatz:SALZFLAMME,rauchplatz:RAUCHKERN,projektionsplatz:PROJEKTION,
+  ladungsplatz:LADUNG,kapazitaetsplatz:KAPAZ,induktionsplatz:INDUKT,kraftplatz:KRAFT,sicherheitsplatz:SICHER,magnetplatz:MAGNET,potentialplatz:POTENTIAL,strahlungsplatz:STRAHLUNG,hoerplatz:HOERGRENZE,flammenplatz:SALZFLAMME,rauchplatz:RAUCHKERN,projektionsplatz:PROJEKTION,mhdplatz:MHD,elektrolyseplatz:ELYSE,
   gasplatz:[gasaufgabe],
   magnetenergieplatz:[magnetaufgabe],
   ...ATOM,

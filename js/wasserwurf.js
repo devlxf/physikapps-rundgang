@@ -34,7 +34,7 @@ neueMaterialien({
   wasserschlauch: { color: '#e6dcc0', roughness: .2, transparent: true, opacity: .62 }, leistenholz: { color: '#cda775', roughness: .75 }, staborange: { color: '#ff6a2b', roughness: .5 }, stellwand: { color: '#17232c', roughness: .95 },
   stabmass: { map: () => leinwand(90, 3000, (g, b, h) => { g.fillStyle = '#f6e9b4'; g.fillRect(0, 0, b, h); g.fillStyle = '#1a1c1e'; for (let i = 0; i <= 200; i++) { const y = i * 15; g.fillRect(0, y - 1, i % 10 ? i % 2 ? 16 : 28 : 44, 2); if (i && i % 10 === 0) schrift(g, i / 2, 66, y, 34, '#1a1c1e', 700); } }), roughness: .6 },
 });
-const wanne = (s, deckel = false) => { const [b, h, t] = WANNE; s.kasten('klarweiss', b, .006, t, 0, .003, 0); for (const v of seiten) s.kasten('klarweiss', b, h, .006, 0, h / 2, v * t / 2).kasten('klarweiss', .006, h, t, v * b / 2, h / 2, 0).kasten('klarweiss', b + .02, .008, .014, 0, h, v * (t / 2 + .005)).kasten('klarweiss', .014, .008, t + .02, v * (b / 2 + .005), h, 0); if (deckel) s.kasten('klarweiss', b + .03, .012, t + .03, 0, h + .01, 0); };
+export const wanne = (s, deckel = false) => { const [b, h, t] = WANNE; s.kasten('klarweiss', b, .006, t, 0, .003, 0); for (const v of seiten) s.kasten('klarweiss', b, h, .006, 0, h / 2, v * t / 2).kasten('klarweiss', .006, h, t, v * b / 2, h / 2, 0).kasten('klarweiss', b + .02, .008, .014, 0, h, v * (t / 2 + .005)).kasten('klarweiss', .014, .008, t + .02, v * (b / 2 + .005), h, 0); if (deckel) s.kasten('klarweiss', b + .03, .012, t + .03, 0, h + .01, 0); };
 function stab(s, l) { s.zyl('leistenholz', .0041, l * .5, 0, -l * .25, 0, { n: 12 }).zyl('staborange', .0042, l * .5, 0, -l * .75, 0, { n: 12 }); }
 const binder = (s, x, y, z, r = .0085) => s.dazu('weiss', new THREE.TorusGeometry(r, .0014, 6, 18), x, y, z, 0, PI / 2, 0).kasten('weiss', .004, .005, .006, x, y + r, z).kasten('weiss', .003, .014, .0012, x, y + r + .007, z + .003, .3);
 function duese(s, z) { s.zyl('rot', .0072, .034, DUESE - .068, 0, z, { ...quer, n: 18 }).zyl('schwarz', .0082, .005, DUESE - .058, 0, z, { ...quer, n: 18 }).zyl('metall', .0048, .03, DUESE - .036, 0, z, { ...quer, n: 18 }).dazu('metall', new THREE.CylinderGeometry(.0024, .0048, .021, 18), DUESE - .0105, 0, z, 0, 0, -PI / 2); }
@@ -50,7 +50,7 @@ export class Wasserwurf extends Messplatz {
   constructor(app) {
     super(); this.richteEin(app, { name: 'Wasserwurf auf dem Rolltisch', kurz: 'Wasserwurf', modell: 'wasserwurf', mass: [TISCH[0], .76, TISCH[1]], teile: t => /^Wasserwurf-Leiste/.test(t.n), einzeln: t => /^Wasserwurf-Leiste/.test(t.n), leiste: [0, 0, 0] }); this.beginne();
     // Die Wanne steht sonst auf dem Schrank an der Rückwand
-    const s = new Sammler('A314'), h = this.oben = new THREE.Group(); wanne(s, true); s.fertig(h, n => mat(n, 'A314')); h.position.set(...AUF_DEM_SCHRANK); for (const n of h.children) n.raycast = () => {}; app.welt.add(h); schrankgriff(this, [.92, .24, .46], [0, .12, 0], 'A314', 'Wanne für die Wurfparabel aus Wasser', ['wasserleiste']);
+    const s = new Sammler('A314'), h = this.oben = new THREE.Group(); wanne(s, true); s.fertig(h, n => mat(n, 'A314')); h.position.set(...AUF_DEM_SCHRANK); for (const n of h.children) n.raycast = () => {}; app.welt.add(h); schrankgriff(this, [.92, .24, .46], [0, .12, 0], 'A314', 'Große Wanne: Wurfparabel aus Wasser und MHD-Boot', ['wasserleiste', 'mhdboot']); const W = this.obengriff.userData.aktion, zeig = () => app.versuchsliste.zeige({ ids: ['wasserwurf', 'mhdboot'], titel: 'Versuche mit der Wanne' }); W.tun = W.geraet.hole = zeig; W.geraet.knopf = 'Versuche mit der Wanne';
     this.felder = [
       { art: 'regler', name: 'Wasserhahn', min: 0, max: 100, stufe: .5, sprung: .5, lies: () => this.hahn, stelle: v => { if (!this.hahn && v) Ton.zischt(.8, .12); this.hahn = v; }, text: v => v ? zahl(v, 1) + ' %' : 'zu' },
       this.regler('Neigung der Leiste', 'neigung', 0, 45, 1, '°'),
@@ -73,7 +73,7 @@ export class Wasserwurf extends Messplatz {
     const a = this.app; if (!this.frei) return; if (this.t.draussen) { if (a.steuerung.raum === 'A314') this.hole(); else a.melde('Der Wasserwurf steht vorn in A314 am Waschbecken.'); return; }
     if (a.steuerung.raum !== 'A314') { a.melde('Der Wasserwurf braucht den Wasserhahn vorn in A314. Baue ihn dort auf.', 5000); return; }
     if (abs(a.steuerung.z - ORT[1]) < .9 && a.steuerung.x > 1.9 && a.steuerung.x < 5.6) this.geheHin();
-    const ohne = [...this.einzeln, ...macheFrei(a, 'A314', ['wurf', 'wasserrakete', 'raketepult', 'seil'], this).map(v => v.t)];
+    const ohne = [...this.einzeln, ...macheFrei(a, 'A314', ['wurf', 'wasserrakete', 'raketepult', 'seil', 'mhdplatz'], this).map(v => v.t)];
     if ([0, .4, .95, 1.5, 2.05].some(d => !lehr.freierBoden('A314', [[ORT[0] - d, ORT[1]]], .24, ohne))) { a.melde('Vorn zwischen Waschbecken und Tafel steht etwas im Weg. Schiebe es weg oder drücke auf „Möbel ordnen“.', 6000); return; }
     this.beginne(); return this.stelleAuf({ raum: 'A314', x: ORT[0], y: .002, z: ORT[1], g: PI }, .45, () => { if (a.steuerung.aktiv && a.steuerung.raum === 'A314') this.hole(); });
   }
