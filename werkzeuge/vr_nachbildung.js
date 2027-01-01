@@ -1,5 +1,5 @@
 // Eine VR-Brille zum Testen ohne Brille: ersetzt navigator.xr durch eine Nachbildung mit zwei Augen, zwei Controllern und zwei Händen.
-// Wird vor allen anderen Skripten geladen (werkzeuge/pruefe_vr.mjs), im Rundgang selbst kommt sie nicht vor. Danach steuert window.vrProbe:
+// Wird vor allen anderen Skripten geladen (werkzeuge/pruefe_vr_browser.mjs), im Rundgang selbst kommt sie nicht vor. Danach steuert window.vrProbe:
 //   kopf.p = [x, y, z]; kopf.gier, kopf.neig (Bogenmaß)   Lage des Kopfes im Zimmer der Brille, Boden bei y = 0
 //   hand.right.p, .gier, .neig, .roll                     Lage der Controller, hand.right.q geht vor
 //   taste('right', 0, true)  0 Auslöser, 1 Greiftaste, 3 Stick, 4 A oder X, 5 B oder Y

@@ -1272,6 +1272,37 @@ Ausblick
      Die Deckenterminals liefern Strom.
   2. Ein Escape-Room über mehrere Räume hinweg.
 
+VR-Ansicht
+----------
+Liegt im Ordner js/vr/ mit css/vr.css und wird erst beim Druck auf „In VR
+ansehen“ geladen. In der Ladeliste der index.html steht sie nicht.
+  vr.js        Sitzung, Bildtakt, Tafeln, Menü, Anpassung der Bildgüte
+  eingabe.js   Controller und Hände
+  gehen.js     Springen, Drehen, Warteraum
+  zeiger.js    Strahl, Ziele, Greiftaste, Möbel schieben
+  griff.js     Geräte in der Hand
+  platz.js     wo man am Versuch steht, Bedienfeld daneben
+  tafeln.js    HTML-Felder als schwebende Tafeln, Tastatur, Auswahllisten
+  maler.js     malt die HTML-Felder auf die Tafeln
+  buendel.js   fasst ruhende Dinge zu wenigen Zeichenaufträgen zusammen
+  bogen.js     sammelt kleine Bilder eines Raums auf einem Bogen
+Die Versuche selbst sind dieselben wie am Bildschirm. Was die Brille braucht,
+setzt js/vr beim Start ein und nimmt es beim Ende zurück.
+Bündelung: Jedes Gerät, das sich eine Weile nicht ändert, wandert in gemeinsame
+Netze seines Raums. Sobald es sich bewegt, wird es wieder einzeln gezeichnet.
+Zum Vergleichen: rundgang.vr.buendel.an = false in der Konsole.
+Wird die Brille zu langsam, senkt halteTakt() in vr.js stufenweise Auflösung und
+Feinheit (STUFEN) und nimmt das wieder zurück, wenn Luft ist.
+Flache Teile, deren Form im Stil aus ::before kommt, malt maler.js von Hand.
+Prüfen ohne Brille: werkzeuge/pruefe_vr_browser.mjs, die Brille spielt dabei
+werkzeuge/vr_nachbildung.js. Wie flüssig es läuft und wie es sich anfühlt, zeigt
+nur die echte Brille.
+Entwickelt wird im Zweig vr. Die Probeseite liegt im Repository
+devlxf/physikapps-rundgang-vr (Zweig testseite hier = main dort), Adresse
+https://www.alexander-ferling.de/physikapps-rundgang-vr/. Sie hat in sw.js einen
+eigenen Speichernamen, weil beide Seiten dieselbe Herkunft haben. Gefällt die
+VR-Ansicht, wird der Zweig vr in main übernommen und die Probeseite gelöscht.
+
 Veröffentlichung
 ----------------
 Repository: devlxf/physikapps-rundgang, Zweig main, GitHub Pages aus dem
