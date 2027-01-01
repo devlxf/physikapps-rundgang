@@ -91,7 +91,7 @@ class Brille {
   // Aus der Bildschleife in main.js: statt Gehen und Platzkameras
   bewege(dt) {
     this.dt = dt; const { app, gang, kopf } = this, st = app.steuerung, m = this.gemeldet, tour = app.tour.laeuft; this.gesprungen = false;
-    if (!tour) { this.tourort = null; if (m && (Math.abs(st.x - m.x) + Math.abs(st.z - m.z) > .003 || Math.abs(winkel(st.gier - m.g)) > .003)) gang.springe(st.x, st.z, st.gier); } else this.folgeTour(st); // die App hat uns irgendwo hingestellt
+    if (!tour) { this.tourort = null; if (m && (Math.abs(st.x - m.x) + Math.abs(st.z - m.z) > .003 || Math.abs(winkel(st.gier - m.g)) > .003)) { gang.springe(st.x, st.z, st.gier); this.platz.versetzt = true; } } else this.folgeTour(st); // die App hat uns irgendwo hingestellt
     this.platz.schritt(dt); gang.schritt(dt); this.neueLage(); let wand = false;
     if (!gang.warte || gang.warte.x === undefined) { const da = raumBei(kopf.x, kopf.z); if (da && (tour || wegFrei(this.ort.x, this.ort.z, kopf.x, kopf.z))) this.ort = { x: kopf.x, z: kopf.z }; else wand = true; if (!tour) Object.assign(st, { x: this.ort.x, z: this.ort.z, gier: this.gier, neig: this.neig }); } else if (!tour) Object.assign(st, { x: gang.warte.x, z: gang.warte.z, gier: gang.warte.g ?? this.gier });
     this.gemeldet = { x: st.x, z: st.z, g: st.gier }; st.auge = AUGE + st.stufe; const zu = $('#schwarz').classList.contains('an') || wand || !!this.anfang; gang.dunkel = klemm(gang.dunkel + (zu ? dt : -dt) / .2, 0, 1);

@@ -22,7 +22,8 @@ export class Platz {
     const a = this.V.app; if (p === a.geraeteplatz) { const B = was.blick(); return [M.copy(B.mitte), B.breite || .5]; } if (p === a.messplatz) { const o = was.t.ort; return [M.set(o.x, o.y + .1, o.z), 1.5]; } const T = p === a.wellenplatz ? was.T : was.T; return [M.set(T.x, .95, T.z), p === a.wellenplatz ? 1.5 : .8];
   }
   schritt(dt) {
-    const V = this.V, [p, was, feld] = this.welcher(); if (p !== this.p || was !== this.was) { const alt = this.p; this.p = p; this.was = was; this.weit = 0; if (alt && alt !== p) for (const n of ['geraeteplatz', 'messplatz', 'wellenplatz', 'drehplatz', 'tafelplatz']) if (V.app[n] === alt) this.frage(alt, 10); if (p) this.beginne(p, was, feld); return; }
+    const V = this.V, [p, was, feld] = this.welcher(), um = this.versetzt; this.versetzt = false; if (p !== this.p || was !== this.was || um) { // um: Die Versuchsliste hat uns für die nächste Aufgabe am selben Gerät neu hingestellt
+      const alt = this.p; this.p = p; this.was = was; this.weit = 0; if (alt && alt !== p) for (const n of ['geraeteplatz', 'messplatz', 'wellenplatz', 'drehplatz', 'tafelplatz']) if (V.app[n] === alt) this.frage(alt, 10); if (p) this.beginne(p, was, feld); return; }
     if (!p) return; if (p === V.app.geraeteplatz) this.frage(p, 10); if (V.gang.warte) return;
     const d = Math.hypot(V.kopf.x - this.M.x, V.kopf.z - this.M.z); this.weit = d > this.grenze ? this.weit + dt : 0; if (this.weit > .6) p.schliesse(); // wer weggeht, ist fertig
   }
