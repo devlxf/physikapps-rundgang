@@ -19,6 +19,14 @@ kbd { font: 600 .8rem/1 Arial, Helvetica, sans-serif; min-width: 1.7em; padding:
 svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #kreuz { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: rgb(255 255 255 / .85); box-shadow: 0 0 0 1.5px rgb(0 0 0 / .4); transition: transform .12s; }
 #kreuz.an { transform: scale(2.1); background: transparent; box-shadow: 0 0 0 1px #fff, 0 0 0 2px rgb(0 0 0 / .5); }
+@media (pointer: coarse) { #kreuz { width: 4px; height: 4px; margin: -2px; opacity: .45; } } /* mit dem Finger tippt man direkt auf die Dinge */
+#tippring { position: fixed; z-index: 6; width: 0; height: 0; pointer-events: none; opacity: 0; }
+#tippring i { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; border: 2.5px solid #56B7E0; box-shadow: 0 0 0 1px rgb(0 0 0 / .35), inset 0 0 12px rgb(86 183 224 / .55); }
+#tippring span { position: absolute; bottom: 34px; left: 0; transform: translateX(-50%); width: max-content; max-width: min(60vw, 17rem); padding: .3rem .6rem; border-radius: .5rem; background: rgb(23 32 58 / .92); color: #fff; font: 600 .86rem/1.25 Arial, Helvetica, sans-serif; text-align: center; }
+#tippring span.links { transform: translateX(-88%); } #tippring span[hidden] { display: none; }
+#tippring.leer i { border-color: #AEB5AF; box-shadow: none; }
+#tippring.an { animation: tippweg 1.5s ease-out forwards; } #tippring.an i { animation: tippring .45s ease-out; }
+@keyframes tippweg { 0%, 62% { opacity: 1; } 100% { opacity: 0; } } @keyframes tippring { from { transform: scale(.35); } to { transform: none; } }
 .begruesst #kreuz, .begruesst #fuehrung p, .begruesst #fuehrung i { display: none; }
 #gruss { position: absolute; bottom: max(4vh, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); margin: 0; width: max-content; max-width: 94vw; text-align: center; text-wrap: balance; padding: .45em 1em; background: rgb(23 32 58 / .86); border-radius: 4px; font-size: clamp(1rem, min(4.6vw, 2.45vh), 1.4rem); }
 #gruss:empty { display: none; }

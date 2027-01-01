@@ -5,6 +5,7 @@ import { moebel, schiebt, drehe } from './beweglich.js';
 import { sperren } from './terminals.js';
 
 export const AUGE = 1.65, KOERPER = .24, TIEF = .78; // TIEF: Augenhöhe in der Hocke, um in die unteren Fächer zu sehen
+const ZITTERN = 12; // Bildpunkte, die sich ein Finger beim Tippen bewegen darf
 const TASTEN = { KeyW: 'v', ArrowUp: 'v', KeyS: 'r', ArrowDown: 'r', KeyA: 'l', KeyD: 'e', ArrowLeft: 'dl', ArrowRight: 'dr', ShiftLeft: 'lauf', ShiftRight: 'lauf' };
 const klemm = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -52,15 +53,16 @@ export class Steuerung {
     // Maus: gefangen, sonst Ziehen mit gedrückter Taste. Finger: links gehen, rechts umsehen.
     const zeiger = new Map(); this.zeiger = zeiger;
     flaeche.addEventListener('pointerdown', e => {
-      if (!this.aktiv) return; flaeche.setPointerCapture?.(e.pointerId); const p = { x: e.clientX, y: e.clientY, t: performance.now(), weg: 0, art: e.pointerType };
+      if (!this.aktiv) return; flaeche.setPointerCapture?.(e.pointerId); const p = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), weg: 0, art: e.pointerType };
+      if (p.art === 'touch') p.uhr = setTimeout(() => { if (zeiger.get(e.pointerId) === p && !p.los && this.aktiv && !this.pause) { p.gehalten = true; this.beiHalten?.(p.x0, p.y0); } }, 480);
       zeiger.set(e.pointerId, p);
     });
     flaeche.addEventListener('pointermove', e => {
       if (!this.aktiv || this.pause) return; if (this.gefangen && e.pointerType !== 'touch') { if (performance.now() - this.seitFang > 80 && Math.abs(e.movementX) + Math.abs(e.movementY) < 500) this.schau(e.movementX, e.movementY, .0021); return; } // manche Browser melden beim Einfangen einen Riesensprung
-      const p = zeiger.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.weg += Math.abs(dx) + Math.abs(dy);
+      const p = zeiger.get(e.pointerId); if (!p) return; if (p.art === 'touch' && !p.los) { if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < ZITTERN) return; p.los = true; p.x = e.clientX; p.y = e.clientY; return; } /* ein Finger zittert, das Bild soll dabei stehen bleiben */ const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.weg += Math.abs(dx) + Math.abs(dy);
       this.schau(-dx, -dy, p.art === 'touch' ? .0052 : .0034);
     });
-    const ende = e => { const p = zeiger.get(e.pointerId); if (!p) return; zeiger.delete(e.pointerId); if (e.type === 'pointerup' && p.weg < 9 && performance.now() - p.t < 450) this.beiTipp?.(e.clientX, e.clientY, p.art); };
+    const ende = e => { const p = zeiger.get(e.pointerId); if (!p) return; zeiger.delete(e.pointerId); clearTimeout(p.uhr); if (e.type === 'pointerup' && (p.art === 'touch' ? !p.los && !p.gehalten : p.weg < 9 && performance.now() - p.t < 450)) this.beiTipp?.(e.clientX, e.clientY, p.art); };
     flaeche.addEventListener('pointerup', ende); flaeche.addEventListener('pointercancel', ende);
     document.addEventListener('pointerlockchange', () => { this.gefangen = document.pointerLockElement === flaeche; this.zeiger.clear(); this.taste = {}; if (this.gefangen) { this.seitFang = performance.now(); this.jeGefangen = true; this.versuch = 0; if (!this.aktiv) { document.exitPointerLock(); return; } this.setzePause(false); } else if (this.aktiv) this.setzePause(true); });
     document.addEventListener('pointerlockerror', () => this.nochmal());

@@ -102,7 +102,7 @@ function kamera(dt) { // überblendet zwischen Rundgang und Versuchsplatz
   K.position.lerp(letzt.p, e); Q.copy(K.quaternion).slerp(letzt.q, e); K.quaternion.copy(Q); const [r, u] = letzt.r; if (k > 0) K.setViewOffset(innerWidth, innerHeight, r / 2 * e, u / 2 * e, innerWidth, innerHeight); else K.clearViewOffset(); if (k < 1) app.unruhe(200);
 }
 const richte = (x, y) => { strahl.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), app.kamera); return strahl.ray; };
-const treffer = (x, y) => { const z = app.zielAt(x, y); return z?.versuch === V && !z.platz ? z : null; };
+const treffer = (x, y, finger) => { const gut = z => z?.versuch === V && !z.platz, z = finger ? app.zielUm(x, y, gut) : app.zielAt(x, y); return gut(z) ? z : null; };
 function ziel() { const z = V && zeiger && !zieht ? treffer(...zeiger) : null; app.flaeche.style.cursor = zieht?.was !== undefined ? 'grabbing' : z ? (z.zieh === undefined ? 'pointer' : 'grab') : ''; return z; }
 function folge() { // im Rundgang folgt das Gegriffene dem Fadenkreuz
   const v = platz.greifend(); if (!v || V) return; const o = v.t.ort, s = app.steuerung; if (Math.hypot(o.x - s.x, o.z - s.z) > 3.2) { v.lass(); return; } v.folge(richte(innerWidth / 2, innerHeight / 2));
@@ -111,7 +111,7 @@ function zoome(f, x, y) { const alt = sicht.d; sicht.d = klemm(sicht.d * f, .28,
 
 export function richtePlatzEin(a) {
   app = a; app.messplatz = platz; baueTafel(); const F = app.flaeche;
-  F.addEventListener('pointerdown', e => { if (!V) return; F.setPointerCapture?.(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size > 1) { if (zieht?.was !== undefined) V.lass(); zieht = null; return; } const z = treffer(e.clientX, e.clientY); zieht = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), z, weg: 0 }; if (z?.zieh === 0 || z?.zieh === 1) { zieht.was = z.zieh; V.greife(z.zieh); } });
+  F.addEventListener('pointerdown', e => { if (!V) return; F.setPointerCapture?.(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size > 1) { if (zieht?.was !== undefined) V.lass(); zieht = null; return; } const z = treffer(e.clientX, e.clientY, e.pointerType === 'touch'); zieht = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), z, weg: 0 }; if (z?.zieh === 0 || z?.zieh === 1) { zieht.was = z.zieh; V.greife(z.zieh); } });
   F.addEventListener('pointermove', e => {
     if (!V) return; if (e.pointerType !== 'touch') zeiger = [e.clientX, e.clientY]; app.unruhe(); const alt = finger.get(e.pointerId); if (!alt) return; if (finger.size > 1) { const [p, q] = [...finger.values()], d0 = Math.hypot(p[0] - q[0], p[1] - q[1]); finger.set(e.pointerId, [e.clientX, e.clientY]); const [r, s] = [...finger.values()], d1 = Math.hypot(r[0] - s[0], r[1] - s[1]); if (d0 > 5 && d1 > 5) zoome(d0 / d1, (r[0] + s[0]) / 2, (r[1] + s[1]) / 2); return; }
     finger.set(e.pointerId, [e.clientX, e.clientY]); if (!zieht) return; const dx = e.clientX - zieht.x, dy = e.clientY - zieht.y; zieht.x = e.clientX; zieht.y = e.clientY; zieht.weg += Math.abs(dx) + Math.abs(dy); if (zieht.z?.zieh === 'wagen' && zieht.was === undefined && zieht.weg > 7) { zieht.was = 'wagen'; V.greife('wagen'); }

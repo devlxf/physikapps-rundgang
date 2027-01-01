@@ -52,13 +52,13 @@ function kamera(dt) { // überblendet zwischen Rundgang und Versuchsplatz
   }
   K.position.lerp(letzt.p, e); Q.copy(K.quaternion).slerp(letzt.q, e); K.quaternion.copy(Q); const [r, u] = letzt.r; if (k > 0) K.setViewOffset(innerWidth, innerHeight, r / 2 * e, u / 2 * e, innerWidth, innerHeight); else K.clearViewOffset(); if (k < 1) app.unruhe(200);
 }
-const treffer = (x, y) => { const z = app.zielAt(x, y); return z && (z.dreh || z.stopfen) ? z : null; };
+const treffer = (x, y, finger) => { const gut = z => !!z && !!(z.dreh || z.stopfen), z = finger ? app.zielUm(x, y, gut) : app.zielAt(x, y); return gut(z) ? z : null; };
 function ziel() { if (!offen || !zeiger || zieht) return null; const z = treffer(...zeiger); app.flaeche.style.cursor = z ? 'pointer' : ''; return z; }
 function zoome(f) { sicht.d = klemm(sicht.d * f, .5, 2.6); app.unruhe(); }
 
 export function richteDrehplatzEin(a) {
   app = a; app.drehplatz = drehplatz; if (!D) return; baueTafel(); const F = app.flaeche;
-  F.addEventListener('pointerdown', e => { if (!offen) return; F.setPointerCapture?.(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); zieht = finger.size > 1 ? null : { x: e.clientX, y: e.clientY, t: performance.now(), weg: 0, z: treffer(e.clientX, e.clientY) }; });
+  F.addEventListener('pointerdown', e => { if (!offen) return; F.setPointerCapture?.(e.pointerId); finger.set(e.pointerId, [e.clientX, e.clientY]); zieht = finger.size > 1 ? null : { x: e.clientX, y: e.clientY, t: performance.now(), weg: 0, z: treffer(e.clientX, e.clientY, e.pointerType === 'touch') }; });
   F.addEventListener('pointermove', e => {
     if (!offen) return; if (e.pointerType !== 'touch') zeiger = [e.clientX, e.clientY]; app.unruhe(); if (!finger.has(e.pointerId)) return; const weite = () => { const [p, q] = [...finger.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]); }, d0 = finger.size > 1 ? weite() : 0; finger.set(e.pointerId, [e.clientX, e.clientY]); if (d0) { const d1 = weite(); if (d0 > 5 && d1 > 5) zoome(d0 / d1); return; }
     if (!zieht) return; const dx = e.clientX - zieht.x, dy = e.clientY - zieht.y; zieht.x = e.clientX; zieht.y = e.clientY; zieht.weg += Math.abs(dx) + Math.abs(dy); if (zieht.weg > 6) { sicht.a -= dx * .005; sicht.b = klemm(sicht.b + dy * .005, .05, 1.5); }

@@ -370,10 +370,10 @@ const liegtAuf = (t, T, r, luft) => t.koerper && t.ort?.x !== undefined && Math.
 auskunft.belegt = (T, u, v, b, t) => { const r = umriss({ u, v, b, t }, T.x, T.z, T.w); return teile.some(k => liegtAuf(k, T, r, .005)); };
 auskunft.sperrt = T => { if (T.messstrecke) return "erst Drehspiegel abbauen"; if (T.geist || !hatPlatte(T)) return ''; const r = umriss(T.flaechen[0]), k = teile.find(k => liegtAuf(k, T, r, .03) && moebel.some(q => q !== T && q.raum === T.raum && hatPlatte(q) && liegtAuf(k, q, umriss(q.flaechen[0]), .03))); return k ? 'erst abräumen: ' + k.n : ''; };
 // Was tun bei Klick auf diese Stelle? treffer = bisher gefundener Griff (Tür, Schrank, abgestelltes Teil)
-export function deute(strahl, treffer) {
+export function deute(strahl, treffer, weit = 2.8) {
   const s = treffer?.object.userData.drinnen, a = treffer?.object.userData.aktion;
   if (!hand) {
-    if (!s || !s.soll || s.offen < .5) return a || null; if (treffer.distance > 2.8) return a; const h = strahl.intersectObject(s.drin, true)[0], K = s.stehend && strahl.intersectObjects(s.stehend.filter(g => g.userData.aktion.raeume.length), false)[0]; if (K && (!h || K.distance < h.distance + .02)) return K.object.userData.aktion; const t = h?.uv && s.boegen?.[h.object.userData.bild]?.bei(h.uv.x, h.uv.y); if (!t) return a;
+    if (!s || !s.soll || s.offen < .5) return a || null; if (treffer.distance > weit) return a; const h = strahl.intersectObject(s.drin, true)[0], K = s.stehend && strahl.intersectObjects(s.stehend.filter(g => g.userData.aktion.raeume.length), false)[0]; if (K && (!h || K.distance < h.distance + .02)) return K.object.userData.aktion; const t = h?.uv && s.boegen?.[h.object.userData.bild]?.bei(h.uv.x, h.uv.y); if (!t) return s.fach ||= Object.assign(Object.create(a), { fach: true }); // offenes Fach, aber kein Gerät getroffen
     return t.aktion ||= { teil: t, u: t.u, geraet: t.geraet, schrank: s, imSchrank: true, text: () => (t.inhalt ? 'auswählen · ' : 'nehmen · ') + t.n, tun: () => t.inhalt ? app.zeigeKiste(t) : nimm(t) };
   }
   if (hand.modell==='handfeger' && (a?.papier || app.kehrdienst?.aktiv)) return a?.papier ? a : null;

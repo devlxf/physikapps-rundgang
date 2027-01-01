@@ -1,7 +1,7 @@
 import { helligkeit } from './tageszeit.js';
 // Start und Bildschleife.
 import * as THREE from 'three';
-import { RAEUME } from './plan.js';
+import { RAEUME, raumBei } from './plan.js';
 import { ladeLicht, warten, setzeAnisotropie, zuerstLaden, nachzuegler } from './material.js';
 import { spaeter } from './leerlauf.js';
 import { baueGebaeude, tueren, tuerenLicht, aufzug, gruppen } from './bau.js';
@@ -55,6 +55,7 @@ import { geraeteplatz, richteGeraeteplatzEin } from './geraeteplatz.js';
 import { richteEscapeEin, escapeSchritt, RAUMFOLGE, THEMA, geloest, naechstes, raetselFuer } from './escape.js';
 import { tour, tourSchritt, richteTourEin } from './tour.js';
 import { einrichten } from './einrichten.js';
+import { gehSchritt, richteTippenEin } from './tippen.js';
 import { richteWegstellenEin } from './wegstellen.js';
 import { richteLoopingbahnenEin } from './loopingbahnen.js';
 import { richteSchrankdachEin } from './schrankdach.js';
@@ -226,7 +227,7 @@ const app = {
     HIMMEL.copy(NACHTHIMMEL).lerp(TAG,h);
     setzeAussicht(h);setzeTageslicht(h);if(vorab)stelleLicht();this.unruhe(1500);
   },
-  zielAt, setzeGuete(g) { guete = g; ratio = g === 'spar' ? .75 : Math.min(devicePixelRatio || 1, g === 'hoch' ? 2 : 1.5); traege = flott = gesenkt = 0; groesse(); spiegelziel = app.gebaut && !grob && g !== 'spar' ? 1 : 0; if (!laeuft) bodenspiegel.an.value = spiegelziel; },
+  zielAt, raumBei, setzeGuete(g) { guete = g; ratio = g === 'spar' ? .75 : Math.min(devicePixelRatio || 1, g === 'hoch' ? 2 : 1.5); traege = flott = gesenkt = 0; groesse(); spiegelziel = app.gebaut && !grob && g !== 'spar' ? 1 : 0; if (!laeuft) bodenspiegel.an.value = spiegelziel; },
 };
 window.rundgang = app;
 
@@ -254,11 +255,13 @@ addEventListener('resize', groesse);
 
 // ---------------------------------------------------------------- Was wird angesehen?
 const strahl = new THREE.Raycaster(), punkt = new THREE.Vector2();
-function zielAt(px, py) {
+// weit: auch nach Dingen außer Reichweite suchen (tippen.js). Solche Ziele tragen fern und ort, den Punkt, auf den der Strahl trifft
+function zielAt(px, py, weit = 0) {
   if (schiebt) return loslassen; if (tafelGriff()) return tafelLos; if (!platz.offen && platz.greifend()) return lasslos;
-  punkt.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2); strahl.setFromCamera(punkt, kamera); strahl.far = 3.4; const raum = steuerung.raum || 'FLUR';
+  punkt.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2); strahl.setFromCamera(punkt, kamera); strahl.far = weit || 3.4; const raum = steuerung.raum || 'FLUR';
   const da = griffe.filter(g => g.userData.aktion.raeume.includes(raum)), t = strahl.intersectObjects(da, false)[0];
-  return deute(strahl, t && t.distance <= t.object.userData.aktion.reichweite ? t : null);
+  if (!weit) return deute(strahl, t && t.distance <= t.object.userData.aktion.reichweite ? t : null); if (!t) return null;
+  const z = deute(strahl, t, weit); return z && Object.assign(Object.create(z), { fern: true, ort: t.point.clone() });
 }
 
 // ---------------------------------------------------------------- Nur sichtbare Räume zeichnen
@@ -281,7 +284,7 @@ function schleife(t) {
     naechsteZeit=t+10000;app.setzeZeit('auto');
   }
   requestAnimationFrame(schleife); const dt = Math.max(0, Math.min(.25, (t - zuletzt) / 1000)), roh = t - zuletzt; zuletzt = t; let bewegt = false;
-  if (laeuft) { if (tourSchritt(dt)) bewegt = true; steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); wellenplatz.kamera(dt); drehplatz.kamera(dt); geraeteplatz.kamera(dt); tafelplatz.kamera(dt); } else if (blickVonAussen(kamera, t)) bewegt = true; if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
+  if (laeuft) { if (tourSchritt(dt)) bewegt = true; gehSchritt(Math.min(dt, .1)); steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); wellenplatz.kamera(dt); drehplatz.kamera(dt); geraeteplatz.kamera(dt); tafelplatz.kamera(dt); } else if (blickVonAussen(kamera, t)) bewegt = true; if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
   for (const u of tueren) if (!u.soll && !u.sperre && u.offen > .3 && durchgang(u, steuerung.x, steuerung.z)) u.soll = 1; // niemanden einklemmen
   for (const u of tueren) if (u.offen !== u.soll) { u.offen += Math.sign(u.soll - u.offen) * Math.min(dt / (u.eile || .9), Math.abs(u.soll - u.offen)); const e = u.offen * u.offen * (3 - 2 * u.offen); u.blatt.rotation.y = u.zu + (u.auf - u.zu) * e; bewegt = true; }
   if (aufzug.offen !== aufzug.soll) { aufzug.offen += Math.sign(aufzug.soll - aufzug.offen) * Math.min(dt / 1.6, Math.abs(aufzug.soll - aufzug.offen)); for (const [g, w] of aufzug.fluegel) g.position.x = w * aufzug.offen; bewegt = true; }
@@ -365,7 +368,7 @@ async function start() {
   const labor=[...ATOMPLAETZE,Steplatz,Magnetenergie,Gasplatz,Waermeplatz,...SAMMLUNGSPLAETZE,Ploemo,Wasserplatz,Blitzfach,Linsenfach,Spiegelfach,Prismenfach,Grossprisma,Farbfach,Koppelplatz,Schalllabor,Lautsprecherpaar,Dezimeter,Mikrowellen,Michelson,Newtonplatz,Mikroskop,DrehspiegelLinks,Drehspiegel,Phasenplatz,Woelbspiegel,HFGenerator].map(Klasse=>new Klasse(app));
   for (const platz of labor) app[platz.key]=platz;
   app.messplaetze=[...labor,app.wellenkoffer,app.laserbank,app.linsenbank,app.pohllicht,app.digitalspektrum,app.handspektroskop,app.taschenspektroskop,app.gruenkaleidoskop,...richteContainerEin(app),...richteGarderobenEin(app),...richteErsteHilfeEin(app),...richteWasserEin(app),...richteAlarmkartenEin(app),...loescherEinrichten(app),...richteFensterEin(app),...richteLeiternEin(app),app.cavendish,app.kugelwagen,app.gartenbahn,app.radmotor,app.riesenrad,app.dardabahn,app.weissebahn,app.vektormodell,app.newtonwiege,app.atwood,app.energiependel,app.funkenzaehler,...(app.elektronenbeugung?[app.elektronenbeugung]:[]),app.kugelwurf,app.bolzenwurf,app.pohlrad,app.luftsaeule,app.stimmgabeln,app.loopingversuch,app.resonanzmodell,app.federerreger,app.pendelstange,app.messmikrofon,app.gummipfeil,app.affenschuss,app.wirkungsgrad,app.urohr,app.magnetrollen,app.kundt,app.wellenmaschine,app.federwellen,app.seilwellen,app.drahtwellen,app.wellenkette,app.wellenwanne,app.monochord,app.quincke,app.hoerweg,app.zahnradsirene,app.oelfleck,app.springfrosch,app.galilei,app.laborwagen,app.sehtest,app.korbwurf,app.streichholzrakete,app.getriebe,app.standsicherheit,app.grossprojektion,app.fahrrad,app.messbruecke,app.winkelschleifer,app.kohlebogen,app.wilberforce,app.kugelschwebe,app.fliehkraftregler,app.metallreifen,app.kugelpaar,app.rotpendel,app.zentralkraft,app.kerzen,app.kuevette,app.rotorversuch,app.nutrollenseil,app.traegheitsversuch,app.hohlspiegelversuch,app.jahreszeiten,app.planetenlauf,app.sternhimmel,app.wassereimer,app.balkenwaage,app.luftkissentisch,app.induktion,app.induktion316,app.feldspulen,app.stromwaage,app.elektrik,app.optik,app.optik316,app.dampfmaschine,app.springkugel,app.bandschleifer,app.statik,app.schiefeebene,app.handybahn,app.handypendel,app.handyteller,app.kletterseil,app.wasserwurf,app.riesenpendel,app.wurf,app.hubschrauber,app.fallrad,app.segnerrad,app.wasserrakete,app.raketepult,app.seil,app.seilpult,app.flaschenzugpult,app.gaerballon,app.hanlage,app.impuls,app.brachistochrone,app.kraefte,app.prandtl,app.tesla,app.schwingkreis,app.ladung,app.bandgenerator,app.led,app.franckhertz];
-  richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteDrehplatzEin(app); richteGeraeteplatzEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
+  richteVersucheEin(app); richteTafelEin(app); versuchshaken.neu = verbinde; richtePlatzEin(app); richteWellenplatzEin(app); richteDrehplatzEin(app); richteGeraeteplatzEin(app); richteTippenEin(app); richteEscapeEin(app); richteInfluenzEin(app); richteTourEin(app);
   richteBegruessungEin(app); richteZahlenschlossEin(app); versuchsliste.richteVersuchslisteEin(app); richteTafelfolgeEin(app); richteFreiaufbauEin(app); richteGashaehneEin(app); richteAnmoderationEin(app);
   welt.traverse(o => { if (o.userData.aktion) griffe.push(o); });
   const shader = uebersetze(renderer, welt, kamera); let fertig = 0; for (const p of warten) p.then(() => ui.laden(.2 + .5 * ++fertig / warten.length, 'Oberflächen werden geladen …')); await Promise.all(warten); schalteMonitoreEin(welt);
