@@ -291,7 +291,7 @@ export function richteFachinhaltEin(app) {
     anTuer(s, -1, q => q.kasten('leiste', .15, .045, .075, .3, .33, -.042)); const roehren = anTuer(s, -1, q => { for (const [x, m] of [[.27, 'blau'], [.335, 'kork']]) q.zyl('glas', .0165, 1.08, x, .88, -.042, { n: 26, offen: true }).zyl('metall', .0045, .82, x + .004, .79, -.042, { rz: .006, n: 12 }).zyl(m, .0185, .035, x, 1.43, -.042, { n: 24 }).zyl('glas', .004, .07, x, 1.48, -.042, { n: 12 }); q.rohr('nylon', [[.25, 1.27, -.062], [.3, 1.262, -.066], [.355, 1.27, -.062]], .0016, 8).rohr('nylon', [[.25, 1.27, -.022], [.3, 1.262, -.018], [.355, 1.27, -.022]], .0016, 8); });
     // Die Fallröhren kommen für den Versuch an die Vakuumpumpe in A313. Solange sie dort stehen, fehlen sie an der Tür
     roehren.userData.fort = () => app.vakuum?.rohr; const griff = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.2, .06)); griff.visible = false; griff.position.set(.303, .9, -.042); roehren.add(griff);
-    griff.userData.aktion = { get raeume() { return s.offen > .5 && roehren.visible && !spielt() ? ['A314'] : []; }, reichweite: 2.8, u: ['fallroehren'], text: 'Fallröhren an die Vakuumpumpe in A313 bringen', tun: () => app.versuchsliste.starte('fallroehren') };
+    griff.userData.aktion = { get raeume() { return s.offen > .5 && roehren.visible && !spielt() ? ['A314'] : []; }, reichweite: 2.8, u: ['fallroehren'], text: () => 'Fallröhren an die Vakuumpumpe in A313 bringen', tun: () => app.versuchsliste.starte('fallroehren') };
   });
   A('A314-3', (s, y) => {
     const T = (n, modell) => { const t = fototeil('121703', n); if (modell) t.modell = modell; return t; }, stell = (i, t, x, z, w = 0, o) => insFach(app, s, t, [x, i < 6 ? y[i] : 0, z], w, o), neu = (n, modell, ...u) => ({ n, modell, u });
