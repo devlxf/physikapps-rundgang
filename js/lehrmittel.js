@@ -168,7 +168,7 @@ export async function baue(t, nochAktuell = null) {
 }
 let geleert = -1; // Was in der Hand ist, liegt vor allem anderen: Tiefe einmal je Bild leeren
 function ausstatten(k, t, kasten) { // Größe, Schatten auf der Unterlage und Griff
-  t.mass = kasten.getSize(new THREE.Vector3()); if (t.hoch) t.mass.y = Math.max(t.mass.y, t.hoch); for (const n of k.userData.netze) n.onBeforeRender = r => { if (hand === t && geleert !== r.info.render.frame) { geleert = r.info.render.frame; r.clearDepth(); } }; t.schatten?.removeFromParent(); t.griff?.removeFromParent();
+  t.mass = kasten.getSize(new THREE.Vector3()); if (t.hoch) t.mass.y = Math.max(t.mass.y, t.hoch); for (const n of k.userData.netze) n.onBeforeRender = r => { if (hand === t && !app.vr && geleert !== r.info.render.frame) { geleert = r.info.render.frame; r.clearDepth(); } }; t.schatten?.removeFromParent(); t.griff?.removeFromParent();
   const s = t.schatten = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: schattenbild(), transparent: true, depthWrite: false, toneMapped: false, opacity: MODELLE[t.modell]?.schatten?.[t.stufe] ?? .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); s.rotation.x = -Math.PI / 2; s.scale.set(t.mass.x * 1.1 + .05, t.mass.z * 1.1 + .05, 1); s.position.y = .0015; s.visible = false; k.add(s);
   // Bei großen beweglichen Aufbauten reicht das feste Grundgestell zum Greifen nicht aus.
   const [b,h,d] = t.griffmass || t.mass.toArray();
@@ -183,7 +183,7 @@ function setzeModell(t, raum) {
   const k = t.koerper; for (const n of k.userData.netze) { n.removeFromParent(); n.geometry.dispose(); } const neu = modell(t.modell, t.stufe, raum, t.extra), kasten = new THREE.Box3().setFromObject(neu), [x, z] = t.mitte = [(kasten.min.x + kasten.max.x) / 2, (kasten.min.z + kasten.max.z) / 2]; for (const n of neu.children) n.geometry.translate(-x, 0, -z); k.userData.netze = [...neu.children]; k.add(...neu.children); t.licht = raum; t.dazu?.(k, raum); ausstatten(k, t, kasten);
 }
 const raumlicht = (t, raum) => { if (!t.modell || !raum || t.licht === raum) return; t.licht = raum; for (const n of t.koerper.userData.netze) n.material = mat(n.name + '~', raum); t.versuch?.setzeRaum(raum); }; // anderes Zimmer, anderes Licht
-const zeige = (t, inHand) => { for (const n of t.koerper.userData.netze) { n.renderOrder = (inHand ? 999 : 0) + (n.userData.klar ? 2 : 0); n.layers.set(inHand ? 1 : 0); } };
+const zeige = (t, inHand) => { inHand &&= !app.vr; for (const n of t.koerper.userData.netze) { n.renderOrder = (inHand ? 999 : 0) + (n.userData.klar ? 2 : 0); n.layers.set(inHand ? 1 : 0); } };
 export const umbau = t => { const s = t?.draussen && !t.versuch?.spiel && t.ort !== 'heim' && MODELLE[t.modell]?.stufen; return s ? s[(t.stufe + 1) % s.length] : ''; };
 export function baueUm(t) {
   if (!umbau(t) || flug?.t === t) return; const s = (t.stufe + 1) % MODELLE[t.modell].stufen.length; if (t.versuch) { t.versuch.stelle('neigung', s); return; } if (!MODELLE[t.modell].gleitend || t === hand) { stelleUm(t, s); return; }
@@ -397,6 +397,7 @@ export { beende as beendeAnsicht };
 const p = new THREE.Vector3(), q = new THREE.Quaternion(), qa = new THREE.Quaternion();
 function soll(t) { // Lage in der Hand bzw. am abgestellten Ort
   if (hand !== t) { if (t.ort === 'heim') { p.copy(t.heim.p); q.copy(t.heim.q); } else { p.set(t.ort.x, t.ort.y, t.ort.z); q.setFromAxisAngle(HOCH, t.ort.g); } return; }
+  if (app.vr) { app.vr.inDerHand(t, p, q); return; }
   const k = app.kamera, m = t.mass, L = Math.hypot(m.x, m.y, m.z), h = Math.tan(k.fov * Math.PI / 360), schmal = Math.min(1, k.aspect); q.copy(k.quaternion);
   if (sicht) { const d = Math.max(.24, L / 2 + .08, L / (2 * h * schmal) * 1.05) * sicht.nah; q.multiply(qa.setFromAxisAngle(QUER, sicht.a)).multiply(qa.setFromAxisAngle(HOCH, sicht.b)); p.set(0, 0, -d); }
   else { const d = klemm(L * 1.5, .5, 1.5), b = h * d; q.multiply(qa.setFromAxisAngle(QUER, .3)).multiply(qa.setFromAxisAngle(HOCH, dreh - .35)); p.set(Math.min(b * k.aspect - m.x * .42, b * .62 * Math.min(1.5, k.aspect)), -b + m.y * .5 + b * (k.aspect < 1 ? .34 : .12), -d); }

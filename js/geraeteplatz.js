@@ -115,6 +115,7 @@ const NAH = .06, naheGrenze = (K, n) => { if (K.near !== n && K.near < .5) { K.n
 // Steht auf dem Nachbartisch etwas unmittelbar vor der Kamera, verschwindet es, solange der Versuchsplatz offen ist
 const verdeckt = new Set(), RAUM3 = new THREE.Box3(), zuletzt = new THREE.Vector3(1e9, 0, 0);
 function raeumeSicht() {
+  if (app.vr) return; // dort steht man selbst davor und kann um alles herumsehen
   if (!offen) { for (const t of verdeckt) if (t.koerper) t.koerper.visible = true; verdeckt.clear(); /* ohne Körper: inzwischen weggeräumt, etwa beim Start des Escape-Rooms */ zuletzt.x = 1e9; return; }
   for (const t of verdeckt) if (t === G.t || t.ort?.rt && t.ort.rt === G.t?.ort?.rt) { if (t.koerper) t.koerper.visible = true; verdeckt.delete(t); } // inzwischen selbst geöffnet
   if (zuletzt.distanceToSquared(letzt.p) < 1e-4) return; zuletzt.copy(letzt.p); const ich = G.t;

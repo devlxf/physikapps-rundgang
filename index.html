@@ -436,6 +436,7 @@
     <button data-tun="versuche" title="Liste aller Versuche (L)"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.200 9.300A1.800 1.800 0 0 0 6.400 21h11.200a1.800 1.800 0 0 0 1.600-2.700L14 9V3M7.500 15h9"/></svg><span>Versuche</span></button>
     <button data-tun="karte" title="Karte (M)"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Karte</span></button>
     <button data-tun="hilfe" title="Hilfe (H)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2.9-1.2 1.8M12 16.8v.2"/></svg><span>Hilfe</span></button>
+    <button data-tun="vr" title="Mit der VR-Brille ansehen" hidden><svg viewBox="0 0 24 24"><path d="M4 7.500h16a1.500 1.500 0 0 1 1.500 1.500v6.500A1.500 1.500 0 0 1 20 17h-4.200l-2.300-2.600a2 2 0 0 0-3 0L8.200 17H4a1.500 1.500 0 0 1-1.500-1.500V9A1.500 1.500 0 0 1 4 7.500z"/></svg><span>VR</span></button>
     <button data-tun="vollbild" title="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
   </nav>
   <section id="auftrag" aria-label="Escape-Room" hidden><header><b></b><time>0:00</time></header><p></p><ol></ol><div><button id="tipp"><kbd>I</kbd><span></span></button><button id="raus"><kbd>N</kbd><span>Notausgang</span></button></div></section>
@@ -532,7 +533,7 @@
     <p>Entdecke die Physikräume und experimentiere.</p>
     <div id="laden"><i></i><span>Räume werden aufgebaut …</span></div>
     <button id="tourstart" hidden title="Eine Runde durch alle Räume, ganz von selbst. Sie dauert gut drei Minuten">Geführte Tour</button>
-    <div id="wege" hidden><button id="los" title="Selbst durch die Räume gehen und alles ausprobieren">Freier Rundgang</button><button id="escapestart" title="Türen zu, Licht aus: Finde den Schlüssel. Vier Räume mit je drei Leveln">Escape-Room</button><div id="escwahl"></div></div>
+    <div id="wege" hidden><button id="los" title="Selbst durch die Räume gehen und alles ausprobieren">Freier Rundgang</button><button id="vrstart" title="Mit der VR-Brille durch die Räume gehen" hidden>In VR ansehen</button><button id="escapestart" title="Türen zu, Licht aus: Finde den Schlüssel. Vier Räume mit je drei Leveln">Escape-Room</button><div id="escwahl"></div></div>
     <div id="richten" hidden><span>Versuche werden aufgebaut …</span></div>
     <div id="tasten"></div>
     <button id="erklaere" type="button"><span class="info" aria-hidden="true">i</span>So geht es genau</button>

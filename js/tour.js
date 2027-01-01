@@ -113,7 +113,7 @@ function dreheVor() { const D = app.drehscheibe; if (!D) return; const alt = D.f
 function stelleTafelBereit() { const alt = merke('A316'); for (const { B } of alt) B.wische(); spaeter('A316', () => stelleHer(alt), true); } // Wer selbst weitergeht, findet wieder die Schrödingergleichung vor
 const schreibeTafel = () => beschrifteTour('A316', 2.4);
 // ---------------------------------------------------------------- Ablauf
-export const tour = { get laeuft() { return !!L; }, get stand() { return L; }, starte, uebernimm, raeumeAuf };
+export const tour = { get laeuft() { return !!L; }, get stand() { return L; }, get halt() { return L && L.halt > 0 ? WEG[L.i] : null; }, starte, uebernimm, raeumeAuf };
 function starte(mitGruss = false) {
   if (L || !app.gebaut || app.escape.laeuft) return false; stelleGrundzustand(app);
   const st = app.steuerung; st.setze(WEG[0].p[0], WEG[0].p[1], richtung(WEG[0].blick)[0], 0); st.halt = true; st.aktiv = false; st.taste = {}; st.setzePause(false); document.exitPointerLock?.();

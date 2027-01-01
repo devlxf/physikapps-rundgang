@@ -1,0 +1,43 @@
+/* Nur in der VR-Brille: Die Bedienfelder werden auf schwebende Tafeln gemalt (js/vr/tafeln.js). Hier bekommen sie feste Maße, unabhängig vom Fenster. */
+html.vr *, html.vr *::before, html.vr *::after { transition: none !important; animation: none !important; }
+html.vr kbd { display: none !important; }
+html.vr :focus-visible { outline: 0; }
+html.vr #hud { visibility: visible; } html.vr #kreuz, html.vr #pause, html.vr #knueppel, html.vr #restarbeit, html.vr #ansehen, html.vr #drehen, html.vr #rechner a { display: none !important; }
+html.vr :is(#platz, #wellen, #scheibe, #geraet) { inset: 0 auto auto 0; width: 400px; height: auto; max-height: 760px; border-radius: 10px; background: #17203a; scrollbar-width: none; scrollbar-gutter: auto; }
+html.vr :is(#platz, #wellen, #scheibe, #geraet) header { position: static; }
+html.vr :is(#hinweis, #meldung, #gruss, #fuehrung, #hoerweg, #auftrag, #tafelleiste) { transform: none !important; left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; }
+html.vr #hinweis { visibility: visible !important; flex-direction: column; flex-wrap: nowrap; width: max-content; max-width: 420px; gap: 6px; }
+html.vr #hinweis button { min-height: 48px; padding: .3rem 1.1rem !important; background: #17203a; justify-content: center; }
+html.vr #hinweis #tun { background: #3e57a3; font-weight: 600; } html.vr #traegt { flex: none; padding: .4rem 1rem; background: #17203a; border-radius: 4px; text-shadow: none; }
+html.vr #hinweis.antafel #versuch, html.vr .platz #hinweis button:not(#tun), html.vr #hinweis.kurz button:not(#tun) { display: none !important; }
+html.vr #meldung { max-width: 520px; width: max-content; background: #17203a; border: 2px solid #56b7e0; border-radius: 8px; font-size: 1.1rem; }
+html.vr #gruss { max-width: 560px; font-size: 1.35rem; background: #17203a; }
+html.vr #fuehrung { width: 640px; padding: 1rem 1.3rem 1.2rem; background: #17203a; border-radius: 10px; display: block; } html.vr #fuehrung[hidden] { display: none; }
+html.vr #fuehrung p { font-size: 1.3rem; line-height: 1.4; } html.vr #fuehrung button { min-height: 48px; padding: .4rem 1rem; }
+html.vr .begruesst #fuehrung p { display: block; }
+html.vr #auftrag { width: 340px; max-height: 620px; background: #17203a; border-radius: 0 10px 10px 0; scrollbar-width: none; } html.vr #auftrag header::after { content: none; } html.vr .platz #auftrag p { display: block; }
+html.vr #hoerweg { background: #17203a; border-radius: 10px; padding: 10px 12px 10px 16px; }
+html.vr #tafelleiste { width: 380px; max-width: none; padding: 10px; background: #17203a; border-radius: 10px; }
+html.vr dialog { position: fixed; inset: 0 auto auto 0; margin: 0; max-width: none; max-height: 800px; border-radius: 10px; scrollbar-width: none; }
+html.vr dialog::backdrop { background: none; }
+html.vr #hilfe { width: 640px; } html.vr #hilfe .tabelle, html.vr #hilfe label:has(#empf), html.vr #hilfe label:has(#guete), html.vr #wege #vrstart { display: none; }
+html.vr #versuche { width: 740px; max-height: 820px; } html.vr #karte { width: 720px; } html.vr #plan { width: 560px; } html.vr #galerie { width: 960px; height: 760px; max-height: none; }
+/* Nichts kleiner, als man es in der Brille gut lesen kann */
+html.vr #versuche .versuch :is(span, small), html.vr #versuche .filter small { font-size: 1rem; color: #cdd3ce; } html.vr #versuche .thema button { font-size: 1rem; } html.vr :is(#geraet, #platz, #wellen, #scheibe) :is(p, li, small, td, th) { font-size: max(.95rem, 15px); }
+html.vr #nuklide { width: 1100px; max-height: none; } html.vr #nuklide figure { height: 600px; } html.vr #rechner { width: 420px; max-height: none; } html.vr #rechner canvas { height: 700px; }
+html.vr :is(#schloss, #zahlenschloss) { width: 440px; } html.vr :is(#ausgang, #geschafft) { width: 500px; } html.vr #akte { width: 640px; } html.vr #kiste { width: 520px; }
+html.vr .vrfenster { position: fixed; left: 0; top: 0; width: 460px; padding: 0 18px 18px; background: #17203a; border-radius: 10px; color: #fff; }
+html.vr .vrfenster header { display: flex; align-items: center; justify-content: space-between; min-height: 58px; } html.vr .vrfenster .zu { width: 46px; height: 46px; font-size: 1.1rem; }
+html.vr .vrfenster button { min-height: 48px; padding: .4rem .9rem; border-radius: 6px; background: rgb(255 255 255 / .1); } html.vr .vrfenster button.zu { background: none; } html.vr .vrfenster button.haupt { background: #3e57a3; font-weight: 600; }
+html.vr .vrfenster [hidden] { display: none; }
+html.vr #vrmenue { width: 560px; } html.vr #vrmenue #toene { background: none; } html.vr #vrmenue #toene button { width: 52px; min-height: 48px; padding: 0; background: rgb(255 255 255 / .1); }
+html.vr #vrmenue #leiste { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: none; } html.vr #vrmenue #leiste button { height: 52px; justify-content: flex-start; background: rgb(255 255 255 / .1); } html.vr #vrmenue #leiste button span { display: inline !important; }
+html.vr body:is(.platz, .malt):not(.tour) #vrmenue #leiste { display: grid !important; }
+html.vr #vrmenue #leiste :is([data-tun=vollbild], [data-tun=vr], #tonregler) { display: none !important; }
+html.vr #vrmenue .unten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .16); } html.vr #vrende { background: rgb(233 67 98 / .55) !important; }
+html.vr .vrregeln { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.1rem; margin: 0 0 1rem; line-height: 1.35; } html.vr .vrregeln b { color: #56b7e0; } html.vr .vrregeln span { color: #e3e3e3; }
+html.vr #vrgruss { width: 620px; } html.vr #vrgruss .knoepfe { margin: 0; } html.vr #vrgruss p { margin: 0 0 .8rem; color: #e3e3e3; }
+html.vr #vrbalken { height: 6px; margin: 0 0 1rem; border-radius: 3px; background: linear-gradient(#56b7e0 0 0) no-repeat 0 0 / var(--teil, 0%) 100%, linear-gradient(#3a4464 0 0) no-repeat 0 0 / 100% 100%; }
+html.vr #vrarm { display: flex; gap: 6px; width: max-content; padding: 6px; } html.vr #vrarm button { min-width: 56px; min-height: 56px; font-size: 1.3rem; }
+html.vr .vrwahl .vrliste { max-height: 560px; overflow: hidden auto; scrollbar-width: none; display: grid; gap: 5px; } html.vr .vrwahl h3 { margin: .6rem 0 .1rem; font-size: .95rem; color: #aeb5af; } html.vr .vrwahl .vrliste button { text-align: left; } html.vr .vrwahl [aria-pressed=true] { background: #56b7e0; color: #17203a; font-weight: 600; }
+html.vr .vrtasten { width: 760px; padding-top: 16px; } html.vr .vrtasten > div { display: flex; justify-content: center; gap: 6px; margin-top: 6px; } html.vr .vrtasten button { min-width: 56px; min-height: 54px; padding: 0 .8rem; font-size: 1.2rem; } html.vr .vrtasten .leertaste { flex: 1; } html.vr .vreingabe { min-height: 48px; margin: 0 0 .4rem; padding: .55rem .9rem; border: 1px solid rgb(255 255 255 / .3); border-radius: 6px; font-size: 1.2rem; }
