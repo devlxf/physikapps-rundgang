@@ -16,6 +16,7 @@ while (offen.length) {
 const mit = p => p + '?v=' + createHash('sha1').update(lies(p)).digest('hex').slice(0, 7);
 // Auch Module, die erst später geladen werden (import()), sollen in der Karte stehen
 for (const p of [...da]) for (const [, z] of lies(p).matchAll(/import\(\s*['"](\.[^'"]+\.js)['"]\s*\)/g)) { const q = new URL(z, new URL(p, 'http://x/')).pathname.slice(1); if (!da.has(q)) spaeter.add(q); }
+for (const p of spaeter) for (const [, z] of lies(p).matchAll(/^\s*import\s[^;]*?from\s*['"](\.[^'"]+)['"]/gm)) { const q = new URL(z, new URL(p, 'http://x/')).pathname.slice(1); if (!da.has(q)) spaeter.add(q); } // und was diese selbst einbinden
 const alle = [...new Set([...da, ...spaeter])].sort(), karte = { three: './' + mit('vendor/three.module.js'), ...Object.fromEntries(alle.map(p => ['./' + p, './' + mit(p)])) };
 const block = [VON, `<script type="importmap">${JSON.stringify({ imports: karte })}</script>`, `<script type="module" src="${mit('js/main.js')}"></script>`, ...DATEN.map(p => `<link rel="preload" as="fetch" crossorigin href="${p}">`), ...[...da].sort().map(p => `<link rel="modulepreload" href="${mit(p)}">`), BIS].join('\n');
 let html = lies('index.html'); const a = html.indexOf(VON), b = html.indexOf(BIS), jetzt = a < 0 ? '' : html.slice(a, b + BIS.length);

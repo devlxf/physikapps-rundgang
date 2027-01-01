@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { RAEUME, OEFFNUNGEN, KANAELE, KANALZAHL } from './plan.js';
 import { Sammler, gruppe } from './bau.js';
-import { mat, leinwand, texturMat, setzeLicht, gewoehne } from './material.js';
+import { mat, leinwand, texturMat, setzeLicht, faerbe, gewoehne } from './material.js';
 import { bestelleSonde } from './sonden.js';
 
 const T_LAMELLEN = 9, T_ROLLO = 7, T_LAMPE = .18;          // Sekunden für den ganzen Weg
@@ -108,18 +108,19 @@ export function setzeTageslicht(hell) {
 export function stelleLicht() { for (const n in raeume) { setzeLicht(n, lichtwerte(n)); raeume[n].offen = false; raeume[n].fertig = true; } for (const f of beiLicht) f(); }
 const fenster = (a, R) => tageslicht * (1 - treppe(a.ist, 0, .88) * (.45 + .45 * treppe(a.ist, .88, 1))) * (1 - (R.rollo?.ist || 0));
 // Abdunkeln: Lampen aus, Lamellen und Rollos zu. eile: Sekunden im Zeitraffer. Zurück kommt eine Funktion, die alles wieder so stellt wie vorher
-export function verdunkle(raum, eile = 0) {
-  const R = raeume[raum]; if (!R) return () => {}; const A = [...R.lamellen, R.rollo].filter(Boolean), lampen = R.lampen.map(l => l.soll), antriebe = A.map(a => a.soll); const fluegel = (R.fluegel || []).map(f => f.soll); for (const f of R.fluegel || []) f.soll = 0; for (const l of R.lampen) l.soll = 0; for (const a of A) { a.soll = a.letztes = 1; a.eile = eile; }
-  return (eile = 0) => { R.lampen.forEach((l, i) => { l.soll = lampen[i]; }); A.forEach((a, i) => { a.soll = a.letztes = antriebe[i]; a.eile = eile; }); (R.fluegel || []).forEach((f, i) => { f.soll = fluegel[i]; }); };
+// glimmen: So viel Licht der Lampen bleibt als farbiger Schimmer übrig, damit man den Raum noch ahnt (grossprojektion.js). ton: seine Farbe
+export function verdunkle(raum, eile = 0, glimmen = 0, ton = [.5, .78, 1.35]) {
+  const R = raeume[raum]; if (!R) return () => {}; const A = [...R.lamellen, R.rollo].filter(Boolean), lampen = R.lampen.map(l => l.soll), antriebe = A.map(a => a.soll); const fluegel = (R.fluegel || []).map(f => f.soll); for (const f of R.fluegel || []) f.soll = 0; for (const l of R.lampen) l.soll = 0; for (const a of A) { a.soll = a.letztes = 1; a.eile = eile; } const warGlimm = R.glimmSoll || 0; R.glimmSoll = glimmen; if (glimmen) R.ton = ton;
+  return (eile = 0) => { R.glimmSoll = warGlimm; R.lampen.forEach((l, i) => { l.soll = lampen[i]; }); A.forEach((a, i) => { a.soll = a.letztes = antriebe[i]; a.eile = eile; }); (R.fluegel || []).forEach((f, i) => { f.soll = fluegel[i]; }); };
 }
 export const dunkelheit = raum => { const R = raeume[raum]; if (!R) return 0; return 1 - Math.min(1, lichtwerte(raum).reduce((a, b) => a + b, 0) / (R.lampen.length + R.lamellen.length || 1) * 1.15); }; // 0 hell, 1 dunkel
-export function lichtwerte(n) { const R = raeume[n], w = new Array(KANALZAHL).fill(0); for (const l of R.lampen) w[l.kanal] = l.ist; for (const a of R.lamellen) w[a.kanal] = fenster(a, R); return w; }
+export function lichtwerte(n) { const R = raeume[n], w = new Array(KANALZAHL).fill(0); for (const l of R.lampen) w[l.kanal] = Math.max(l.ist, R.glimm || 0); for (const a of R.lamellen) w[a.kanal] = fenster(a, R); return w; }
 export function lichtSchritt(dt, app, gebaut = true) {
   let bewegt = false; const jetzt = performance.now();
   for (const n in raeume) {
-    const R = raeume[n]; let b = false; for (const a of [...R.lampen, ...R.lamellen, R.rollo]) if (a?.schritt(dt)) b = true;
+    const R = raeume[n]; let b = false; for (const a of [...R.lampen, ...R.lamellen, R.rollo]) if (a?.schritt(dt)) b = true; const gs = R.glimmSoll || 0, gi = R.glimm || 0; if (gs !== gi) { b = true; R.glimm = Math.abs(gs - gi) < .0008 ? gs : gi + (gs - gi) * Math.min(1, dt * 1.6); }
     if (b) { bewegt = R.offen = true; R.ruhe = jetzt; } if (!R.offen) continue; bewegt = true;
-    if (jetzt - R.zeit > 45 || !b) { R.zeit = jetzt; if (b || !R.fertig) setzeLicht(n, lichtwerte(n)); R.fertig = !b; }
+    if (jetzt - R.zeit > 45 || !b) { R.zeit = jetzt; if (b || !R.fertig) { setzeLicht(n, lichtwerte(n)); if (R.ton) faerbe(n, R.ton, (1 - Math.max(...R.lampen.map(l => l.ist), ...R.lamellen.map(a => fenster(a, R)))) * Math.min(1, (R.glimm || 0) / .02)); } R.fertig = !b; }
     if (!b && jetzt - R.ruhe > 350 && gebaut) { R.offen = R.fertig = false; bestelleSonde(app.renderer, app.welt, n); } // Spiegelbilder an das neue Licht anpassen
   }
   if (gewoehne(dt)) bewegt = true; if (bewegt) for (const f of beiLicht) f(); return bewegt;

@@ -1,4 +1,4 @@
-import { KAPITEL as GROSSKAPITEL, GROSS } from './grossauftraege.js';
+import { KAPITEL as GROSSKAPITEL, GROSS, ORT as GROSSORT, ORTE as GROSSORTE } from './grossauftraege.js';
 import { ATOM } from './atomauftraege.js';
 // Liste aller Versuche im Rundgang: L, Knopf „Versuche“ oder V an einem Schrank, in dem
 // Material für Versuche liegt. Ein Klick bringt einen in den Raum, baut auf, stellt alles
@@ -87,6 +87,7 @@ const hbahn = (i, werte = {}) => platz('handybahn', zu('A314', 5.25, 3.15), G =>
 const ebene = i => platz('schiefeebene', zu('A314', 6.56, 3.15), G => { G.wechsle(i); G.liste[i] = []; });
 const samml = () => stehe(9.86, 2.45, -PI / 2, -.5);
 const kr = n => ART.indexOf(n);
+const grossraum = id => GROSSORTE[GROSSORT[id] || 'mitte'].raum, gross = id => { const f = boden('grossprojektion', G => G.stelle(id)); return Object.assign(async () => { app.grossprojektion.ziehUm(id); return f(); }, { geraet: f.geraet, stelle: f.stelle }); };
 const boden = (name, stelle) => platz(name, () => app[name].geheHin(), stelle);
 const vorZwei = () => stehe(4, 4.6, 2.1, -.3);        // Mittelgang in A314, Blick nach links auf die Tischreihen
 const vorZweiSued = () => geheZu('A316', 2.86, 21.4); // Tischreihe links vom Mittelgang in A316
@@ -129,7 +130,7 @@ export const GRUPPEN = {
   laserbank: ['Laser und Beugung', 'A316', 'quant'], lichtbank: ['Spektren und optische Geräte', 'A316', 'quant'],
   laborwagen: ['Laborwagen im Mittelgang oder im Flur', 'A314', 'mechanik'],
   gangwurf: ['Korbwurf und Streichholzrakete im Mittelgang', 'A314', 'mechanik'], sehtest: ['Das Auge und die Beugung', 'A316', 'quant'],
-  ...Object.fromEntries(Object.entries(GROSSKAPITEL).map(([k, [t]]) => [k, [t, 'A314', 'virtuell']])),
+  ...Object.fromEntries(Object.entries(GROSSKAPITEL).map(([k, [t, , l]]) => [k, [t, new Set(l.map(grossraum)).size > 1 ? '' : grossraum(l[0]), 'virtuell']])),
   getriebe: ['Zahnräder, Riemen und Getriebe', 'A314', 'virtuell'], standfest: ['Standsicherheit', 'A314', 'virtuell'], fahrrad: ['Physik am Fahrrad', 'A314', 'virtuell'],
   bahn: ['Bewegungen auf der Fahrbahn', 'A314', 'mechanik'], luft: ['Luftkissenbahn: ohne Reibung', 'A314', 'mechanik'], kraft: ['Kräfte, Hebel und Rollen', 'A314', 'mechanik'], schwing: ['Schwingungen und Auftrieb', 'A314', 'mechanik'], kreis: ['Kreisbewegung und Fliehkraft', 'A316', 'mechanik'], himmel: ['Erde und Himmel', 'A316', 'mechanik'],
   darda: ['Darda-Bahn: Energie, Looping, Stoß', 'A314', 'mechanik'], dreh: ['Kreisbewegung und Schwingung', 'A314', 'mechanik'], modell: ['Stoß, Vektoren, weiße Fahrbahn', 'A314', 'mechanik'],
@@ -159,7 +160,7 @@ export const VERSUCHE = [
     schritte: ['Schutzbrille auf. Lege die Rakete auf die Rampe und halte die Flamme unter die Hülse.', 'Miss die Weite bis zum ersten Auftreffen. Wiederhole mit mehreren Raketen und bilde den Mittelwert.', 'Wickle die Folie einmal locker und einmal fest. Was ändert sich?', 'Berechne aus Weite und Winkel die Startgeschwindigkeit, den Impuls und die größte Höhe.'], start: boden('streichholzrakete', G => G.stelle()), passt: () => true },
   { id: 'sehtest', gruppe: 'sehtest', schrank: ['A316-5'], titel: 'Auflösungsvermögen des Auges', frage: 'Aus welcher Entfernung verschwimmen feine Striche zu Grau?',
     schritte: ['Berechne zuerst, aus welcher Entfernung die Striche von Feld C mit einer Pupille von 4 mm gerade noch getrennt sind.', 'Geh rückwärts, bis ein Feld gerade grau wird. Geh wieder vor und bilde den Mittelwert.', 'Wiederhole die Messung mit der Lochblende 1,0 mm und mit 0,5 mm.', 'Berechne zu jeder Messung α = s / L und daraus k = α · d / λ. Vergleiche mit 1,22.'], start: boden('sehtest', G => G.stelle()), passt: () => true },
-  ...GROSS.map(e => ({ ...e, start: boden('grossprojektion', G => G.stelle(e.id)), passt: () => app.grossprojektion.id === e.id })),
+  ...GROSS.map(e => ({ ...e, raum: grossraum(e.id), start: gross(e.id), passt: () => app.grossprojektion.id === e.id })),
   { id: 'zahnraddreh', gruppe: 'getriebe', titel: 'Zahnräder: Umdrehungen zählen', frage: 'Wie oft dreht sich das große Rad, wenn man das kleine dreht?',
     schritte: ['Drehe den Antrieb um eine ganze Umdrehung. Wie weit kommt der rote Punkt am Abtrieb?', 'Zähle, wie viele Umdrehungen des Antriebs eine Umdrehung des Abtriebs ergeben. Das ist die Übersetzung i.', 'Ändere die Zähnezahlen und vergleiche i mit dem Verhältnis der Zähne.', 'Setze ein Zwischenrad ein. Was ändert sich, was bleibt?'], start: boden('getriebe', G => G.stelle(0, { a: 1, b: 4 })), passt: () => app.getriebe.v.id === 'zahnraddreh' },
   { id: 'zahnradmoment', gruppe: 'getriebe', titel: 'Zahnräder wandeln das Drehmoment', frage: 'Wie hält ein kleines Gewicht einem großen die Waage?',
@@ -626,6 +627,7 @@ export async function starte(id, weg = null, wahl = null) { // weg: anderer Weg 
     const geraet=app[e.start.geraet];
     lehr.legeZurueck(lehr.hand, !!geraet && (lehr.hand.geraet?.von===geraet || geraet.einzeln?.includes(lehr.hand)));
   }
+  if (e.start.geraet !== 'grossprojektion') app.grossprojektion?.gibRaumFrei(); // Tische und Stühle zurück aus dem Boden
   jetzt = null; app.steuerung.aktiv = true; app.steuerung.setzePause(false);
   try { const da = await (weg || e.start)(); jetzt = da ? { e, da } : null; if (!da && !app.messplatz.offen && !app.geraeteplatz.offen) { app.ohneFang = false; app.weiter(); } } catch (f) { console.error(f); app.melde('Der Versuch ließ sich nicht aufbauen.'); } finally { app.ohneFang = false; }
   male(); app.unruhe(1500);

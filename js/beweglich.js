@@ -18,6 +18,7 @@ import { GERAEUSCH as Ton } from './ton.js';
 
 export const moebel = [], beiFahrt = [];         // beiFahrt: wer mitbewegt werden will (lehrmittel.js)
 export const auskunft = { sperrt: () => '', belegt: () => false }; // füllt lehrmittel.js: Was steht auf dem Tisch?
+export const versenkt = new Set();                // Räume, deren Möbel gerade im Boden stecken (saalleer.js)
 export let schiebt = null;
 let app = null;
 

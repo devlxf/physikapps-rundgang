@@ -1,7 +1,7 @@
 // Gehen, Umsehen, Anstoßen. Tastatur und Maus, Finger, Spielregler.
 import { RAEUME, OEFFNUNGEN, TREPPENLOCH, koerper, raumBei } from './plan.js';
 import { tueren, aufzug } from './bau.js';
-import { moebel, schiebt, drehe } from './beweglich.js';
+import { moebel, schiebt, drehe, versenkt } from './beweglich.js';
 import { sperren } from './terminals.js';
 
 export const AUGE = 1.65, KOERPER = .24, TIEF = .78; // TIEF: Augenhöhe in der Hocke, um in die unteren Fächer zu sehen
@@ -28,7 +28,7 @@ export function begehbar(x, z) {
   if (!ok) ok = tueren.some(t => t.offen > .45 && durchgang(t, x, z));
   if (!ok) return false;
   const r = KOERPER * .85; for (const h of hindernisse) { const dx = x - klemm(x, h.x0, h.x1), dz = z - klemm(z, h.z0, h.z1); if (dx * dx + dz * dz < r * r) return false; }
-  for (const t of moebel) if (t !== schiebt && !t.geist && Math.abs(t.x - x) < 2 && Math.abs(t.z - z) < 2) { const [u, v] = drehe(x - t.x, z - t.z, -t.w), dx = u - klemm(u, -t.b / 2, t.b / 2), dz = v - klemm(v, -t.t / 2, t.t / 2); if (dx * dx + dz * dz < (t.nah || r) ** 2) return false; }
+  for (const t of moebel) if (t !== schiebt && !t.geist && !versenkt.has(t.raum) && Math.abs(t.x - x) < 2 && Math.abs(t.z - z) < 2) { const [u, v] = drehe(x - t.x, z - t.z, -t.w), dx = u - klemm(u, -t.b / 2, t.b / 2), dz = v - klemm(v, -t.t / 2, t.t / 2); if (dx * dx + dz * dz < (t.nah || r) ** 2) return false; }
   return true;
 }
 

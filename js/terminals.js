@@ -90,7 +90,7 @@ function terminal(S, t, welt) {
     q.pfeil=taste;
   }
   q.stelle = a => { const e = a * a * (3 - 2 * a); arm.rotation.x = -PI / 2 * (1 - e); r.length = 0; if (a > .97) r.push(raum); q.unten = a > .8; if(q.pfeil)q.pfeil.rotation.z=a>.5?0:PI; };
-  q.stelle(t.lehrer ? 1 : 0); return q;
+  q.stelle(t.lehrer ? 1 : 0); q.g = g; return q;
 }
 
 // ---------------------------------------------------------------- Bedienfeld über dem Waschbecken

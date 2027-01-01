@@ -115,7 +115,7 @@ export async function ladeLicht() {
   for (const n in lage.gitter.raeume) {
     const [ab, a, b, c, k] = lage.gitter.raeume[n], N = a * b * c, t = new THREE.Data3DTexture(new Uint8Array(N * 4), a, b, c); t.minFilter = t.magFilter = THREE.LinearFilter;
     gitter[n] = { bild: t, anz: new THREE.Vector3(a, b, c), N, roh: Array.from({ length: k }, (_, i) => entpacke(new Uint8Array(roh, (ab + i * N) * 4, N * 4), N)), werte: null, auge: 1, augeSoll: 1,
-      a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, max: { value: 4 }, max0: 4, mitte: { value: 1 }, dunkel: { value: 1 }, glimm: { value: GLIMM }, not: { value: new THREE.Vector4(...(NOTLICHT[n]?.slice(0, 3) || [0, -9, 0]), 0) }, notRichtung: { value: new THREE.Vector3(NOTLICHT[n]?.[3] || 0, 0, NOTLICHT[n]?.[4] || 0) }, blitz: { value: new THREE.Vector4() }, blitzRichtung: { value: new THREE.Vector3() }, blitzGrund: { value: 0 },
+      a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, max: { value: 4 }, max0: 4, mitte: { value: 1 }, dunkel: { value: 1 }, glimm: { value: GLIMM }, not: { value: new THREE.Vector4(...(NOTLICHT[n]?.slice(0, 3) || [0, -9, 0]), 0) }, notRichtung: { value: new THREE.Vector3(NOTLICHT[n]?.[3] || 0, 0, NOTLICHT[n]?.[4] || 0) }, blitz: { value: new THREE.Vector4() }, blitzRichtung: { value: new THREE.Vector3() }, blitzGrund: { value: 0 }, ton: { value: new THREE.Color(1, 1, 1) }, // ton: Farbe des Raumlichts, nur beim Glimmen der Großprojektionen nicht weiß
       i0: Math.round((a - 1) / 2) + a * (Math.round((b - 1) / 2) + b * Math.round((c - 1) / 2)) }; // i0: Raummitte, Bezug für die Spiegelungen
     gitter[n].voll = helligkeit(gitter[n], gitter[n].i0, null); setzeLicht(n, new Array(KANALZAHL).fill(1)); merkeSondenlicht(n);
   }
@@ -139,6 +139,7 @@ export function setzeLicht(raum, werte) {
   g.bild.needsUpdate = true; g.max0 = max; g.augeSoll = Math.min(2.6, (helligkeit(g, g.i0, werte) / g.voll) ** -.32); mische(g);
 }
 function mische(g) { const w = g.werte, a = g.auge; g.a.value.set(w[0], w[1], w[2]).multiplyScalar(a); g.b.value.set(w[3], w[4], w[5]).multiplyScalar(a); g.max.value = g.max0 * a; g.glimm.value = GLIMM * a; g.not.value.w = NOTLICHT_STAERKE * a; g.dunkel.value = Math.min(1, helligkeit(g, g.i0, w) * a / g.mitte.value); }
+export const faerbe = (raum, farbe, k) => gitter[raum]?.ton.value.setRGB(1 + (farbe[0] - 1) * k, 1 + (farbe[1] - 1) * k, 1 + (farbe[2] - 1) * k);
 // Auge und Kamera gewöhnen sich langsam an Hell und Dunkel; true, solange sich etwas ändert
 export const starr = new Set(); // Räume, in denen sich das Auge gerade nicht ans Dunkel gewöhnt (Escape-Room)
 export function gewoehne(dt) {
@@ -166,7 +167,7 @@ function raumspiegel(m, raum, wand, boden = false) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, extra, {
       rMin: { value: new THREE.Vector3(r.x0, 0, r.z0) }, rMax: { value: new THREE.Vector3(r.x1, r.h, r.z1) }, rMitte: { value: sondenOrt(raum) },
-      gBild: { value: g.bild }, gAnz: { value: g.anz }, gMitte: g.mitte, gMax: g.max, gDunkel: g.dunkel, gHell: { value: HELL[raum] || 1 }, gNot: g.not, gNotRichtung: g.notRichtung, gBlitz: g.blitz, gBlitzRichtung: g.blitzRichtung, gBlitzGrund: g.blitzGrund,
+      gBild: { value: g.bild }, gAnz: { value: g.anz }, gMitte: g.mitte, gMax: g.max, gDunkel: g.dunkel, gHell: { value: HELL[raum] || 1 }, gNot: g.not, gNotRichtung: g.notRichtung, gBlitz: g.blitz, gBlitzRichtung: g.blitzRichtung, gBlitzGrund: g.blitzGrund, gTon: g.ton,
     });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrt;').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvOrt = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#else\nvOrt = (modelMatrix * vec4(transformed, 1.)).xyz;\n#endif');
     let k = THREE.ShaderChunk.envmap_physical_pars_fragment;
@@ -188,18 +189,18 @@ function raumspiegel(m, raum, wand, boden = false) {
       Object.assign(s.uniforms, { anteilA: anteil.a, anteilB: anteil.b, mischA: g.a, mischB: g.b, gGlimm: g.glimm }); const l = THREE.ShaderChunk.lights_fragment_maps, c = 'lightMapTexel.rgb * lightMapIntensity;'; if (!l.includes(c)) console.warn('Lichtkarte: three.js hat sich geändert');
       s.fragmentShader = 'uniform sampler2D anteilA, anteilB; uniform vec3 mischA, mischB; uniform float gGlimm;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', l.replace(c, `lightMapTexel.rgb * lightMapIntensity;
         vec3 kA = texture2D( anteilA, vLightMapUv ).rgb, kB = texture2D( anteilB, vLightMapUv ).rgb; kA *= kA; kB *= kB; // Anteile der Lichtkanäle
-        lightMapIrradiance = lightMapIrradiance * ( dot( kA, mischA ) + dot( kB, mischB ) ) / max( dot( kA + kB, vec3( 1. ) ), .01 ) + PI * gGlimm; { vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); lightMapIrradiance += PI * ( gNotlicht( vOrt, N ) + gBlitzlicht( vOrt, N )${dazu} ); }`));
+        lightMapIrradiance = lightMapIrradiance * gTon * ( dot( kA, mischA ) + dot( kB, mischB ) ) / max( dot( kA + kB, vec3( 1. ) ), .01 ) + PI * gGlimm; { vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); lightMapIrradiance += PI * ( gNotlicht( vOrt, N ) + gBlitzlicht( vOrt, N )${dazu} ); }`));
     }
     if (m.userData.haar) haarig(s);
     if (m.userData.glasrand) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `diffuseColor.a = mix( diffuseColor.a, ${m.userData.glasrand.toFixed(2)}, pow( 1. - abs( dot( normalize( vViewPosition ), normal ) ), 3. ) ); // Glas ist am streifend gesehenen Rand dichter\n${m.userData.glanz ? GLANZ : ''}#include <opaque_fragment>`);
-    if (!wand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{ vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); irradiance += PI * ( gHell * gLicht( vOrt, N ) + gNotlicht( vOrt, N ) + gBlitzlicht( vOrt, N )${dazu} ); }`);
+    if (!wand) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{ vec3 N = transformNormalByInverseViewMatrix( normal, viewMatrix ); irradiance += PI * ( gHell * gTon * gLicht( vOrt, N ) + gNotlicht( vOrt, N ) + gBlitzlicht( vOrt, N )${dazu} ); }`);
   };
   m.customProgramCacheKey = () => 'raumspiegel' + wand + boden + !!extra + (m.userData.glasrand || '') + (m.userData.glanz ? 'glanz' : '') + (m.userData.haar ? 'haar' : '');
   return m;
 }
 // Raumgitter lesen: r = Wurzel der mittleren Helligkeit, gba = Richtung (R1 / R0).
 // Auswertung nach Geomerics: aus vier Zahlen eine glatte, nie negative Verteilung.
-const GITTER = `varying vec3 vOrt; uniform vec3 rMin, rMax, rMitte, gAnz; uniform highp sampler3D gBild; uniform float gMitte, gMax, gDunkel, gHell; uniform vec4 gNot, gBlitz; uniform vec3 gNotRichtung, gBlitzRichtung; uniform float gBlitzGrund;
+const GITTER = `varying vec3 vOrt; uniform vec3 rMin, rMax, rMitte, gAnz; uniform highp sampler3D gBild; uniform float gMitte, gMax, gDunkel, gHell; uniform vec4 gNot, gBlitz; uniform vec3 gNotRichtung, gBlitzRichtung, gTon; uniform float gBlitzGrund;
 vec4 gLies( vec3 p ) { return texture( gBild, ( clamp( ( p - rMin ) / ( rMax - rMin ), 0., 1. ) * ( gAnz - 1. ) + .5 ) / gAnz ); }
 float gHelligkeit( vec4 v ) { return v.r * v.r * gMax; }
 vec3 gLicht( vec3 p, vec3 n ) {

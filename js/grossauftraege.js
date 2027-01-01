@@ -1,4 +1,14 @@
 // Aufgaben zu den Großsimulationen in der Saalmitte von A314 (grossprojektion.js). KAPITEL: Gruppe in der Versuchsliste → [Überschrift, Modul, Kennungen]
+// Plätze: x, z die Mitte der Projektion, g ihre Vorderseite, hin: [x, z, Blickrichtung, Neigung], wohin man sich stellt. leer: Tische, Stühle und Versuche weichen
+export const ORTE = {
+  mitte: { raum: 'A314', x: 4.055, z: 4.55, g: Math.PI, hin: [4.055, 1.35, Math.PI] },
+  saal: { raum: 'A314', x: 4.25, z: 4.3, g: Math.PI, leer: true, hin: [4.25, .95, Math.PI] },
+  quersaal: { raum: 'A314', x: 4.25, z: 4.5, g: Math.PI, leer: true, hin: [4.25, 1.1, Math.PI] },
+  nordsaal: { raum: 'A316', x: 4.25, z: 20.2, g: 0, leer: true, hin: [4.25, 23.5, 0] },
+  riff: { raum: 'A314', x: 4.25, z: 4.85, g: Math.PI, leer: false, hin: [4.055, 1.35, Math.PI] },
+};
+// Kennung → Platz; wer hier fehlt, schwebt in der Mitte von A314 zwischen den Tischen
+export const ORT = { foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
 export const KAPITEL = {
   gweltraum: ['3D-Projektion · Weltraum und Gravitation', 'weltraum', ['erdumfang', 'kepler', 'sonnensystem', 'newtonkanone', 'erdfeld', 'saalfeld']],
   goptik: ['3D-Projektion · Licht', 'optik', ['michelsonmorley', 'holographie', 'augegross', 'teleskopgross']],
@@ -8,6 +18,7 @@ export const KAPITEL = {
   genergie: ['3D-Projektion · Energie aus Sonne, Wind und Chemie', 'energie', ['solarzelle', 'windradgenerator', 'brennstoffzelle', 'braunsteinzelle']],
   gresonanz: ['3D-Projektion · Resonanz an Bauwerken', 'resonanz', ['taipei101', 'tacomabruecke']],
   grakete: ['3D-Projektion · Raketen', 'rakete', ['raketenrad', 'wasserraketepark', 'silvesterrakete']],
+  gpendel: ['3D-Projektion · Riesige Pendel', 'pendel', ['foucault', 'kinderschaukel', 'hemmungspendel', 'newtonriesig']],
 };
 const a = (id, titel, frage, ...schritte) => ({ id, gruppe: Object.keys(KAPITEL).find(k => KAPITEL[k][2].includes(id)), titel, frage, schritte });
 export const GROSS = [
@@ -40,4 +51,8 @@ export const GROSS = [
   a('raketenrad', 'Ein Raketenmotor am Fahrradrad', 'Wie schnell wird ein Rad, wenn eine Rakete es antreibt?', 'Zünde den Motor und beobachte Schubkraft und Drehzahl.', 'Berechne das Drehmoment aus Schubkraft und Radius.', 'Bestimme den Impuls aus der Fläche unter der Schubkurve.', 'Setze den Motor weiter innen an oder mache die Felge schwerer. Was ändert sich?'),
   a('wasserraketepark', 'Die Wasserrakete im Park', 'Wie viel Wasser gehört in die Flasche, damit sie am höchsten fliegt?', 'Starte die Rakete mit 0,5 Liter Wasser und notiere die Höhe.', 'Verändere nur die Füllung und suche das Beste heraus.', 'Ändere dann den Druck bei gleicher Füllung.', 'Erkläre, warum zu viel und zu wenig Wasser beides schlecht sind.'),
   a('silvesterrakete', 'Die Silvesterrakete', 'Wie hoch fliegt eine Silvesterrakete?', 'Berechne aus dem Impuls des Treibsatzes die Geschwindigkeit nach dem Brennen.', 'Schätze mit dem Energiesatz die Gipfelhöhe ab.', 'Starte die Rakete und vergleiche. Was ändert der Luftwiderstand?', 'Lass den Leitstab weg. Was geschieht?'),
+  a('foucault', 'Das Foucaultsche Pendel', 'Wie beweist ein Pendel, dass sich die Erde dreht?', 'Ziehe die Kugel zum Ring und lass sie los. Beobachte, welche Stifte sie nacheinander umstößt.', 'Lies am Winkelring ab, um wie viel Grad sich die Schwingungsebene in einer Stunde Erdzeit dreht.', 'Wechsle den Standpunkt: Was siehst du aus dem Weltall?', 'Vergleiche Nordpol, Heidenheim, Äquator und Kapstadt. Prüfe die Formel 15° · sin φ je Stunde.'),
+  a('kinderschaukel', 'Auf der Kinderschaukel', 'Wovon hängt es ab, wie schnell eine Schaukel schwingt?', 'Stoppe zehn Schwingungen und berechne die Schwingungsdauer T.', 'Ändere nacheinander Masse, Starthöhe und Schaukellänge, immer nur eine Größe.', 'Vergleiche mit T = 2π · √(L : g).', 'Berechne aus der Starthöhe die größte Geschwindigkeit. Wo ziehen die Seile am stärksten?'),
+  a('hemmungspendel', 'Das übergroße Hemmungspendel', 'Wie hoch steigt ein Pendel, wenn ein Stift den Faden verkürzt?', 'Lass die Kugel ohne Stift los und lies die Höhen der Umkehrpunkte ab.', 'Setze den Stift ein. Schätze zuerst die neue Höhe, dann miss sie.', 'Schiebe den Stift schrittweise tiefer. Ab wann überschlägt sich die Kugel?', 'Erkläre das Ergebnis mit Höhenenergie und Bewegungsenergie.'),
+  a('newtonriesig', 'Die riesige Newtonsche Wiege', 'Woher weiß die Wiege, wie viele Kugeln links losgelassen wurden?', 'Lass eine, zwei und drei Kugeln los. Was geschieht auf der anderen Seite?', 'Prüfe mit m · v und ½ · m · v²: Warum fliegt nicht eine Kugel doppelt so schnell weg?', 'Mache die rechte Kugel schwerer. Was ändert sich?', 'Verringere die Elastizität und beobachte die Wiege einige Zeit.'),
 ];

@@ -48,9 +48,9 @@ export function werkbank(g, k, raum) {
 }
 
 // Den Lehrer gibt es nur einmal: Wer ihn in einem Versuch braucht (Drehstuhl in A313, Kletterseil in A314, Winkelschleifer in A316, Fahrrad und Korbwurf in A314), holt ihn aus dem anderen
-const MIT_FIGUR = ['prandtl', 'kletterseil', 'winkelschleifer', 'wassereimer', 'fahrrad', 'korbwurf'];
+const MIT_FIGUR = ['prandtl', 'kletterseil', 'winkelschleifer', 'wassereimer', 'fahrrad', 'korbwurf', 'grossprojektion'];
 export function holeFigur(app, ich) {
-  app.begruessung?.beende(); for (const v of MIT_FIGUR.map(n => app[n])) if (v && v !== ich && v.t.draussen) { v.abbauen(); app.melde(`${v.kurz}: abgebaut, denn die Versuchsperson wird jetzt hier gebraucht.`, 5000); }
+  app.begruessung?.beende(); for (const v of MIT_FIGUR.map(n => app[n])) if (v && v !== ich && v.t.draussen && (v !== app.grossprojektion || v.def?.figur)) { v.abbauen(); app.melde(`${v.kurz}: abgebaut, denn die Versuchsperson wird jetzt hier gebraucht.`, 5000); }
 }
 // ---------------------------------------------------------------- Einer nach dem anderen
 // Kommt ein Versuch auf einen Tisch, auf dem schon einer steht, wird der alte zuerst abgebaut. Versuche auf anderen Tischen
