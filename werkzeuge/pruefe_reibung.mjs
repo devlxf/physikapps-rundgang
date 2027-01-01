@@ -21,6 +21,12 @@ for (const [a, b] of [[Q.ESK.pvc, Q.ESK.acryl], [Q.ESK.acryl, Q.ESK.pvc]]) {
 // Maschine: größerer Abstand braucht länger, schneller drehen verkürzt die Zeit, nach dem Funken ist die Spannung klein
 { const zeit = (dreh, spalt) => { const z = { w: 0, U: 0, dreh, spalt }; let t = 0; while (!Q.maschinenschritt(z, .005) && t < 90) t += .005; assert(z.U < .1 * Q.funkenspannung(spalt)); return t; }; assert(zeit(1, 5) < zeit(1, 10) && zeit(1, 10) < zeit(1, 18) && zeit(2, 10) < zeit(1, 10)); assert(zeit(1, 10) > .8 && zeit(1, 10) < 3 && zeit(1, 20) < 20); }
 assert(Q.papierhebung(0) === 0 && Q.papierhebung(30) > .8 && Q.papierhebung(3) < .1); assert(Q.glimmseite(-1) === 0 && Q.glimmseite(1) === 1);
+// Glimmlampe: Pol, Stab und Funkenkugel einer Seite gehören zusammen, die Kabelspitze dringt nirgends ins Metall ein
+for (const spalt of [4, 10, 20]) {
+  const K = Q.armlage(spalt), A = Q.ARM; nahe(2 * (K.x - A.kugel) * 1000, spalt, 1e-9); nahe(Math.hypot(A.x - K.x, K.y - A.y), A.l, 1e-9);
+  for (const i of [0, 1]) { const v = i ? 1 : -1, bei = (x, y) => { const b = Q.naechsterLeiter(x, y, spalt); return b.i + b.teil; }; assert.equal(bei(v * (A.x + .012), A.y), i + 'pol'); assert.equal(bei(v * K.x, K.y - .015), i + 'kugel'); assert.equal(bei(v * (A.x + K.x) / 2, (A.y + K.y) / 2), i + 'stab'); }
+  const r = zufall(); for (let n = 0; n < 4000; n++) { const [x, y] = Q.anlegen(r() * .5 - .25, .18 + r() * .2, spalt); if (Math.abs(x) > A.spitze) assert(Q.naechsterLeiter(x, y, spalt).d > A.spitze - 1e-3, [spalt, x, y].join(' ')); }
+}
 // Kügelchen: unter der Mindestspannung bleiben fast alle liegen, darüber fliegen sie, keines verlässt das Kästchen
 { const U0 = Q.mindestspannung(); assert(U0 > 6 && U0 < 11); const lauf = U => { const r = zufall(), P = Q.neueKuegelchen(80, r); let n = 0; for (let i = 0; i < 3000; i++) n += Q.hagelschritt(P, U, .001, r); for (const p of P) assert(Math.abs(p.x) <= Q.HAGEL.b / 2 && Math.abs(p.z) <= Q.HAGEL.t / 2 && p.y >= 0 && p.y <= Q.HAGEL.h, 'im Kästchen'); return n; }; assert.equal(lauf(U0 * .7), 0); assert(lauf(U0 * 1.5) > 300 && lauf(U0 * 3) > lauf(U0 * 1.5)); }
 // Tellerkugel: ruht ohne Spannung, läuft mit Spannung und berührt den Ring mit mehr Spannung öfter, bleibt auf dem Teller

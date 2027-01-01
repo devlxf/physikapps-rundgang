@@ -87,12 +87,13 @@ const pendel = {
 };
 // ---------------------------------------------------------------- Wimshurst-Maschine mit Glockenspiel
 const GL = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+const ERDE = v => [v * .078, .014, -v * .05]; // Buchsen auf der Grundplatte
 const glocken = {
-  blick: [.0, .2, 0, 1.2, .56, -.05, .2], details: [[.1, .17, .02, .36, .32, -.15, .25], [-.36, .2, .02, .42, .4, .05, .12]], blicke: ['Aufbau', 'Glockenspiel', 'Maschine'],
+  blick: [-.02, .19, 0, 1.3, .58, -.03, .2], details: [[.1, .17, .02, .36, .32, -.15, .25], [-.36, .2, .02, .42, .4, .05, .12]], blicke: ['Aufbau', 'Glockenspiel', 'Maschine'],
   wissen: 'Leidener Flaschen, Kabel und Glocken haben hier zusammen 220 pF. Jeder Klöppel trägt pro Weg ungefähr 16 nC. Unter 3 kV reicht die Kraft nicht mehr, um ihn von der Glocke wegzuziehen.',
   start: { dreh: 0, w: 0, U: 0, ph: 0, uhr: -1, n: 0, erg: 0 },
   felder: (p, z) => [
-    zubehoer(p), regler(p, 'Kurbel', 'dreh', 0, 2.5, .1, 'U/s', 1), tasten(knopf('Kurbel anhalten', () => { z.dreh = 0; }, true), knopf('Mit dem Bügel entladen', () => { if (z.U > .5) GERAEUSCH.funke(0, .6); z.U = 0; }), knopf(() => z.uhr >= 0 ? 'Zählt …' : 'Schläge 5 s zählen', () => { z.uhr = 0; z.n = 0; }, false, () => z.uhr >= 0)),
+    zubehoer(p), regler(p, 'Kurbel', 'dreh', 0, 2.5, .1, 'U/s', 1), tasten(knopf(() => z.dreh ? 'Kurbel anhalten' : 'Kurbeln', () => { z.dreh = z.dreh ? 0 : 1; }, true), knopf('Mit dem Bügel entladen', () => { if (z.U > .5) GERAEUSCH.funke(0, .6); z.U = 0; }), knopf(() => z.uhr >= 0 ? 'Zählt …' : 'Schläge 5 s zählen', () => { z.uhr = 0; z.n = 0; }, false, () => z.uhr >= 0)),
     werte(['Stoppuhr', () => z.uhr >= 0 ? n(z.uhr, 1) + ' s' : '5,0 s'], ['Schläge', () => z.uhr >= 0 ? z.n : z.erg])
   ],
   takt(z, dt) {
@@ -109,8 +110,13 @@ const glocken = {
       const glocke = (x, z, y, m = 'lvGlocke') => s.dazu(m, new THREE.LatheGeometry(new THREE.SplineCurve([[.001, .034], [.008, .0337], [.0145, .0305], [.018, .024], [.0195, .015], [.0225, .006], [.028, 0], [.0265, .0003], [.02, .008], [.017, .02], [.01, .03]].map(q => new THREE.Vector2(...q))).getPoints(44), 36), x, y, z);
       s.zyl('spGrauguss', .11, .012, 0, .006, 0, { n: 48 }).zyl('chrom', .004, .16, 0, .09, 0, { n: 14 }); glocke(0, 0, .15); for (const [a, b] of GL) { s.zyl('acryl', .005, .15, a * R, .085, b * R, { n: 16 }); glocke(a * R, b * R, .15); }
       for (const q of [0, flach]) s.zyl('chrom', .0022, .09, 0, .188, 0, { rz: flach, ry: 0, n: 8 }).zyl('acryl', .0022, .1, 0, .3, 0, q ? { rx: flach, n: 8 } : { rz: flach, n: 8 }); s.zyl('acryl', .003, .12, 0, .245, 0, { n: 10 }); ring(s, 'chrom', R, .0016, 0, .155, 0, flach);
+      for (const v of seiten) { const q = e => [v * e * Math.SQRT1_2, .155, -v * e * Math.SQRT1_2]; s.zyl('chrom', .0022, .02, ...q(R + .008), { rz: flach, ry: PI / 4, n: 10 }).zyl('rot', .0045, .022, ...q(R + .026), { rz: flach, ry: PI / 4, n: 16 }); s.zyl('chrom', .006, .004, ...ERDE(v), { n: 18 }).zyl('blau', .0045, .02, v * .078, .026, -v * .05, { n: 16 }); } // zwei Buchsen am Ring der äußeren Glocken, zwei auf der Grundplatte
     }, gx, 0, gz);
-    const kl = GL.map(() => A.gruppe(s => kugel(s, 'chrom', .0065, 0, 0, 0, 18))), fd = GL.map(() => A.draht('#e9e4d2', .0005)), F = blitz(A); A.kabel('rot', [X - .155, .245, Z + .035], [[X - .12, .33, .1], [-.05, .2, .12]], [gx - R, .155, gz]); A.kabel('rot', [gx + R, .155, gz], [[.25, .26, .03]], kv.kopf); A.kabel('blau', [X + .155, .245, Z + .035], [[X + .22, .12, .1], [.0, .006, .14]], [gx, .02, gz + .11]); A.kabel('blau', [gx + .1, .01, gz + .04], [[.24, .004, .14]], [.4, .03, .02]);
+    const kl = GL.map(() => A.gruppe(s => kugel(s, 'chrom', .0065, 0, 0, 0, 18))), fd = GL.map(() => A.draht('#e9e4d2', .0005)), F = blitz(A);
+    // Rot vom rechten Pol zum Ring und weiter zum Kopf des Voltmeters, Blau vom linken Pol vorn über den Tisch zur Grundplatte und hinten herum zum Gehäuse des Voltmeters
+    const d = (R + .037) * Math.SQRT1_2, [kx, ky, kz] = kv.kopf; A.gruppe(s => s.zyl('rot', .0048, .02, kx, ky + .016, kz, { n: 16 }).zyl('blau', .0045, .02, .334, .291, -.082, { n: 16 }));
+    A.kabel('rot', [X + .155, .245, Z + .035], [[X + .195, .2, .05], [-.085, .125, .125], [gx - d - .035, .135, gz + d + .032]], [gx - d, .155, gz + d]); A.kabel('rot', [gx + d, .155, gz - d], [[gx + d + .02, .165, gz - d - .016], [.235, .26, -.085], [.31, .37, -.075]], [kx, ky + .027, kz]);
+    A.kabel('blau', [X - .155, .245, Z + .035], [[X - .205, .17, .05], [X - .185, .01, .125], [X - .03, .006, .18], [-.08, .006, .175], [-.01, .03, .1]], [gx - .078, .036, gz + .05]); A.kabel('blau', [gx + .078, .036, gz - .05], [[.184, .044, -.038], [.2, .03, -.065], [.226, .004, -.104], [.258, .02, -.128], [.274, .12, -.124], [.28, .25, -.106], [.303, .318, -.09]], [.334, .302, -.082]);
     A.zeige = (z, dt) => {
       sch[0].rotation.z = -z.w * 1.6; sch[1].rotation.z = z.w * 1.6; rad.rotation.z = z.w; kv.zeige(z.U); const f = glockentakt(z.U), t = z.ph % 1, u = f ? (Math.floor(z.ph) % 2 ? 1 - t : t) : .5;
       GL.forEach(([a, b], i) => { const r = .0345 + (R - .069) * u + (f ? 0 : .0008 * sin(p.zeit * 3 + i)), x = gx + a * r, zz = gz + b * r; kl[i].position.set(x, .158, zz); fd[i]([gx + a * R / 2, .3, gz + b * R / 2], [x, .163, zz]); });

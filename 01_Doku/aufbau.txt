@@ -274,7 +274,8 @@ Ordner
                           Graphit-Levitation und Glühdrahtröhre; aufgebaut in erdfeldversuche.js, kaefiglaeufer.js, magnetmodell.js, gluehdrahtroehre.js
   js/schrankauftraege4.js Texte und Rechnungen zu Reibungselektrizität und Zubehör der Wimshurst-Maschine (werkzeuge/pruefe_reibung.mjs).
                           reibversuche.js baut Ladekabel, Luftballons und Stäbe am Elektroskop, wimshurstzubehoer.js Papierbüschel,
-                          Glimmlampe, Kästchen und Teller (eine Maschine für alle vier). Tafelskizzen in tafelreibung.js.
+                          Glimmlampe, Kästchen und Teller (eine Maschine für alle vier). Die Glimmlampe lässt sich an Pol, Metallstab
+                          und Funkenkugel anlegen (naechsterLeiter, anlegen). Tafelskizzen in tafelreibung.js.
                           Was man in der Hand hält, führt A.halte (sammlungsplatz.js) unter dem Zeiger. Die Knöpfe laufen
                           dieselben Wege ab, die Ladung entsteht beides Mal nur durch Reiben und Berühren
   js/salzflamme.js        Lichtabsorption in der Flamme mit Kochsalz (A316): Flamme als Schattierer, Schatten auf dem Schirm berechnet,

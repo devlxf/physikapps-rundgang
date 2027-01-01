@@ -22,7 +22,7 @@ export const WIMZUBEHOER = [
     ['Dreh die Kurbel und beobachte die Papierstreifen bis zum Überschlag.', 'Ziehe die Kugeln weiter auseinander. Was ändert sich am Büschel und an der Zeit bis zum Funken?', 'Halte die Kurbel kurz vor dem Funken an. Wie lange bleibt das Büschel stehen?'],
     ['U = Q / C', 'U_{Funke} ≈ 3 kV/mm · s'], 'Alle Streifen tragen Ladung mit demselben Vorzeichen und stoßen sich ab. Der Funke gleicht die Ladung aus. Danach fehlt die Abstoßung, bis die Maschine wieder geladen hat.', ['Kugeln / mm', 'Drehzahl', 'Zeit bis zum Funken / s'], ['influenz', 'papierbueschel'], S3),
   auf('wimglimm', 'Glimmlampe zeigt den Minuspol', 'Welcher Pol der Maschine ist negativ?',
-    ['Dreh die Kurbel und führe das Kabel der Glimmlampe an die linke Kugel. Welche Seite der Lampe leuchtet?', 'Halte das Kabel an die rechte Kugel und vergleiche. Welcher Pol ist negativ?', 'Entlade die Maschine und fange neu an. Prüfe die Pole noch einmal, denn sie können sich vertauschen.'],
+    ['Dreh die Kurbel und führe das Kabel der Glimmlampe an den linken Pol. Welche Seite der Lampe leuchtet?', 'Halte das Kabel an den rechten Pol und vergleiche. Welcher Pol ist negativ?', 'Berühre auch die beiden Kugeln, zwischen denen der Funke überspringt. Zu welchem Pol gehört jede Kugel?', 'Entlade die Maschine und fange neu an. Prüfe die Pole noch einmal, denn sie können sich vertauschen.'],
     ['U_{Zünd} ≈ 100 V', 'I = Q / t'], 'In der Glimmlampe leuchtet das Gas an der negativen Elektrode. Leuchtet die Seite am Kabel, berührst du den Minuspol. Leuchtet die andere Seite, ist es der Pluspol.', ['Kabel an', 'leuchtende Seite'], ['influenz', 'glimmlampe'], S3),
   auf('wimkugeln', 'Styroporkügelchen tanzen im Kästchen', 'Was treibt die Kügelchen zwischen Boden und Deckel hin und her?',
     ['Dreh die Kurbel langsam. Ab wann springen die ersten Kügelchen?', 'Dreh schneller und beobachte ein einzelnes Kügelchen. Was geschieht oben und was unten?', 'Halte die Kurbel an. Warum hört die Bewegung nach kurzer Zeit auf?'],
@@ -60,6 +60,23 @@ export function maschinenschritt(z, dt, ab = 0) { z.w += z.dreh * 2 * PI * dt; z
 export const papierhebung = U => U * U / (U * U + 196);                          // 0 hängt, 1 steht ab
 // Glimmlampe: ende 0 hängt am Kabel, 1 an der Erde. Es leuchtet die Elektrode, an der die Elektronen ankommen
 export const glimmseite = vorzeichen => vorzeichen < 0 ? 0 : 1;
+// Leitende Teile je Seite, Ursprung unten in der Mitte der Maschine: Pol auf der Leidener Flasche, Metallstab und Funkenkugel an seinem Ende
+export const ARM = { x: .155, y: .24, l: .166, kugel: .012, stab: .003, pol: .009, spitze: .003 };
+export function armlage(spalt) { const a = Math.acos((ARM.x - ARM.kugel - spalt / 2000) / ARM.l); return { a, x: ARM.kugel + spalt / 2000, y: ARM.y + ARM.l * Math.sin(a) }; }
+// Nächstes leitendes Teil zu einem Punkt: i Seite (0 links), teil, d Abstand zur Oberfläche in m, x und y Mitte des Teils, r sein Radius
+export function naechsterLeiter(x, y, spalt) {
+  const K = armlage(spalt); let b = null;
+  for (const i of [0, 1]) {
+    const v = i ? 1 : -1, px = v * ARM.x, kx = v * K.x, ux = kx - px, uy = K.y - ARM.y, t = max(0, min(1, ((x - px) * ux + (y - ARM.y) * uy) / (ARM.l * ARM.l)));
+    for (const [teil, cx, cy, r] of [['pol', px, ARM.y, ARM.pol], ['stab', px + ux * t, ARM.y + uy * t, ARM.stab], ['kugel', kx, K.y, ARM.kugel]]) { const d = Math.hypot(x - cx, y - cy) - r; if (!b || d < b.d) b = { i, teil, d, x: cx, y: cy, r }; }
+  }
+  return b;
+}
+// Die Kabelspitze dringt nicht in das Metall ein, sie gleitet daran entlang
+export function anlegen(x, y, spalt) {
+  for (let n = 0; n < 6; n++) { const b = naechsterLeiter(x, y, spalt); if (b.d >= ARM.spitze) break; const u = x - b.x, v = y - b.y, e = Math.hypot(u, v) || 1e-9, s = b.r + ARM.spitze + 1e-4; x = b.x + u / e * s; y = e > 1e-8 ? b.y + v / e * s : b.y - s; }
+  return [x, y];
+}
 export const LAMPE = { U: .1 };                                                  // Zündspannung in kV
 
 // Styroporkügelchen zwischen zwei Platten: Ladung beim Berühren q = 1,64 · 4π ε0 r² E

@@ -10,9 +10,9 @@ import { MODELLE } from './modelle.js';
 import { GERAEUSCH } from './ton.js';
 import { regler, um } from './sammlungsplatz.js';
 import { ausruesten, blitz } from './schrankplatz.js';
-import { WIM, HAGEL, TELLER, LAMPE, maschinenschritt, papierhebung, glimmseite, neueKuegelchen, hagelschritt, hagelstrom, tellerschritt, tellerladung, funkenspannung } from './schrankauftraege4.js';
+import { ARM, armlage, naechsterLeiter, anlegen, WIM, HAGEL, TELLER, LAMPE, maschinenschritt, papierhebung, glimmseite, neueKuegelchen, hagelschritt, hagelstrom, tellerschritt, tellerladung, funkenspannung } from './schrankauftraege4.js';
 
-const { PI, sin, cos, acos, exp, min, max, abs, hypot, round, random } = Math, flach = PI / 2;
+const { PI, sin, cos, exp, min, max, abs, hypot, round, random } = Math, flach = PI / 2;
 neueMaterialien({ wzStyropor: { color: '#fbfbf7', roughness: .9 }, wzKlar: { color: '#dfeaf0', roughness: .06, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide, glanz: true }, wzKante: { color: '#c6d8e0', roughness: .15, transparent: true, opacity: .55 } });
 export const ZUBEHOER = [['wimpapier', 'Papierbüschel'], ['wimglimm', 'Glimmlampe an einem Pol'], ['glockenspiel', 'Glockenspiel'], ['wimkugeln', 'Kästchen mit Styroporkügelchen'], ['wimteller', 'Metallteller mit Kugel']];
 export const zubehoer = p => ({ art: 'liste', name: 'Zubehör an der Maschine', gruppen: [['Zubehör an der Maschine', ZUBEHOER]], lies: () => p.v.id, stelle: id => p.waehle(p.reihe.findIndex(v => v.id === id)) });
@@ -31,7 +31,7 @@ function maschine(A, p) {
   A.zieh([.12, .14, .08], [0, 0, -.1], 'Kurbel schneller oder langsamer drehen', { entlang: [1, 0, 0], beginn: () => p.z.dreh, zieh: (d, v) => { p.z.dreh = round(klemm(v + d * 10, 0, 2.5) * 10) / 10; } }, rad, () => { p.z.dreh = p.z.dreh ? 0 : 1; });
   A.zieh([.13, .09, .07], [X, .33, Z + .07], 'Kugeln auseinanderziehen', { entlang: [1, 0, 0], beginn: () => p.z.spalt, zieh: (d, v) => { p.z.spalt = round(klemm(v + d * 200, 4, 20)); } });
   return (z, dt) => {
-    const a = acos((.155 - .012 - z.spalt / 2000) / .166), y = .24 + .166 * sin(a), g = z.spalt / 2000; seiten.forEach((v, j) => { arme[j].rotation.z = -v * a; sch[j].rotation.z = v * z.w * 1.6; }); rad.rotation.z = z.w;
+    const { a, y } = armlage(z.spalt), g = z.spalt / 2000; seiten.forEach((v, j) => { arme[j].rotation.z = -v * a; sch[j].rotation.z = v * z.w * 1.6; }); rad.rotation.z = z.w;
     if (z.funk && !alt) F.los([X - g, y, Z + .068], [X + g, y, Z + .068]); alt = z.funk; F.takt(dt);
   };
 }
@@ -63,20 +63,22 @@ const papier = {
   }
 };
 // ---------------------------------------------------------------- Glimmlampe an einem Pol
-const LX = .2, LZ = .08, RUHE = [.06, .04], TIPP = [0, -.143 * sin(.5), .143 * cos(.5)], LR = .009 + .003;
+const LX = .2, LZ = .08, RUHE = [.06, .04], TIPP = [0, -.143 * sin(.5), .143 * cos(.5)], ZARM = Z + .068; // die Stäbe mit den Funkenkugeln liegen etwas vor den Polen
+const lampenziel = ({ i, teil }, spalt) => { const v = i ? 1 : -1, K = armlage(spalt); return teil === 'pol' ? [X + v * (ARM.x + ARM.pol + ARM.spitze + 1e-4), ARM.y] : [X + v * K.x, K.y - ARM.kugel - ARM.spitze - 1e-4]; };
 function lupe(g, z) { // vergrößerter Blick auf die beiden Elektroden
   g.fillStyle = '#132232'; g.fillRect(0, 0, 340, 84); g.fillStyle = '#243a50'; g.strokeStyle = '#8197ac'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(106, 12, 128, 46, 23); g.fill(); g.stroke(); g.font = '12px Arial'; g.textAlign = 'center';
   seiten.forEach((v, i) => { const k = z.seite === i ? max(z.blitz ? z.hell * min(1, z.blitz * 9) : 0, z.glimm) : 0, x = 170 + v * 13; g.fillStyle = i ? '#4c84d8' : '#e0424f'; g.fillRect(i ? 234 : 36, 33, 70, 4); g.fillStyle = '#b5c3cb'; g.fillRect(i ? x : 106, 33, i ? 234 - x : x - 106, 4); if (k > .02) { g.save(); g.globalAlpha = min(1, .35 + k); g.shadowColor = '#ff6c17'; g.shadowBlur = 20; g.fillStyle = '#ffae48'; g.fillRect(x - 8, 19, 16, 32); g.restore(); } g.fillStyle = k > .02 ? '#fff4c0' : '#d5dde2'; g.fillRect(x - 4, 22, 8, 26); g.fillStyle = '#ccdae7'; g.fillText(i ? 'blaues Kabel, Erde' : 'rotes Kabel', i ? 272 : 68, 76); });
 }
 const lampe = {
   blick: [-.075, .2, 0, 1.12, .62, -.05, .12], details: [[LX, .05, LZ, .24, .16, 0, .2], [X, .27, .03, .44, .3, 0, .05]], blicke: ['Aufbau', 'Glimmlampe', 'Pole der Maschine'],
-  wissen: 'Die eine Seite der Lampe hängt am Kabel mit dem roten Griff, die andere ist über das blaue Kabel geerdet. Hältst du das Kabel dicht an eine Kugel, springen kleine Funken und die Lampe blitzt hell. Berührst du die Kugel, fließt die Ladung ständig ab und die Lampe glimmt schwach. Leuchtdauer und Helligkeit sind vergrößert.',
-  start: { ...START, vz: 0, ding: '', ort: [...RUHE], ziel: null, blitz: 0, glimm: 0, seite: -1, sprung: 0, war: 0, letzteSeite: -1 },
-  felder: (p, z) => [{ art: 'bild', name: 'Glimmlampe, vergrößert', b: 340, h: 84, zeichne: g => lupe(g, z) }, ...kurbel(p, z, [knopf('Entladen und neu anfangen', () => { z.U = 0; z.dreh = 0; z.vz = random() < .5 ? -1 : 1; z.letzteSeite = -1; })]), tasten(...['An die linke Kugel', 'An die rechte Kugel'].map((t, i) => knopf(t, () => { z.ding = 'kabel'; z.ziel = [POLE[i][0] + (i ? 1 : -1) * (LR + .003), POLE[i][1] + .001]; }, true)), knopf('Weglegen', () => { z.ziel = null; z.ding = ''; }))],
+  wissen: 'Die eine Seite der Lampe hängt am Kabel mit dem roten Griff, die andere ist über das blaue Kabel geerdet. Jeder Pol ist über einen Metallstab mit seiner Funkenkugel verbunden, das Kabel lässt sich an allen drei Stellen anlegen. Hältst du es dicht davor, springen kleine Funken und die Lampe blitzt hell. Berührst du das Metall, fließt die Ladung ständig ab und die Lampe glimmt schwach. Leuchtdauer und Helligkeit sind vergrößert.',
+  start: { ...START, vz: 0, ding: '', ort: [...RUHE], ziel: null, blitz: 0, glimm: 0, seite: -1, sprung: 0, letzteSeite: -1, an: null },
+  felder: (p, z) => [{ art: 'bild', name: 'Glimmlampe, vergrößert', b: 340, h: 84, zeichne: g => lupe(g, z) }, ...kurbel(p, z, [knopf('Entladen und neu anfangen', () => { z.U = 0; z.dreh = 0; z.vz = random() < .5 ? -1 : 1; z.letzteSeite = -1; })]), tasten(...[['An den linken Pol', 0, 'pol'], ['An den rechten Pol', 1, 'pol'], ['An die linke Funkenkugel', 0, 'kugel'], ['An die rechte Funkenkugel', 1, 'kugel']].map(([t, i, teil]) => knopf(t, () => { z.ding = 'kabel'; z.ziel = { i, teil }; }, true)), knopf('Weglegen', () => { z.ziel = null; z.ding = ''; }))],
   takt(z, dt) {
-    if (!z.vz) z.vz = random() < .5 ? -1 : 1; if (z.ziel && z.ding) { const d = hypot(z.ziel[0] - z.ort[0], z.ziel[1] - z.ort[1]), s = .6 * dt; z.ort = d <= s ? [...z.ziel] : [z.ort[0] + (z.ziel[0] - z.ort[0]) / d * s, z.ort[1] + (z.ziel[1] - z.ort[1]) / d * s]; }
+    if (!z.vz) z.vz = random() < .5 ? -1 : 1; if (z.ziel && z.ding) { const q = lampenziel(z.ziel, z.spalt), u = q[0] - z.ort[0], v = q[1] - z.ort[1], d = hypot(u, v), s = .6 * dt; z.ort = d <= s ? q : [z.ort[0] + u / d * s, z.ort[1] + v / d * s]; }
+    if (z.ding) { const q = anlegen(z.ort[0] - X, z.ort[1], z.spalt); z.ort = [q[0] + X, q[1]]; }
     drehe(z, dt); z.blitz = max(0, z.blitz - dt); z.sprung = max(0, z.sprung - dt); z.glimm = 0; z.bei = -1; if (!z.ding) { if (!z.blitz) z.seite = -1; return; }
-    const d = POLE.map(q => hypot(q[0] - z.ort[0], q[1] - z.ort[1])), i = d[0] < d[1] ? 0 : 1, mm = max(0, d[i] - LR - .0035) * 1000, vorz = (i ? -1 : 1) * z.vz; if (mm < 40) z.bei = i;
+    const L = naechsterLeiter(z.ort[0] - X, z.ort[1], z.spalt), i = L.i, mm = max(0, L.d - ARM.spitze - .0005) * 1000, vorz = (i ? -1 : 1) * z.vz; z.an = L; if (mm < 40) z.bei = i; // Pol, Stab und Funkenkugel einer Seite sind leitend verbunden
     if (z.U / 2 > max(LAMPE.U, funkenspannung(mm))) { if (z.U > 1.2) { z.blitz = .17; z.hell = min(1, .45 + z.U / 25); GERAEUSCH.funke(0, min(.4, .05 + z.U / 60)); if (mm > 0) z.sprung = .1; } z.U = min(z.U, .2); z.seite = glimmseite(vorz); z.letzteSeite = z.seite; z.wo = i; }
     if (mm === 0 && z.dreh > 0) { z.glimm = .3 + .12 * random(); z.seite = glimmseite(vorz); } else if (!z.blitz) z.seite = -1;
   },
@@ -85,13 +87,13 @@ const lampe = {
     ausruesten(A); const M = maschine(A, p); A.teil('glimmlampe', LX, 0, LZ);
     const G = A.gruppe(s => { const B = s.basis; s.basis = B.clone().multiply(new THREE.Matrix4().makeRotationX(.5)); s.zyl('chrom', .002, .034, 0, 0, .017, { ...tief, n: 12 }).zyl('rot', .0075, .11, 0, 0, .088, { ...tief, n: 20 }); ring(s, 'schwarz', .008, .002, 0, 0, .036); s.basis = B; kugel(s, 'chrom', .003, 0, 0, 0, 12); }), leit = A.schnur('rot'), ziel = new THREE.Vector3(), F = blitz(A, '#d9ccff'); let alt = 0;
     A.kabel('blau', [LX + .036, .049, LZ], [[LX + .1, .05, LZ + .03], [LX + .2, .008, LZ + .1]], [.46, .016, .21]); A.gruppe(s => s.kasten('chrom', .012, .01, .034, .46, .012, .235).kasten('blau', .014, .011, .02, .46, .013, .222)); // Krokodilklemme an der geerdeten Metallplatte
-    A.halte([.06, .1, .17], [0, -.03, .07], 'Kabel an eine Kugel der Maschine halten', { ebene: POLE[0][2], beginn: () => { const z = p.z; if (!z.ding) { z.ding = 'kabel'; z.ort = [...RUHE]; } z.ziel = null; }, zieh: o => { let x = klemm(o[0], -.52, .4), y = klemm(o[1], .03, .5); for (const q of POLE) { const u = x - q[0], v = y - q[1], e = hypot(u, v) || 1e-4; if (e < LR + .003) { x = q[0] + u / e * (LR + .003); y = q[1] + v / e * (LR + .003); } } p.z.ort = [x, y]; }, lass: () => { const z = p.z; if (z.bei < 0) z.ding = ''; } }, G);
+    A.halte([.06, .1, .17], [0, -.03, .07], 'Kabel an die Maschine halten', { ebene: ZARM, beginn: () => { const z = p.z; if (!z.ding) { z.ding = 'kabel'; z.ort = [...RUHE]; } z.ziel = null; }, zieh: o => { const q = anlegen(klemm(o[0], -.52, .4) - X, klemm(o[1], .03, .5), p.z.spalt); p.z.ort = [q[0] + X, q[1]]; }, lass: () => { const z = p.z; if (z.bei < 0) z.ding = ''; } }, G);
     const glut = seiten.map(v => { const l = A.eben(new THREE.CylinderGeometry(.0065, .0065, .011, 20), leuchten({ color: 0xff9f34, transparent: true, opacity: 1 }), LX + v * .0075, .028, LZ), h = A.punkt(.055, 0xff6214, LX + v * .009, .03, LZ + .004); l.rotation.z = flach; return { l, h }; });
     A.zeige = (z, dt) => {
-      M(z, dt); if (z.ding) ziel.set(z.ort[0], z.ort[1], POLE[0][2]); else ziel.set(RUHE[0], .075, .15); G.position.lerp(ziel, dt ? 1 - exp(-dt * (z.ding ? 20 : 7)) : 1); const e = G.position, E = [e.x + TIPP[0], e.y + TIPP[1], e.z + TIPP[2]];
+      M(z, dt); if (z.ding) ziel.set(z.ort[0], z.ort[1], z.an?.teil === 'pol' ? POLE[0][2] : ZARM); else ziel.set(RUHE[0], .075, .15); G.position.lerp(ziel, dt ? 1 - exp(-dt * (z.ding ? 20 : 7)) : 1); const e = G.position, E = [e.x + TIPP[0], e.y + TIPP[1], e.z + TIPP[2]];
       leit([LX - .036, .049, LZ], [LX - .09, .06, LZ + .05], [(E[0] + LX - .05) / 2, max(.008, E[1] * .25), .2], [E[0], max(.006, E[1] - .03), E[2] + .04], E);
       glut.forEach(({ l, h }, i) => { const k = z.seite === i ? max(z.blitz ? z.hell * min(1, z.blitz * 9) : 0, z.glimm) : 0; l.visible = h.visible = k > .02; l.material.opacity = min(1, .35 + k); h.material.opacity = k; h.scale.setScalar(.055 * (.5 + k)); });
-      if (z.sprung && !alt) { const q = POLE[z.wo], u = z.ort[0] - q[0], v = z.ort[1] - q[1], d = hypot(u, v) || 1; F.los([q[0] + u / d * .009, q[1] + v / d * .009, q[2]], [z.ort[0], z.ort[1], q[2]]); } alt = z.sprung; F.takt(dt);
+      if (z.sprung && !alt && z.an) { const q = z.an, x = z.ort[0] - X - q.x, y = z.ort[1] - q.y, d = hypot(x, y) || 1, t = q.teil === 'pol' ? POLE[0][2] : ZARM; F.los([X + q.x + x / d * q.r, q.y + y / d * q.r, t], [z.ort[0], z.ort[1], t]); } alt = z.sprung; F.takt(dt);
     };
   }
 };
