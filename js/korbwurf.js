@@ -61,6 +61,7 @@ export class Korbwurf extends Bodenplatz {
   blick() {
     const D = this.D; if (this.nah === 1) return { mitte: this.welt(0, 2.3, 0), auge: this.welt(-.62, 1.9, D + 1.25), w: 0, a: -.13, b: -.03, breite: 2, von: .5, bis: 3 };
     if (this.nah === 2) return { mitte: this.welt(0, 2.35, -.1), w: 0, a: -.55, b: -.12, breite: 1.5, hoch: 1.0, von: .9, bis: 3 };
+    if (innerWidth < innerHeight) return { mitte: this.welt(0, 2, 0), auge: this.welt(-1.2, 1.95, D + 2.6), w: 0, a: -.31, b: .03, breite: 2, von: .5, bis: 3 }; // Handy hochkant: schräg von hinten passen Werfer und Korb nebeneinander
     return { mitte: this.welt(0, 1.95, D * .5 - .15), w: -flach, a: -.22, b: .02, breite: D + 1.7, hoch: 2.1, von: 1.5, bis: 3.75 };
   }
   // ------------------------------------------------------------ Aufbau

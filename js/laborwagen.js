@@ -124,7 +124,7 @@ export class Laborwagen extends Bodenplatz {
     const g = this.ort.g + PI; if (this.nah === 4) { const B = tafeln.find(t => t.raum === 'A314'), y = B.blaetter.map(b => b.g.position.y), h = B.blaetter[0].h; return { mitte: new THREE.Vector3(B.g.position.x, (min(...y) + max(...y) + h) / 2, B.g.position.z - .1), w: g, a: 0, b: .02, breite: 2.9, hoch: 2.15, von: .8, bis: 4 }; }
     if (this.nah === 3 || this.nah && this.art && this.treffen && this.halte) return { mitte: this.welt(0, .04, (this.treffen?.s ?? this.marke ?? 3) - MITTE), w: g, a: .25, b: .7, breite: .75, hoch: .5, von: .4, bis: 2.4 };
     if (this.nah) return { mitte: this.welt((this.nah === 2 ? -1 : 1) * SPUR * .4, .04, this.wagenort(this.nah - 1) + .03), w: g, a: this.nah === 2 ? .35 : -.35, b: .75, breite: .52, hoch: .36, von: .35, bis: 2.4 };
-    const hinten = min(...this.w.map((_, i) => this.wagenort(i))) + MITTE; return { mitte: this.welt(0, .2, 0), auge: new THREE.Vector3(this.ort.x - .1, 1.3, this.ort.z0 - 1.16 + .7 * klemm(hinten, 0, LANG)), w: g, a: 0, b: .3, breite: 2, von: .5, bis: 3 }; // geht langsam hinter dem hinteren Wagen her
+    const hinten = min(...this.w.map((_, i) => this.wagenort(i))) + MITTE, hoch = innerWidth < innerHeight; /* Handy hochkant: tiefer, sonst steht der Wagen unter dem Bedienfeld */ return { mitte: this.welt(0, .2, 0), auge: new THREE.Vector3(this.ort.x - .1, hoch ? .9 : 1.3, this.ort.z0 - 1.16 + .7 * klemm(hinten, 0, LANG)), w: g, a: 0, b: hoch ? .42 : .3, breite: 2, von: .5, bis: 3 }; // geht langsam hinter dem hinteren Wagen her
   }
 
   // ------------------------------------------------------------ Aufbau

@@ -63,6 +63,7 @@ export class Streichholzrakete extends Bodenplatz {
   blick() {
     if (this.nah === 1) return { mitte: this.welt(0, .03, -MITTE + .004), w: PI, a: 1.15, b: .28, breite: .17, hoch: .11, von: .12, bis: 1.6, nahgrenze: .02 };
     if (this.nah === 2) return { mitte: this.welt(-.08, .02, klemm(this.weite || 3, 0, LANG + .3) - MITTE), w: PI, a: .15, b: .85, breite: .75, hoch: .5, von: .3, bis: 2.4, nahgrenze: .04 };
+    if (innerWidth < innerHeight) return { mitte: this.welt(0, .25, .2), auge: this.welt(-.3, .8, -MITTE - 1.12), w: PI, a: .12, b: .4, breite: 2, von: .5, bis: 3, nahgrenze: .04 }; // Handy hochkant: weiter hinten, sonst liegt die Rampe unter dem Bedienfeld
     return { mitte: this.welt(0, .25, .2), auge: this.welt(-.34, .62, -MITTE - .62), w: PI, a: .08, b: .13, breite: 2, von: .5, bis: 3, nahgrenze: .04 };
   }
   neueHuelse() { const T = this.T; if (!T) return; T.formen.forEach((n, i) => { n.visible = reihe(6)[i] === round((this.l - 2) * 2); }); }
