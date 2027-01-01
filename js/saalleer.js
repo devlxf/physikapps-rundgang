@@ -9,7 +9,11 @@ import { GERAEUSCH as Ton } from './ton.js';
 
 const TIEF = 1.5, DAUER = 1.15, offen = new Map();
 const weg = n => { for (let o = n.parent; o; o = o.parent) if (o.userData.versenkt) return true; return false; };
-export const griffDa = g => !versenkt.size || !weg(g); // Was im Boden steckt, lässt sich nicht anfassen
+export const taub = new Set();                                                // Räume, in denen Versuche stehen bleiben, aber ruhen (Tauchgang)
+export const ruht = raum => versenkt.has(raum) || taub.has(raum);
+export const griffDa = g => !versenkt.size && !taub.size || !weg(g);         // Was im Boden steckt oder unter Wasser steht, lässt sich nicht anfassen
+// Versuche im Raum stilllegen, ohne sie wegzuräumen: nichts läuft, nichts reagiert. ausser: das Lehrmittel, das weiter bedient wird
+export function stilllegen(raum, an, ausser) { if (an) taub.add(raum); else taub.delete(raum); for (const t of lehr.draussen()) if (t.raum === raum && t !== ausser && t.koerper) t.koerper.userData.versenkt = an; for (const T of moebel) if (T.raum === raum) T.g.userData.versenkt = an; }
 // bleibt: Lehrmittel, die stehen bleiben (der Großversuch selbst)
 export function leere(app, raum, bleibt = [], gleich = false) {
   let L = offen.get(raum); if (!L) { const g = new THREE.Group(); g.name = 'versenkt'; gruppen[raum].add(g); const h = new THREE.Group(); h.name = 'versenkt'; gruppen[raum].add(h); L = { g, h, t: 0 }; offen.set(raum, L); }

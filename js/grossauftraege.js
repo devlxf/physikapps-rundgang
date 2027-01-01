@@ -8,7 +8,7 @@ export const ORTE = {
   riff: { raum: 'A314', x: 4.25, z: 4.85, g: Math.PI, leer: false, hin: [4.055, 1.35, Math.PI] },
 };
 // Kennung → Platz; wer hier fehlt, schwebt in der Mitte von A314 zwischen den Tischen
-export const ORT = { foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
+export const ORT = { tauchen: 'riff', foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
 export const KAPITEL = {
   gweltraum: ['3D-Projektion · Weltraum und Gravitation', 'weltraum', ['erdumfang', 'kepler', 'sonnensystem', 'newtonkanone', 'erdfeld', 'saalfeld']],
   goptik: ['3D-Projektion · Licht', 'optik', ['michelsonmorley', 'holographie', 'augegross', 'teleskopgross']],
@@ -20,6 +20,7 @@ export const KAPITEL = {
   gresonanz: ['3D-Projektion · Resonanz an Bauwerken', 'resonanz', ['taipei101', 'tacomabruecke']],
   grakete: ['3D-Projektion · Raketen', 'rakete', ['raketenrad', 'wasserraketepark', 'silvesterrakete']],
   gpendel: ['3D-Projektion · Riesige Pendel', 'pendel', ['foucault', 'kinderschaukel', 'hemmungspendel', 'newtonriesig']],
+  gwasser: ['3D-Projektion · Unter Wasser und am Strand', 'wasser', ['tauchen']],
   gstoss: ['3D-Projektion · Impuls und Stoß', 'stoss', ['shufflepuck', 'billard']],
 };
 const a = (id, titel, frage, ...schritte) => ({ id, gruppe: Object.keys(KAPITEL).find(k => KAPITEL[k][2].includes(id)), titel, frage, schritte });
@@ -60,4 +61,5 @@ export const GROSS = [
   a('shufflepuck', 'Shufflepuck auf dem Luftkissentisch', 'Was bleibt gleich, wenn zwei Scheiben zusammenstoßen?', 'Spiele eine Runde. Wie muss der Schläger sich bewegen, damit der Puck besonders schnell wird?', 'Wechsle zu „Stöße messen“. Berechne für drei gerade Stöße die Impulse vorher und nachher.', 'Vergleiche elastische und unelastische Stöße: Was ist mit der Bewegungsenergie?', 'Stelle einen seitlichen Versatz ein und addiere die Impulse als Pfeile.'),
   a('billard', 'Der Billardtisch', 'In welche Richtung laufen zwei Billardkugeln nach dem Stoß?', 'Stoße die weiße Kugel genau auf die Mitte der anderen. Was machen beide Kugeln?', 'Ändere die Richtung um wenige Grad und miss den Winkel zwischen den beiden Spuren.', 'Begründe das Ergebnis mit Impuls- und Energieerhaltung.', 'Triff die weiße Kugel oben oder unten. Warum läuft sie nach dem Stoß vor oder zurück?'),
   a('dampfmaschinegross', 'Die große Dampfmaschine', 'Wie treibt Dampf ein Schwungrad an?', 'Verfolge den Dampf vom Kessel durch den Schieber in den Zylinder. Auf welcher Seite drückt er gerade?', 'Welche Aufgabe haben Schieber, Kreuzkopf, Schwungrad und Fliehkraftregler?', 'Verringere die Füllung und vergleiche Arbeit und Dampfverbrauch je Umdrehung.', 'Vergleiche das p-V-Diagramm mit dem des Ottomotors. Wie viele Arbeitshübe gibt es hier je Umdrehung?'),
+  a('tauchen', 'Tauchgang im Physiksaal', 'Was geschieht mit eingeschlossener Luft, wenn du tiefer tauchst?', 'Tauche ab und beobachte Tiefe, Druck und den Kolbenprober in deiner Hand.', 'Notiere in mindestens fünf Tiefen Druck und Volumen. Berechne jeweils p · V.', 'Trage V über p und dann über 1 : p auf. Was fällt auf?', 'Lass am Boden einen Luftballon los. Warum wird er beim Aufsteigen größer, und was heißt das für Taucher?'),
 ];

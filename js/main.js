@@ -56,8 +56,7 @@ import { richteEscapeEin, escapeSchritt, RAUMFOLGE, THEMA, geloest, naechstes, r
 import { tour, tourSchritt, richteTourEin } from './tour.js';
 import { einrichten } from './einrichten.js';
 import { gehSchritt, richteTippenEin } from './tippen.js';
-import { griffDa, saalSchritt } from './saalleer.js';
-import { versenkt } from './beweglich.js';
+import { griffDa, saalSchritt, ruht } from './saalleer.js';
 import { richteWegstellenEin } from './wegstellen.js';
 import { richteLoopingbahnenEin } from './loopingbahnen.js';
 import { richteSchrankdachEin } from './schrankdach.js';
@@ -293,7 +292,7 @@ function schleife(t) {
   // vor einem geöffneten Oberschrank steht man auf der Leiter
   steuerung.stufe = aufLeiter(app) ? .75 : 0; if (steuerung.geduckt && (steuerung.stufe || app.tour?.laeuft || [platz, wellenplatz, drehplatz, geraeteplatz, tafelplatz].some(p => p.offen))) steuerung.buecke(false); if (Math.abs(steuerung.auge - steuerung.augziel) > .002) bewegt = true;
   if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; if (vakuumSchritt(dt)) bewegt = true; if (roehreSchritt(dt)) bewegt = true; if (motorSchritt(dt)) bewegt = true; if (kondensatorSchritt(dt)) bewegt = true; if (fadenstrahlSchritt(dt)) bewegt = true; if (hallwachsSchritt(dt)) bewegt = true; if (eschkeSchritt(dt)) bewegt = true; if (millikanSchritt(dt)) bewegt = true; if (coulombSchritt(dt)) bewegt = true; if (fellSchritt(dt, app)) bewegt = true; if (app.wimshurst?.schritt(dt)) bewegt = true;
-  if (saalSchritt(dt, app)) bewegt = true; for(const v of app.messplaetze) { if(versenkt.size&&v!==app.grossprojektion&&versenkt.has(v.t?.raum)&&v.t.draussen) continue; if(v.schritt(dt)) bewegt=true; } // im Boden ruht alles
+  if (saalSchritt(dt, app)) bewegt = true; for(const v of app.messplaetze) { if(v!==app.grossprojektion&&v.t?.draussen&&ruht(v.t.raum)) continue; if(v.schritt(dt)) bewegt=true; } // im Boden ruht alles
   wellenplatz.schritt(); drehplatz.schritt(dt); geraeteplatz.schritt(); versuchsliste.schritt(); anmoderationSchritt(); tafelfolgeSchritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
   if (app.gebaut) { if (einrichten.schritt(dt, t, roh, { laeuft, grob })) bewegt = true; } if (laeuft) { schulgongSchritt(dt); freiaufbau.schritt(dt); } if (laeuft && app.begruessung.schritt()) bewegt = true;
   const raum = steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
