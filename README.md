@@ -23,7 +23,7 @@ nächsten Start auf **Tag** oder **Nacht** umschalten. Auf der Rollenfahrbahn ka
 man einen Versuch zur beschleunigten Bewegung aufbauen, messen und auswerten, im
 Wasserwellenkanal die Geschwindigkeit von Wellen bestimmen, und von der Drehscheibe
 fliegen nacheinander die Stopfen, wenn man die Spannung erhöht. Vakuumpumpe,
-Elektronenstrahlröhre und ein Motor mit Handkurbel laufen ebenfalls. Eine Liste mit über 400
+Elektronenstrahlröhre und ein Motor mit Handkurbel laufen ebenfalls. Eine Liste mit über 500
 Versuchen, darunter viele Schülerversuche zu Mechanik, Elektronik und Optik, baut jeden davon mit einem Klick auf. Dazu gibt es eine
 geführte Tour mit Sprecher durch alle Räume und in vier Räumen je einen Escape-Room mit drei Leveln.
 
@@ -77,6 +77,8 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | Großversuche vorn am Pult in A314: Schnur mit Kräfteparallelogramm, Flaschenzug, Wasserrakete | L, Gruppe „Großversuche vorn am Pult“ | Knopf „Versuche“ |
 | Laborwagen im Mittelgang von A314: fahren, Messwert nehmen | V am Wagen aus Schrank 4, M für einen Messwert | Knopf „Versuche“ |
 | Virtuelle Experimente: Getriebe, Standsicherheit, Fahrrad | L, „Virtuelle Experimente“ | Knopf „Versuche“ |
+| Große 3D-Projektionen in A314: Weltraum, Motoren, Kraftwerke, Gewitter, Raketen | L, „3D-Projektion“ | Knopf „Versuche“ |
+| Korbwurf und Streichholzrakete in A314, Sehtest mit Strichtafel in A316 | L | Knopf „Versuche“ |
 | Feldspulen und Spulen mit Schlitz (Schrank 4 in A313) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
 | Taschenrechner TI-30X Plus (Hängeschrank 2 in A315, einzeln im Stapel und in zwei Kartons) | V, auch mit dem Rechner in der Hand; danach Tastatur oder Maus | Knopf „Rechnen“ |
 | Strahlenschutzschrank in A315 aufschließen | E: Zahlenschloss, vier Ziffern eingeben. Den Code kennt die Lehrkraft | antippen |
@@ -472,12 +474,14 @@ Messpunkte. **Messwert eintragen** hält die letzten acht Messungen fest.
 Der blaue Messwagen mit Antrieb aus Schrank 4 fährt von allein und immer gleich schnell. Auf dem Boden im Mittelgang
 liegt ein Maßband von 6 m. An der hinteren Tafel entstehen dabei die Messwerttabelle und das t-s-Diagramm.
 
+Mit **Ort** zieht der Versuch in den **Flur vor A314** um. Dort schreibt die Tafel in A314 weiter mit.
+
 - [Ein Wagen](./#/versuch/laborwagen): Geschwindigkeit einstellen, losfahren, Zeit und Ort messen. Die Messwerte nimmst du
   selbst auf, im Takt der Uhr oder an jedem vollen Meter.
 - [Anderer Start](./#/versuch/wagenstart): Startort, Startzeit und Rückwärtsfahrt mit negativer Geschwindigkeit
 - [Treffpunkt](./#/versuch/wagentreff) und [Einholen](./#/versuch/wageneinholen): Zwei Wagen mit eigenen Werten. Rechne aus,
-  wo sie sich treffen, lege dort die Markierung hin und lass sie erst dann fahren. Auf Wunsch steht die Rechnung mit deinen
-  Werten an der vorderen Tafel.
+  wo sie sich treffen, lege dort die Markierung hin und lass sie erst dann fahren. Am Treffpunkt erscheint
+  eine rote Karte, die Wagen fahren weiter. Auf Wunsch steht die Rechnung mit deinen Werten an der vorderen Tafel.
 
 ## Virtuelle Experimente
 
@@ -494,6 +498,47 @@ Experimente** und erscheinen vorn in A314 auf einer dunklen Platte mit leuchtend
   [Dynamo](./#/versuch/raddynamo) mit Oszilloskop. Die Lehrkraft sitzt auf dem Rad und tritt. Mit **Auf dem Rad: ohne**
   siehst du Kurbel und Kette frei.
 
+## Große 3D-Projektionen in A314
+
+Ein Projektor am Boden des Mittelgangs wirft ein Bild mitten in den Saal, um das du herumgehen kannst. Meistens wird
+der Raum dafür dunkel, mit **Raum erhellen** machst du Licht. Schaust du zur Tafel, geht es von allein an. Die Projektionen stehen
+in der Versuchsliste (**L**) unter **3D-Projektion**, nach Themen geordnet. Was du sehen willst, wählst du bei **Blick**.
+
+- **Weltraum und Gravitation**: [Wie groß ist die Erde?](./#/versuch/erdumfang), [Die
+  Kepler-Gesetze](./#/versuch/kepler), [Unser Sonnensystem](./#/versuch/sonnensystem), [Newtons
+  Kanone](./#/versuch/newtonkanone), [Kraftfeld und Potenzial der Erde](./#/versuch/erdfeld), [Feldlinien im
+  Physiksaal](./#/versuch/saalfeld)
+- **Licht**: [Michelson und Morley suchen den Äther](./#/versuch/michelsonmorley),
+  [Holographie](./#/versuch/holographie), [Das Auge von innen](./#/versuch/augegross), [Das
+  Teleskop](./#/versuch/teleskopgross)
+- **Motoren und Kreisprozesse**: [Der Viertaktmotor](./#/versuch/ottomotor), [Der
+  Stirlingmotor](./#/versuch/stirlingmotor), [Der Carnot-Prozess](./#/versuch/carnotprozess)
+- **Kraftwerke**: [Das Kohlekraftwerk](./#/versuch/kohlekraftwerk), [Das Gaskraftwerk](./#/versuch/gaskraftwerk), [Das
+  Kernkraftwerk](./#/versuch/kernkraftwerk)
+- **Strom und Spannung**: [Die Leuchtstoffröhre zündet](./#/versuch/leuchtstoffroehre), [Die Zündanlage im
+  Auto](./#/versuch/zuendanlage), [Wie ein Gewitter entsteht](./#/versuch/gewitterwolke), [Sicher im
+  Faradaykäfig](./#/versuch/faradaykaefig)
+- **Energie aus Sonne, Wind und Chemie**: [Die Solarzelle von innen](./#/versuch/solarzelle), [Windrad mit
+  Generator](./#/versuch/windradgenerator), [Die Brennstoffzelle](./#/versuch/brennstoffzelle), [Die
+  Zink-Braunstein-Zelle](./#/versuch/braunsteinzelle)
+- **Resonanz an Bauwerken**: [Das Pendel im Taipei 101](./#/versuch/taipei101), [Die
+  Tacoma-Brücke](./#/versuch/tacomabruecke)
+- **Raketen**: [Ein Raketenmotor am Fahrradrad](./#/versuch/raketenrad), [Die Wasserrakete im
+  Park](./#/versuch/wasserraketepark), [Die Silvesterrakete](./#/versuch/silvesterrakete)
+
+Vieles ist gerafft, vergrößert oder verkleinert. Der Maßstab steht jeweils dabei. Die Zahlen sind typische Richtwerte.
+
+## Sehtest, Korbwurf, Streichholzrakete und Strom im Wasser
+
+- [Sehtest mit Strichtafel](./#/versuch/sehtest) (A316): Vorn hängt ein Blatt mit vier Strichfeldern. Geh rückwärts, bis ein Feld
+  grau wird, und lies den Abstand am Maßband ab. Mit einer Lochblende vor dem Auge geschieht das viel früher.
+- [Korbwurf](./#/versuch/korbwurf) (A314): Hinten hängt ein Basketballkorb auf 2,30 m. Die Lehrkraft wirft, du bestimmst Winkel,
+  Geschwindigkeit und Abstand. Die Decke ist nur 3,20 m hoch.
+- [Streichholzrakete](./#/versuch/streichholzrakete) (A314): Streichholz, Alufolie, Stecknadel und Büroklammer. Aus der
+  gemessenen Weite folgen Startgeschwindigkeit, Impuls und Höhe.
+- [Boot ohne Schraube](./#/versuch/mhdboot) (A314): Strom im Salzwasser und ein Magnet treiben das Boot an. Die Wanne kommt vom Schrank.
+- [Elektrolyse](./#/versuch/elektrolyse) (A313): Gasmengen vergleichen, dann Knallgasprobe und Glimmspanprobe
+
 ## Elektrostatik, Magnetfelder und Sicherheit aus den Schränken 2 bis 5 in A313
 
 Multimeter, Hochspannungsquellen, Messverstärker und alle Exponate stehen als einzelne 3D-Modelle in den
@@ -505,7 +550,8 @@ Glasschränken. **E** nimmt ein Gerät heraus, **V** zeigt die passenden Versuch
 - **Zubehör der Wimshurst-Maschine**: [Papierbüschel](./#/versuch/wimpapier), [Glimmlampe am Pol](./#/versuch/wimglimm),
   [Glockenspiel](./#/versuch/glockenspiel), [Kästchen mit Styroporkügelchen](./#/versuch/wimkugeln), [Metallteller mit Kugel](./#/versuch/wimteller)
 - **Kondensator**: [ε₀ bestimmen](./#/versuch/epsilonnull), [Fläche und Abstand](./#/versuch/kondensatorgesetz),
-  [Isolierstoffe](./#/versuch/epsilonr), [Schnellentladung](./#/versuch/schnellentladung) mit Knall
+  [Isolierstoffe](./#/versuch/epsilonr), [Schnellentladung](./#/versuch/schnellentladung) mit Knall und grellem Lichtblitz.
+  Erlaubt sind 3000 V. Wer ihn überladen will, wird gewarnt, und wer es trotzdem tut, sieht ihn platzen
 - **Induktion**: [Ringversuch](./#/versuch/ringversuch), [Lenzsche Regel](./#/versuch/lenz), [bewegter Leiter](./#/versuch/leiterinduktion),
   [Waltenhofen-Pendel](./#/versuch/waltenhofen), [Wirbelstrombremse](./#/versuch/scheibenbremse), [Kupferrohr](./#/versuch/wirbelrohr),
   [Fernleitung](./#/versuch/fernleitung), [Ringentladung](./#/versuch/ringentladung),
@@ -1182,5 +1228,8 @@ Copyright (C) 2026 devlxf
 GNU General Public License, Version 3, siehe [LICENSE](LICENSE). Das gilt für das
 Programm. Fotos, Video mit Originalton, Plakate, Aushänge und Logos (Ordner `assets/`) sind davon
 ausgenommen und dürfen nicht ohne Erlaubnis weiterverwendet werden.
+Die Weltkarte der Erde (`assets/bilder/erde.webp`) stammt aus „Blue Marble: Next Generation“ (Reto Stöckli, NASA Earth
+Observatory), die Mondkarte (`assets/bilder/mond.webp`) aus dem „CGI Moon Kit“ der NASA (Kamera des Lunar Reconnaissance Orbiter). Beide sind
+gemeinfrei und hier verkleinert.
 Die 3D-Bibliothek [three.js](https://threejs.org) (Ordner `vendor/`) steht unter
 der MIT-Lizenz, siehe [vendor/LICENSE-three.txt](vendor/LICENSE-three.txt).

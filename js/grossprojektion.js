@@ -48,7 +48,7 @@ export class Grossprojektion extends Bodenplatz {
   verdunkle() { if (this.hell) return; this.hell = verdunkle('A314', 0); Ton.lampe(); Ton.rollo(2); this.app.unruhe(3000); }
   erhelle() { if (!this.hell || this.bleibt) return; this.hell(0); this.hell = null; Ton.lampe(); Ton.rollo(2); this.app.unruhe(3000); }
   geschlossen() { this.bleibt = true; super.geschlossen(); this.bleibt = false; this.def?.still?.(this); } // Man darf im Dunkeln um die Projektion herumgehen
-  raeumeEin() { this.def?.still?.(this); this.erhelle(); super.raeumeEin(); }
+  raeumeEin() { this.def?.still?.(this); this.tafel = false; this.erhelle(); super.raeumeEin(); }
   blick() {
     const B = this.def?.blicke?.[this.nah] || [], [x = 0, y = 0, z = 0, breite = 2.9, hoch = 1.9, a = 0, b = .12] = typeof B[1] === 'function' ? B[1](this.z, this) : B.slice(1); return { mitte: this.welt(x, y + HOCH, z), w: this.ort.g, a, b, breite, hoch, von: .35, bis: 4 };
   }
@@ -60,7 +60,7 @@ export class Grossprojektion extends Bodenplatz {
     const n = this.kegel = new THREE.Mesh(new THREE.CylinderGeometry(1.05, .13, .95, 64, 1, true).translate(0, .56, 0), m); n.raycast = () => {}; n.renderOrder = 1; g.add(n); this.baue();
   }
   aktualisiere(dt) {
-    const s = this.app.steuerung, d = Math.min(dt, .06); if (!this.B || !this.def) return false; if (this.hell && this.app.geraeteplatz.offen && !this.offen && s.raum === 'A314') this.erhelle(); if (s.raum !== 'A314') return false;
+    const s = this.app.steuerung, d = Math.min(dt, .06); if (!this.B || !this.def) return false; if (this.hell && this.app.geraeteplatz.offen && !this.offen && s.raum === 'A314') this.erhelle(); const T = this.app.tafelplatz?.offen; if (T && this.hell) { this.tafel = true; this.erhelle(); } else if (this.tafel && !T && this.offen) { this.tafel = false; this.verdunkle(); } /* an der Tafel braucht man Licht */ if (s.raum !== 'A314') return false;
     this.kegel.material.uniforms.t.value += d; const r = this.def.takt ? this.def.takt(this.z, d, this) : false; this.B.zeige?.(this.z, d); this.B.schritt(); return r !== false;
   }
 }

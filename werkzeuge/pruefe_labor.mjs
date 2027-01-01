@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LABOR, FACHLICHT } from '../js/laborauftraege.js';
 import { LABORBILD } from '../js/tafellichtlabor.js';
+import { GROSSBILD2 } from '../js/tafelgross2.js';
 import { RAD, C, DM, MW, antenne, dipollicht, pendelschritt, energie, spalt, lautsprecher,
   winkelspannung, huellkurve, modulation, mikrowelle, ablenkung, newton, spiegelweg, drehstrecke, phase, streifen } from '../js/laborphysik.js';
 import { spektrum } from '../js/wellenoptik.js';
@@ -14,7 +15,8 @@ assert.deepEqual(LABOR.schalllabor.map(v=>v.id),['ultradoppel','ultraeinzel']);
 assert.deepEqual(LABOR.lautsprecherpaar.map(v=>v.id),['schallpaar']);
 assert.deepEqual(LABOR.mikrolabor.slice(9).map(v=>v.id),['mwam','mwsprache']);
 for(const w of [-140,-60,0,60,140])nahe((winkelspannung(w)-5)*28,w);
-assert.deepEqual(ids,new Set(Object.keys(LABORBILD)));
+const wasser=['mhdboot','elektrolyse'];assert.ok(wasser.every(id=>GROSSBILD2[id])); // ihre Tafelbilder stehen in tafelgross2.js
+assert.deepEqual(ids,new Set([...Object.keys(LABORBILD),...wasser]));
 for(const v of aufgaben)assert(v.schritte.length>=2 && v.titel && v.frage);
 const katalog=JSON.parse(readFileSync(new URL('../daten/blaetter.json',import.meta.url)));
 for(const k of ['dipol','schall4','mikrowelle','newtonglas','interferometer','doppelpendel','amton',

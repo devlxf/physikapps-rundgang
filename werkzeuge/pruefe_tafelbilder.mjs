@@ -16,6 +16,8 @@ const { WE, LASERVERSUCHE, LICHTVERSUCHE } = await import('../js/schrankoptikver
 liste.push(...WE, ...LASERVERSUCHE, ...LICHTVERSUCHE);
 const { LABOR } = await import('../js/laborauftraege.js');
 liste.push(...Object.values(LABOR).flat());
+const { GROSS } = await import('../js/grossauftraege.js');
+liste.push(...GROSS);
 const farben = new Set(['weiss', 'gelb', 'rot', 'blau', 'gruen']); let blaetter = 0, enger = 0;
 for (const { id, titel, frage } of liste) {
   const T = TAFELN[id]; if (!T) { melde(`${id}: kein Tafelbild`); continue; } if (!T.f?.length && !T.l?.length) melde(`${id}: weder Formel noch Legende`); if (!T.m) melde(`${id}: kein Merksatz`); for (const z of T.l || []) if (!farben.has(z.split('|')[0])) melde(`${id}: Farbe in „${z}“`);

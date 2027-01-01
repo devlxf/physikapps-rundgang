@@ -170,6 +170,14 @@ Ordner
   js/fahrrad.js           Virtuell: Fahrrad auf der Rolle mit der Figur der Lehrkraft, sieben Versuche. Rechnungen in
                           fahrradphysik.js, Bauteile in fahrradteile.js
   js/tafelwagen.js, tafelvirtuell.js   Tafelbilder dazu
+  js/grossprojektion.js   3D-Projektion in der Saalmitte von A314: lädt die Simulation, verdunkelt den Raum, wechselt die Blicke
+  js/buehne.js            Bühne dazu: Körper, Linien, Teilchen, Beschriftungen und Bildtafeln für alle Simulationen
+  js/grossauftraege.js    Aufgaben und Kapitel der 29 Simulationen (ohne three.js)
+  js/grossweltraum.js, grossoptik.js, grossmotoren.js, grosskraftwerke.js, grosselektrik.js, grossenergie.js,
+  js/grossresonanz.js, grossraketen.js   die Simulationen selbst, mit ihren Rechnungen am Anfang der Datei
+  js/mhdboot.js, elektrolyse.js   Boot ohne Schraube (A314) und Elektrolyse (A313), Aufgaben und Rechnungen in wasserauftraege.js
+  js/sehtest.js, korbwurf.js, streichholzrakete.js   drei Versuche im Saal, Rechnungen in saalphysik.js
+  js/tafelgross.js, tafelgross2.js   Tafelbilder zu allen diesen Versuchen
   js/fallroehren.js       Zwei Fallröhren an der Vakuumpumpe (Ablauf in vakuum.js)
   js/messbruecke.js       Schleifdraht-Messbrücke auf den Schränken in A313
   js/atwood.js            Atwoodsche Fallmaschine: Meterstab und Handstoppuhr, Kraft an der Rolle
@@ -352,8 +360,9 @@ Ordner
   assets/licht/           berechnetes Licht, getrennt nach Lampengruppen und Fenstern:
                           licht.png für Wände, Böden und Decken,
                           gitter.bin (Raumgitter, alle 20 cm ein Wert) für die Möbel
-  werkzeuge/              Programme, die daten/ und assets/ erzeugen; nach jedem neuen Modul node werkzeuge/ladeliste.mjs,
-                          das trägt alle Module in index.html ein, damit der Browser sie gleichzeitig holt
+  werkzeuge/              Programme, die daten/ und assets/ erzeugen; nach jeder Änderung an einem Modul node werkzeuge/ladeliste.mjs,
+                          das trägt alle Module mit einer Kennung ihres Inhalts in index.html ein. So holt der Browser sie
+                          gleichzeitig und nimmt nie eine alte Fassung aus seinem Zwischenspeicher
   vendor/                 three.js 0.188
 
 Maße
@@ -959,6 +968,19 @@ js/laborwagen.js   Modell nach der Anleitung PHYWE 11061.00 (liegt nur lokal in 
     Anlaufzeit null sind angenommen. Das Blatt an der Tafel wächst nur, wenn das Tafelbild des Versuchs dort steht.
     Der Grundaufbau von A314 (freiaufbau.js) stellt nichts auf einen Platz, den ein laufender Versuch als Nachbar nennt.
     Test: pruefe_laborwagen.mjs
+js/grossprojektion.js  Simulationen werden erst geladen, wenn jemand sie wählt. Bei offener Tafel geht im Saal das Licht an, sonst
+    wäre das Tafelbild nicht zu lesen. Die Zahlen sind typische Richtwerte. Angenommen sind vor allem: Kraftwerk mit Wirkungsgraden
+    43, 60 und 36 Prozent, Schubkurven der Raketenmotoren nach den Impulsklassen A bis D, Turmmasse 200 000 t und Dämpfung
+    beim Taipei 101, Flattergrenze der Tacoma-Brücke bei 60 km/h, Spannungen und Größen in der Gewitterwolke.
+    Test: pruefe_gross.mjs (auch ob es zu jeder Aufgabe eine Simulation gibt)
+js/mhdboot.js      Angenommen sind 0,2 T im Kanal, Bootsmasse 260 g und der Wasserwiderstand. Leitwerte von Salzwasser nach Tabelle.
+js/elektrolyse.js  Zellenkonstante und Zersetzungsspannung angenommen, die Gasmengen folgen aus dem Faradayschen Gesetz.
+    Becherglas mit Elektroden statt der flachen Zelle aus der Sammlung, weil dort keine Reagenzgläser hineinpassen.
+js/sehtest.js      Das Blatt hängt mit Magneten an der oberen Tafel, damit der Mittelgang lang genug ist. Grenze des Auges aus Beugung
+    und Abstand der Sehzellen, 5 Prozent Kontrast gelten als gerade noch sichtbar.
+js/korbwurf.js     Korb auf 2,30 m, weil die Decke bei 3,20 m liegt. Ball 24 cm, Abwurf auf 1,95 m. Bei Einfall unter etwa 33 Grad
+    passt der Ball nicht mehr durch den Ring.
+js/streichholzrakete.js  Impuls 1,1 mNs je Zündkopf angenommen. Wicklung und Kanal bestimmen, wie viel davon die Rakete bekommt.
 js/getriebe.js     Ohne Schlupf und Verluste. Eine Lagerreibung von 3 % hält das Gleichgewicht der Gewichte ruhig. Zähne mit geraden
     Flanken, der Eingriff ist gerechnet. Test: pruefe_getriebe.mjs (auch ob sich Zähne durchdringen)
 js/standsicherheit.js Klotz 36 × 20 × 12 cm. Lkw 8 t leer, 12 t Ladung, Spurweite 2,1 m, Maßstab 1 : 5. Kran 28 kN, Standbreite 4 m,
