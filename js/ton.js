@@ -121,6 +121,8 @@ export const GERAEUSCH = {
   // Harter Körper schlägt auf Boden, Tisch oder Brett; f: Klanghöhe
   aufprall(laut = 1, f = 900) { rauschen(0, .014, .7 * laut, 2400, { q: 1.4, an: .001 }); klang(0, .085, .55 * laut, f * .42, f * .24, 'triangle', .001); klang(0, .045, .32 * laut, f, f * .82, 'triangle', .001); klang(0, .02, .16 * laut, f * 2.7, f * 2.3, 'sine', .001); },
   tick(laut = 1) { rauschen(0, .016, .3 * laut, 3900, { q: 5 }); klang(0, .03, .05 * laut, 2100, 1700, 'triangle', .001); },
+  brandung(laut = 1) { rauschen(0, .9, .2 * laut, 700, { q: .6 }); rauschen(.12, 1.5, .1 * laut, 2300, { q: .5 }); }, // eine Welle bricht und zischt den Strand hinauf
+  ping(laut = 1) { klang(0, .5, .16 * laut, 1450, 1440, 'sine', .004); klang(.28, .5, .05 * laut, 1450, 1442, 'sine', .03); }, // Sonar mit Nachhall
   plopp(laut = 1) { klang(0, .07, .3 * laut, 260, 120); rauschen(0, .03, .12 * laut, 900); },
   reibt() { rauschen(0, .34, .1, 2300, { nach: 3300, q: .8, an: .09 }); rauschen(.37, .33, .09, 3100, { nach: 2000, q: .8, an: .08 }); }, // Fell auf dem Stab, hin und her
   rutscht() { rauschen(0, .16, .1, 1500, { nach: 700, q: 2 }); },

@@ -20,7 +20,8 @@ export const KAPITEL = {
   gresonanz: ['3D-Projektion · Resonanz an Bauwerken', 'resonanz', ['taipei101', 'tacomabruecke']],
   grakete: ['3D-Projektion · Raketen', 'rakete', ['raketenrad', 'wasserraketepark', 'silvesterrakete']],
   gpendel: ['3D-Projektion · Riesige Pendel', 'pendel', ['foucault', 'kinderschaukel', 'hemmungspendel', 'newtonriesig']],
-  gwasser: ['3D-Projektion · Unter Wasser und am Strand', 'wasser', ['tauchen']],
+  gwasser: ['3D-Projektion · Tauchgang', 'wasser', ['tauchen']],
+  gmeer: ['3D-Projektion · Meer, Sonar und Strand', 'meer', ['uboot', 'strand']],
   gstoss: ['3D-Projektion · Impuls und Stoß', 'stoss', ['shufflepuck', 'billard']],
 };
 const a = (id, titel, frage, ...schritte) => ({ id, gruppe: Object.keys(KAPITEL).find(k => KAPITEL[k][2].includes(id)), titel, frage, schritte });
@@ -62,4 +63,6 @@ export const GROSS = [
   a('billard', 'Der Billardtisch', 'In welche Richtung laufen zwei Billardkugeln nach dem Stoß?', 'Stoße die weiße Kugel genau auf die Mitte der anderen. Was machen beide Kugeln?', 'Ändere die Richtung um wenige Grad und miss den Winkel zwischen den beiden Spuren.', 'Begründe das Ergebnis mit Impuls- und Energieerhaltung.', 'Triff die weiße Kugel oben oder unten. Warum läuft sie nach dem Stoß vor oder zurück?'),
   a('dampfmaschinegross', 'Die große Dampfmaschine', 'Wie treibt Dampf ein Schwungrad an?', 'Verfolge den Dampf vom Kessel durch den Schieber in den Zylinder. Auf welcher Seite drückt er gerade?', 'Welche Aufgabe haben Schieber, Kreuzkopf, Schwungrad und Fliehkraftregler?', 'Verringere die Füllung und vergleiche Arbeit und Dampfverbrauch je Umdrehung.', 'Vergleiche das p-V-Diagramm mit dem des Ottomotors. Wie viele Arbeitshübe gibt es hier je Umdrehung?'),
   a('tauchen', 'Tauchgang im Physiksaal', 'Was geschieht mit eingeschlossener Luft, wenn du tiefer tauchst?', 'Tauche ab und beobachte Tiefe, Druck und den Kolbenprober in deiner Hand.', 'Notiere in mindestens fünf Tiefen Druck und Volumen. Berechne jeweils p · V.', 'Trage V über p und dann über 1 : p auf. Was fällt auf?', 'Lass am Boden einen Luftballon los. Warum wird er beim Aufsteigen größer, und was heißt das für Taucher?'),
+  a('uboot', 'U-Boot mit Echolot', 'Wie misst ein Echolot, wie weit es bis zum Meeresgrund ist?', 'Sende einen Ping und verfolge die Wellenfront zum Grund und zurück.', 'Lies die Laufzeit des Echos ab. Berechne daraus den Abstand zum Grund und prüfe ihn.', 'Fahre durch das Becken und deute die Linie des Echolots: Wo liegen Berge, wo ein Graben?', 'Stelle die Sicht auf trüb und finde nur mit dem Sonar das gesunkene Schiff.'),
+  a('strand', 'Wellen brechen am Strand', 'Warum brechen Wellen erst kurz vor dem Ufer?', 'Beobachte die Wellen vom Strand aus und im Querschnitt. Wie ändern sich Abstand und Höhe der Kämme?', 'Miss am Pegel in fünf Tiefen den Abstand der Kämme. Berechne daraus mit der Zeit von Kamm zu Kamm das Tempo.', 'Vergleiche das Tempo mit √(g · h). Bestimme am Brechpunkt Wellenhöhe und Wassertiefe.', 'Mache den Strand steiler und flacher. Wie bricht die Welle jetzt? Beobachte auch die Korken.'),
 ];

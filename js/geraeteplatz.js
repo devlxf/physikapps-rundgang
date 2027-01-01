@@ -128,8 +128,8 @@ function kamera(dt) { // überblendet zwischen Rundgang und Versuchsplatz
     naheGrenze(K, B.nahgrenze || NAH);
     zeigeOkular(B.okular);
     if (B.okular) { sicht.a = B.a; sicht.b = B.b; }
-    const c = Math.cos(sicht.b); Z.copy(B.mitte); let d = sicht.d;
-    for (let i = 0; i < 14; i++, d *= .92) { letzt.p.set(Math.sin(sicht.a) * c, Math.sin(sicht.b), Math.cos(sicht.a) * c).applyAxisAngle(HOCH, B.w).multiplyScalar(d).add(Z); if (letzt.p.x > R.x0 + .1 && letzt.p.x < R.x1 - .1 && letzt.p.z > R.z0 + .1 && letzt.p.z < R.z1 - .1 && letzt.p.y < R.h - .15) break; }
+    const c = Math.cos(sicht.b); Z.copy(B.mitte); let d = sicht.d; const s = B.rand || .1; // rand: Abstand zur Wand, im leeren Saal bleibt die Kamera vor den Rollos
+    for (let i = 0; i < 14; i++, d *= .92) { letzt.p.set(Math.sin(sicht.a) * c, Math.sin(sicht.b), Math.cos(sicht.a) * c).applyAxisAngle(HOCH, B.w).multiplyScalar(d).add(Z); if (letzt.p.x > R.x0 + s && letzt.p.x < R.x1 - s && letzt.p.z > R.z0 + s && letzt.p.z < R.z1 - s && letzt.p.y < R.h - .15) break; }
     if (B.auge) { const d = letzt.p.set(Math.sin(sicht.a) * c, Math.sin(sicht.b), Math.cos(sicht.a) * c).applyAxisAngle(HOCH, B.w); Z.copy(B.auge).sub(d); d.copy(B.auge); } // Blick aus den Augen der Figur
     letzt.q.setFromRotationMatrix(M.lookAt(letzt.p, Z, HOCH)); letzt.r = rand(); raeumeSicht();
   }
