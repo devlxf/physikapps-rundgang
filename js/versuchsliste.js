@@ -124,7 +124,7 @@ export const GRUPPEN = {
   mekruphy: ['MEKRUPHY · Wellenkoffer WE 1–5', 'A316', 'quant'],
   fachlicht: ['Strahlenoptik und Stroboskop', 'A316', 'optik'],
   laserbank: ['Laser und Beugung', 'A316', 'quant'], lichtbank: ['Spektren und optische Geräte', 'A316', 'quant'],
-  laborwagen: ['Laborwagen im Mittelgang', 'A314', 'mechanik'],
+  laborwagen: ['Laborwagen im Mittelgang oder im Flur', 'A314', 'mechanik'],
   getriebe: ['Zahnräder, Riemen und Getriebe', 'A314', 'virtuell'], standfest: ['Standsicherheit', 'A314', 'virtuell'], fahrrad: ['Physik am Fahrrad', 'A314', 'virtuell'],
   bahn: ['Bewegungen auf der Fahrbahn', 'A314', 'mechanik'], luft: ['Luftkissenbahn: ohne Reibung', 'A314', 'mechanik'], kraft: ['Kräfte, Hebel und Rollen', 'A314', 'mechanik'], schwing: ['Schwingungen und Auftrieb', 'A314', 'mechanik'], kreis: ['Kreisbewegung und Fliehkraft', 'A316', 'mechanik'], himmel: ['Erde und Himmel', 'A316', 'mechanik'],
   darda: ['Darda-Bahn: Energie, Looping, Stoß', 'A314', 'mechanik'], dreh: ['Kreisbewegung und Schwingung', 'A314', 'mechanik'], modell: ['Stoß, Vektoren, weiße Fahrbahn', 'A314', 'mechanik'],
