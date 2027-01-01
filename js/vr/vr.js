@@ -5,6 +5,7 @@ import { raumBei } from '../plan.js';
 import { AUGE } from '../steuerung.js';
 import { bodenspiegel } from '../spiegel.js';
 import { abGroesse } from '../sichtfeld.js';
+import { Buendel } from './buendel.js';
 import { tonraum, sprachraum } from '../ton.js';
 import * as lehr from '../lehrmittel.js';
 import { Hand, Haende } from './eingabe.js';
@@ -15,7 +16,8 @@ import { Platz, verbaut } from './platz.js';
 import { Tafel, maleTafeln, setzeFang, beendeBeobachtung } from './tafeln.js';
 import { vergissStile } from './maler.js';
 
-const $ = s => document.querySelector(s), P = new THREE.Vector3(), R = new THREE.Vector3(), E = new THREE.Euler(), NACHT = new THREE.Color('#141b31');
+const $ = s => document.querySelector(s), P = new THREE.Vector3(), R = new THREE.Vector3(), E = new THREE.Euler(), NACHT = new THREE.Color('#141b31'), SM = new THREE.Matrix4();
+const STUFEN = [[1, 1.1, .6], [.92, 1, 1], [.82, .85, 1], [.72, .7, 1], [.62, .55, 1]]; // Auflösung, Sichtweite auf Kleines, gröberer Rand des Gesichtsfelds (0 bis 1)
 const mach = (art, o = {}, ...kinder) => { const e = Object.assign(document.createElement(art), o); e.append(...kinder); return e; };
 const REGELN = {
   controller: [['Zeigen und Auslöser', 'benutzen, öffnen, nehmen, auf Tafeln tippen'], ['Greiftaste halten', 'Geräte greifen und tragen, Tische schieben, Tafeln verrücken. Loslassen stellt ab.'], ['Daumenstick nach vorn', 'zielen, beim Loslassen springst du dorthin'], ['Daumenstick zur Seite', 'drehen, auch das Gerät in der Hand'], ['A, B, X oder Y', 'Menü öffnen und schließen']],
@@ -32,21 +34,22 @@ class Brille {
   constructor(app, sitzung, haupt) {
     Object.assign(this, { app, sitzung, haupt, renderer: app.renderer, imBild: false, kopf: new THREE.Vector3(0, AUGE, 0), gier: 0, neig: 0, ort: { x: 0, z: 0 }, dt: .014, alle: [], nach: new Map(), sichtbar: [], strahl: new THREE.Ray(), reihe: [], nr: 1, gemeldet: null, tourort: null, augen: { b: 1680, h: 1760 }, messung: { bild: 0, mittel: 0 } });
     this.haende = { left: new Hand('left'), right: new Hand('right') }; this.bilder = new Haende(); this.gang = new Gang(this); this.griff = new Griff(this); this.zeiger = new Zeiger(this); this.schiebe = new Schiebe(this); this.platz = new Platz(this);
-    this.g = new THREE.Group(); this.g.name = 'VR'; this.g.add(this.bilder.g, this.gang.g); this.auge = new THREE.PerspectiveCamera(90, 1, .05, app.kamera.far);
+    this.g = new THREE.Group(); this.g.name = 'VR'; this.g.add(this.bilder.g, this.gang.g); this.auge = new THREE.PerspectiveCamera(90, 1, .05, app.kamera.far); this.sehfeld = new THREE.Frustum(); this.buendel = new Buendel(this); this.anfang = 0;
   }
   get laeuft() { return this.haupt.laeuft(); }
   // ================================================================ Anfang und Ende
   async beginne() {
     const { renderer, app, sitzung } = this, xr = renderer.xr; sitzung.addEventListener('end', () => this.ende(), { once: true }); this.ausgabe = { tm: renderer.toneMapping };
-    xr.enabled = true; xr.cameraAutoUpdate = false; xr.setReferenceSpaceType('local-floor'); xr.setFramebufferScaleFactor(1); xr.setFoveation(.8); await xr.setSession(sitzung); if (this.vorbei) return;
+    xr.enabled = true; xr.cameraAutoUpdate = false; xr.setReferenceSpaceType('local-floor'); xr.setFramebufferScaleFactor(1); await xr.setSession(sitzung); if (this.vorbei) return;
     try { if (sitzung.supportedFrameRates?.length) sitzung.updateTargetFrameRate?.([...sitzung.supportedFrameRates].includes(72) ? 72 : Math.min(...sitzung.supportedFrameRates))?.catch?.(() => {}); } catch { /* dann eben der Takt der Brille */ }
     this.gang.basis = xr.getReferenceSpace(); this.klinkeEin(); app.welt.add(this.g); this.baueTafeln(); for (const [art, an] of [['selectstart', true], ['selectend', false]]) sitzung.addEventListener(art, e => { if (e.inputSource.hand || !e.inputSource.gamepad?.buttons?.length) this.haende[e.inputSource.handedness === 'left' ? 'left' : 'right'].zwickt = an; });
-    this.gang.blende = 1; app.vr = this; xr.setAnimationLoop((t, f) => this.bild(t, f)); if (this.laeuft) { this.offeneTafel = this.gruss; if (!app.tour.laeuft && !this.platz.offen) app.weiter(); } else if (app.einrichten?.fertig !== false) this.los(); else this.wartet = true;
+    this.gang.blende = 1; app.vr = this; xr.setAnimationLoop((t, f) => this.bild(t, f)); if (this.laeuft) { this.richteEin(); this.offeneTafel = this.gruss; if (!app.tour.laeuft && !this.platz.offen) app.weiter(); } else if (app.einrichten?.fertig !== false) this.los(); else this.wartet = true;
   }
-  los() { this.wartet = false; if (this.laeuft) return; const { app } = this; this.gang.blende = 1; this.haupt.los(false); app.begruessung.starte(); this.gruesst = true; }
+  los() { this.wartet = false; if (this.laeuft) return; const { app, gang } = this, st = app.steuerung; gang.blende = 1; this.richteEin(); this.haupt.los(false); app.begruessung.starte(); this.gruesst = true; if (gang.raum) { gang.stelle(st.x, st.z, st.gier); this.ort = { x: st.x, z: st.z }; this.gemeldet = null; gang.neu = true; } } // aus dem Warteraum in den Flur
+  richteEin() { this.anfang = performance.now(); this.gang.dunkel = 1; } // ein, zwei Sekunden dunkel, solange buendel.js den ersten Raum zusammenfasst
   // Alles, was im Browser und in den Modulen für die Brille anders sein muss. ende() macht es rückgängig
   klinkeEin() {
-    const V = this, { app, renderer } = this, st = app.steuerung, zurueck = this.zurueck = []; const ersetze = (o, n, w) => { const eigen = Object.getOwnPropertyDescriptor(o, n); Object.defineProperty(o, n, { configurable: true, writable: true, enumerable: true, value: w }); zurueck.push(() => eigen ? Object.defineProperty(o, n, eigen) : delete o[n]); };
+    const V = this, { app, renderer } = this, st = app.steuerung, zurueck = this.zurueck = []; const fehler = renderer.debug.checkShaderErrors; renderer.debug.checkShaderErrors = false; zurueck.push(() => { renderer.debug.checkShaderErrors = fehler; }); const ersetze = (o, n, w) => { const eigen = Object.getOwnPropertyDescriptor(o, n); Object.defineProperty(o, n, { configurable: true, writable: true, enumerable: true, value: w }); zurueck.push(() => eigen ? Object.defineProperty(o, n, eigen) : delete o[n]); };
     document.documentElement.classList.add('vr'); zurueck.push(() => document.documentElement.classList.remove('vr')); vergissStile();
     // Im Vollbild der Brille ruht der Bildtakt der Seite. Wer darauf wartet, kommt im Takt der Brille dran
     const raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame; ersetze(window, 'requestAnimationFrame', f => { V.reihe.push([V.nr, f]); return -V.nr++; }); ersetze(window, 'cancelAnimationFrame', n => { if (n < 0) V.reihe = V.reihe.filter(q => q[0] !== -n); else caf.call(window, n); }); zurueck.push(() => { for (const [, f] of V.reihe) raf.call(window, f); V.reihe = []; });
@@ -60,16 +63,22 @@ class Brille {
   }
   ende() {
     if (this.vorbei) return; this.vorbei = true; const { app, renderer } = this, xr = renderer.xr; xr.setAnimationLoop(null); xr.enabled = false; xr.cameraAutoUpdate = true; if (!this.zurueck) return; const st = app.steuerung;
-    if (lehr.hand) lehr.legeZurueck(); this.zeiger.schliesse(); for (const T of [...this.alle]) this.wirfWeg(T); this.waechter?.disconnect(); for (const [el, eltern, vor] of (this.umzug || []).reverse()) eltern.insertBefore(el, vor?.parentNode === eltern ? vor : null); for (const e of this.eigene || []) e.remove(); beendeBeobachtung(); this.bilder.weg(); this.gang.weg(); this.g.removeFromParent(); this.pfeil?.geometry.dispose(); this.pfeil?.material.dispose();
+    if (lehr.hand) lehr.legeZurueck(); this.zeiger.schliesse(); for (const T of [...this.alle]) this.wirfWeg(T); this.waechter?.disconnect(); for (const [el, eltern, vor] of (this.umzug || []).reverse()) eltern.insertBefore(el, vor?.parentNode === eltern ? vor : null); for (const e of this.eigene || []) e.remove(); beendeBeobachtung(); this.bilder.weg(); this.gang.weg(); this.buendel.weg(); this.g.removeFromParent(); this.pfeil?.geometry.dispose(); this.pfeil?.material.dispose();
     for (const f of this.zurueck.reverse()) f(); $('#vrstil')?.remove(); vergissStile(); app.vr = null; st.auge = AUGE + st.stufe; if (!frei(st.x, st.z)) st.befreie(); const k = app.kamera; k.zoom = 1; k.clearViewOffset(); k.near = .06; k.updateProjectionMatrix(); this.haupt.groesse(); app.traege(); if (this.ausgesetzt) requestAnimationFrame(this.haupt.schleife); // der alte Aufruf ist schon verbraucht
     if (this.laeuft) { st.schritt(0); app.weiter(); app.beiHand?.(); } app.unruhe(1500);
   }
   // ================================================================ Jedes Bild der Brille
   bild(t, frame) {
     if (this.vorbei) return; const t0 = performance.now(), G = this.gang; this.frame = frame; this.zielflaeche = this.renderer.getRenderTarget(); if (!G.lies(frame)) return;
-    if (!G.raum) { const st = this.app.steuerung; if (G.roh.y < 1.3) G.sitz = AUGE - G.roh.y; this.laeuft ? G.stelle(st.x, st.z, st.gier) : G.stelle(0, 0, 0); this.ort = { x: st.x, z: st.z }; G.neu = true; }
-    this.lies(); const l = this.reihe; this.reihe = []; for (const [, f] of l) try { f(t); } catch (e) { console.error(e); }
+    if (!G.raum) { const st = this.app.steuerung; if (G.roh.y < 1.3) G.sitz = AUGE - G.roh.y; this.laeuft ? G.stelle(st.x, st.z, st.gier) : G.stelle(300, 300, 0); this.ort = { x: st.x, z: st.z }; G.neu = true; }
+    this.lies(); this.halteTakt(t); const l = this.reihe; this.reihe = []; for (const [, f] of l) try { f(t); } catch (e) { console.error(e); }
     this.imBild = true; try { this.haupt.schleife(t); } finally { this.imBild = false; } const d = performance.now() - t0; this.messung.bild = d; this.messung.mittel += (d - this.messung.mittel) * .05;
+  }
+  // Kommt die Brille nicht hinterher, wird das Bild gröber und die Sicht auf Kleinteile kürzer. Läuft es lange rund, geht es eine Stufe zurück
+  halteTakt(t) {
+    const d = t - (this.letztes || t), G = this.guete ||= { stufe: 0, mittel: 0, zu: 0, gut: 0, geduld: 12 }, soll = 1000 / (this.sitzung.frameRate || 72); this.letztes = t; if (!(d > 0) || d > 120 || !this.laeuft || this.anfang) return; G.mittel = G.mittel ? G.mittel + (d - G.mittel) * .04 : d;
+    if (G.mittel > soll * 1.16) { G.gut = 0; G.zu += d / 1000; } else { G.zu = Math.max(0, G.zu - d / 500); G.gut += d / 1000; } if (G.zu > 1.4 && G.stufe < STUFEN.length - 1) { G.stufe++; G.zu = G.gut = 0; G.mittel = soll; } else if (G.gut > G.geduld && G.stufe) { G.stufe--; G.gut = 0; G.zu = .6; G.geduld = Math.min(240, G.geduld * 2); }
+    const [fein, weit, rand] = STUFEN[G.stufe]; this.buendel.naehe = weit; for (const v of this.ansichten || []) v.requestViewportScale?.(Math.min(fein, v.recommendedViewportScale || 1)); if (this.randschaerfe !== rand) this.renderer.xr.setFoveation(this.randschaerfe = rand);
   }
   lies() { // Lage von Kopf und Händen in der Welt
     const { frame, gang } = this, v = frame.getViewerPose(gang.raum); if (!v) return; const { position: p, orientation: q } = v.transform; this.kopf.set(p.x, p.y, p.z); const K = this.app.kamera; K.position.copy(this.kopf); K.quaternion.set(q.x, q.y, q.z, q.w); E.setFromQuaternion(K.quaternion, 'YXZ'); this.gier = E.y; this.neig = E.x; K.updateMatrixWorld(); this.ansichten = v.views; gang.neu = false;
@@ -82,7 +91,7 @@ class Brille {
     if (!tour) { this.tourort = null; if (m && (Math.abs(st.x - m.x) + Math.abs(st.z - m.z) > .003 || Math.abs(winkel(st.gier - m.g)) > .003)) gang.springe(st.x, st.z, st.gier); } else this.folgeTour(st); // die App hat uns irgendwo hingestellt
     this.platz.schritt(dt); gang.schritt(dt); this.neueLage(); let wand = false;
     if (!gang.warte || gang.warte.x === undefined) { const da = raumBei(kopf.x, kopf.z); if (da && (tour || wegFrei(this.ort.x, this.ort.z, kopf.x, kopf.z))) this.ort = { x: kopf.x, z: kopf.z }; else wand = true; if (!tour) Object.assign(st, { x: this.ort.x, z: this.ort.z, gier: this.gier, neig: this.neig }); } else if (!tour) Object.assign(st, { x: gang.warte.x, z: gang.warte.z, gier: gang.warte.g ?? this.gier });
-    this.gemeldet = { x: st.x, z: st.z, g: st.gier }; st.auge = AUGE + st.stufe; const zu = $('#schwarz').classList.contains('an') || wand; gang.dunkel = klemm(gang.dunkel + (zu ? dt : -dt) / .2, 0, 1);
+    this.gemeldet = { x: st.x, z: st.z, g: st.gier }; st.auge = AUGE + st.stufe; const zu = $('#schwarz').classList.contains('an') || wand || !!this.anfang; gang.dunkel = klemm(gang.dunkel + (zu ? dt : -dt) / .2, 0, 1);
     this.zeiger.schritt(dt); this.strahl.copy(this.zeiger.H.strahl); this.griff.schritt(); this.wache(dt); this.lege(dt);
   }
   // Die Tour läuft weiter wie immer, wir rücken in Sprüngen nach. An kleinen Dingen steht man näher, statt das Bild zu vergrößern
@@ -106,7 +115,8 @@ class Brille {
   }
   platzlos() { this.gang.schritt(.014); this.neueLage(); this.gesprungen = false; this.zeiger.schritt(.014); this.strahl.copy(this.zeiger.H.strahl); this.lege(.014); if (this.wartet) { const e = this.app.einrichten; $('#vrbalken').style.setProperty('--teil', getComputedStyle($('#richten')).getPropertyValue('--teil') || '0%'); if (e.fertig) this.los(); } } // noch im dunklen Warteraum
   zeichne() {
-    const { renderer, app } = this, xr = renderer.xr; if (!this.laeuft) app.welt.background = NACHT; maleTafeln(this.alle, performance.now(), 2.5); xr.updateCamera(this.auge); const k = xr.getCamera().cameras[0]?.viewport; if (k?.w) this.augen.h = k.w; abGroesse(app.kamera, this.augen.h, this.laeuft ? 2.4 : 0); bodenspiegel.an.value = 0; renderer.setRenderTarget(this.zielflaeche); this.zeichnet = true; try { renderer.render(app.welt, app.kamera); } finally { this.zeichnet = false; }
+    const { renderer, app } = this, xr = renderer.xr; if (!this.laeuft) app.welt.background = NACHT; maleTafeln(this.alle, performance.now(), 2.5); xr.updateCamera(this.auge); const k = xr.getCamera().cameras[0]?.viewport; if (k?.w) this.augen.h = k.w; this.sehfeld.setFromProjectionMatrix(SM.multiplyMatrices(app.kamera.projectionMatrix, app.kamera.matrixWorldInverse)); const B = this.buendel, raum = app.steuerung.raum; if (this.laeuft) { const seit = performance.now() - this.anfang; if (this.anfang && (seit > 3500 || seit > 600 && B.fertig)) this.anfang = 0; B.pruefe(raum); B.baue(this.anfang ? 14 : 2.5); } abGroesse(app.kamera, 1760, this.laeuft ? 2.6 / B.naehe : 0); bodenspiegel.an.value = 0; renderer.setRenderTarget(this.zielflaeche); const weg = this.laeuft ? [] : app.welt.children.filter(c => c !== this.g && c.visible && !c.isLight); for (const c of weg) c.visible = false; /* im Warteraum sieht man nur die Tafel */
+    this.zeichnet = true; if (this.laeuft) B.vor(raum, this.kopf); try { renderer.render(app.welt, app.kamera); } finally { this.zeichnet = false; if (this.laeuft) B.nach(); for (const c of weg) c.visible = true; }
   }
   // ================================================================ Tafeln
   tafel(s) { return this.nach.get(s); }

@@ -389,7 +389,7 @@ async function start() {
   // VR-Brille: Die Knöpfe erscheinen nur, wenn der Browser eine gefunden hat. Erst beim Drücken wird js/vr geladen
   navigator.xr?.isSessionSupported?.('immersive-vr').then(da => {
     if (!da) return;
-    const knoepfe = [document.querySelector('#vrstart'), document.querySelector('[data-tun=vr]')]; for (const k of knoepfe) k.hidden = false;
+    app.brille = true; const knoepfe = [document.querySelector('#vrstart'), document.querySelector('[data-tun=vr]')]; for (const k of knoepfe) k.hidden = false;
     const hinein = async () => {
       if (app.vr || knoepfe[0].disabled) return; for (const k of knoepfe) k.disabled = true;
       try {

@@ -25,17 +25,18 @@ export class Zeiger {
     const H = this.H, n = nah.get(H); if (V.griff.t && V.griff.art === 'halten' && V.griff.H) V.griff.H.ohneStrahl = true; this.punkt = null;
     for (const h of beide) { if (h.menue) V.menue(); if (!this.zug || this.zug.H !== h) this.stick(h, dt, nah.get(h)); }
     if (this.zug) { this.fuehre(n); return; } if (!H.da) { this.verlasse(); this.ziel = null; return; }
-    const t = n ? { T: n.T, p: n.p } : this.triffTafel(H); this.nahbei = n || null; if (t) {
+    const t = n ? { T: n.T, p: n.p } : this.triffTafel(H); this.nahbei = n || null; if (t) { this.gesucht = null;
       if (this.T && this.T !== t.T) verlasse(this.T); this.T = t.T; if (schwebe(t.T, t.p)) H.stoss(.12, 8); this.punkt = { p: t.T.ort(t.p.x, t.p.y, new THREE.Vector3(), .002), n: t.T.g.quaternion, ton: '#ffffff' }; if (t.T.art !== 'hinweis') this.ziel = null; this.boden = null; V.gang.zeige(V.gang.ziel);
       if (H.greiftNeu && t.T.art !== 'hinweis') { this.zug = this.verschiebe(H, t.T, t.p); return; } if (n ? H.nahNeu : H.neu) { V.ton(); H.stoss(.35, 16); if (this.extra.length && t.T.art !== 'extra' && this.extra[0].el.matches('.vrwahl')) this.schliesse(); const z = new Zug(t.T, t.p, this.helfer); this.zug = { H, art: 'tafel', nah: !!n, T: t.T, schritt: q => { const p = q ? q.p : t.T.triff(H.strahl); if (p) { z.bewege(p); this.punkt = { p: t.T.ort(p.x, p.y, new THREE.Vector3(), .002), n: t.T.g.quaternion }; } }, los: () => z.los() }; } return;
     }
-    this.verlasse(); this.zieleImRaum(H);
+    this.verlasse(); this.zieleImRaum(H); return;
   }
   verlasse() { if (this.T) verlasse(this.T); this.T = null; }
   zieleImRaum(H) {
     const V = this.V, app = V.app, halten = V.griff.t && V.griff.art === 'halten'; if (!V.laeuft || V.modal()) { this.ziel = this.eingefroren = null; this.boden = null; V.gang.zeige(null); return; } const platz = V.platz.offen, darf = !app.tour.laeuft && !(app.steuerung.halt && !platz);
     if (halten) { this.ziel = V.griff.ziel(); this.boden = null; if (!V.gang.ziel) V.gang.zeige(null); if (H !== V.griff.H && H.neu) { const b = V.gang.boden(H); if (b) V.gang.springe(b.x, b.z); } if (V.griff.H.bloss ? V.griff.H.los : V.griff.H.greiftLos) V.griff.lass(); return; }
-    if (!platz && this.haelt(H)) this.ziel = this.eingefroren; else { this.treffer = null; this.ziel = darf ? this.zielAt(H.strahl) : null; if (platz && !this.gehoert(this.ziel)) { this.ziel = null; this.treffer = null; } this.eingefroren = this.treffer ? this.ziel : null; this.gesehen = performance.now(); } const z = this.ziel, tafel = app.tafelplatz.offen;
+    this.pause = !this.pause && !H.neu && !H.greiftNeu && this.gesucht === H; this.gesucht = H; /* die Suche kostet Zeit: jedes zweite Bild genügt */
+    if (!platz && this.haelt(H)) this.ziel = this.eingefroren; else if (this.pause) { if (this.treffer) this.treffer = H.strahl.at(this.weit, new THREE.Vector3()); } else { this.treffer = null; this.ziel = darf ? this.zielAt(H.strahl) : null; if (platz && !this.gehoert(this.ziel)) { this.ziel = null; this.treffer = null; } this.weit = this.treffer ? this.treffer.distanceTo(H.strahl.origin) : 0; this.eingefroren = this.treffer ? this.ziel : null; this.gesehen = performance.now(); } const z = this.ziel, tafel = app.tafelplatz.offen;
     this.boden = !z && darf && !tafel && !V.gang.ziel && !V.griff.t ? V.gang.boden(H) : null; if (!V.gang.ziel) V.gang.zeige(this.boden, this.boden && Math.atan2(-H.d.x, -H.d.z)); if (z) this.punkt = this.treffer ? { p: this.treffer, ton: z.frei === false ? '#e94362' : '#fdc300' } : z.ablage ? { p: new THREE.Vector3(z.x, z.y + .01, z.z), ton: z.frei ? '#ffffff' : '#e94362' } : null; else if (this.boden) this.punkt = { p: this.boden.p };
     if (z !== this.letztes && (z?.text?.() || '') !== this.letzterText) { if (z && !z.ablage) H.stoss(.1, 8); this.letzterText = z?.text?.() || ''; } this.letztes = z;
     if (platz) this.maus(H, 'pointermove', false);

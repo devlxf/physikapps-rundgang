@@ -41,12 +41,12 @@ export function maleSpaeter(b, h, zeichne, { grund = null, vorrang = 3, wiederho
 let zelle = null, buehne = null, auge, gemalt = () => {}; const mass = new THREE.Vector4(), schnitt = new THREE.Vector4();
 // welt: die echte Szene, sonst sucht three.js jedes Programm nach dem Vorzeichnen noch einmal neu. f: Danach muss ein ganzes Bild folgen
 export const beiWaerme = (welt, f) => { buehne = welt; gemalt = f; };
-export function waerme(renderer, dinge) {
+export function waerme(renderer, dinge, nurBild = false) { // nurBild: ohne die Fassung für den Bodenspiegel, den es in der VR-Brille nicht gibt
   if (!renderer || !buehne || !dinge.length) return;
   if (!zelle) { zelle = new THREE.WebGLRenderTarget(1, 1); auge = new THREE.OrthographicCamera(-300, 300, 300, -300, -300, 300); }
   const kinder = buehne.children, selbstlage = buehne.matrixWorldAutoUpdate, alt = renderer.getRenderTarget(), selbst = renderer.info.autoReset, leeren = renderer.autoClear, sch = renderer.getScissorTest(); renderer.getViewport(mass); renderer.getScissor(schnitt);
   for (const d of dinge) d.updateWorldMatrix(true, true); buehne.children = dinge; buehne.matrixWorldAutoUpdate = false; renderer.info.autoReset = false; renderer.autoClear = false;
-  try { renderer.setRenderTarget(zelle); renderer.render(buehne, auge); renderer.setRenderTarget(null); renderer.setViewport(0, 0, 1, 1); renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); renderer.render(buehne, auge); }
+  try { if (!nurBild) { renderer.setRenderTarget(zelle); renderer.render(buehne, auge); } renderer.setRenderTarget(null); renderer.setViewport(0, 0, 1, 1); renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); renderer.render(buehne, auge); }
   finally { renderer.setViewport(mass); renderer.setScissor(schnitt); renderer.setScissorTest(sch); renderer.setRenderTarget(alt); renderer.info.autoReset = selbst; renderer.autoClear = leeren; buehne.children = kinder; buehne.matrixWorldAutoUpdate = selbstlage; gemalt(); }
 }
 // Einen ganzen Raum in Häppchen von n Netzen. Was mit Form und Material schon auf der Grafikkarte liegt, bleibt weg

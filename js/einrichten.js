@@ -22,7 +22,7 @@ export const einrichten = {
   bewegt(t, geht) { bewegtBis = t + 140; if (geht) gehtBis = t + 140; },
   schritt(dt, t, roh, { laeuft, grob, vr }) {
     this.ohne = roh - kosten; const still = !laeuft || t > bewegtBis, knapp = roh > 24, gern = knapp && t - letzte < 450; // auf einem ausgelasteten Rechner nur ab und zu
-    const frei = vr ? (laeuft ? 2.5 : 16) : !laeuft ? 42 : still ? (grob ? 6 : 10) : gern ? 0 : grob ? 2 : 4, blick = { raum: app.steuerung.raum, ort: app.kamera.position, frei, still, steht: still || t > gehtBis && t - ungesehen > 100, sparsam: grob, renderer }, t0 = performance.now();
+    const frei = vr ? (laeuft ? 2.5 : 16) : !laeuft ? 42 : still ? (grob ? 6 : 10) : gern ? 0 : grob ? 2 : 4, blick = { raum: app.steuerung.raum, ort: app.kamera.position, frei, still, steht: still || t > gehtBis && t - ungesehen > 100, sparsam: grob || !!vr, alles: app.brille && !laeuft, renderer }, t0 = performance.now();
     const neu = fachSchritt(dt, blick); if (blick.steht) ungesehen = t; if (frei) { letzte = t; leerlaufSchritt(Math.max(1, frei - (performance.now() - t0)), still, t > gehtBis); }
     if (!fertig && t - gemeldet > 120) {
       gemeldet = t; const rest = rueckstand(blick) / 4; if (!laeuft && !rest && !wartet()) einrichten.versuche();

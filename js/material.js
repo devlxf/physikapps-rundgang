@@ -155,7 +155,7 @@ export function lichtBei(raum, x, y, z) {
   const g = gitter[raum], r = RAEUME[raum]; if (!g) return 1; const q = (v, a, b, n) => Math.round(Math.min(1, Math.max(0, (v - a) / (b - a))) * (n - 1)), i = q(x, r.x0, r.x1, g.anz.x) + g.anz.x * (q(y, 0, r.h, g.anz.y) + g.anz.y * q(z, r.z0, r.z1, g.anz.z));
   return Math.min(1.25, helligkeit(g, i, g.werte) / helligkeit(g, i, null) * g.auge);
 }
-const merke = (raum, m) => { (verzeichnis[raum] ||= []).push(m); if (sonden[raum]) m.envMap = sonden[raum]; return m; };
+const merke = (raum, m) => { m.userData.raum = raum; (verzeichnis[raum] ||= []).push(m); if (sonden[raum]) m.envMap = sonden[raum]; return m; };
 export function setzeSonde(raum, tex) { sonden[raum] = tex; for (const m of verzeichnis[raum] || []) { if (!m.envMap) m.needsUpdate = true; m.envMap = tex; } } // hatte es schon einen Platzhalter, bleibt das Programm dasselbe
 
 // Spiegelung auf die Raumwände beziehen (Quaderkorrektur): ohne sie würden
@@ -291,7 +291,7 @@ export function mat(name, raum) {
     // Name mit :Nummer: eigenes Exemplar, z. B. je Lampengruppe. Name mit ~: für Dinge in der Hand. Sie werden nach allem anderen gezeichnet, also bei den durchsichtigen
     const { spiegelstaerke, glasrand, glanz, map, haar, ...p } = MATERIAL[name.replace(/[~:].*$/, '')] || (console.warn('Material?', name), {}); if (name.endsWith('~')) p.transparent = true;
     if (map) p.map = map === 'holz' ? holzT() : map(); if (haar) p.alphaMap = haar();
-    const m = new THREE.MeshStandardMaterial(p); if (spiegelstaerke) m.envMapIntensity = spiegelstaerke; if (glasrand) Object.assign(m.userData, { glasrand, glanz }); if (haar) m.userData.haar = true;
+    const m = new THREE.MeshStandardMaterial(p); if (name.endsWith('~')) m.userData.hand = true; if (spiegelstaerke) m.envMapIntensity = spiegelstaerke; if (glasrand) Object.assign(m.userData, { glasrand, glanz }); if (haar) m.userData.haar = true;
     return raumspiegel(merke(raum, m), raum, false);
   })();
 }
