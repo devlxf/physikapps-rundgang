@@ -8,6 +8,7 @@ import { kugel,ring,drehteil,bild,seiten,reihe,tief,quer } from './nachbau.js';
 import { lage } from './mechanikteile.js';
 import { schild,knaeuel,flasche,glasrohr } from './kistenbau.js';
 import { M } from './oberschrankgeraete.js';
+import { schatz } from './kofferinhalt.js';
 
 const {PI,sin,cos}=Math,flach=PI/2;
 const buchsen=(g,liste,r=13)=>{for(const [x,y,f] of liste){g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#0c0c0d';g.beginPath();g.arc(x,y,r*.48,0,7);g.fill();}};
@@ -124,7 +125,7 @@ M('Aludeckel',s=>{ // Nullpunkt in der hinteren Unterkante
   });
 },.6);
 // Auf dem Tisch: geschlossen oder mit aufgeklapptem Deckel; Zwischenwerte der Stufe zeigen ihn auf halbem Weg
-MODELLE.ofAlukiste={baue:(s,stufe=0)=>{MODELLE.ofAluunten.baue(s);lage(s,[0,ALUKISTE.h,-ALUKISTE.t/2],[-1.82*stufe,0,0],q=>MODELLE.ofAludeckel.baue(q));},blick:.6,stufen:['schließen','öffnen'],gleitend:true,schatten:[.4,.4]};
+MODELLE.ofAlukiste={baue:(s,stufe=0)=>{MODELLE.ofAluunten.baue(s);if(stufe>0)schatz(s);lage(s,[0,ALUKISTE.h,-ALUKISTE.t/2],[-1.82*stufe,0,0],q=>MODELLE.ofAludeckel.baue(q));},blick:.6,stufen:['schließen','öffnen'],gleitend:true,schatten:[.4,.4]};
 MODELLE.aluschatz=MODELLE.ofAlukiste;
 // ---------------------------------------------------------------- A315-1: Steckernetzteile nach Foto 120616
 MODELLE.vorAdapter={baue:s=>{ // Klotz, der unmittelbar in der Steckdose steckt; Kabel darum gewickelt

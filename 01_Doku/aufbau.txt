@@ -72,6 +72,7 @@ Ordner
   js/geraeteplatz.js      gemeinsamer Versuchsplatz für einzelne Geräte (die folgenden)
   js/vakuum.js, druck.js  Vakuumpumpe, Diptron 3 und Halbkugeln in A313
   js/sammlung.js          Millikan-Kiste, Alukiste und Glasgeräte
+  js/kofferinhalt.js      Inhalt des Aluminiumkoffers in A315-O4 (ofAlukiste)
   js/schwingkreis.js      LEYBOLD 517 02, Spule und Zeigerinstrument
   js/teslaversuch.js      Funkenstrecke, Teslaspule und Neonröhre
   js/schwingung.js        Rechenmodelle für LC-Kreis, Tesla und Haltekraft
@@ -1245,6 +1246,7 @@ solange der Versuchsplatz offen ist.
 
 Schlusskontrolle
 ----------------
+node werkzeuge/pruefe_koffer.mjs prüft, ob der Aluminiumkoffer in A315-O4 seinen Inhalt noch hat.
 node werkzeuge/pruefe_namen.mjs sucht in allen Modulen nach Namen und Importen, die es nicht gibt (ein paar Sekunden).
 Es meldet auch doppelt vergebene Modell- und Materialnamen. MODELLE und die Materialien gelten für das ganze Projekt: Wer einen
 Namen zum zweiten Mal vergibt, überschreibt den ersten, und auf dem Tisch steht dann das falsche Gerät.
