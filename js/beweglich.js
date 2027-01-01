@@ -2,6 +2,7 @@
 // Anfassen, gehen, loslassen. Die Möbel stoßen an Wände und aneinander an,
 // passen durch offene Türen und nehmen mit, was darauf steht. Die Stühle der
 // Säle lassen sich mit der Sitzfläche auf den Tisch stellen, einzeln oder alle.
+// Jeden Stuhl kann man auch hochheben und wegtragen, die mit Rollen anschubsen.
 // Oder sie stehen vorn neben der Tafel gestapelt, dann ist in der Mitte viel Platz.
 //
 // Jedes Möbel ist ein T: Lage x, z, w (Drehung), y (angehoben), Umriss b × t
@@ -13,6 +14,7 @@ import { Sammler, gruppe, tueren } from './bau.js';
 import { mat } from './material.js';
 import { baueArt } from './moebel.js';
 import { sperren } from './terminals.js';
+import { GERAEUSCH as Ton } from './ton.js';
 
 export const moebel = [], beiFahrt = [];         // beiFahrt: wer mitbewegt werden will (lehrmittel.js)
 export const auskunft = { sperrt: () => '', belegt: () => false }; // füllt lehrmittel.js: Was steht auf dem Tisch?
@@ -148,9 +150,68 @@ function folge(dt) { // das Möbel dreht sich mit dem Blick mit, soweit Platz is
   let r = Math.min(Math.abs(d), dt * 2.4); d = Math.sign(d); while (r > 1e-4) { const k = Math.min(.03, r); if (!geht(T, ...lage(s.x, s.z, h + d * k))) break; h += d * k; r -= k; }
   const [x, z, w] = lage(s.x, s.z, h); if (dt > 0) { const k = Math.min(1, dt * 12); T.v = [T.v[0] + ((x - T.x) / dt - T.v[0]) * k, T.v[1] + ((z - T.z) / dt - T.v[1]) * k]; } if (Math.abs(x - T.x) + Math.abs(z - T.z) + Math.abs(w - T.w) > 1e-5) setze(T, x, z, w);
 }
-export function lass() { const T = schiebt; if (!T) return; schiebt = null; app.steuerung.last = null; if (T.art.rollt && Math.hypot(...T.v) > .25) { T.roll = T.v.map(v => v * .9); rollend.add(T); } app.unruhe(); }
-export const loslassen = { text: () => 'loslassen', tun: lass };
+export function lass(zwang = true) { const T = schiebt; if (!T) return; if (T.getragen) { setzeAb(zwang); return; } schiebt = null; app.steuerung.last = null; if (T.art.rollt && Math.hypot(...T.v) > .25) { T.roll = T.v.map(v => v * .9); T.spin = 0; T.egal = new Map(); merkeNachbarn(T); rollend.add(T); } app.unruhe(); }
+export const loslassen = { text: () => !schiebt?.getragen ? 'loslassen' : tischUnter(schiebt) ? 'auf den Tisch stellen' : 'abstellen', tun: () => lass(false) };
 const rollend = new Set(), fluege = []; // Drehstühle rollen nach dem Loslassen noch ein Stück
+
+// ---------------------------------------------------------------- Stuhl hochheben, wegtragen, abstellen
+const TRAG = { weit: .74, nah: .46, y: .3, seite: .16 };
+export const tragbar = T => !!T?.geist && !T.fliegt && !schiebt && !auskunft.sperrt(T);
+export function hebe(T) {
+  if (!tragbar(T)) return false; if (T.stapel) { T = obersterVom(T); if (!T) return false; vomStapel(T); T.vorher = null; } else if (T.oben.length) return false; else loese(T);
+  const s = app.steuerung; rollend.delete(T); T.roll = null; T.fliegt = true; schiebt = T; T.getragen = { dreh: kippe(T.w - s.gier), soll: kippe(T.w - s.gier), weit: Math.hypot(T.x - s.x, T.z - s.z), seite: 0, x: T.x, z: T.z, da: 0 };
+  s.last = { passt: () => true, folge: trage, lass, tempo: 1.7 }; Ton.plopp(.5); app.unruhe(900); return true;
+}
+export function dreheGetragenen(w) { if (!schiebt?.getragen) return false; schiebt.getragen.soll += w; app.unruhe(600); return true; }
+// Höchste Oberkante aller Möbel, über denen der Stuhl gerade schwebt. Was auf einem Tisch steht, zählt mit
+function unterkante(T, x, z, w) {
+  const R = rechteck(x, z, T.b, T.t, w); let y = 0;
+  for (const q of moebel) if (q !== T && !q.fliegt && nahe(T, q, x, z)) for (const k of q.flaechen) if (k.y1 > y && treffen(R, umriss(k), -.02)) { y = k.y1; if (k.flaeche && k.y1 > .6 && auskunft.belegt(q, 0, 0, q.b, q.t)) y += .3; }
+  return y;
+}
+function anWand(T, x, z, w) { const R = rechteck(x, z, T.b, T.t, w); return fest.some(f => f.y1 > T.y + .05 && treffen(R, f)) || !imHaus(T, x, z, w); }
+function trage(dt) {
+  const s = app.steuerung, T = schiebt, q = T.getragen, e = v => 1 - Math.exp(-dt * v), vx = -Math.sin(s.gier), vz = -Math.cos(s.gier), ort = d => [s.x + vx * d - vz * q.seite, s.z + vz * d + vx * q.seite];
+  q.dreh += (q.soll - q.dreh) * e(9); q.seite += (TRAG.seite - q.seite) * e(6); const w = s.gier + q.dreh; let d = TRAG.weit; for (; d > TRAG.nah; d -= .05) if (!anWand(T, ...ort(d), w)) break; // vor einer Wand zieht man ihn an sich
+  q.weit += (d - q.weit) * e(d < q.weit ? 16 : 6); const [x, z] = ort(q.weit), unten = unterkante(T, x, z, w), y = T.y + ((unten ? Math.max(TRAG.y, unten + .05) : TRAG.y) - T.y) * e(unten > T.y ? 13 : 5);
+  if (Math.abs(x - T.x) + Math.abs(z - T.z) + Math.abs(w - T.w) + Math.abs(y - T.y) > 1e-4) setze(T, x, z, w, y);
+}
+const tischUnter = T => T.art.hochstellbar ? platzFuer(T, .62) : null;
+const sink = (T, nach, dauer, hoch) => { const von = { x: T.x, y: T.y, z: T.z, w: T.w }; fluege.push({ S: T, von, nach, p: [von, { x: von.x, y: Math.max(von.y, hoch), z: von.z }, { x: nach.x, y: Math.max(nach.y + .12, hoch), z: nach.z }, nach], t: 0, dauer, danach: () => Ton.aufprall(.3, 420) }); };
+function setzeAb(zwang) {
+  const T = schiebt, q = T.getragen, s = app.steuerung, los = () => { schiebt = null; s.last = null; T.getragen = null; T.fliegt = true; app.unruhe(900); }, wo = tischUnter(T);
+  if (wo) { const { T: P, i, u } = wo; S_unten(T, u); T.auf = { T: P, i, u, v: OBEN.v, dw: 0 }; P.oben.push(T); los(); const [x, z] = drehe(u, OBEN.v, P.w); sink(T, { x: P.x + x, y: OBEN.y, z: P.z + z, w: P.w }, .6, 1); return true; }
+  const y = T.y; T.y = 0; hoehe(T); T.egal = new Map(); const vx = -Math.sin(s.gier), vz = -Math.cos(s.gier); let ort = null; // erst da, wo er schwebt, dann daneben
+  for (const d of [0, .1, -.1, .2, -.2, .32, .45]) { for (const c of [0, -.15, .15, -.3, .3]) { const x = T.x + vx * d - vz * c, z = T.z + vz * d + vx * c; if (frei(T, x, z, T.w)) { ort = [x, z, T.w]; break; } } if (ort) break; }
+  if (!ort && zwang) { ort = [q.x, q.z, T.w]; if (!frei(T, ...ort)) ort = heimat(T); } T.y = y; hoehe(T);
+  if (!ort) { app.melde?.('Hier ist kein Platz für den Stuhl. Geh ein Stück weiter.', 2600); return false; }
+  los(); sink(T, { x: ort[0], y: 0, z: ort[1], w: ort[2] }, .32, 0); return true;
+}
+const S_unten = (S, u) => { S.unten = { u, v: -.5, dw: 0 }; }; // da kommt er hin, wenn man ihn wieder herunterstellt
+
+// ---------------------------------------------------------------- Stühle mit Rollen anschubsen
+// Rollreibung bremst fast gleichmäßig, dazu kommt ein kleiner Anteil, der mit dem Tempo wächst
+const ROLL = { stoss: 1.75, a: .42, k: .42, dreh: 1.1 };
+export const schubsbar = T => !!T?.art.rollt && !T.fliegt && !T.auf && schiebt !== T;
+export function schubse(T) {
+  if (!schubsbar(T)) return false; const s = app.steuerung, vx = -Math.sin(s.gier), vz = -Math.cos(s.gier), quer = (T.x - s.x) * vz - (T.z - s.z) * vx; // trifft man ihn seitlich, dreht er sich
+  T.roll = [vx * ROLL.stoss, vz * ROLL.stoss]; T.spin = Math.min(3.2, Math.max(-3.2, quer * 9 + (Math.random() - .5) * 1.4)); merkeNachbarn(T); rollend.add(T); Ton.rutscht(); app.unruhe(900); return true;
+}
+// Woran stößt T an dieser Stelle? Das Hindernis, true für eine Wand, null für freie Bahn
+function anstoss(T, x, z, w) { for (const [h, d] of stoesse(T, x, z, w)) if (d > (T.egal.has(h) ? T.egal.get(h) + .004 : 0)) return h.rt || true; return imHaus(T, x, z, w) ? null : true; }
+function rolle(T, dt) {
+  const v = T.roll; T.spin ||= 0; const n = Math.max(1, Math.ceil(Math.hypot(...v) * dt / .03)), h = dt / n;
+  for (let i = 0; i < n; i++) {
+    const t = Math.hypot(...v); if (t < .03) return false; const x = T.x + v[0] * h, z = T.z + v[1] * h, w = T.w + T.spin * h, an = anstoss(T, x, z, w);
+    if (!an) setze(T, x, z, w); else if (!anstoss(T, x, z, T.w)) { T.spin *= -.3; setze(T, x, z, T.w); } else {
+      if (an.geist && !an.auf && !an.fliegt && an !== schiebt) { const k = an.art.rollt ? .75 : .3; if (an.art.rollt) { an.roll = [(an.roll?.[0] || 0) + v[0] * k, (an.roll?.[1] || 0) + v[1] * k]; an.spin = -T.spin * .5; an.egal = new Map(); merkeNachbarn(an); rollend.add(an); } else geht(T, x, z, T.w); v[0] *= 1 - k; v[1] *= 1 - k; } // der Nachbar bekommt etwas ab
+      else { const a = !anstoss(T, x, T.z, T.w), b = !anstoss(T, T.x, z, T.w); if (a) v[1] *= -.35; if (b) v[0] *= -.35; if (!a && !b) { v[0] *= -.3; v[1] *= -.3; } T.spin *= .5; }
+      if (t > .35) Ton.aufprall(Math.min(.35, t * .2), 300);
+    }
+    const u = Math.hypot(...v), q = Math.max(0, u - (ROLL.a + ROLL.k * u) * h) / (u || 1); v[0] *= q; v[1] *= q; T.spin *= Math.exp(-h * ROLL.dreh);
+  }
+  return true;
+}
 
 // ---------------------------------------------------------------- Stühle auf die Tische
 const OBEN = { v: -.215, y: .315 }, PLAETZE = [-.3, .3], kippe = a => Math.atan2(Math.sin(a), Math.cos(a)), sollOben = {};
@@ -185,7 +246,8 @@ function verteile(S, warte) {
   const o = vomStapel(S), y = S.y; S.vorher = null; S.egal = new Map(); S.y = 0; hoehe(S); let ort = [o.x, o.z, o.w]; for (const [a, c] of [[0, 0], [0, -.12], [.14, 0], [-.14, 0], [0, .15], [0, -.3], [.3, -.2], [-.3, -.2]]) { const [x, z] = drehe(a, c, o.w); if (frei(S, o.x + x, o.z + z, o.w)) { ort = [o.x + x, o.z + z, o.w]; break; } }
   S.y = y; hoehe(S); fliege(S, { x: ort[0], y: 0, z: ort[1], w: ort[2] }, warte, null, true);
 }
-export function vomStapelNehmen(S) { const l = moebel.filter(q => q.stapel && !q.fliegt && q.stapel.i === S.stapel.i && q.stapel.raum === S.stapel.raum).sort((a, b) => b.stapel.k - a.stapel.k); if (l[0]) verteile(l[0], 0); }
+const obersterVom = S => moebel.filter(q => q.stapel && !q.fliegt && q.stapel.i === S.stapel.i && q.stapel.raum === S.stapel.raum).sort((a, b) => b.stapel.k - a.stapel.k)[0];
+export function vomStapelNehmen(S) { const o = obersterVom(S); if (o) verteile(o, 0); }
 export function stapleAlle(raum) {
   if (gestapelt(raum) === null) return; const l = stuehle(raum).filter(S => !S.fliegt); lass(); delete sollOben[raum];
   if (l.some(S => S.stapel)) { l.filter(S => S.stapel).sort((a, b) => b.stapel.k - a.stapel.k || a.stapel.i - b.stapel.i).forEach((S, n) => verteile(S, n * .06)); return; }
@@ -210,10 +272,10 @@ export function ordne(raum = null) { // raum: nur, was in diesen Saal gehört od
 }
 export function moebelSchritt(dt) {
   let bewegt = false;
-  for (const T of rollend) { const v = T.roll; if (!v || schiebt === T || Math.hypot(...v) < .04) { rollend.delete(T); T.roll = null; continue; } bewegt = true; T.egal = new Map(); const x = T.x + v[0] * dt, z = T.z + v[1] * dt; if (frei(T, x, z, T.w)) setze(T, x, z, T.w); else if (frei(T, x, T.z, T.w)) v[1] *= -.3; else if (frei(T, T.x, z, T.w)) v[0] *= -.3; else v[0] = v[1] = 0; const k = Math.exp(-dt * 1.9); v[0] *= k; v[1] *= k; }
+  for (const T of rollend) { if (!T.roll || schiebt === T || T.fliegt || !rolle(T, dt)) { rollend.delete(T); T.roll = null; T.spin = 0; continue; } bewegt = true; }
   for (let i = fluege.length - 1; i >= 0; i--) {
     const f = fluege[i], { S, p } = f; bewegt = true; f.t += dt / f.dauer; if (f.t <= 0) continue; const t = Math.min(1, f.t), e = t * t * (3 - 2 * t), q = 1 - e, B = [q * q * q, 3 * q * q * e, 3 * q * e * e, e * e * e], c = k => p.reduce((s, o, j) => s + o[k] * B[j], 0);
-    setze(S, c('x'), c('z'), f.von.w + kippe(f.nach.w - f.von.w) * e, Math.max(0, c('y'))); if (t < 1) continue; fluege.splice(i, 1); S.fliegt = false; setze(S, f.nach.x, f.nach.z, f.nach.w, f.nach.y);
+    setze(S, c('x'), c('z'), f.von.w + kippe(f.nach.w - f.von.w) * e, Math.max(0, c('y'))); if (t < 1) continue; fluege.splice(i, 1); S.fliegt = false; setze(S, f.nach.x, f.nach.z, f.nach.w, f.nach.y); f.danach?.();
     if (S.auf) { const T = S.auf.T; setze(T, T.x, T.z, T.w); } // falls der Tisch inzwischen verschoben wurde
   }
   return bewegt;

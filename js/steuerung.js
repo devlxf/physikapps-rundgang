@@ -4,7 +4,7 @@ import { tueren, aufzug } from './bau.js';
 import { moebel, schiebt, drehe } from './beweglich.js';
 import { sperren } from './terminals.js';
 
-export const AUGE = 1.65, KOERPER = .24;
+export const AUGE = 1.65, KOERPER = .24, TIEF = .78; // TIEF: Augenhöhe in der Hocke, um in die unteren Fächer zu sehen
 const TASTEN = { KeyW: 'v', ArrowUp: 'v', KeyS: 'r', ArrowDown: 'r', KeyA: 'l', KeyD: 'e', ArrowLeft: 'dl', ArrowRight: 'dr', ShiftLeft: 'lauf', ShiftRight: 'lauf' };
 const klemm = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -45,7 +45,7 @@ export function freieStelle(x, z, weit = 3) {
 
 export class Steuerung {
   constructor(flaeche, kamera) {
-    Object.assign(this, { flaeche, kamera, x: 0, z: 0, gier: 0, neig: 0, vx: 0, vz: 0, taste: {}, knueppel: null, empf: 1, aktiv: false, halt: false, tippen: null, last: null, weg: 0, geht: 0, auge: AUGE, stufe: 0, gefangen: false, pause: false, ohneFang: !matchMedia('(pointer: fine)').matches || !flaeche.requestPointerLock });
+    Object.assign(this, { flaeche, kamera, x: 0, z: 0, gier: 0, neig: 0, vx: 0, vz: 0, taste: {}, knueppel: null, empf: 1, aktiv: false, halt: false, tippen: null, last: null, weg: 0, geht: 0, auge: AUGE, stufe: 0, geduckt: false, nick: 0, gefangen: false, pause: false, ohneFang: !matchMedia('(pointer: fine)').matches || !flaeche.requestPointerLock });
     kamera.rotation.order = 'YXZ';
     addEventListener('keydown', e => { if (!this.aktiv || e.ctrlKey || e.metaKey || e.altKey) return; const t = TASTEN[e.code]; if (!t) return; e.preventDefault(); if (this.pause) { if (!e.repeat) this.fange(); return; } this.taste[t] = 1; });
     addEventListener('keyup', e => { const t = TASTEN[e.code]; if (t) this.taste[t] = 0; }); addEventListener('blur', () => { this.taste = {}; });
@@ -110,7 +110,15 @@ export class Steuerung {
   setzePause(an) { if (this.ohneFang) an = false; if (this.pause === an) return; this.pause = an; this.taste = {}; this.knueppel = null; this.beiPause?.(an); }
   schau(dx, dy, k) { if (this.halt) return; // halt: es wird gerade ein Lehrmittel angesehen
     this.gier -= dx * k * this.empf; this.neig = klemm(this.neig - dy * k * this.empf, -1.45, 1.45); }
-  setze(x, z, gier = this.gier, neig = 0) { this.last?.lass(); Object.assign(this, { x, z, gier, neig, vx: 0, vz: 0 }); if (this.aktiv) this.befreie(); this.schritt(0); }
+  get augziel() { return this.geduckt ? TIEF : AUGE + this.stufe; }
+  // In die Hocke gehen und wieder aufstehen. weit: Abstand zu dem, was man ansieht. Der Blick wandert sanft mit auf die unteren
+  // Fächer und beim Aufstehen dorthin zurück, wo er vorher war. Die Maus lenkt währenddessen ganz normal weiter
+  buecke(an = !this.geduckt, weit = 1.2) {
+    if (an === this.geduckt || (an && (this.halt || this.stufe))) return; this.geduckt = an; const jetzt = this.neig + this.nick;
+    if (an) { this.vorher = { neig: jetzt, x: this.x, z: this.z }; const d = Math.max(.5, weit), hoch = klemm(AUGE + Math.tan(jetzt) * d, .2, .55); this.nick = Math.atan2(hoch - TIEF, d) - this.neig; }
+    else { const v = this.vorher, da = v && Math.hypot(v.x - this.x, v.z - this.z) < .8; this.nick = klemm(da ? v.neig : jetzt - .15, -.9, .3) - this.neig; }
+  }
+  setze(x, z, gier = this.gier, neig = 0) { if (this.geduckt) { this.geduckt = false; this.auge = AUGE; } this.nick = 0; this.last?.lass(); Object.assign(this, { x, z, gier, neig, vx: 0, vz: 0 }); if (this.aktiv) this.befreie(); this.schritt(0); }
   // Steht jemand in einem Möbel, etwa weil gerade eins zurück an seinen Platz kam, oder in einer Lücke ohne Ausgang? Dann daneben stellen
   befreie() { const o = freieStelle(this.x, this.z); if (!o || Math.hypot(o[0] - this.x, o[1] - this.z) < .01) return false; [this.x, this.z] = o; this.vx = this.vz = 0; return true; }
   get raum() { return raumBei(this.x, this.z); }
@@ -118,10 +126,11 @@ export class Steuerung {
     const freiGehen = this.aktiv && !this.halt && !this.pause;
     if (!freiGehen && this.knueppel) this.stoppeKreuz?.();
     const t = freiGehen ? this.taste : {}; let v = (t.v || 0) - (t.r || 0), q = (t.e || 0) - (t.l || 0); this.gier += ((t.dl || 0) - (t.dr || 0)) * dt * 1.9; if (this.knueppel && freiGehen) { q += this.knueppel[0]; v -= this.knueppel[1]; }
-    if (v || q) { if (!this.last && (!this.ging || !begehbar(this.x, this.z))) this.befreie(); this.ging = true; } else this.ging = false; const l = Math.hypot(v, q); if (l > 1) { v /= l; q /= l; } const tempo = this.last ? this.last.tempo : t.lauf ? 4.2 : 2.1, s = Math.sin(this.gier), c = Math.cos(this.gier), zx = (-s * v + c * q) * tempo, zz = (-c * v - s * q) * tempo, k = 1 - Math.exp(-dt * 11);
+    if (v || q) { if (!this.last && (!this.ging || !begehbar(this.x, this.z))) this.befreie(); this.ging = true; } else this.ging = false; const l = Math.hypot(v, q); if (l > 1) { v /= l; q /= l; } if (this.geduckt && t.lauf && l > .1) this.buecke(false); const tempo = this.last ? this.last.tempo : this.geduckt ? 1 : t.lauf ? 4.2 : 2.1, s = Math.sin(this.gier), c = Math.cos(this.gier), zx = (-s * v + c * q) * tempo, zz = (-c * v - s * q) * tempo, k = 1 - Math.exp(-dt * 11);
     this.vx += (zx - this.vx) * k; this.vz += (zz - this.vz) * k; const dx = this.vx * dt, dz = this.vz * dt, n = Math.ceil(Math.hypot(dx, dz) / .05); const x0 = this.x, z0 = this.z, last = this.last, frei = (x, z) => !sperren.some(f => f(x, z)), drunter = !frei(x0, z0), geht = (x, z) => begehbar(x, z) && (drunter || frei(x, z)) && (!last || last.passt(x, z)); // last: ein Möbel wird geschoben
     for (let i = 0; i < n; i++) { const a = this.x + dx / n, b = this.z + dz / n; if (geht(a, b)) { this.x = a; this.z = b; } else if (Math.abs(dx) > Math.abs(dz) ? geht(a, this.z) : !geht(this.x, b) && geht(a, this.z)) this.x = a; else if (geht(this.x, b)) this.z = b; else { this.vx *= .5; this.vz *= .5; break; } } last?.folge(dt);
     const g = Math.hypot(this.x - x0, this.z - z0); this.weg += g; this.geht = dt ? this.geht * .9 + .1 * Math.min(1, g / dt / 2) || 0 : 0;
-    this.auge += (AUGE + this.stufe - this.auge) * (dt ? 1 - Math.exp(-dt * 4) : 0); this.kamera.position.set(this.x, this.auge + Math.sin(this.weg * 8.4) * .011 * this.geht, this.z); this.kamera.rotation.set(this.neig, this.gier, 0);
+    if (this.nick) { const d = Math.abs(this.nick) < .002 ? this.nick : this.nick * (1 - Math.exp(-dt * 5)); this.nick -= d; if (!this.halt) this.neig = klemm(this.neig + d, -1.45, 1.45); }
+    this.auge += (this.augziel - this.auge) * (dt ? 1 - Math.exp(-dt * (this.geduckt ? 5 : 4)) : 0); this.kamera.position.set(this.x, this.auge + Math.sin(this.weg * 8.4) * .011 * this.geht, this.z); this.kamera.rotation.set(this.neig, this.gier, 0);
   }
 }
