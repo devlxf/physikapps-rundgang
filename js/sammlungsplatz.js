@@ -54,6 +54,17 @@ export function station(W,p){
     // Ziehen: entlang einer Richtung oder als Verschieben auf der Tischebene
     zieh(mass,ort,text,opt,ziel=g,klick){return p.ziehgriff(ziel,mass,ort,typeof text==='function'?text:()=>text,{...opt,wenn:()=>g.visible&&(!opt.wenn||opt.wenn())},klick);},
     klick(mass,ort,text,tun,wenn,ziel=g){return A.zieh(mass,ort,text,{entlang:[1,0,0],zieh(){},wenn},ziel,tun);},
+    // In die Hand nehmen und frei in der senkrechten Ebene z = ebene führen, auch wenn das Teil vorher davor oder dahinter lag.
+    // zieh([x, y]): neuer Ort für den Ursprung von ziel. Die Stelle, an der man zugefasst hat, bleibt unter dem Zeiger
+    halte(mass,ort,text,{ebene,beginn,zieh,lass,wenn},ziel){
+      const m=A.zieh(mass,ort,text,{beginn(){},zieh(){},wenn},ziel),V=THREE.Vector3;
+      m.userData.aktion.fasse=strahl=>{
+        const bei=(s,z)=>{const E=new THREE.Plane().setFromNormalAndCoplanarPoint(new V(0,0,1).transformDirection(g.matrixWorld),g.localToWorld(new V(0,0,z))),q=s.intersectPlane(E,new V());return q&&g.worldToLocal(q);};
+        const o=g.worldToLocal(ziel.getWorldPosition(new V())),a=bei(strahl,o.z);if(!a)return null;const u=a.x-o.x,v=a.y-o.y;beginn?.();
+        return {zieh:s=>{const b=bei(s,ebene);if(b)zieh([b.x-u,b.y-v]);p.app.unruhe(500);},lass:()=>{lass?.();p.app.unruhe(900);}};
+      };
+      return m;
+    },
     // auf(x, z, Anfang): Weg auf einer waagerechten Ebene. ende(): losgelassen
     schiebe(mass,ort,text,beginn,auf,wenn,ziel=g,ende=null){
       const m=A.zieh(mass,ort,text,{beginn,zieh(){},wenn},ziel);

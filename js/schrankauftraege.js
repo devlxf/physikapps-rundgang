@@ -2,6 +2,7 @@
 // Aufbauten nach den Fotos aus dem Unterricht. Sie stehen in ladungsversuche.js, kapazitaetsversuche.js, induktionsversuche.js, kraftversuche.js und sicherheitsversuche.js.
 import { KAPAZ2, INDUKT2, PIEZO, MAGNET, POTENTIAL, STRAHLUNG } from './schrankauftraege2.js';
 import { DREH3, HOERGRENZE, SALZFLAMME } from './schrankauftraege3.js';
+import { BALLKABEL, REIBUNG, WIMZUBEHOER } from './schrankauftraege4.js';
 const { PI, sqrt, exp, log, max, min, abs, sin, atan, sign } = Math;
 const auf = (id, titel, frage, schritte, formeln, merk, spalten, teile, schrank) => ({ id, titel, frage, schritte, formeln, merk, spalten, teile, schrank: [].concat(schrank) });
 const S2 = 'A313-2', S3 = 'A313-3', S4 = 'A313-4', S5 = 'A313-5';
@@ -10,14 +11,16 @@ export const EPS0 = 8.854e-12, G = 9.81, MU0 = 4e-7 * PI, KC = 1 / (4 * PI * EPS
 // ---------------------------------------------------------------- Elektrostatik mit grafitierten Tischtennisbällen
 export const LADUNG = [
   auf('ballpaar', 'Zwei Tischtennisbälle · Kraft zwischen Ladungen', 'Wovon hängt es ab, wie weit sich zwei geladene Bälle abstoßen?',
-    ['Lade beide Bälle mit demselben Vorzeichen auf und erhöhe die Spannung in Schritten. Lies jedes Mal den Abstand der Bälle ab.', 'Trenne die Quelle ab. Bleibt der Abstand erhalten?', 'Pole einen Ball um und beginne mit großem Abstand der Fäden. Was passiert, wenn sich die Bälle berühren?'],
-    ['F_{C} = 1/(4 π ε_{0}) · Q_{1} Q_{2} / r^{2}', 'tan α = F_{C} / (m g)', 'Q = 4 π ε_{0} R U'], 'Gleichnamige Ladungen stoßen sich ab, ungleichnamige ziehen sich an. Doppelte Spannung bringt doppelte Ladung auf jeden Ball und bei gleichem Abstand die vierfache Kraft.', ['Ladung', 'U / kV', 'Fäden / cm', 'r / cm'], ['esBallpaar', 'hv25'], [S3, S2]),
+    ['Lade beide Bälle mit demselben Vorzeichen auf und erhöhe die Spannung in Schritten. Lies jedes Mal den Abstand der Bälle ab.', 'Trenne die Quelle ab. Bleibt der Abstand erhalten?', 'Pole einen Ball um und beginne mit großem Abstand der Drähte. Was passiert, wenn sich die Bälle berühren?'],
+    ['F_{C} = 1/(4 π ε_{0}) · Q_{1} Q_{2} / r^{2}', 'tan α = F_{C} / (m g)', 'Q = 4 π ε_{0} R U'], 'Gleichnamige Ladungen stoßen sich ab, ungleichnamige ziehen sich an. Doppelte Spannung bringt doppelte Ladung auf jeden Ball und bei gleichem Abstand die vierfache Kraft.', ['Ladung', 'U / kV', 'Drähte / cm', 'r / cm'], ['esBallpaar', 'hv25'], [S3, S2]),
+  ...BALLKABEL, ...REIBUNG,
   auf('ballpendel', 'Tischtennisball als Pendel im Kondensator', 'Warum klackt der Ball zwischen den Platten hin und her?',
     ['Stelle den Plattenabstand auf 10 cm und die Spannung auf 20 kV. Stoße den Ball an, bis er eine Platte berührt.', 'Zähle die Berührungen in 10 Sekunden. Erhöhe dann die Spannung und zähle noch einmal.', 'Vergrößere den Plattenabstand. Ab welcher Spannung läuft der Ball nicht mehr von selbst weiter?'],
     ['E = U / d', 'F = Q E', 'I = n Q / t'], 'Bei jeder Berührung nimmt der Ball die Ladung der Platte an und wird von ihr abgestoßen. So trägt er Ladung von Platte zu Platte. Das ist ein kleiner Strom.', ['U / kV', 'd / cm', 'n in 10 s', 'I / nA'], ['esBallpaar', 'hv25', 'ofNetzplatten'], [S3, S2, 'A313-O3']),
   auf('glockenspiel', 'Wimshurst-Maschine treibt das Glockenspiel', 'Wie bringt die Maschine die Glocken zum Klingen?',
     ['Dreh die Kurbel langsam und beobachte das Voltmeter. Ab welcher Spannung schlagen die Klöppel?', 'Dreh schneller. Wie verändert sich der Takt?', 'Hör auf zu drehen und zähle, wie oft die Glocken noch anschlagen. Woher kommt die Ladung dafür?'],
     ['Q = C U', 'n = Q / q_{Klöppel}'], 'Die Klöppel laden sich an der äußeren Glocke auf, werden abgestoßen und geben die Ladung an der geerdeten Glocke in der Mitte wieder ab.', ['Drehzahl', 'U / kV', 'Schläge in 5 s'], ['influenz', 'volt7'], S3),
+  ...WIMZUBEHOER,
   auf('influenz', 'Influenz mit zwei Halbkugeln', 'Welche Ladung sitzt auf den Halbkugeln, ohne dass sie die geladene Kugel berühren?',
     ['Lade die große Kugel auf. Schließe die Halbkugeln um sie, ohne sie zu berühren, und öffne sie wieder. Miss alle drei Teile.', 'Schließe die Halbkugeln noch einmal und erde sie kurz von außen. Öffne sie und miss die Ladung jeder Halbkugel.', 'Lass die Kugel bei geschlossenen Halbkugeln innen anstoßen. Welche Ladung hat sie danach noch?'],
     ['Q_{innen} = - Q_{Kugel}', 'Q_{außen} = + Q_{Kugel}'], 'Die Ladung der Kugel verschiebt Elektronen in den Halbkugeln. Innen sammelt sich die entgegengesetzte Ladung, außen bleibt gleich viel vom Vorzeichen der Kugel übrig.', ['Was geschah', 'Kugel / nC', 'links / nC', 'rechts / nC'], ['esHalbkugel', 'esInfluenzkugel', 'faradaybecher', 'ladungsverstaerker', 'hv25'], [S3, S2]),

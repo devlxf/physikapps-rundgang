@@ -3,6 +3,7 @@
 import { Vector3 } from 'three';
 import { Aufbau,leitung,netzstecker } from './versuchsaufbau.js';
 import { saele } from './terminals.js';
+import { DOSEN } from './bodenkabel.js';
 
 // p: Buchse an der Geräterückseite, in Metern auf der Labormatte. an: Teil aus bauen(), auf das sich p bezieht (dann wandert das Kabel mit).
 // n: Richtung nach außen (sonst nach hinten). klein: Lampe mit Steckernetzgerät. leiste: Mitte x, z und Länge. Eine Liste gilt je Versuch.
@@ -72,10 +73,18 @@ export const mitLabornetz=Basis=>class extends Basis{
       this.loese();this.raeumeNetz();for(const n of this.kabel?[this.kabel.netz,this.kabel.st]:[])n.visible=false;return false;
     }
     this.folgeNetz(P);
+    if(this.imWeg()){this.loese();for(const n of this.kabel?[this.kabel.netz,this.kabel.st]:[])n.visible=false;return false;}
     if(!this.anschluss&&saele[this.raum])this.verbinde(1.6);
     if(this.kabel)this.kabel.netz.visible=true;
     if(this.stromAus())this.zeigen?.(this.T,0);
     return Aufbau.prototype.zieheKabel.call(this,dt);
+  }
+  // Steht zwischen diesem Platz und seiner Wanddose ein anderer Versuch, bleibt der Stecker so lange gezogen. Sonst läge das Kabel quer durch ihn
+  imWeg(){
+    const o=this.t.ort,app=this.app;if(!app.aufbauten||app.geraeteplatz?.geraet===this)return false;
+    const d=DOSEN.filter(d=>d.raum===this.raum).sort((a,b)=>Math.hypot(a.x-o.x,a.z-o.z)-Math.hypot(b.x-o.x,b.z-o.z))[0];if(!d)return false;
+    const a=d.x-o.x,b=d.z-o.z,l=a*a+b*b;
+    return app.aufbauten.some(V=>{const q=V.t?.ort;if(V===this||!V.steht||V.raum!==this.raum||!q?.rt||Math.abs(q.y-o.y)>.2)return false;const t=((q.x-o.x)*a+(q.z-o.z)*b)/l;return t>.15&&t<1&&Math.hypot(o.x+a*t-q.x,o.z+b*t-q.z)<.55;});
   }
   // Leiste, Stecker und Gerätekabel zeichnen, sobald sich eine Lampe oder der Versuch geändert hat
   folgeNetz(P=this.netzplan){

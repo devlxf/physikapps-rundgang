@@ -8,7 +8,8 @@ Treppenhaus. Es läuft im Browser, auf Rechner, Tablet und Handy. Türen und all
 kann man über 1.100 Lehrmittel einzeln nehmen, ansehen und abstellen.
 Über 300 davon sind als 3D-Modelle nachgebaut. Einige lassen sich
 umbauen, und zu vielen gibt es ein kurzes Geräteblatt. Tische, Stühle und Rolltische
-lassen sich verschieben, die Stühle auch hochstellen und vorn stapeln. Die Pulte in A314 und A316
+lassen sich verschieben, die Stühle auch hochstellen, vorn stapeln und wegtragen. Stühle mit Rollen kann man anschubsen.
+Vor einem offenen Schrank kann man sich bücken und in die unteren Fächer sehen. Die Pulte in A314 und A316
 sind höhenverstellbar, auf den Tafeln kann man mit Kreide schreiben, auf den kleinen Whiteboards
 mit Stiften. Zu jedem Versuch erscheint im selben Raum das passende Tafelbild.
 Licht, Lamellen und Rollos werden an den Schaltern neben den Türen bedient.
@@ -113,6 +114,9 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | im Escape-Room: Tipp, Notausgang | I, N | Knöpfe |
 | Geführte Tour | Startseite oder Knopf „Tour“; Leertaste hält an, Esc oder W A S D übernimmt | Startseite oder Knopf oben; ins Bild tippen übernimmt |
 | Tisch, Stuhl, Rolltisch schieben | E oder Klick, dann gehen; noch einmal E zum Loslassen | antippen, schieben, antippen |
+| bücken und aufstehen, zum Beispiel vor einem offenen Schrank | C | Knopf „Bücken“ |
+| Stuhl aufheben und wegtragen, auch auf einen Tisch | X; R dreht, E stellt ab | Knopf „Aufheben“, „Drehen“, „Abstellen“ |
+| Stuhl mit Rollen anschubsen | T | Knopf „Anschubsen“ |
 | Stuhl hochstellen, herunterstellen | T; herunter mit E | Knopf „Hochstellen“, dann antippen |
 | alle Stühle des Saals hoch oder herunter, an Versuchstischen bleiben sie unten | G | Knopf mit dem Stuhl |
 | alle Stühle vorn neben der Tafel stapeln, Sitz auf Sitz, und wieder verteilen | Umschalt + G | Knopf mit dem Stapel |
@@ -467,7 +471,10 @@ Multimeter, Hochspannungsquellen, Messverstärker und alle Exponate stehen als e
 Glasschränken. **E** nimmt ein Gerät heraus, **V** zeigt die passenden Versuche.
 
 - **Ladungen und Felder**: [zwei Tischtennisbälle](./#/versuch/ballpaar), [Ball als Pendel im Kondensator](./#/versuch/ballpendel),
-  [Wimshurst-Maschine mit Glockenspiel](./#/versuch/glockenspiel), [Influenz](./#/versuch/influenz), [Feldlinienbilder](./#/versuch/efeldlinien)
+  [zwei Bälle mit dem Hochspannungskabel](./#/versuch/ballkabel), [zwei Luftballons](./#/versuch/luftballons),
+  [geriebene Stäbe am Elektroskop](./#/versuch/reibstaebe), [Influenz](./#/versuch/influenz), [Feldlinienbilder](./#/versuch/efeldlinien)
+- **Zubehör der Wimshurst-Maschine**: [Papierbüschel](./#/versuch/wimpapier), [Glimmlampe am Pol](./#/versuch/wimglimm),
+  [Glockenspiel](./#/versuch/glockenspiel), [Kästchen mit Styroporkügelchen](./#/versuch/wimkugeln), [Metallteller mit Kugel](./#/versuch/wimteller)
 - **Kondensator**: [ε₀ bestimmen](./#/versuch/epsilonnull), [Fläche und Abstand](./#/versuch/kondensatorgesetz),
   [Isolierstoffe](./#/versuch/epsilonr), [Schnellentladung](./#/versuch/schnellentladung) mit Knall
 - **Induktion**: [Ringversuch](./#/versuch/ringversuch), [Lenzsche Regel](./#/versuch/lenz), [bewegter Leiter](./#/versuch/leiterinduktion),

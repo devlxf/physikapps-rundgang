@@ -2,6 +2,7 @@
 import { SCHRANKVERSUCHE } from './schrankauftraege.js';
 import { kreide } from './tafelatom.js';
 import { SKIZZE2 } from './tafelschrank2.js';
+import { SKIZZE4 } from './tafelreibung.js';
 
 const { PI, sin, cos } = Math, folge = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const ladungen = (S, P, t, f) => { for (const [x, y] of P) S.t(x, y + .014, t, .042, f); };
@@ -43,4 +44,4 @@ const SKIZZE = {
 
 // Merksatz: so viele ganze Sätze, wie gut lesbar auf eine Zeile passen
 const kurz = t => { const [a, ...rest] = t.split(/(?<=\.) /); let o = a; for (const q of rest) { if (o.length + q.length > 96) break; o += ' ' + q; } return o; };
-export const SCHRANKTAFEL = Object.fromEntries(SCHRANKVERSUCHE.map(v => [v.id, { s: S => (SKIZZE[v.id] || SKIZZE2[v.id])(S), f: v.formeln.map(kreide), m: kreide(kurz(v.merk)), tab: v.spalten.map(kreide) }]));
+export const SCHRANKTAFEL = Object.fromEntries(SCHRANKVERSUCHE.map(v => [v.id, { s: S => (SKIZZE[v.id] || SKIZZE2[v.id] || SKIZZE4[v.id])(S), f: v.formeln.map(kreide), m: kreide(kurz(v.merk)), tab: v.spalten.map(kreide) }]));

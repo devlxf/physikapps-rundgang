@@ -7,6 +7,7 @@ import { bestueckeMechanik } from './mechanikkasten.js';
 import { bestueckeKisten, fach, gestell, platte, voltmeter, winkel, schalter, hebel } from './elektrostatik.js';
 import { GERAEUSCH } from './ton.js';
 import { Ladung } from './ladung.js';
+import { ZUBEHOER } from './wimshurstzubehoer.js';
 
 const X=-.205, Z=-.115, V=.238, W=-.146, L=.267, H=.211, S=-.365, D=.084;
 function aufbau(s) {
@@ -52,6 +53,7 @@ class Wimshurst extends Aufbau {
     this.felder=[
       {art:'bild',name:'Glimmlampen und technische Stromrichtung',b:340,h:107,zeichne:g=>this.lupen(g)},
       {art:'knoepfe',liste:[this.kurbel,this.kontakt]},
+      {art:'liste',name:'Zubehör an der Maschine',gruppen:[['Zubehör an der Maschine',[['','Platten und zwei Glimmlampen'],...ZUBEHOER]]],lies:()=>'',stelle:id=>{if(id)app.versuchsliste.starte(id);}},
       regler('Kugelabstand','spalt',.5,2.2,.1,'mm'),
       regler('Plattenabstand','abstand',2,20,1,'mm'),
       regler('Drehzahl','tempo',.2,2,.1,'×'),

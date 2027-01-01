@@ -36,7 +36,7 @@ Ordner
                           zaehlversuche.js bauen sie auf, sammlungsplaetze.js meldet sie an
   js/tafelsammlung.js     Tafelbilder dazu
   js/netzanschluss.js     Netzkabel zur Wandsteckdose oder zum Deckenterminal
-  js/labornetz.js         Buchsen und Steckdosenleisten der Laborplätze
+  js/labornetz.js         Buchsen und Steckdosenleisten der Laborplätze. Steht ein Versuch zwischen Platz und Dose, bleibt der Stecker gezogen
   js/bodenkabel.js        Wandsteckdosen in A313 und A315, Kabel über den Boden zur Dose oder zum Deckenterminal
   js/gashahn.js           Gasanschlüsse in A313: außer Betrieb, ein Klick sagt das
   js/anmoderation.js      gesprochene Einführung zu jedem Versuch, die beiden Stummschalter
@@ -54,7 +54,7 @@ Ordner
   js/lehrmittel.js        Lehrmittel nehmen, ansehen, abstellen, zurücklegen, umbauen
   js/modelle.js           sechs große Geräte mit ihren Aufbaustufen (Taste T)
   js/nachbau.js           rund 110 weitere nachgebaute Geräte und die Bausteine dafür
-  js/beweglich.js         Tische, Stühle, Rolltische schieben, Stühle hochstellen und stapeln
+  js/beweglich.js         Tische, Stühle, Rolltische schieben, Stühle hochstellen, stapeln, tragen und anschubsen
   js/pult.js              höhenverstellbare Pulte in A314 und A316; hält sie fest, solange ein Versuch
                           daran befestigt ist (haltePult)
   js/tafel.js             Tafeln und kleine Whiteboards: verschieben, Kreide oder Stifte, Schwamm
@@ -272,6 +272,11 @@ Ordner
                           potentialversuch.js (Äquipotenziallinien in A314). Tafelskizzen dazu in tafelschrank2.js
   js/schrankauftraege3.js Texte und Rechnungen zu Kompass im Spulenfeld, Helmholtz-Paar, Käfigläufer, Magnetmodell,
                           Graphit-Levitation und Glühdrahtröhre; aufgebaut in erdfeldversuche.js, kaefiglaeufer.js, magnetmodell.js, gluehdrahtroehre.js
+  js/schrankauftraege4.js Texte und Rechnungen zu Reibungselektrizität und Zubehör der Wimshurst-Maschine (werkzeuge/pruefe_reibung.mjs).
+                          reibversuche.js baut Ladekabel, Luftballons und Stäbe am Elektroskop, wimshurstzubehoer.js Papierbüschel,
+                          Glimmlampe, Kästchen und Teller (eine Maschine für alle vier). Tafelskizzen in tafelreibung.js.
+                          Was man in der Hand hält, führt A.halte (sammlungsplatz.js) unter dem Zeiger. Die Knöpfe laufen
+                          dieselben Wege ab, die Ladung entsteht beides Mal nur durch Reiben und Berühren
   js/salzflamme.js        Lichtabsorption in der Flamme mit Kochsalz (A316): Flamme als Schattierer, Schatten auf dem Schirm berechnet,
                           Blick durchs Taschenspektroskop. Zahlen und Texte stehen in schrankauftraege3.js (SALZFLAMME)
   js/magnetkerne.js, magnetfach.js   Spulen, Kerne, Joche und Magnete in Schrank A313-4 (Fach 2 und 3)
@@ -452,6 +457,10 @@ Die Pulte fahren zwischen 67 und 110 cm Tischhöhe (TIEF und HOCH in js/pult.js,
 geschätzt). Verschieben lassen sie sich nicht, denn die Kabel hängen an der Decke.
 Jede Tafelfläche hat ein eigenes Zeichenbild (js/tafel.js), das erst beim ersten
 Strich entsteht. Größe und Höhe der Tafeln: Eintrag „tafel“ in js/plan.js.
+Stühle tragen (hebe, trage, setzeAb in js/beweglich.js): Der Stuhl hebt sich über Tische und wird vor Wänden herangezogen.
+Abgestellt wird er an der nächsten freien Stelle, über einem Tisch darauf. Springt man in einen anderen Raum, landet er dort,
+wo er zuletzt frei stehen konnte. Anschubsen (schubse, rolle): Rollreibung bremst fast gleichmäßig, Nachbarn bekommen etwas ab.
+Bücken (buecke in js/steuerung.js): Augenhöhe TIEF, der Blick wandert mit auf die unteren Fächer und beim Aufstehen zurück.
 Stühle stapeln (stapleAlle in js/beweglich.js): in A314 vier Stapel zu neun, in A316 drei zu zwölf, vorn neben der
 Tafel. Alle Schubladen eines Rollcontainers sperren sich gegenseitig wie beim echten Möbel (Auszugssperre).
 

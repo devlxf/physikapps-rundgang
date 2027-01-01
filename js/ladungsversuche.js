@@ -11,6 +11,8 @@ import { BALL, ball } from './elektroteile.js';
 import { GERAEUSCH } from './ton.js';
 import { Sammlungsplatz, regler, wahl, um } from './sammlungsplatz.js';
 import { PIEZOVERSUCHE } from './piezoversuch.js';
+import { REIBVERSUCHE } from './reibversuche.js';
+import { ZUBEHOERVERSUCHE, zubehoer } from './wimshurstzubehoer.js';
 import { messkette } from './echtgeraete.js';
 import { ausruesten, dreifuss, tonnenfuss, muffe, querstange, laengsstange, querlineal, blitz } from './schrankplatz.js';
 import { LADUNG, BALLM, HALBKUGEL, ELEKTRODEN, GLOCKEN, G, KC, kugelladung, pendelschritt, efeld, glockentakt } from './schrankauftraege.js';
@@ -26,11 +28,11 @@ const quelle = (A, x = -.44, z = -.04) => { A.gruppe(s => hv25(s, x, z)); const 
 const AUF = .79;                                        // Höhe der Fadenaufhängung
 const paar = {
   strom: true, blick: [0, .4, 0, 1.2, .92, -.12, .1], details: [[0, .16, .04, .46, .26, 0, .06]], blicke: ['Aufbau', 'Bälle und Lineal'],
-  wissen: 'Jeder Ball wiegt mit Grafitschicht 2,8 g und hat 2 cm Radius. Die Fäden sind 60 cm lang und leitend. In diesem Modell sitzt die Ladung wie bei einer Punktladung in der Mitte. In Wirklichkeit verschieben sich die Ladungen auf den Bällen etwas, wenn sie sich nahe kommen.',
+  wissen: 'Jeder Ball wiegt mit Grafitschicht 2,8 g und hat 2 cm Radius. Die Bälle hängen an 60 cm langen, dünnen Metalldrähten. Über sie fließt die Ladung auf die Bälle. In diesem Modell sitzt die Ladung wie bei einer Punktladung in der Mitte. In Wirklichkeit verschieben sich die Ladungen auf den Bällen etwas, wenn sie sich nahe kommen.',
   start: { U: 10, a: 10, pol: 0, an: false, verb: true, q1: 0, q2: 0, r: .1, v: 0, funk: 0 },
   felder: (p, z) => [
     tasten(um(p, 'an', 'Spannung ein', 'Spannung aus', null, true), knopf(() => z.verb ? 'Quelle abtrennen' : 'Quelle anschließen', () => { z.verb = !z.verb; }), knopf('Bälle erden', () => { z.q1 = z.q2 = 0; })),
-    regler(p, 'Spannung', 'U', 0, 25, 1, 'kV'), wahl(p, 'Ladung der Bälle', 'pol', ['gleichnamig', 'ungleichnamig']), regler(p, 'Abstand der Fäden oben', 'a', 4, 20, 1, 'cm'),
+    regler(p, 'Spannung', 'U', 0, 25, 1, 'kV'), wahl(p, 'Ladung der Bälle', 'pol', ['gleichnamig', 'ungleichnamig']), regler(p, 'Abstand der Drähte oben', 'a', 4, 20, 1, 'cm'),
     werte(['Quelle', () => z.an ? n(z.U) + ' kV' : 'aus'], ['Anschluss', () => z.verb ? 'verbunden' : 'getrennt'])
   ],
   takt(z, dt, p) {
@@ -45,7 +47,7 @@ const paar = {
   bau(A, p) {
     ausruesten(A); const hv = quelle(A, -.47, -.1), zp = .02;
     A.gruppe(s => { dreifuss(s, -.3, -.16, .86, .5); dreifuss(s, .36, -.16, .86, 2.6); for (const x of [-.3, .36]) muffe(s, x, .82, -.16); laengsstange(s, -.3, .82, -.17, zp + .01); laengsstange(s, .36, .82, -.17, zp + .01); querstange(s, -.32, .38, .82, zp, 'spWeiss', .006); querlineal(s, .03, .075, -.02, .5); for (const x of [-.2, .26]) tonnenfuss(s, x, -.045, .05); });
-    const haken = seiten.map(() => A.gruppe(s => { s.kasten('schwarz', .016, .02, .02, 0, 0, 0).zyl('chrom', .0014, .022, 0, -.016, 0, { n: 8 }).zyl('rot', .0045, .03, 0, .022, 0, { n: 14 }); }, 0, .82, zp)), baelle = seiten.map(() => A.gruppe(s => ball(s, 0, 0, 0))), faeden = seiten.map(() => A.draht('#e9e4d2', .0006)), leit = [A.schnur('rot'), A.schnur('rot'), A.schnur('blau')], F = blitz(A);
+    const haken = seiten.map(() => A.gruppe(s => { s.kasten('schwarz', .016, .02, .02, 0, 0, 0).zyl('chrom', .0014, .022, 0, -.016, 0, { n: 8 }).zyl('rot', .0045, .03, 0, .022, 0, { n: 14 }); }, 0, .82, zp)), baelle = seiten.map(() => A.gruppe(s => ball(s, 0, 0, 0))), faeden = seiten.map(() => A.draht('#b9763f', .0006)), leit = [A.schnur('rot'), A.schnur('rot'), A.schnur('blau')], F = blitz(A);
     for (const [i, a] of seiten.entries()) A.zieh([.06, .08, .06], [0, 0, 0], 'Aufhängung verschieben', { entlang: [1, 0, 0], beginn: () => p.z.a, zieh: (d, v) => { p.z.a = round(klemm(v + a * d * 200, 4, 20)); } }, haken[i]);
     let alt = 0;
     A.zeige = (z, dt) => {
@@ -90,7 +92,7 @@ const glocken = {
   wissen: 'Leidener Flaschen, Kabel und Glocken haben hier zusammen 220 pF. Jeder Klöppel trägt pro Weg ungefähr 16 nC. Unter 3 kV reicht die Kraft nicht mehr, um ihn von der Glocke wegzuziehen.',
   start: { dreh: 0, w: 0, U: 0, ph: 0, uhr: -1, n: 0, erg: 0 },
   felder: (p, z) => [
-    regler(p, 'Kurbel', 'dreh', 0, 2.5, .1, 'U/s', 1), tasten(knopf('Kurbel anhalten', () => { z.dreh = 0; }, true), knopf('Mit dem Bügel entladen', () => { if (z.U > .5) GERAEUSCH.funke(0, .6); z.U = 0; }), knopf(() => z.uhr >= 0 ? 'Zählt …' : 'Schläge 5 s zählen', () => { z.uhr = 0; z.n = 0; }, false, () => z.uhr >= 0)),
+    zubehoer(p), regler(p, 'Kurbel', 'dreh', 0, 2.5, .1, 'U/s', 1), tasten(knopf('Kurbel anhalten', () => { z.dreh = 0; }, true), knopf('Mit dem Bügel entladen', () => { if (z.U > .5) GERAEUSCH.funke(0, .6); z.U = 0; }), knopf(() => z.uhr >= 0 ? 'Zählt …' : 'Schläge 5 s zählen', () => { z.uhr = 0; z.n = 0; }, false, () => z.uhr >= 0)),
     werte(['Stoppuhr', () => z.uhr >= 0 ? n(z.uhr, 1) + ' s' : '5,0 s'], ['Schläge', () => z.uhr >= 0 ? z.n : z.erg])
   ],
   takt(z, dt) {
@@ -173,7 +175,7 @@ const linien = {
     };
   }
 };
-export const LADUNGSVERSUCHE = { ballpaar: paar, ballpendel: pendel, glockenspiel: glocken, influenz: infl, efeldlinien: linien, ...PIEZOVERSUCHE };
+export const LADUNGSVERSUCHE = { ballpaar: paar, ballpendel: pendel, glockenspiel: glocken, influenz: infl, efeldlinien: linien, ...REIBVERSUCHE, ...ZUBEHOERVERSUCHE, ...PIEZOVERSUCHE };
 export class Ladungsplatz extends Sammlungsplatz {
   constructor(app) { super(app, 'ladungsplatz', 'Elektrostatik mit den Geräten aus Schrank 3', LADUNG, [11.73, 2.45], .4, 'A313'); }
   get versuche() { return LADUNGSVERSUCHE; }
