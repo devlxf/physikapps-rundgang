@@ -16,16 +16,22 @@ const SCHNITT = `
 #ifdef USE_INSTANCING_COLOR
   vC = instanceColor;
 #endif`;
-export function stoff(farbe = F.hell, { deckt = 1, grund = .34, glanz = .22, rand = .22, glut = 0, bild = null, licht = null, beid = false, additiv = false, schnitt = null, dicht = deckt >= 1 } = {}) {
+export function stoff(farbe = F.hell, { deckt = 1, grund = .34, glanz = .22, rand = .22, glut = 0, bild = null, licht = null, beid = false, additiv = false, schnitt = null, fenster = null, dicht = deckt >= 1 } = {}) {
   const tex = typeof bild === 'string' ? lade(bild, { mitwarten: false }) : bild;
   const m = new THREE.ShaderMaterial({
-    transparent: !dicht, depthWrite: dicht, side: beid ? THREE.DoubleSide : THREE.FrontSide, blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending, defines: { ...(tex && { BILD: 1 }), ...(schnitt && { SCHNITT: 1 }) },
-    uniforms: { farbe: { value: new THREE.Color(farbe) }, deckt: { value: deckt }, w: { value: new THREE.Vector4(grund, glanz, rand, glut) }, licht: licht || { value: new THREE.Vector4() }, bild: { value: tex }, ebene: schnitt || { value: new THREE.Vector4() } },
+    transparent: !dicht, depthWrite: dicht, side: beid ? THREE.DoubleSide : THREE.FrontSide, blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending, defines: { ...(tex && { BILD: 1 }), ...(schnitt && { SCHNITT: 1 }), ...(fenster && { FENSTER: 1 }) },
+    uniforms: { farbe: { value: new THREE.Color(farbe) }, deckt: { value: deckt }, w: { value: new THREE.Vector4(grund, glanz, rand, glut) }, licht: licht || { value: new THREE.Vector4() }, bild: { value: tex }, ebene: schnitt || { value: new THREE.Vector4() }, ...(fenster && { platte: fenster.lage, rand4: fenster.rand }) },
     vertexShader: `varying vec3 vN,vP,vC;varying vec2 vU;void main(){vec4 p=vec4(position,1.);vec3 n=normal;vC=vec3(1.);${SCHNITT}\nvN=mat3(modelMatrix)*n;vec4 o=modelMatrix*p;vP=o.xyz;vU=uv;gl_Position=projectionMatrix*viewMatrix*o;}`,
     fragmentShader: `varying vec3 vN,vP,vC;varying vec2 vU;uniform vec3 farbe;uniform float deckt;uniform vec4 w,licht,ebene;uniform sampler2D bild;
+      #ifdef FENSTER
+      uniform mat4 platte;uniform vec4 rand4;
+      #endif
       void main(){
       #ifdef SCHNITT
       if(dot(vP,ebene.xyz)>ebene.w)discard;
+      #endif
+      #ifdef FENSTER
+      vec3 fa=(platte*vec4(cameraPosition,1.)).xyz,fb=(platte*vec4(vP,1.)).xyz;if(fa.z*fb.z>0.)discard;vec2 fq=mix(fa.xy,fb.xy,fa.z/(fa.z-fb.z));if(fq.x<rand4.x||fq.x>rand4.y||fq.y<rand4.z||fq.y>rand4.w)discard;
       #endif
       vec3 s=normalize(cameraPosition-vP),n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 l=licht.w>.5?normalize(licht.xyz-vP):normalize(s+vec3(.35,.9,-.25));
       vec3 c=farbe*vC;float a=deckt;
@@ -107,13 +113,15 @@ export function buehne(wurzel, app) {
   A.sterne = (n = 900, frei = 1.5) => { const W = A.wolke(n, .011, { additiv: true, stern: true }); for (let i = 0; i < n; i++) { let x, y, z; do { x = (random() - .5) * 8; y = -1.1 + 2.7 * random(); z = (random() - .5) * 9; } while (hypot(x, y, z) < frei); const h = .35 + .65 * random() ** 3, f = random(); W.setze(i, x, y, z, new THREE.Color(f < .2 ? '#ffd9b0' : f < .5 ? '#cfe0ff' : '#ffffff').multiplyScalar(h), .5 + 1.3 * random() ** 4); } W.fertig(); return W; };
   // Schnittebene für aufgeschnittene Körper: alles auf der Seite, zu der n zeigt, bleibt weg. Ergebnis in stoff(…, { schnitt })
   A.ebene = (n, ort = [0, 0, 0]) => { A.g.updateWorldMatrix(true, false); const a = A.g.localToWorld(new V3(...ort)), b = new V3(...n).transformDirection(A.g.matrixWorld); return { value: new THREE.Vector4(b.x, b.y, b.z, a.dot(b)) }; };
+  // Nur durch eine rechteckige Öffnung zu sehen (Hologramm): n liegt in der x-y-Ebene der Öffnung, rand: links, rechts, unten, oben
+  A.fenster = (n, rand) => { n.updateWorldMatrix(true, false); return { lage: { value: n.matrixWorld.clone().invert() }, rand: { value: new THREE.Vector4(...rand) } }; };
   // Lichtquelle an einem festen Ort der Bühne, für stoff(…, { licht })
   A.lampe = ort => { A.g.updateWorldMatrix(true, false); const a = A.g.localToWorld(new V3(...ort)); return { value: new THREE.Vector4(a.x, a.y, a.z, 1) }; };
   // Gefüllte Fläche aus Dreiecken um einen Mittelpunkt
   A.faecher = (n, farbe = F.cyan, deckt = .4, ziel) => { const geo = new THREE.BufferGeometry(), p = new Float32Array((n + 1) * 3), nr = []; for (let i = 1; i < n; i++) nr.push(0, i, i + 1); geo.setAttribute('position', new THREE.BufferAttribute(p, 3).setUsage(THREE.DynamicDrawUsage)); geo.setIndex(nr); geo.setDrawRange(0, 0); const m = A.netz(geo, new THREE.MeshBasicMaterial({ color: farbe, transparent: true, opacity: deckt, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }), 0, 0, 0, ziel); return { m, an: w => { m.visible = !!w; }, setze(M, P) { const k = min(n, P.length); p.set([M[0], M[1], M[2] || 0], 0); for (let i = 0; i < k; i++) p.set([P[i][0], P[i][1], P[i][2] || 0], i * 3 + 3); geo.setDrawRange(0, max(0, k - 1) * 3); geo.attributes.position.needsUpdate = true; } }; };
   const auge = new V3();
   A.schritt = () => { for (const m of A.folgt) { if (!m.visible) continue; m.parent.updateWorldMatrix(true, false); m.parent.worldToLocal(auge.copy(app.kamera.position)); m.rotation.y = Math.atan2(auge.x - m.position.x, auge.z - m.position.z); } };
-  A.weg = () => { A.g.removeFromParent(); A.g.traverse(n => { n.geometry?.dispose(); const m = n.material; if (m) { if (m.map && m.map !== fleck) m.map.dispose(); m.dispose(); } n.dispose?.(); }); };
+  A.weg = () => { A.g.removeFromParent(); A.g.traverse(n => { n.geometry?.dispose(); const m = n.material; if (m) { if (m.map && m.map !== fleck) m.map.dispose(); if (m.uniforms?.bild?.value?.isCanvasTexture) m.uniforms.bild.value.dispose(); m.dispose(); } n.dispose?.(); }); };
   return A;
 }
 // ---------------------------------------------------------------- Diagramm im Bedienfeld oder auf einem Schirm
