@@ -77,6 +77,9 @@ export function* male(wurzel, g, dichte, ergebnis, nochmal) {
         const leer = !el.value; g.save(); g.beginPath(); g.rect(x, y, b, h); g.clip(); if (leer) g.globalAlpha *= .6; zeile(g, leer ? el.placeholder : el.value, s, x + s.polster[3] + s.rand[3].b, y + (h - s.gross * 1.15) / 2, s.gross * 1.15); g.restore(); return;
       }
       if (art === 'SELECT') { g.save(); g.beginPath(); g.rect(x, y, b - 24, h); g.clip(); zeile(g, el.selectedOptions[0]?.label || '', s, x + s.polster[3] + 2, y + (h - s.gross * 1.15) / 2, s.gross * 1.15); g.restore(); g.beginPath(); g.moveTo(x + b - 20, y + h / 2 - 3); g.lineTo(x + b - 14, y + h / 2 + 3.5); g.lineTo(x + b - 8, y + h / 2 - 3); g.lineWidth = 2; g.strokeStyle = s.farbe; g.stroke(); return; }
+      if (el.classList.contains('kreide')) { // das Kreidestück kommt im Stil aus ::before
+        g.save(); g.translate(x + b / 2, y + h / 2); g.rotate(-.66); form(g, -16, -5.5, 32, 11, [3, 3, 3, 3]); g.fillStyle = getComputedStyle(el).getPropertyValue('--farbe') || '#fff'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke(); g.restore(); return;
+      }
       if (s.punkt !== 'none') { // Aufzählung und aufklappbare Zeilen
         g.fillStyle = s.farbe; const m = s.gross * 1.2; if (art === 'SUMMARY') { const auf = el.parentElement.open, p = x + s.polster[3] + 4, q = y + h / 2; g.beginPath(); if (auf) { g.moveTo(p - 4, q - 3); g.lineTo(p + 5, q - 3); g.lineTo(p + .5, q + 4); } else { g.moveTo(p - 2, q - 5); g.lineTo(p + 5, q); g.lineTo(p - 2, q + 5); } g.fill(); } else if (s.punkt === 'decimal') { g.font = s.schrift; g.textAlign = 'right'; g.fillText([...el.parentElement.children].indexOf(el) + 1 + '.', x - 5, y + m); g.textAlign = 'left'; } else { g.beginPath(); g.arc(x - 10, y + m * .62, 2.6, 0, 7); g.fill(); }
       }
