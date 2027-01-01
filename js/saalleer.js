@@ -27,7 +27,7 @@ function sammle(raum, L, bleibt) {
 function fuelle(app, raum) { const L = offen.get(raum); if (!L) return; L.soll = 0; L.g.visible = L.h.visible = true; versenkt.delete(raum); Ton.rutscht?.(.1); app.unruhe(1800); app.steuerung.raum === raum && setTimeout(() => app.steuerung.aktiv && app.steuerung.befreie(), 50); }
 export function saalSchritt(dt, app) {
   let bewegt = false; for (const [raum, L] of offen) {
-    if (L.soll) { L.takt = (L.takt || 0) + dt; if (L.takt > .5) { L.takt = 0; sammle(raum, L, L.bleibt); } } // was inzwischen dazukam, sinkt mit
+    if (L.soll) { const R = gruppen[raum]; L.takt = (L.takt || 0) + dt; if (L.takt > .5 || R.children.length > L.zahl) { L.takt = 0; sammle(raum, L, L.bleibt); } L.zahl = R.children.length; } // was inzwischen dazukam, sinkt sofort mit
     if (L.t !== L.soll) { const d = L.soll - L.t, k = dt / DAUER; L.t = Math.abs(d) <= k ? L.soll : L.t + Math.sign(d) * k; const e = L.t * L.t * (3 - 2 * L.t); L.g.position.y = -TIEF * e; L.h.position.y = 1.1 * e; L.g.visible = L.h.visible = L.t < 1; bewegt = true; }
     if (!L.t && !L.soll) { for (const q of [L.g, L.h]) { for (const n of [...q.children]) gruppen[raum].add(n); q.removeFromParent(); } offen.delete(raum); bewegt = true; }
   } return bewegt;
