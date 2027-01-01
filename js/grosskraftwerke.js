@@ -5,7 +5,7 @@ import { knopf, tasten } from './messgeraete.js';
 import { werte } from './laborplatz.js';
 import { regler, wahl } from './sammlungsplatz.js';
 import { zahl, klemm } from './versuchsaufbau.js';
-import { F, stoff, schreibe, bogen, mische, weich } from './buehne.js';
+import { F, stoff, schreibe, bogen, mische, weg, leitung } from './buehne.js';
 
 const { PI, sin, cos, sqrt, abs, min, max, round, floor, hypot, random, sign } = Math;
 // ---------------------------------------------------------------- Rechnung
@@ -19,9 +19,6 @@ export const nachzerfall = t => .066 * (max(t, 1) ** -.2 - (max(t, 1) + 3.15e7) 
 const Y0 = -.62, DAMPF = '#ff8a6a', WASSER = '#4aa8ea', KUEHL = '#7fd8d0', RAUCH = '#9a9a98', STROM = '#ffd93a', halb = { von: PI / 2, weit: PI };
 const metall = (f = '#9fb0c2') => stoff(f, { beid: true, glanz: .5 }), glas = (f, deckt = .28) => stoff(f, { deckt, beid: true, rand: .9 });
 const platte = (A, b = 2.75, t = 1.5) => { A.kasten(b, .03, t, stoff('#26334a', { glanz: .1 }), 0, Y0 - .016, 0); A.linie(5, F.cyan, .006, { deckt: .7 }).setze([[-b / 2, Y0, -t / 2], [b / 2, Y0, -t / 2], [b / 2, Y0, t / 2], [-b / 2, Y0, t / 2], [-b / 2, Y0, -t / 2]]); };
-function weg(P) { const l = [0]; for (let i = 1; i < P.length; i++) l.push(l[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2])); const lang = l.at(-1); return { lang, ort(s) { s = ((s % lang) + lang) % lang; let i = 1; while (i < l.length - 1 && s > l[i]) i++; const u = (s - l[i - 1]) / (l[i] - l[i - 1] || 1); return P[i - 1].map((v, k) => v + (P[i][k] - v) * u); } }; }
-// Rohrleitung mit laufenden Teilchen. zeige(t, an): t ist der zurückgelegte Weg in Metern
-function leitung(A, P, farbe, r = .018, { dicht = .045, koerner = farbe, deckt = .26, rohr = true, streu = 0 } = {}) { const w = weg(P), n = max(2, round(w.lang / dicht)), K = A.wolke(n, r * 1.35), S = bogen(n, () => [(random() - .5) * streu, (random() - .5) * streu, (random() - .5) * streu]); if (rohr) A.rohr(P, r, glas(farbe, deckt), null, { eck: true }); return { zeige(t, an = 1) { for (let i = 0; i < n; i++) { const o = w.ort(t + i * w.lang / n); K.setze(i, o[0] + S[i][0], o[1] + S[i][1], o[2] + S[i][2], koerner, 1); } K.fertig(an ? n : 0); } }; }
 // Turbine mit Achse in x-Richtung, wird zum Ausgang hin weiter
 function turbine(A, x, y, z, l, r1, r2, farbe = '#8fa2b6', n = 7) { A.zyl(r1 + .02, r2 + .02, l, glas(farbe, .34), x, y, z, null, { achse: 'x', offen: true, ...halb, n: 40 }); const g = A.gruppe(x, y, z), B = A.viele(new THREE.BoxGeometry(.012, 1, .016), metall('#dfe8f0'), n * 14, g); A.zyl(.018, .018, l + .1, metall(), 0, 0, 0, g, { achse: 'x', n: 16 }); let k = 0; for (let i = 0; i < n; i++) { const u = (i + .5) / n, r = mische(r1, r2, u); for (let j = 0; j < 14; j++) { const w = j * 2 * PI / 14 + i * .2; B.setze(k++, (u - .5) * l, sin(w) * r * .55, cos(w) * r * .55, { s: 1, sy: r * .86, rx: PI / 2 - w }); } } B.fertig(); return g; }
 function generator(A, x, y, z) { A.zyl(.105, .105, .24, glas('#48ae83', .38), x, y, z, null, { achse: 'x', offen: true, ...halb, n: 40 }); for (let i = 0; i < 6; i++) { const w = i * PI / 3; A.kasten(.2, .03, .03, metall('#c9753a'), x, y + .088 * cos(w), z + .088 * sin(w)); } const g = A.gruppe(x, y, z); A.zyl(.016, .016, .34, metall(), 0, 0, 0, g, { achse: 'x', n: 16 }); A.kasten(.17, .055, .045, '#d83a3a', 0, .03, 0, g); A.kasten(.17, .055, .045, '#3aa05a', 0, -.03, 0, g); A.kasten(.3, .05, .2, metall('#4a5a70'), x, y - .13, z); return g; }
