@@ -20,4 +20,8 @@ const G = 9.81, GRAD = PI / 180;
   for (const h of [7, 12, 15.5]) { const v = J.himmel(B, jun.d, h); pruefe(`  Himmelsrichtung um ${h} Uhr ist ein Einheitsvektor`, hypot(...v), 1, 1e-9); pruefe('    und passt zur Sonnenhöhe', v[1], sin(J.sonnehoch(B, jun.d, h)), 1e-9); } for (const d of [20, 130, 300]) pruefe(`  Tag ${d} über die Länge zurück`, J.tagZu(J.bahnort(d).laenge), d, 1e-6); wahr('  gerade Achse: überall 12 h', abs(J.taglaenge(B, J.dekl(1, 0)) - 12) < 1e-9);
 }
 
+// ---------------------------------------------------------------- Ohr
+{ const O = await lade('grossohr'); pruefe('Ohr: 1 kHz liegt vom ovalen Fenster entfernt in mm', O.ortVon(1000) * 35, 21, .01); wahr('  20 kHz am Anfang, 20 Hz am Ende', O.ortVon(20000) < .01 && O.ortVon(20) > .99); for (const f of [50, 440, 4000, 12000]) pruefe(`  ${f} Hz hin und zurück`, O.tonAn(O.ortVon(f)), f, 1e-9);
+  pruefe('  Druckverstärkung im Mittelohr', O.verstaerkung, 22.3); pruefe('  Schalldruck bei 94 dB in Pa', O.druck(94), 1, .01); pruefe('  Schwingweite an der Hörschwelle bei 1 kHz in m', O.ausschlag(1000, 0), 1.1e-11, .02); let b = 0, bu = 0; for (let u = 0; u < 1; u += .001) { const h = O.huelle(u, .6); if (h > b) { b = h; bu = u; } } pruefe('  Wanderwelle ist am Ort des Tons am höchsten', bu, .6, .002); }
+
 console.log(fehler ? fehler + ' Fehler' : 'alles in Ordnung'); process.exit(fehler ? 1 : 0);
