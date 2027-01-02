@@ -77,7 +77,7 @@ export const KAPAZ = [
     ['Miss die Ladung ohne Scheibe. Lies den Abstand ab und verändere ihn danach nicht mehr.', 'Schiebe eine Scheibe zwischen die Platten und miss wieder. Das Verhältnis der Ladungen ist die Dielektrizitätszahl.', 'Setze den Wasserbehälter ein, erst leer, dann gefüllt. Warum kommt nicht der Tabellenwert 80 heraus?'],
     ['ε_{r} = Q_{mit Stoff} / Q_{Luft}', 'C = ε_{0} ε_{r} A / d'], 'Im Isolierstoff richten sich Ladungen aus und schwächen das Feld. Bei gleicher Spannung passt dadurch mehr Ladung auf die Platten.', ['Stoff', 'd / mm', 'U / V', 'Q / nC'], ['plattenkondensator', 'esScheibe', 'esTrog', 'vsRoehrennetz', 'ladungsverstaerker', 'zehner'], [S3, S2]),
   auf('schnellentladung', 'Leistungskondensator schnell entladen', 'Warum knallt es, wenn man einen geladenen Kondensator kurzschließt?',
-    ['Lade den Kondensator auf 1000 Volt. Berechne die gespeicherte Energie. Trenne das Netzgerät ab und schließe den Kondensator mit der Feile kurz.', 'Wiederhole den Versuch mit 2000 Volt. Wie laut ist der Knall jetzt?', 'Schalte den zweiten Kondensator dazu. Aus welcher Höhe müsste ein Kilogramm fallen, um dieselbe Energie zu haben?', 'Nur in der Simulation: Lies die Warnung und lade weit über 3000 Volt hinaus. Was geschieht mit dem Becher? Am echten Gerät ist das lebensgefährlich und verboten.'],
+    ['Lade den Kondensator auf 1000 Volt und beobachte dabei die Ladekurve. Trenne das Netzgerät ab, wenn die Spannung kaum noch steigt. Berechne die gespeicherte Energie und schließe den Kondensator mit der Feile kurz.', 'Wiederhole den Versuch mit 2000 Volt. Wie laut ist der Knall jetzt?', 'Schalte den zweiten Kondensator dazu. Aus welcher Höhe müsste ein Kilogramm fallen, um dieselbe Energie zu haben?', 'Nur in der Simulation: Lies die Warnung und lade weit über 3000 Volt hinaus. Was geschieht mit dem Becher? Am echten Gerät ist das lebensgefährlich und verboten.'],
     ['E = 1/2 C U^{2}', 'P = E / Δt', 'h = E / (m g)'], 'Die Energie wächst mit dem Quadrat der Spannung. Sie wird in wenigen Mikrosekunden frei. Die Luft im Funken dehnt sich schlagartig aus, und das hören wir als Knall. So ein Kondensator ist lebensgefährlich.', ['C / µF', 'U / V', 'E / J', 'h für 1 kg / m'], ['siemens', 'vsHvDigital', 'volt7'], [S3, S2]),
   ...KAPAZ2,
 ];
@@ -92,7 +92,14 @@ export function kapazitaet(A, d, stoff = STOFFE[0]) {
 }
 export const STREU = 3e-12;                                     // Leitungen und Rand, bleibt beim Messen immer dabei
 export const messladung = (U, A, d, stoff) => U * (kapazitaet(A, d, stoff) + STREU);
-export const LEISTUNG = { C: 60e-6, R: 25e3, t: 25e-6 };
+// Netzgerät: höchstens I Ampere, dazu sein Innenwiderstand R. raff: So viel schneller läuft das Laden im Modell
+export const LEISTUNG = { C: 60e-6, R: 300e3, I: 2e-3, raff: 10, t: 25e-6 };
+export const ladestrom = (U, uc) => Math.max(0, Math.min(LEISTUNG.I, (U - uc) / LEISTUNG.R));
+// Spannung am Kondensator nach der Zeit t, in kleinen Schritten, damit auch das Umschalten von Grenzstrom auf Innenwiderstand stimmt
+export function lade(uc, U, C, t) {
+  const grenz = U - LEISTUNG.I * LEISTUNG.R; if (uc < grenz) { const dauer = (grenz - uc) * C / LEISTUNG.I; if (t <= dauer) return uc + LEISTUNG.I * t / C; t -= dauer; uc = grenz; }
+  return U + (uc - U) * Math.exp(-t / (LEISTUNG.R * C));
+}
 export const kondenergie = (C, U) => .5 * C * U * U;
 
 // ---------------------------------------------------------------- Induktion

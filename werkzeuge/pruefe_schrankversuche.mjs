@@ -16,6 +16,8 @@ nahe(S.kugelladung(20) / S.kugelladung(10), 2, 1e-9); nahe(S.kugelladung(10), 2.
 assert(S.schlagzahl(20, .1) > S.schlagzahl(12, .1)); assert(S.glockentakt(2) === 0 && S.glockentakt(6) > S.glockentakt(4));
 // Kondensator: 26 cm Durchmesser und 2 mm Luft sind 235 pF; Glas und Wasser vergrößern die Kapazität
 nahe(S.kapazitaet(S.PLATTEN.A, 2) * 1e12, 235, 1.5); nahe(S.kapazitaet(S.PLATTEN.A / 2, 2) * 2, S.kapazitaet(S.PLATTEN.A, 2), 1e-15); nahe(S.kondenergie(60e-6, 1000), 30, 1e-9); for (const s of S.STOFFE.slice(1)) assert(S.kapazitaet(S.PLATTEN.A, s.d, s) > S.kapazitaet(S.PLATTEN.A, s.d), s.n);
+// Laden mit Strombegrenzung: erst gleichmäßig mit 2 mA, dann immer langsamer. Viele kleine Schritte ergeben dasselbe wie ein großer
+nahe(S.lade(0, 1000, 60e-6, 6), 200, 1e-9); { let u = 0; for (let i = 0; i < 4000; i++) u = S.lade(u, 1000, 60e-6, .01); nahe(u, S.lade(0, 1000, 60e-6, 40), 1e-6); const g = [0, 10, 20, 30, 40].map(t => S.lade(0, 1000, 60e-6, t)), d = g.slice(1).map((v, i) => v - g[i]); assert(d.every((v, i) => !i || v < d[i - 1] + 1e-9) && g[4] < 1000); assert(S.lade(0, 1000, 120e-6, 20) < S.lade(0, 1000, 60e-6, 20)); nahe(S.ladestrom(1000, 0), 2e-3, 1e-12); nahe(S.ladestrom(1000, 970), 1e-4, 1e-12); }
 // Induktion: geschlitzter Ring bleibt liegen, gekühlter springt höher, U = B l v, Waltenhofen, Rohr
 assert(S.sprunghoehe(6, 0) > .1 && S.sprunghoehe(6, 1) === 0 && S.sprunghoehe(4, 2) > S.sprunghoehe(4, 0)); nahe(S.bewegungsspannung(2, .08, .2), .07 * .08 * .2, 1e-12);
 const w = [0, 1, 2, 3].map(a => S.schwingungen(a, 1)); assert(w[0] < w[3] && w[2] < w[3] && w[3] < w[1] && S.schwingungen(0, 0) > w[1]); nahe(S.halbwert(0) * S.bremsrate(0), Math.log(2), 1e-12);
