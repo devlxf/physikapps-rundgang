@@ -93,5 +93,5 @@ const lage = z => { const m2 = z.haken ? 0 : z.m2; if (z.lage === 'fest') return
 const ruhe = z => Object.assign(z, { lage: 'fest', s: 0, v: 0, t: 0, zeit: 0 });
 function lassLos(p) { const z = p.z; if (z.lage === 'fest') { z.lage = 'faehrt'; if (!seil(z.m1, z.haken ? 0 : z.m2, z.m3, z.mu, !!z.haken).a) p.melde(z.haken ? 'Der Haken hält. Nichts bewegt sich.' : z.m1 === z.m3 ? 'Beide Seiten ziehen gleich stark. Nichts bewegt sich.' : 'Die Haftreibung hält den Klotz fest.'); } else ruhe(z); p.app.geraeteplatz.neu?.(true); p.app.unruhe(2500); }
 
-export const SIM = { querwagen, seilkraft };
+export const SIM = { querwagen, zugseil: seilkraft };
 void THREE; void klemm; void cos;

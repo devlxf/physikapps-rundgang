@@ -11,7 +11,7 @@ export const ORTE = {
   riff: { raum: 'A314', x: 4.25, z: 4.85, g: Math.PI, leer: false, hin: [4.055, 1.35, Math.PI] },
 };
 // Kennung → Platz; wer hier fehlt, schwebt in der Mitte von A314 zwischen den Tischen
-export const ORT = { tauchen: 'riff', foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kraefteaddition: 'flur', rollstuhlstoss: 'flur', seilkraft: 'flur', querwagen: 'gang', bahnfrei: 'bahn', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
+export const ORT = { tauchen: 'riff', foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kraefteaddition: 'flur', rollstuhlstoss: 'flur', zugseil: 'flur', querwagen: 'gang', bahnfrei: 'bahn', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
 export const KAPITEL = {
   gweltraum: ['3D-Projektion · Weltraum und Gravitation', 'weltraum', ['erdumfang', 'kepler', 'sonnensystem', 'newtonkanone', 'erdfeld', 'saalfeld']],
   goptik: ['3D-Projektion · Licht', 'optik', ['michelsonmorley', 'holographie', 'augegross', 'teleskopgross']],
@@ -33,7 +33,7 @@ export const KAPITEL = {
   gteilchen: ['3D-Projektion · Teilchen beschleunigen', 'teilchen', ['linac', 'magnetron']],
   gmodern: ['3D-Projektion · Relativität und Quanten', 'modern', ['relativitaet', 'katze']],
   gstuhl: ['Große Versuche mit Rollstühlen im Flur', 'stuhl', ['kraefteaddition', 'rollstuhlstoss']],
-  gzug: ['Große Versuche mit Rollwagen und Rollen', 'zug', ['querwagen', 'seilkraft']],
+  gzug: ['Große Versuche mit Rollwagen und Rollen', 'zug', ['querwagen', 'zugseil']],
   gbahn: ['Gartenbahn zum freien Aufbauen', 'bahn', ['bahnfrei']],
   gstoss: ['3D-Projektion · Impuls und Stoß', 'stoss', ['shufflepuck', 'billard']],
 };
@@ -93,6 +93,6 @@ export const GROSS = [
   a('kraefteaddition', 'Zwei Seile, eine Richtung: Kräfte addieren', 'Wohin rollt der Stuhl, wenn zwei Personen in verschiedene Richtungen ziehen?', 'Sieh dir die beiden Seile an und sage voraus, wohin der Stuhl rollt. Hebe dann die Füße.', 'Zeichne beide Kräfte maßstäblich auf und konstruiere die Diagonale im Parallelogramm.', 'Lass beide Kräfte gleich und ändere nur den Winkel. Wie ändert sich die Zeit für den ersten Meter?', 'Ziehe im rechten Winkel mit verschiedenen Kräften. Prüfe das Ergebnis mit dem Satz des Pythagoras.'),
   a('rollstuhlstoss', 'Abstoßen auf zwei Stühlen', 'Wer wird schneller, wenn sich zwei voneinander abstoßen?', 'Beide sind gleich schwer. Lass sie sich abstoßen und vergleiche die Abstände der Punkte.', 'Ändere eine Masse und notiere beide Geschwindigkeiten.', 'Lass nur eine Person drücken. Was ändert sich?', 'Berechne für alle Versuche m · v auf beiden Seiten und formuliere eine Regel.'),
   a('querwagen', 'Quer über den fahrenden Tisch', 'Kommt der Messwagen später an, wenn der Tisch unter ihm wegfährt?', 'Lass den Messwagen über den ruhenden Tisch fahren und notiere die Zeit.', 'Schiebe nun den Tisch durch den Gang. Sage voraus, was die Uhr anzeigt.', 'Miss für drei Tempi des Tischs, wie weit der Messwagen im Saal seitlich versetzt ankommt.', 'Betrachte die Bahn vom Saal aus und vom Tisch aus. Zeichne beide.'),
-  a('seilkraft', 'Welche Kraft wirkt im Seil?', 'Was zeigt der Kraftmesser, wenn an beiden Enden des Seils 1 kg hängt?', 'Hänge an beide Seiten 1 kg. Sage voraus, was der Kraftmesser anzeigt, und sieh dann nach.', 'Ersetze eine Seite durch einen festen Haken. Was ändert sich?', 'Hänge ungleiche Massen an und lass los. Vergleiche die Kraft im Seil vorher und nachher.', 'Lege einen Klotz auf den Tisch und vergleiche die Kräfte links und rechts von ihm.'),
+  a('zugseil', 'Welche Kraft wirkt im Seil?', 'Was zeigt der Kraftmesser, wenn an beiden Enden des Seils 1 kg hängt?', 'Hänge an beide Seiten 1 kg. Sage voraus, was der Kraftmesser anzeigt, und sieh dann nach.', 'Ersetze eine Seite durch einen festen Haken. Was ändert sich?', 'Hänge ungleiche Massen an und lass los. Vergleiche die Kraft im Seil vorher und nachher.', 'Lege einen Klotz auf den Tisch und vergleiche die Kräfte links und rechts von ihm.'),
   a('bahnfrei', 'Mit der Gartenbahn durch die ganze Physik', 'Wie lange braucht der Zug für deine Strecke?', 'Lege Geraden und Kurven aneinander und führe das Gleis durch eine Tür in den nächsten Raum.', 'Berechne aus den gezählten Stücken, wie lang deine Strecke ist. Prüfe es mit dem Wegzähler der Lok.', 'Miss das Tempo auf einem kurzen Stück und sage voraus, wie lange der Zug für die ganze Strecke braucht. Fahre und vergleiche.', 'Schließe die Strecke zu einer Runde. Vergleiche nach einer ganzen Runde den gefahrenen Weg mit der Luftlinie zum Startpunkt.'),
 ];
