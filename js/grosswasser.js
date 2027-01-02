@@ -14,17 +14,11 @@ import { stilllegen } from './saalleer.js';
 import * as T from './meerestiere.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
-const { PI, sin, cos, tan, sqrt, abs, min, max, atan2, asin, hypot, round, floor, random, exp, sign, tanh, cosh, sinh } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const { PI, sin, cos, tan, sqrt, abs, min, max, atan2, asin, hypot, round, floor, random, exp, sign } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
 // ================================================================ Rechnung
 export const MEER = { dichte: 1025, p0: 1.013, g: 9.81, schall: 1500 };
 export const wasserdruck = t => MEER.p0 + MEER.dichte * MEER.g * t / 1e5;      // bar in der Tiefe t in m
 export const gasvolumen = (V0, t) => V0 * MEER.p0 / wasserdruck(t);            // gleiche Temperatur: p · V bleibt gleich
-export const echozeit = s => 2 * s / MEER.schall;                              // s
-// Wasserwellen: Wellenzahl aus ω² = g · k · tanh(k · h)
-export function wellenzahl(T, h) { const w = 2 * PI / T; let k = w * w / MEER.g / sqrt(tanh(w * w * h / MEER.g)); for (let i = 0; i < 12; i++) { const t = tanh(k * h), f = MEER.g * k * t - w * w; k -= f / (MEER.g * (t + k * h * (1 - t * t))); } return k; }
-export const phasentempo = (T, h) => 2 * PI / T / wellenzahl(T, h);
-export const gruppentempo = (T, h) => { const k = wellenzahl(T, h), x = 2 * k * h; return phasentempo(T, h) / 2 * (1 + x / sinh(min(x, 50))); };
-export const irribarren = (neigung, H, T) => neigung / sqrt(H / (MEER.g * T * T / (2 * PI)));
 
 // ================================================================ 1 · Tauchgang: 1 cm im Saal sind 10 cm im Meer
 const OBEN = 1.12, M10 = 10, LX = 4.25, LZ = 4.85;                            // Wasseroberfläche über der Bühnenmitte, Maßstab, halber Saal
