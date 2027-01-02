@@ -86,6 +86,7 @@ Ordner
   js/millikan.js          Millikan-Versuch mit Blick ins Okular
   js/prandtl.js           Prandtl-Versuch mit Fahrradkreisel oder Hanteln in A313
   js/prandtlmodell.js     Drehscheibe, Rad, Hanteln und Bewegungen der Arme
+  js/laufschuh.js         Laufschuhe der Figur, Sohle aus hohlen Gliedern
   js/prandtlperson.js     Sitzende Figur: Beine, Schuhe, Ärmel, Einbau der fertigen Netze
   js/prandtlnetze.js      Netze von Kopf, Ohren, Haar, Sakko und Händen, erzeugt von werkzeuge/figur
   js/drehimpuls.js        Drehimpulserhaltung, geprüft mit node werkzeuge/pruefe_prandtl.mjs
@@ -990,17 +991,22 @@ js/grossprojektion.js  Simulationen werden erst geladen, wenn jemand sie wählt.
     weitet geraeteplatz.js den Bildwinkel, höchstens 1,5-fach, und begrenzt die Kamerahöhe, damit keine Leuchte im Bild hängt.
 Die 27 Simulationen der Liste vom 1.1.2027, Test der Rechnungen: pruefe_gross2.mjs (87 Vergleiche mit Lehrbuchwerten)
     grosspendel: Foucault mit sichtbar gerafftem Lauf, Schaukel und Hemmungspendel ohne Näherung für kleine Winkel. Auf der Schaukel
-        sitzt die Lehrkraft, so gewünscht. Überall sonst stehen neutrale Gliederpuppen.
+        sitzt die Lehrkraft, so gewünscht, ebenso am Schlittenseil und am Bogen. Überall sonst stehen neutrale Gliederpuppen.
     grossstoss: Shufflepuck und Billard rechnen Gleiten, Rollen und Bande. Stoßzahlen und Reibung angenommen.
     grosswasser, grossmeer: Maßstab beim U-Boot 1 : 100, der Ping läuft stark verlangsamt. Die Form der brechenden Welle ist
         nachgebildet, Tempo, Wellenlänge, Höhe und Brechpunkt sind gerechnet.
-    grossfluss: 1 m im Saal sind 5 m am Fluss.
+    grossfluss: 1 m im Saal sind 6 m am Fluss. Der Steg liegt am Ufer, platzda() hält Boote und Schwimmer auseinander.
     grosserde: Gezeiten als Gleichgewichtsflut, also ohne Küsten. Der Geoid ist aus elf Glocken genähert (Buckel und Dellen an der
         richtigen Stelle, Werte nur ungefähr). Fall durch den Planeten mit überall gleicher Dichte.
     grosssand: 1 cm Sand steht für 1 V, Ladungen gleiten mit Reibung am Hang.
     grossschall: Fledermaus in Zeitlupe, Ruf bei 40 kHz, 10 bis 160 Rufe je Sekunde.
     grossteilchen: Teilchenbahnen mit echten Massen und Feldern. Im Magnetron ist die Wirkung der Elektronen aufeinander grob genähert.
     grossmodern: Lichttempo 30 km/h. Farben außerhalb des Sichtbaren (Infrarot, UV) sind gedacht. Die Katze bekommt Schlafgas, kein Gift.
+        Die Katze steht in grosskatze.js: eine glatte Haut aus Kugeln und Kegeln, einmal berechnet, Fellzeichnung je Ecke. In der
+        Überlagerung rückt die schlafende vor die wache (nah), damit beide durchscheinen, ohne sich zu durchdringen.
+    Eigenschaften für besondere Fälle: raeumtAuf: true baut beim Schließen ganz ab, himmel: n nennt die Zeichenstufe, bis zu der alles
+        Himmel ist (für AR). stoff(…, { scharf }) in buehne.js gibt eine harte Grenze zwischen Tag und Nacht.
+    Schatten in „Sommer und Winter“ sind Flächen aus Sonnenhöhe und Gegenstand, keine Schattenkarte.
     grossstuhl: Stuhl 9 kg, Rollreibungszahl 0,025 angenommen. Der Flur hat keine Tafel, dort gibt es das Tafelbild als Folie.
     grosszug: Messwagen, Rolltisch, Rollen und Gewichte aus der Sammlung. Den Rolltisch schiebt die Lehrkraft, so gewünscht.
 Die acht Simulationen vom 2.1.2027, Test der Rechnungen: pruefe_gross3.mjs. Alle Zahlen hier sind angenommen, wenn nichts anderes steht.
@@ -1010,7 +1016,7 @@ Die acht Simulationen vom 2.1.2027, Test der Rechnungen: pruefe_gross3.mjs. Alle
     grosshafen: 1 : 200, Schlepper doppelt so groß gezeichnet. Masse 60 000 und 120 000 t, Widerstände des Wassers angenommen. Ohne Wind,
         Strömung und Tide. Ufer und Gebäude sind frei nachempfunden. Der Test fährt das Schiff mit einem Steuermann an den Liegeplatz.
     grosswinter: Reibungszahlen für Stahlkufen (Haften, Gleiten): Eis 0,03/0,015, fester Schnee 0,1/0,05, nasser Schnee 0,2/0,12,
-        Gras 0,45/0,35, Asphalt 0,6/0,5. Schlitten 6 kg. Am Seil zieht die Lehrkraft in Mantel und Mütze (winterkleidung), auf dem
+        Gras 0,45/0,35, Asphalt 0,6/0,5. Schlitten 6 kg. Am Seil zieht die Lehrkraft im Mantel (winterkleidung), auf dem
         Schlitten sitzt eine Gliederpuppe. Schlittschuhe: Reibungszahl 0,004 (eisstoss in grossstuhl.js).
     grossleiter: Widerstände für trocken und nass stehen in WID, dazwischen logarithmisch. Gefahrenbereiche vereinfacht nach
         IEC 60479-1, Abschaltzeiten des FI nach den Höchstwerten der Norm. Gezeigt werden nur Stromwege, keine Verletzung.
@@ -1395,6 +1401,13 @@ ansehen“ geladen. In der Ladeliste der index.html steht sie nicht.
   maler.js     malt die HTML-Felder auf die Tafeln
   buendel.js   fasst ruhende Dinge zu wenigen Zeichenaufträgen zusammen
   bogen.js     sammelt kleine Bilder eines Raums auf einem Bogen
+  durchsicht.js  AR-Ansicht: blasse Wände, Schieber im Menü
+AR-Ansicht: dieselbe Sitzung als immersive-ar, wenn die Brille das eigene Zimmer zeigt. Die Hülle (Wände, Decke,
+Fenster, Aussicht, alles an der Decke) bekommt renderOrder −1000 und wird zuerst gezeichnet. Ein Blatt vor beiden Augen
+(−500) schwächt dann Farbe und Deckkraft auf den eingestellten Anteil ab, danach kommen Möbel und Versuche wie immer.
+So braucht kein Material eine zweite Fassung, und die Nachbarräume scheinen nicht durch. Netze, in denen Teile an der
+Decke und am Boden zusammenstecken, zerlegt zerlege() für die Dauer der Ansicht. Die Einstellung steht im
+localStorage unter rundgang-durchsicht. Handys bekommen weder VR- noch AR-Knopf, auch wenn ihr Browser eine Brille meldet.
 Die Versuche selbst sind dieselben wie am Bildschirm. Was die Brille braucht,
 setzt js/vr beim Start ein und nimmt es beim Ende zurück.
 Bündelung: Jedes Gerät, das sich eine Weile nicht ändert, wandert in gemeinsame
@@ -1415,11 +1428,10 @@ am Rechner: Startseite rund 1 GB, nach einem Gang durch alle Räume 1,5 GB, Lade
 mit gebremstem Prozessor 11 statt 26 s. Brach das letzte Laden ab, beginnt das
 nächste mit noch kleineren Bildern. Fällt die Grafik aus, lädt die Seite höchstens
 zweimal neu und meldet sich dann. Brillen am PC behalten die volle Fassung.
-Entwickelt wird im Zweig vr. Die Probeseite liegt im Repository
-devlxf/physikapps-rundgang-vr (Zweig testseite hier = main dort), Adresse
-https://www.alexander-ferling.de/physikapps-rundgang-vr/. Sie hat in sw.js einen
-eigenen Speichernamen, weil beide Seiten dieselbe Herkunft haben. Gefällt die
-VR-Ansicht, wird der Zweig vr in main übernommen und die Probeseite gelöscht.
+Seit dem 2.1.2027 gehört die VR-Ansicht zum normalen Programm, der Zweig vr ist in main übernommen. Die Probeseite liegt noch im
+Repository devlxf/physikapps-rundgang-vr (Zweig testseite hier = main dort), Adresse
+https://www.alexander-ferling.de/physikapps-rundgang-vr/. Sie hat in sw.js einen eigenen Speichernamen, weil beide
+Seiten dieselbe Herkunft haben. Sie wird nicht mehr gepflegt.
 
 Veröffentlichung
 ----------------

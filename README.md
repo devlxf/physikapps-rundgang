@@ -41,7 +41,7 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 
 ## Mit der VR-Brille
 
-Erprobt wird die VR-Ansicht für die Meta Quest 3S, im eingebauten Browser der Brille. Eine App aus dem
+Erprobt ist die VR-Ansicht auf der Meta Quest 3S, im eingebauten Browser der Brille. Eine App aus dem
 Store ist nicht nötig. Hat der Browser eine Brille gefunden, steht auf der Startseite der gelbe Knopf
 **In VR ansehen**. Ohne Brille bleibt er unsichtbar, und die VR-Dateien werden gar nicht geladen.
 WebXR verlangt https, über die Adresse im Hausnetz ohne Zertifikat geht es also nicht.
@@ -59,6 +59,15 @@ oder sie öffnest, und Bilder sind etwas kleiner. Am Aussehen ändert das fast n
 | Menü | A, B, X oder Y | linke Hand heben, Knopf in der Mitte |
 
 Im Menü gibt es Tour, Escape-Room, Versuche, Karte, „Im Sitzen“ und „VR beenden“.
+
+### AR: das eigene Zimmer bleibt sichtbar
+
+Zeigt die Brille auch das eigene Zimmer, steht daneben der Knopf **In AR ansehen**. Dann sind Wände, Decke, Fenster
+und die Aussicht fast durchsichtig, Möbel, Schränke und Versuche bleiben deckend. Im Menü stellt der Schieber
+**Wände und Decke durchsichtig** ein, wie viel vom Zimmer du siehst: Bei 0 % ist es wie in VR, bei 100 % sind die
+Wände weg. Mit **Boden auch** siehst du zusätzlich deinen echten Fußboden. Beides merkt sich die Brille. Beim Springen siehst du
+für einen Moment nur dein Zimmer, statt dass es dunkel wird. Ist der Physiksaal verdunkelt, wird auch dein Zimmer
+etwas gedämpft, damit man das Licht der Versuche erkennt. In der Lichtstadt wird der Himmel durchsichtig.
 
 ## Bedienung
 
