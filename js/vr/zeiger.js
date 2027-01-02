@@ -1,7 +1,7 @@
 // Zielen und Drücken. Eine der beiden Hände führt den Zeiger, die andere übernimmt, sobald sie etwas drückt.
 // Auf einer Tafel wird daraus eine Mausbewegung auf dem Original, im Raum derselbe Klick wie auf dem Bildschirm.
 import * as THREE from 'three';
-import { Zug, schwebe, verlasse, rolle, auswahl, tastatur, Tafel } from './tafeln.js';
+import { Zug, schwebe, verlasse, rolle, rollbar, auswahl, tastatur, Tafel } from './tafeln.js';
 import { schiebt, loslassen } from '../beweglich.js';
 import { tafelGriff, tafelLos } from '../tafel.js';
 import { loslassen as lasslos } from '../versuch.js';
@@ -64,7 +64,7 @@ export class Zeiger {
   }
   // Beim Tauchgang: links schwimmen, rechts hinauf und hinab, zur Seite drehen. Mit nur einem Controller schwimmt man mit dem, den man hat
   schwimme(h, tafel) { const V = this.V, { x, y } = h.stick, zwei = V.haende.left.da && V.haende.right.da && !V.haende.left.bloss && !V.haende.right.bloss; if (!h.da || h.bloss) return false; if (h.seite === 'left' || !zwei && !tafel) { V.paddel.vor = -y; V.paddel.seit = x; return true; } if (tafel) return false; if (Math.abs(y) > Math.abs(x)) V.paddel.hoch = -y; else V.gang.stick(h, true); return true; }
-  stick(h, dt, nah) { const V = this.V, { x, y } = h.stick; if (V.griff.t && V.griff.H === h && Math.abs(x) > .6 && Math.abs(x) > Math.abs(y)) { if (!h.gedreht) { h.gedreht = true; V.griff.wende(-Math.sign(x)); } return; } if (Math.abs(x) < .3) h.gedreht = false; const t = !h.gang?.art && (x || y) && h.da ? (nah ? { T: nah.T, p: nah.p } : this.triffTafel(h)) : null; if (V.taucht && this.schwimme(h, !!t && Math.abs(y) > Math.abs(x))) return; if (t && t.T.art !== 'hinweis' && Math.abs(y) > Math.abs(x)) { rolle(t.T, t.p, y, dt); return; } V.gang.stick(h, !V.laeuft || V.app.tour.laeuft || V.app.steuerung.halt && !V.platz.offen || !h.da || this.zug?.art === 'schieben'); }
+  stick(h, dt, nah) { const V = this.V, { x, y } = h.stick; if (V.griff.t && V.griff.H === h && Math.abs(x) > .6 && Math.abs(x) > Math.abs(y)) { if (!h.gedreht) { h.gedreht = true; V.griff.wende(-Math.sign(x)); } return; } if (Math.abs(x) < .3) h.gedreht = false; const t = !h.gang?.art && (x || y) && h.da ? (nah ? { T: nah.T, p: nah.p } : this.triffTafel(h)) : null; if (V.taucht && this.schwimme(h, !!t && Math.abs(y) > Math.abs(x) && rollbar(t.T, t.p))) return; if (t && t.T.art !== 'hinweis' && Math.abs(y) > Math.abs(x)) { rolle(t.T, t.p, y, dt); return; } V.gang.stick(h, !V.laeuft || V.app.tour.laeuft || V.app.steuerung.halt && !V.platz.offen || !h.da || this.zug?.art === 'schieben'); }
   verschiebe(H, T, p) { const q0 = new THREE.Quaternion().copy(H.q).invert(), v = T.g.position.clone().sub(H.o).applyQuaternion(q0), V = this.V; V.ton(); T.fest = true; H.stoss(.3, 18); return { H, art: 'tafelort', taste: 'griff', T, schritt: () => { const o = v.clone().applyQuaternion(H.q).add(H.o); if (H.stick.y) v.multiplyScalar(1 - H.stick.y * -.012); T.stelle(o, V.kopf); this.punkt = { p: T.ort(p.x, p.y, new THREE.Vector3(), .002), n: T.g.quaternion }; }, los: () => { V.merkeOrt(T); } }; }
   // ------------------------------------------------------------ Auswahllisten und Tastatur
   helfer = { waehle: (feld, T) => this.oeffne(zu => auswahl(feld, zu), T, 0), schreibe: (feld, T) => this.oeffne(zu => tastatur(feld, zu), T, 1), draussen: () => this.V.app.melde('Das lässt sich nur außerhalb der VR-Ansicht öffnen.', 3200) };

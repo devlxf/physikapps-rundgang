@@ -85,6 +85,7 @@ export class Zug { // vom Drücken bis zum Loslassen
 export function schwebe(T, p) { const q = T.bei(p.x, p.y), k = q && interaktiv(q.el); if (q && k !== T.ueber) { if (T.ueberEl?.isConnected) sende('pointerleave', T.ueberEl, T, p.x, p.y, { bubbles: false, buttons: 0 }); T.ueberEl = q.el; } if (q) sende('pointermove', q.el, T, p.x, p.y, { buttons: 0 }); const neu = k !== T.ueber; T.ueber = k; const r = k && !k.matches('canvas,img') && T.ergebnis.treffer.find(z => z.el === k); T.hebeHervor(r || null); return neu && !!k; }
 export function verlasse(T) { if (!T) return; if (T.ueberEl?.isConnected) sende('pointerleave', T.ueberEl, T, 0, 0, { bubbles: false, buttons: 0 }); T.ueber = T.ueberEl = null; T.hebeHervor(null); }
 // Daumenstick: rollen, und wer auf das Mausrad hört, bekommt es auch (Nuklidkarte, Okular, Zahlenrädchen)
+export const rollbar = (T, p) => { const q = T.bei(p.x, p.y); return !!q && !!scrollbar(q.el); };
 export function rolle(T, p, dy, dt) { const q = T.bei(p.x, p.y); if (!q) return; const e = scrollbar(q.el); if (e && !q.el.closest('figure,canvas,.rad')) { e.scrollTop += dy * dt * 900; T.eilig = T.schmutz = true; return; } T.rad = (T.rad || 0) + dy * dt * 700; if (Math.abs(T.rad) > 60) { sende('wheel', q.el, T, p.x, p.y, { deltaY: Math.sign(T.rad) * 100 }); T.rad = 0; } }
 
 // ---------------------------------------------------------------- Auswahlliste und Tastatur, die der Browser sonst selbst zeichnet
