@@ -7,6 +7,7 @@ import { regler, wahl } from './sammlungsplatz.js';
 import { zahl, klemm } from './versuchsaufbau.js';
 import { F, stoff, diagramm, bogen, mische, weich } from './buehne.js';
 import { blech } from './grossmetall.js';
+import { haut } from './grosshilfe.js';
 import { dauerton } from './ton.js';
 
 const { PI, sin, cos, sqrt, abs, min, max, atan2, hypot, round, floor, exp, log10, pow, random } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -25,8 +26,6 @@ const HAUT = '#dba98c', ROSA = '#c9736c', KNOCHEN = '#e6d7b6', NERV = '#ffd257',
 const staerke = (z, i) => !z.an || i && !z.klang ? 0 : (.1 + .9 * z.L / 120) * (z.klang ? .6 : 1);
 // Ausschlag des Trommelfells zwischen −1 und 1; von Hand geführt zählt die Hand
 const signal = z => z.hand ?? staerke(z, 0) * sin(z.ph) + staerke(z, 1) * sin(z.ph2);
-// Fläche f(u, v) → [x, y, z] aus nu × nv Feldern
-function haut(A, nu, nv, f, m, ziel) { const g = new THREE.BufferGeometry(), p = [], q = [], nr = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { p.push(...f(i / nu, j / nv)); q.push(i / nu, j / nv); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; nr.push(a, a + 1, b, a + 1, b + 1, b); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(q, 2)); g.setIndex(nr); g.computeVertexNormals(); return A.netz(g, m, 0, 0, 0, ziel); }
 // Schlauch längs K(u) mit Halbmesser r(u)
 function schlauch(A, n, K, r, m, ziel, teile = 24) { const P = bogen(n, u => V(...K(u))), R = []; let N = V(0, 0, 1); for (let i = 0; i <= n; i++) { const t = P[min(n, i + 1)].clone().sub(P[max(0, i - 1)]).normalize(); N = N.clone().addScaledVector(t, -N.dot(t)).normalize(); R.push([N, t.clone().cross(N)]); } return haut(A, teile, n, (v, u) => { const i = round(u * n), a = 2 * PI * v, [p, q] = R[i], k = r(u); return P[i].clone().addScaledVector(p, k * cos(a)).addScaledVector(q, k * sin(a)).toArray(); }, m, ziel); }
 const fleisch = (f, o = {}) => blech(f, { rau: .62, metall: 0, korn: .35, fein: 90, hell: 1.05, beid: true, ...o });
