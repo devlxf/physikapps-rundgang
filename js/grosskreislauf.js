@@ -29,7 +29,7 @@ const wasser = (deckt = .8, tempo = 1, fein = 1) => { const m = new THREE.Shader
 
 const modell = {
   dunkel: true, frei: true, schimmer: .12, raeumtAuf: true, start: { N: [[120]], U: 4, sel: 0, alle: 0, werte: 0, kugeln: 0, t: 0, h: null, Q: [], rest: 0, halt: 0, art: 0 },
-  blicke: [['Ganze Anlage', .2, -.66, WZ - .1, 4.9, 2.3, -.14, .4], ['Von der Seite: Höhe ist Spannung', .2, -.55, WZ - .2, 4.5, 2.3, -1.2, .14], ['Wasserräder', -.1, -.6, WZ + .1, 2.9, 1.7, -.2, .3], ['Quelle', PX - .1, -.5, WZ - .5, 2.3, 1.9, .75, .3]],
+  blicke: [['Ganze Anlage', .2, -.62, WZ - .1, 4.9, 2.3, -.14, .31], ['Von der Seite: Höhe ist Spannung', .2, -.55, WZ - .2, 4.5, 2.3, -1.2, .14], ['Wasserräder', -.1, -.6, WZ + .1, 2.9, 1.7, -.2, .3], ['Quelle', PX - .1, -.5, WZ - .5, 2.3, 1.9, .75, .3]],
   felder: p => {
     const z = p.z, neu = () => { z.sel = min(z.sel, z.N.flat().length - 1); z.art = aufbau(z.N); z.Q = []; z.h = null; p.baue(); p.app.geraeteplatz.neu?.(true); }, [k, j] = stelle(z.N, z.sel), R0 = () => z.N[k][j]; z.art = aufbau(z.N);
     return [wahl(p, 'Schaltung', 'art', AUFBAUTEN.map(a => a[0]), i => { const a = AUFBAUTEN[i][1]; if (!a) return; z.N = a.map(m => new Array(m).fill(120)); z.sel = 0; neu(); }),

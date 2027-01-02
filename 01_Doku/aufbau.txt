@@ -173,7 +173,7 @@ Ordner
   js/tafelwagen.js, tafelvirtuell.js   Tafelbilder dazu
   js/grossprojektion.js   3D-Projektion in der Saalmitte von A314: lädt die Simulation, verdunkelt den Raum, wechselt die Blicke
   js/buehne.js            Bühne dazu: Körper, Linien, Teilchen, Beschriftungen und Bildtafeln für alle Simulationen
-  js/grossauftraege.js    Aufgaben, Kapitel und Orte der 64 Simulationen (ohne three.js)
+  js/grossauftraege.js    Aufgaben, Kapitel und Orte aller Simulationen (ohne three.js)
   js/grossweltraum.js, grossoptik.js, grossmotoren.js, grosskraftwerke.js, grosselektrik.js, grossenergie.js,
   js/grossresonanz.js, grossraketen.js   die Simulationen selbst, mit ihren Rechnungen am Anfang der Datei
   js/grosspendel.js, grossstoss.js, grossdampf.js, grosswasser.js (mit meerestiere.js), grossmeer.js, grossfluss.js,
@@ -181,6 +181,9 @@ Ordner
   js/grossstuhl.js, grosszug.js   vier Realversuche im Flur und im Mittelgang, laufen im selben Gerüst (dazu die Variante auf dem Eis)
   js/grossjahr.js, grossohr.js, grosshafen.js, grosswinter.js, grossleiter.js, grossbogen.js, grosskugel.js   Jahreszeiten, Ohr,
                           Schlepper, Schlitten und Eis, Stromunfall auf der Leiter, Bogenschießen, Papierscheiben
+  js/grosskreis.js, grossfilter.js, grossstrahl.js, grosskreislauf.js, grossfunk.js   Zyklotron und Synchrotron, Wienfilter und
+                          Massenspektrometer, Ablenkröhre, Oszilloskop und Tintenstrahldrucker, Wassermodell, Meißner und Hertz
+  js/grossapparat.js      Gemeinsames dieser fünf Dateien: Elektronenkanone, Glaskolben, Spulen, Flansche, Ständer, Pfeilfelder
   js/standteile.js        Lkw, Kippbühne, Turmkran und Baustelle für die Standsicherheit, lädt erst mit dem Versuch
   js/grossbahn.js, gleisplan.js   Gartenbahn zum freien Verlegen durch alle Räume, Rechnung und fertige Strecken in gleisplan.js
   js/grosshilfe.js        Gemeinsames dieser Großversuche: Boden, Gestelle, Stoppuhr, Gliederpuppe, sitzende Lehrkraft
@@ -190,7 +193,7 @@ Ordner
   js/tippen.js            Handy: antippen, was man sieht, und von selbst hingehen
   js/mhdboot.js, elektrolyse.js   Boot ohne Schraube (A314) und Elektrolyse (A313), Aufgaben und Rechnungen in wasserauftraege.js
   js/sehtest.js, korbwurf.js, streichholzrakete.js   drei Versuche im Saal, Rechnungen in saalphysik.js
-  js/tafelgross.js, tafelgross2.js, tafelgross3.js, tafelgross4.js   Tafelbilder zu allen diesen Versuchen
+  js/tafelgross.js, tafelgross2.js, tafelgross3.js, tafelgross4.js, tafelgross5.js   Tafelbilder zu allen diesen Versuchen
   js/fallroehren.js       Zwei Fallröhren an der Vakuumpumpe (Ablauf in vakuum.js)
   js/messbruecke.js       Schleifdraht-Messbrücke auf den Schränken in A313
   js/atwood.js            Atwoodsche Fallmaschine: Meterstab und Handstoppuhr, Kraft an der Rolle
@@ -1023,6 +1026,32 @@ Die acht Simulationen vom 2.1.2027, Test der Rechnungen: pruefe_gross3.mjs. Alle
     grossbogen: Kraft-Weg-Kurven nach dem Arbeitsblatt der Lehrkraft (180 N bei 40 cm, Verbundbogen mit nachlassender Kraft). Mitbewegte
         Masse 10 g und 7 g. Vorn ist die Entfernung verkürzt, auf der Wiese stimmt der Maßstab.
     grosskugel: Tempo der drei Geschosse 240, 155 und 395 m/s. Das erste entspricht der Aufgabe der Lehrkraft (1,00 m, 30 je Sekunde, 45°).
+Im leeren Saal schaut die Kamera von schräg oben durch die Kanäle an der Decke hindurch (nahgrenze in grossprojektion.js, blick).
+Über .9 darf die Grenze nicht steigen, sonst nimmt geraeteplatz.js sie nicht mehr zurück. baue() blendet die Bühne wieder ein, falls
+der Versuch davor beim Schließen ausgeblendet wurde (raeumtAuf).
+
+Die zehn Simulationen der Liste vom 2.1.2027 (sechzehnte Liste), Test der Rechnungen: pruefe_gross4.mjs. Vorbild sind die alten
+    Simulationen auf alexander-ferling.de/physikapps-simulationen, alles ist neu gebaut.
+    Kennungen: „oszilloskopgross“, weil „oszilloskop“ schon das Gerät aus der Sammlung ist.
+    grosskreis: Zyklotron rechnet Spalt für Spalt, mit relativistischer Masse. Drei Betriebsarten: feste Frequenz, hohe Energien,
+        Frequenz folgt den Teilchen. Synchrotron: Ring nicht maßstäblich, Energie je Umlauf 20 MV (Elektronen), 50 MV (Protonen) und
+        400 MV (Blei) angenommen. Grenzen aus Höchstfeld und Strahlungsverlust.
+    grossfilter: Wienfilter d = 2 cm, L = 6 cm. Die Proben im Massenspektrometer sind einfach geladen, Häufigkeiten nach Tabelle,
+        nur die Mischung aus Kohlenstoff-12 und -14 ist angenommen. Die unbekannte Probe steht in PROBEN.
+    grossstrahl: Oszilloskop: Spur mit Nachleuchten auf einer Zeichenfläche, die Kurve entsteht aus den Spannungen an den Platten.
+        Beim Rücklauf ist der Strahl dunkel. Unbekannte Spannungen in RAETSEL. Tintenstrahldrucker: Platten 30 mm, Abstand 12 mm,
+        40 mm bis zum Karton. Die Ladungen sind für 1500 V, 20 m/s und 18 ng ausgelegt (TINTE), jede Änderung verzerrt die Schrift.
+        Buchstaben als 5 × 7 Punkte in SCHRIFT, ein neues Wort braucht nur Buchstaben, die dort stehen.
+    grosskreislauf: 0,33 m Höhe je Volt, Spaltbreite umgekehrt zum Widerstand. N = [[R, R], [R]] beschreibt die Schaltung, Stufen in
+        Reihe, Zweige parallel. Höchstens drei Stufen und drei Zweige je Stufe. Nach einer Änderung an N baut baue() die Bühne neu.
+    grossfunk: Meißner-Schaltung mit normierten Größen, Kennlinie der Röhre als Stufe mit weichem Übergang (MEI). Sie schwingt von
+        selbst an. Hertz: Maße nach seinem Versuch mit Hohlspiegeln (Stäbe 26 cm, Welle 66 cm). Abnahme mit der Entfernung, Durchlass
+        der Hindernisse und die Funkenlänge in mm sind angenommen. Wellenbild und Funke kommen aus derselben Formel (feldAchse, GLSL
+        in hertz.bau), wer eine ändert, muss die andere mit ändern.
+    buehne.js: A.linie(…, { bis: '#farbe' }) färbt eine Linie zwischen zwei Farben, der vierte Wert eines Punktes (0…1) mischt.
+        A.schein nimmt Größe und Farbe in beiden Reihenfolgen. Bis Januar 2027 blieben vertauschte Aufrufe unsichtbar.
+    Beine der stehenden und gehenden Figur (prandtlperson.js): knoechel(f) gibt den Punkt, an dem der Unterschenkel im Schuh sitzt,
+        WADE seine Länge bis dorthin. Der Fuß rollt beim Gehen ab, der Mantel weicht den Knien aus.
 js/kapazitaetsversuche.js   Schnellentladung: Das Netzgerät begrenzt den Ladestrom auf 2 mA und hat 300 kΩ in Reihe, beides angenommen. Darum steigt die Spannung
     erst gleichmäßig und dann immer langsamer.
 js/standsicherheit.js   Neigung, Kraft, Last und Ballast lassen sich greifen. Test: pruefe_standsicherheit.mjs
@@ -1413,6 +1442,8 @@ setzt js/vr beim Start ein und nimmt es beim Ende zurück.
 Bündelung: Jedes Gerät, das sich eine Weile nicht ändert, wandert in gemeinsame
 Netze seines Raums. Sobald es sich bewegt, wird es wieder einzeln gezeichnet.
 Zum Vergleichen: rundgang.vr.buendel.an = false in der Konsole.
+Einen Umbau erkennt das Bündel an der Zahl der Teile und am zuletzt angehängten Teil (kinder). Die Zahl allein genügt nicht: Beim Wechsel
+zwischen zwei Großversuchen geht genau ein Aufbau und ein anderer kommt, sonst bliebe der alte in der Brille stehen.
 Wird die Brille zu langsam, senkt halteTakt() in vr.js stufenweise Auflösung und
 Feinheit (STUFEN) und nimmt das wieder zurück, wenn Luft ist.
 Flache Teile, deren Form im Stil aus ::before kommt, malt maler.js von Hand.
@@ -1428,10 +1459,9 @@ am Rechner: Startseite rund 1 GB, nach einem Gang durch alle Räume 1,5 GB, Lade
 mit gebremstem Prozessor 11 statt 26 s. Brach das letzte Laden ab, beginnt das
 nächste mit noch kleineren Bildern. Fällt die Grafik aus, lädt die Seite höchstens
 zweimal neu und meldet sich dann. Brillen am PC behalten die volle Fassung.
-Seit dem 2.1.2027 gehört die VR-Ansicht zum normalen Programm, der Zweig vr ist in main übernommen. Die Probeseite liegt noch im
-Repository devlxf/physikapps-rundgang-vr (Zweig testseite hier = main dort), Adresse
-https://www.alexander-ferling.de/physikapps-rundgang-vr/. Sie hat in sw.js einen eigenen Speichernamen, weil beide
-Seiten dieselbe Herkunft haben. Sie wird nicht mehr gepflegt.
+Seit dem 2.1.2027 gehört die VR-Ansicht zum normalen Programm, der Zweig vr ist in main übernommen. Die Probeseite
+(Repository devlxf/physikapps-rundgang-vr, Zweig testseite hier = main dort) ist seit dem 2.1.2027 abgeschaltet, das Repository
+kann gelöscht werden.
 
 Veröffentlichung
 ----------------

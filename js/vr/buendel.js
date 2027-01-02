@@ -41,12 +41,14 @@ const signatur = m => [m.type, m.raumart, m.userData.raum || '', ...BILDER.map(b
 
 // ---------------------------------------------------------------- Einheit: ein Gerät, ein Möbel, ein Wandteil
 const fassung = g => g.id * 4096 + (g.attributes.position ? (g.attributes.position.version ?? 0) % 64 * 64 : 0) + (g.drawRange.count === Infinity ? 0 : g.drawRange.count % 61 + 1), stand = n => fassung(n.geometry) + (n.isInstancedMesh ? n.instanceMatrix.version / 1024 + n.count / 1e6 : 0);
+// Wie viele Teile hängen daran, und welches zuletzt? Die Zahl allein genügt nicht: Beim nächsten Großversuch geht ein Aufbau und ein anderer kommt
+const kinder = n => { const c = n.children, z = c.length; return z ? c[z - 1].id * 4096 + z : 0; };
 class Einheit {
   constructor(o, tor) { this.o = o; this.tor = tor; this.seit = 0; this.braucht = 250; this.stand = 'neu'; this.stuecke = []; this.rest = []; this.nr = 0; this.nimmAuf(); }
   nimmAuf() { const k = this.k = []; this.o.traverse(n => k.push(n)); this.z = new Float64Array(k.length * 10); this.w = new Array(k.length * 4); this.nie = k.length > 1500 || k.some(n => n.isLight || n.isGroup && n.renderOrder || n.isCamera); this.merke(); }
-  merke() { const { k, z, w } = this; for (let i = 0, j = 0, l = 0; i < k.length; i++, j += 10, l += 4) { const n = k[i], p = n.position, q = n.quaternion, s = n.scale; z[j] = p.x; z[j + 1] = p.y; z[j + 2] = p.z; z[j + 3] = q._x; z[j + 4] = q._y; z[j + 5] = q._z; z[j + 6] = q._w; z[j + 7] = s.x; z[j + 8] = s.y; z[j + 9] = s.z; w[l] = n.visible; w[l + 1] = n.children.length; w[l + 2] = n.material; w[l + 3] = n.geometry ? stand(n) : 0; } }
+  merke() { const { k, z, w } = this; for (let i = 0, j = 0, l = 0; i < k.length; i++, j += 10, l += 4) { const n = k[i], p = n.position, q = n.quaternion, s = n.scale; z[j] = p.x; z[j + 1] = p.y; z[j + 2] = p.z; z[j + 3] = q._x; z[j + 4] = q._y; z[j + 5] = q._z; z[j + 6] = q._w; z[j + 7] = s.x; z[j + 8] = s.y; z[j + 9] = s.z; w[l] = n.visible; w[l + 1] = kinder(n); w[l + 2] = n.material; w[l + 3] = n.geometry ? stand(n) : 0; } }
   gleich() { // steht alles noch genau so da? Was in einem ausgeblendeten Teil geschieht, zählt nicht
-    const { k, z, w } = this; for (let i = 0, j = 0, l = 0; i < k.length; i++, j += 10, l += 4) { const n = k[i]; if (w[l] !== n.visible) return -1; if (!n.visible && !n.children.length) continue; const p = n.position, q = n.quaternion, s = n.scale; if (z[j] !== p.x || z[j + 1] !== p.y || z[j + 2] !== p.z || z[j + 3] !== q._x || z[j + 4] !== q._y || z[j + 5] !== q._z || z[j + 6] !== q._w || z[j + 7] !== s.x || z[j + 8] !== s.y || z[j + 9] !== s.z || w[l + 2] !== n.material || n.geometry && w[l + 3] !== stand(n)) return -1; if (w[l + 1] !== n.children.length) return 0; } return 1;
+    const { k, z, w } = this; for (let i = 0, j = 0, l = 0; i < k.length; i++, j += 10, l += 4) { const n = k[i]; if (w[l] !== n.visible) return -1; if (!n.visible && !n.children.length) continue; const p = n.position, q = n.quaternion, s = n.scale; if (z[j] !== p.x || z[j + 1] !== p.y || z[j + 2] !== p.z || z[j + 3] !== q._x || z[j + 4] !== q._y || z[j + 5] !== q._z || z[j + 6] !== q._w || z[j + 7] !== s.x || z[j + 8] !== s.y || z[j + 9] !== s.z || w[l + 2] !== n.material || n.geometry && w[l + 3] !== stand(n)) return -1; if (w[l + 1] !== kinder(n)) return 0; } return 1;
   }
 }
 

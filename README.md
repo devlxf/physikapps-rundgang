@@ -543,7 +543,7 @@ in der Versuchsliste (**L**) unter **3D-Projektion**, nach Themen geordnet. Was 
 
 Einige Projektionen füllen den ganzen Saal. Dann sinken Tische, Stühle und alles Aufgebaute in den Boden, und der Raum
 schimmert geheimnisvoll. Nach dem Versuch kommt alles genau so wieder herauf. Kinderschaukel, Hemmungspendel,
-Strand, Magnetron und die Katze findest du in A316.
+Strand, Magnetron, Wassermodell, Meißner-Schaltung, Hertz und die Katze findest du in A316.
 
 - **Weltraum und Gravitation**: [Wie groß ist die Erde?](./#/versuch/erdumfang), [Die
   Kepler-Gesetze](./#/versuch/kepler), [Unser Sonnensystem](./#/versuch/sonnensystem), [Warum gibt es Sommer und
@@ -589,6 +589,15 @@ Strand, Magnetron und die Katze findest du in A316.
   Schlittschuhen](./#/versuch/eisstoss)
 - **Energie und Bewegung**: [Bogenschießen](./#/versuch/bogenschiessen) mit zwei Bögen, Kraft-Weg-Diagramm und schiefem Wurf,
   [Wie schnell ist eine Gewehrkugel?](./#/versuch/papierscheiben) mit zwei drehenden Papierscheiben
+- **Teilchen beschleunigen und sortieren**: [Zyklotron](./#/versuch/zyklotron), [Synchrotron](./#/versuch/synchrotron) mit
+  Elektronen, Protonen und Blei-Ionen, [Wienfilter](./#/versuch/wienfilter),
+  [Massenspektrometer](./#/versuch/massenspektrometer) mit einer unbekannten Probe
+- **Geladene Teilchen ablenken**: [Elektronenstrahl-Ablenkröhre](./#/versuch/ablenkroehre), [Oszilloskop von
+  innen](./#/versuch/oszilloskopgross) mit Zeitbasis, Trigger und x-y-Betrieb, [Tintenstrahldrucker](./#/versuch/tintenstrahl),
+  der ganze Wörter auf einen Karton schreibt
+- **Stromkreis und Funk**: [Wassermodell des Stromkreises](./#/versuch/wassermodell) zum Selberbauen mit bis zu drei Stufen
+  und drei Zweigen je Stufe, [Meißner-Schaltung](./#/versuch/meissner) mit Röhre, [Versuch von Heinrich
+  Hertz](./#/versuch/hertzversuch) mit Hohlspiegel, Metallwand und Drahtgitter
 - **Elektrische Sicherheit**: [Auf der Leiter an der kaputten Lampe](./#/versuch/leiterstrom) zeigt Stromwege, Nässe und den
   FI-Schutzschalter. Nur als Simulation, niemals nachmachen!
 - **Moderne Physik**: [Mit dem Rad fast so schnell wie das Licht](./#/versuch/relativitaet), [Schrödingers

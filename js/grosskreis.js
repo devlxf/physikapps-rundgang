@@ -120,7 +120,7 @@ function spuren(art) {
 const RY = -.68, RZ = -1.35, einheit = T => gross(T / E0, 'eV');
 const synchrotron = {
   dunkel: true, frei: true, schimmer: .05, raeumtAuf: true, start: { art: 0, zweck: 0, rho: 60, U: 2e7, Bmax: 1.5, tempo: 1.2, s: 0, T: 0, lauf: 0, halt: 0, n: 0, hist: [], warte: 1.2, stoss: 0, ereignis: null, alter: 9, uhr: 0, kreuz: 0, voll: 0 },
-  blicke: [['Ganze Anlage', 0, -.55, RZ + .25, 5, 2.3, 0, .52], ['Beschleunigungsstrecke', .1, RY, RZ - 1.3, 1.9, 1, .15, .42], ['Ablenkmagnete', 1.3, RY, RZ + .9, 1.7, 1, .4, .4], ['Detektor', 0, RY + .05, RZ + 1.3, 1.7, 1.2, -.3, .25], ['Lichtstation', -1.7, RY, RZ + 2.2, 2.2, 1.3, -.5, .35]],
+  blicke: [['Ganze Anlage', 0, -.55, RZ + .25, 5, 2.3, 0, .52], ['Strecke', .1, RY, RZ - 1.3, 1.9, 1, .15, .42], ['Magnete', 1.3, RY, RZ + .9, 1.7, 1, .4, .4], ['Detektor', 0, RY + .05, RZ + 1.3, 1.7, 1.2, -.3, .25], ['Lichtstation', -1.7, RY, RZ + 2.2, 2.2, 1.3, -.5, .35]],
   felder: p => { const z = p.z, neu = () => { Object.assign(z, { T: 0, lauf: 0, n: 0, hist: [], warte: .6, kreuz: 0, voll: 0, ereignis: null }); p.app.geraeteplatz.neu?.(true); }; return [
     wahl(p, 'Wozu dient der Ring?', 'zweck', ['Teilchen zusammenstoßen lassen', 'Strahlungsquelle'], () => { z.kreuz = 0; z.ereignis = null; p.nah = z.zweck ? 0 : 0; p.app.geraeteplatz.neu?.(true); }), wahl(p, 'Teilchen', 'art', SYN.map(t => t[0]), neu),
     logregler(p, 'Radius der Bögen ρ', 'rho', 5, 2000, v => zahl(v, v < 10 ? 1 : 0) + ' m', neu), logregler(p, 'Spannung der Beschleunigungsstrecke', 'U', 5e5, 2e9, v => gross(v, 'V'), neu), regler(p, 'Größtes Feld der Magnete', 'Bmax', .2, 8.5, .1, 'T', 1, neu), regler(p, 'Umläufe je Sekunde im Bild', 'tempo', .2, 3, .1, '', 1),
