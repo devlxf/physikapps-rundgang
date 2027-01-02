@@ -39,6 +39,27 @@ Du kannst sofort losgehen. Bei „Schau dich ruhig um“ öffnen sich die Türen
 Geräusche in der Hilfe stummschalten, während der Tour auch am Tonregler oben. Beim Direktstart über `#/tour` kann der
 Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockiert.
 
+## Mit der VR-Brille
+
+Erprobt wird die VR-Ansicht für die Meta Quest 3S, im eingebauten Browser der Brille. Eine App aus dem
+Store ist nicht nötig. Hat der Browser eine Brille gefunden, steht auf der Startseite der gelbe Knopf
+**In VR ansehen**. Ohne Brille bleibt er unsichtbar, und die VR-Dateien werden gar nicht geladen.
+WebXR verlangt https, über die Adresse im Hausnetz ohne Zertifikat geht es also nicht.
+Auf einer Brille ohne PC läuft der Rundgang sparsam: Schränke füllen sich erst, wenn du den Raum betrittst
+oder sie öffnest, und Bilder sind etwas kleiner. Am Aussehen ändert das fast nichts.
+
+| | Controller | Bloße Hände |
+|---|---|---|
+| benutzen, öffnen, nehmen | zeigen, Auslöser | zeigen, Daumen und Zeigefinger zusammen |
+| Gerät greifen und tragen | Greiftaste halten, loslassen stellt ab | Finger am Gerät zusammen lassen |
+| Tische, Stühle, Tafeln schieben | Greiftaste halten | |
+| gehen | Stick nach vorn, zielen, loslassen | auf den Boden zeigen, Finger zusammen |
+| drehen | Stick zur Seite | linke Hand heben, Pfeile auf der Armleiste |
+| Versuch bedienen | auf die schwebende Tafel zeigen, Auslöser, Regler ziehen | Tafel antippen |
+| Menü | A, B, X oder Y | linke Hand heben, Knopf in der Mitte |
+
+Im Menü gibt es Tour, Escape-Room, Versuche, Karte, „Im Sitzen“ und „VR beenden“.
+
 ## Bedienung
 
 | | Rechner | Handy, Tablet |

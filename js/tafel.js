@@ -29,7 +29,7 @@ class Blatt {
       s.kasten('alu', b, .008, .03, 0, .004, -.03); for (const v of [-1, 1]) { const x = v * (b / 2 - .28); s.kasten('hellgrau', .5, .006, .08, x, -.012, -.06).kasten('hellgrau', .5, .03, .005, x, 0, -.0985).kasten('hellgrau', .5, .024, .005, x, -.002, -.0215); for (const e of [-1, 1]) s.kasten('grau', .006, .034, .084, x + e * .25, 0, -.06); }
     }
     s.fertig(g); this.bild = new THREE.Mesh(new THREE.PlaneGeometry(...this.flaeche).rotateY(Math.PI), texturMat(tafelgrund(fest), r, { roughness: .6 })); this.bild.position.set(0, h / 2, -.016); g.add(this.bild);
-    g.position.set(0, y, z); T.g.add(g); T.griff(g, [b, h, .05], [0, h / 2, 0], { text: () => fest ? 'an die Tafel schreiben' : (vorn ? 'vordere' : 'hintere') + ' Tafel verschieben', tun: () => fest ? tafelplatz.oeffne(T) : greife(this), tafel: T });
+    g.position.set(0, y, z); T.g.add(g); T.griff(g, [b, h, .05], [0, h / 2, 0], { text: () => fest || app.vr ? 'an die Tafel schreiben' : (vorn ? 'vordere' : 'hintere') + ' Tafel verschieben', tun: () => fest || app.vr ? tafelplatz.oeffne(T) : greife(this), schieben: fest ? null : () => greife(this), tafel: T });
   }
   // Eigene Leinwand erst, wenn jemand malt: spart Speicher
   get stift() {
@@ -121,6 +121,7 @@ function passe() { // beide Blätter ganz im Bild
 // Lineal, Geodreieck und Zirkel aus dem Raum. Vorschau ohne Kreidespur,
 // beim Loslassen in den Koordinaten des gewählten Tafelblatts zeichnen.
 let form = null;
+const leereVorschau = () => { $('#vorschau').hidden=true; app.vr?.vorschau(null); };
 const hilfe = { Lineal:'Strecke ziehen', Geodreieck:'Vom Scheitel ziehen · Umschalt für 15°', Zirkel:'Vom Mittelpunkt ziehen' };
 function benutze(an) {
   const b = $('#geometrie');
@@ -152,6 +153,7 @@ function konstruktion(e, fertig = false) {
     pfad(g,u,v,r);g.restore();B.beschrieben=B.tex.needsUpdate=true;
     return;
   }
+  if (app.vr) { const d=[t.x-start.x,t.y-start.y], R=Math.hypot(...d)||1e-6, kreis=(von,bis)=>Array.from({length:49},(_,i)=>{const q=von+(bis-von)*i/48;return [start.x-R*Math.cos(q),start.y-R*Math.sin(q)];}); app.vr.vorschau(T, (art==='Zirkel'?kreis(0,2*Math.PI):art==='Lineal'?[[start.x,start.y],[t.x,t.y]]:[[start.x-R,start.y],[start.x,start.y],kreis(w,w)[0]]).map(([x,y])=>[x,y,start.z-.004]), B.T.stifte[farbe][1], text); return; }
   const c=$('#vorschau'), g=c.getContext('2d');
   if (c.width!==innerWidth || c.height!==innerHeight) {c.width=innerWidth;c.height=innerHeight;}
   g.clearRect(0,0,c.width,c.height);c.hidden=false;
@@ -180,7 +182,7 @@ function oeffne(t, name) {
   if (form) { hand.koerper.visible=false; app.melde(hilfe[form]); }
   passe(); app.unruhe(1200);
 }
-function schliesse() { if (!T) return; $('#vorschau').hidden=true; benutze(false); if (hand) hand.koerper.visible=true; setzeAb(); T.zurueck(wahl); T = null; zieht = null; finger.clear(); $('#tafelleiste').hidden = true; document.body.classList.remove('malt'); app.flaeche.style.cursor = ''; app.unruhe(1200); app.weiter(); }
+function schliesse() { if (!T) return; leereVorschau(); benutze(false); if (hand) hand.koerper.visible=true; setzeAb(); T.zurueck(wahl); T = null; zieht = null; finger.clear(); $('#tafelleiste').hidden = true; document.body.classList.remove('malt'); app.flaeche.style.cursor = ''; app.unruhe(1200); app.weiter(); }
 function kamera(dt) {
   if (!T && k <= 0) return; const K = app.kamera; k = klemm(k + (T ? dt : -dt) / .55, 0, 1); const e = k * k * (3 - 2 * k);
   if (gleite) { gleite.t = Math.min(1, gleite.t + dt / .4); const w = gleite.t * gleite.t * (3 - 2 * gleite.t); for (const n of ['x', 'y', 'd']) sicht[n] = gleite.von[n] + (gleite.nach[n] - gleite.von[n]) * w; if (gleite.t === 1) gleite = null; app.unruhe(); }
@@ -204,7 +206,7 @@ export function richteTafelEin(a) {
   const malt = () => wahl !== 'hand', schieben = e => e.button === 1 || e.button === 2 || (e.pointerType === 'touch' && mitStift);
   F.addEventListener('contextmenu', e => { if (T) e.preventDefault(); });
   F.addEventListener('pointerdown', e => {
-    if (!T) return; try { F.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ } if (e.pointerType === 'pen') mitStift = true; finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size > 1 && e.pointerType === 'touch') { setzeAb(); $('#vorschau').hidden=true; zieht = null; return; }
+    if (!T) return; try { F.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ } if (e.pointerType === 'pen') mitStift = true; finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size > 1 && e.pointerType === 'touch') { setzeAb(); leereVorschau(); zieht = null; return; }
     const t = T.treffer(richte(e.clientX, e.clientY)); gleite = null; zieht = { id: e.pointerId, x: e.clientX, y: e.clientY, art: 'bild' }; if (schieben(e)) return; if (!malt()) { if (t?.blatt && !t.blatt.fest) { Object.assign(zieht, { art: 'blatt', B: t.blatt, versatz: t.y - t.blatt.ziel }); F.style.cursor = 'grabbing'; } return; }
     if (form && t?.blatt) {
       Object.assign(zieht,{art:form,B:t.blatt,start:t,farbe:wahl}); T.zurueck(wahl);
@@ -220,7 +222,7 @@ export function richteTafelEin(a) {
     if (zieht.art === 'malen') { if (zieht.wartet) { if (Math.hypot(dx, dy) < 5) return; setzeAn(zieht.wartet, wahl); zieht.wartet = null; } let t = null; for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { t = T.treffer(richte(q.clientX, q.clientY)); if (t) ziehe(t, q.pointerType === 'pen' && q.pressure ? .6 + .8 * q.pressure : 1); } zeige(t?.blatt ? t : null, true); app.unruhe(); return; }
     zieht.x = e.clientX; zieht.y = e.clientY; if (zieht.art === 'bild') { sicht.x += dx * meter(); sicht.y += dy * meter(); begrenze(); } else { const t = T.treffer(richte(e.clientX, e.clientY), zieht.B); if (t) zieht.B.schiebe(t.y - zieht.versatz); app.unruhe(); }
   });
-  const ende = e => { finger.delete(e.pointerId); if (!T || zieht?.id !== e.pointerId) return; if (zieht.start) { if(e.type==='pointerup') konstruktion(e,true); $('#vorschau').hidden=true; zieht=null;app.unruhe();return; } if (zieht.wartet && e.type === 'pointerup') setzeAn(zieht.wartet, wahl); if (zieht.art === 'malen') { setzeAb(); if (e.pointerType === 'touch') T.zurueck(wahl); } else if (!malt()) { F.style.cursor = 'grab'; if (zieht.art === 'blatt' && sicht.d > sicht.weit * .85) { const { x, y, d } = sicht; passe(); gleite = { t: 0, von: { x, y, d }, nach: { x: sicht.x, y: sicht.y, d: sicht.d } }; Object.assign(sicht, { x, y, d }); } } zieht = null; app.unruhe(); }; F.addEventListener('pointerup', ende); F.addEventListener('pointercancel', ende);
+  const ende = e => { finger.delete(e.pointerId); if (!T || zieht?.id !== e.pointerId) return; if (zieht.start) { if(e.type==='pointerup') konstruktion(e,true); leereVorschau(); zieht=null;app.unruhe();return; } if (zieht.wartet && e.type === 'pointerup') setzeAn(zieht.wartet, wahl); if (zieht.art === 'malen') { setzeAb(); if (e.pointerType === 'touch') T.zurueck(wahl); } else if (!malt()) { F.style.cursor = 'grab'; if (zieht.art === 'blatt' && sicht.d > sicht.weit * .85) { const { x, y, d } = sicht; passe(); gleite = { t: 0, von: { x, y, d }, nach: { x: sicht.x, y: sicht.y, d: sicht.d } }; Object.assign(sicht, { x, y, d }); } } zieht = null; app.unruhe(); }; F.addEventListener('pointerup', ende); F.addEventListener('pointercancel', ende);
   F.addEventListener('wheel', e => { if (T && !zieht?.start) zoome(Math.exp(klemm(e.deltaY, -120, 120) * .0014), e.clientX, e.clientY); }, { passive: true }); addEventListener('resize', () => { if (T) setTimeout(() => T && passe()); });
   addEventListener('keydown', e => { if (!T || e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.querySelector('dialog[open]')) return; const n = [...Object.keys(T.stifte), 'schwamm'][+e.key - 1]; if (e.key === 'Escape' || e.code === 'KeyV') { e.preventDefault(); e.stopImmediatePropagation(); schliesse(); } else if (n) waehle(n); else if (e.key === '0' && !T.blaetter[0].fest) waehle('hand'); });
 }

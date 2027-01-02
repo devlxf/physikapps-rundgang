@@ -200,6 +200,7 @@ import { blattErgaenzen } from './zuordnung.js';
 import { ladeSprecher } from './sprecher.js';
 import { ladeAnmoderation, richteAnmoderationEin, schritt as anmoderationSchritt } from './anmoderation.js';
 import { schulgongSchritt } from './schulgong.js';
+import { sparsam, neuLaden } from './sparsam.js';
 
 const flaeche = document.getElementById('bild'), grob = matchMedia('(pointer: coarse)').matches;
 const welt = new THREE.Scene(); welt.userData.welt = true; const TAG = new THREE.Color('#e4eaee'), NACHT = new THREE.Color(0), NACHTHIMMEL = new THREE.Color('#14233e'); const HIMMEL=TAG.clone(); welt.background = TAG;
@@ -208,6 +209,7 @@ let renderer, ui, unruhigBis = 0, laeuft = false, moebelneu = false; const griff
 if (grob) Object.assign(einstellung, { fotoKante: 1280, merken: 8 });
 
 const app = {
+  vr: null, // läuft die Ansicht in einer VR-Brille, stellt sie sich hier hinein (js/vr/vr.js)
   flaeche, steuerung, welt, kamera, schraenke, tueren, aufzug, gruppen, schalte, mehrFotos: {}, bilder: 0, begehbar, griffe, moebel, lichtraeume, saele, beamer,
   unruhe(ms = 400) { unruhigBis = Math.max(unruhigBis, performance.now() + ms); },
   springe(n) { if (app.escape?.laeuft || app.tour?.laeuft) return; const [x, z, g] = RAEUME[n].start; steuerung.setze(x, z, g); app.unruhe(1500); },
@@ -281,11 +283,12 @@ function sichtbarkeit(raum) {
 let zuletzt = 0, letztes = 0; const lage = new THREE.Matrix4();
 let naechsteZeit=0;
 function schleife(t) {
+  const V=app.vr;if(V&&!V.imBild){V.ausgesetzt=true;return;} // in der Brille gibt sie den Takt der Bilder vor
   if(laeuft&&app.tageszeit==='auto'&&t>=naechsteZeit){
     naechsteZeit=t+10000;app.setzeZeit('auto');
   }
-  requestAnimationFrame(schleife); const dt = Math.max(0, Math.min(.25, (t - zuletzt) / 1000)), roh = t - zuletzt; zuletzt = t; let bewegt = false;
-  if (laeuft) { if (tourSchritt(dt)) bewegt = true; gehSchritt(Math.min(dt, .1)); steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); platz.folge(); wellenplatz.kamera(dt); drehplatz.kamera(dt); geraeteplatz.kamera(dt); tafelplatz.kamera(dt); } else if (blickVonAussen(kamera, t)) bewegt = true; if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
+  if(!V)requestAnimationFrame(schleife); const dt = Math.max(0, Math.min(.25, (t - zuletzt) / 1000)), roh = t - zuletzt; zuletzt = t; let bewegt = false;
+  if (laeuft) { if (tourSchritt(dt)) bewegt = true; if (V) V.bewege(dt); else { gehSchritt(Math.min(dt, .1)); steuerung.schritt(Math.min(dt, .1)); platz.kamera(dt); } platz.folge(); if (!V) { wellenplatz.kamera(dt); drehplatz.kamera(dt); geraeteplatz.kamera(dt); tafelplatz.kamera(dt); } } else if (!V && blickVonAussen(kamera, t)) bewegt = true; if (tafelSchritt(dt)) bewegt = true; if (versuchSchritt(dt)) bewegt = true;
   for (const u of tueren) if (!u.soll && !u.sperre && u.offen > .3 && durchgang(u, steuerung.x, steuerung.z)) u.soll = 1; // niemanden einklemmen
   for (const u of tueren) if (u.offen !== u.soll) { u.offen += Math.sign(u.soll - u.offen) * Math.min(dt / (u.eile || .9), Math.abs(u.soll - u.offen)); const e = u.offen * u.offen * (3 - 2 * u.offen); u.blatt.rotation.y = u.zu + (u.auf - u.zu) * e; bewegt = true; }
   if (aufzug.offen !== aufzug.soll) { aufzug.offen += Math.sign(aufzug.soll - aufzug.offen) * Math.min(dt / 1.6, Math.abs(aufzug.soll - aufzug.offen)); for (const [g, w] of aufzug.fluegel) g.position.x = w * aufzug.offen; bewegt = true; }
@@ -294,10 +297,13 @@ function schleife(t) {
   if (escapeSchritt(dt)) bewegt = true; if (influenzSchritt(dt)) bewegt = true; if (lichtSchritt(dt, app)) bewegt = true; if (terminalSchritt(dt)) bewegt = true; if (beamerSchritt(dt)) bewegt = true; if (kreideSchritt(dt)) bewegt = true; if (kanalSchritt(dt)) bewegt = true; if (drehscheibeSchritt(dt)) bewegt = true; if (vakuumSchritt(dt)) bewegt = true; if (roehreSchritt(dt)) bewegt = true; if (motorSchritt(dt)) bewegt = true; if (kondensatorSchritt(dt)) bewegt = true; if (fadenstrahlSchritt(dt)) bewegt = true; if (hallwachsSchritt(dt)) bewegt = true; if (eschkeSchritt(dt)) bewegt = true; if (millikanSchritt(dt)) bewegt = true; if (coulombSchritt(dt)) bewegt = true; if (fellSchritt(dt, app)) bewegt = true; if (app.wimshurst?.schritt(dt)) bewegt = true;
   if (saalSchritt(dt, app)) bewegt = true; for(const v of app.messplaetze) { if(v!==app.grossprojektion&&v.t?.draussen&&ruht(v.t.raum)) continue; if(v.schritt(dt)) bewegt=true; } // im Boden ruht alles
   wellenplatz.schritt(); drehplatz.schritt(dt); geraeteplatz.schritt(); versuchsliste.schritt(); anmoderationSchritt(); tafelfolgeSchritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
-  if (app.gebaut) { if (einrichten.schritt(dt, t, roh, { laeuft, grob })) bewegt = true; } if (laeuft) { schulgongSchritt(dt); freiaufbau.schritt(dt); } if (laeuft && app.begruessung.schritt()) bewegt = true;
-  const raum = geraeteplatz.geraet?.kameraraum || steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
+  if (app.gebaut) { if (einrichten.schritt(dt, t, roh, { laeuft, grob, vr: V })) bewegt = true; } if (laeuft) { schulgongSchritt(dt); freiaufbau.schritt(dt); } if (laeuft && app.begruessung.schritt()) bewegt = true;
+  const raum = !V && geraeteplatz.geraet?.kameraraum || steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
   if(app.kehrdienst?.schritt(dt)) bewegt=true;
   const geht = !lage.equals(kamera.matrixWorld); if (bewegt || geht) { lage.copy(kamera.matrixWorld); app.unruhe(150); einrichten.bewegt(t, geht); }
+  if (V) { // jedes Bild, für beide Augen, ohne Bodenspiegel
+    V.vorBild(); letztes = t; sichtbarkeit(raum); tuerenLicht(raum); if (laeuft) ui.schritt(); const ganz = laeuft ? engeEin(welt, gruppen, feld, raum, blickMatrix, kamera.position) : () => {}; try { V.zeichne(); } finally { ganz(); abGroesse(kamera, 1, 0); } app.bilder++; return;
+  }
   if (groesseOffen || t < unruhigBis || t - letztes > 1000) {
     if(groesseOffen)passePufferAn();
     letztes = t; const an = bodenspiegel.an; if (an.value !== spiegelziel) { an.value += Math.max(-dt * 1.5, Math.min(dt * 1.5, spiegelziel - an.value)); app.unruhe(100); } const zu = sichtbarkeit(raum); tuerenLicht(raum); if (laeuft) ui.schritt(); const ganz = laeuft ? engeEin(welt, gruppen, feld, raum, blickMatrix, kamera.position) : () => {}; const klein = n => abGroesse(kamera, laeuft ? flaeche.height : 0, n * (grob || guete === 'spar' ? 1.6 : 1)); try { if (laeuft && bodenspiegel.an.value) { klein(kleinteile.spiegel); ohneSchrankinhalt(kamera.position, 4, () => zeichneSpiegel(renderer, welt, kamera, app.pano, zu)); welt.matrixWorldAutoUpdate = false; } klein(laeuft ? kleinteile.bild : 0); if (vorBild(kamera, dt)) app.unruhe(120); renderer.render(welt, kamera); } finally { nachBild(kamera); welt.matrixWorldAutoUpdate = true; ganz(); abGroesse(kamera, 1, 0); } app.bilder++;
@@ -320,10 +326,10 @@ function direktziel(){
   return ['wimshurst','ladung','bandgenerator','led','franckhertz','tesla','schwingkreis','prandtl','vakuum','brachistochrone','kraefte','impuls'].includes(name)?name:null;
 }
 async function start() {
-  try { renderer = new THREE.WebGLRenderer({ canvas: flaeche, antialias: true, powerPreference: 'high-performance' }); } catch { ui.fehler('Dieser Browser kann leider keine 3D-Grafik (WebGL) anzeigen.'); return; }
+  try { renderer = new THREE.WebGLRenderer({ canvas: flaeche, antialias: !sparsam.leicht, powerPreference: 'high-performance' }); } catch { ui.fehler('Dieser Browser kann leider keine 3D-Grafik (WebGL) anzeigen.'); return; }
   renderer.debug.checkShaderErrors = /[?&]pruefe/.test(location.search); // die Fehlersuche hält den Start auf, sie läuft nur mit …/?pruefe
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .86; setzeAnisotropie(Math.min(8, renderer.capabilities.getMaxAnisotropy())); groesse(); app.renderer = renderer;
-  flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+  flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); neuLaden(t => ui.fehler(t)); });
   // Zuerst nur, was man gleich sieht: der Flur mit seinen Nebenräumen und, bei einer Adresse wie …/#/a314 oder …/#/versuch/influenz, dieser Raum
   const ziel = location.hash.match(/A31[3-6]/i)?.[0].toUpperCase() || versuchsliste.versuchZu(versuchsliste.ausAdresse())?.raum, nahe = ['FLUR', 'GANGS', 'GANGO', 'TREPPE', ...(ziel ? [ziel] : [])]; zuerstLaden(nahe);
   nachzuegler.neu = t => { if (app.gebaut) spaeter(() => { renderer.initTexture(t); app.unruhe(200); }, { vorrang: 1 }); };
@@ -394,6 +400,20 @@ async function start() {
     app.unruhe(1000); setTimeout(() => einrichten.versuche(), 60); // falls sie nicht schon beim Startbild aufgebaut wurden; nicht bei der Führung
   };
   losKnopf().onclick = () => { los(); app.begruessung.starte(); };
+  // VR-Brille: Die Knöpfe erscheinen nur, wenn der Browser eine gefunden hat. Erst beim Drücken wird js/vr geladen
+  navigator.xr?.isSessionSupported?.('immersive-vr').then(da => {
+    if (!da) return;
+    app.brille = true; const knoepfe = [document.querySelector('#vrstart'), document.querySelector('[data-tun=vr]')]; for (const k of knoepfe) k.hidden = false;
+    const hinein = async () => {
+      if (app.vr || knoepfe[0].disabled) return; for (const k of knoepfe) k.disabled = true;
+      try {
+        // Die Sitzung muss sofort angefordert werden, sonst gilt der Knopfdruck für den Browser nicht mehr
+        const [sitzung, modul] = await Promise.all([navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking', 'layers'] }), import('./vr/vr.js')]);
+        await modul.starte(app, sitzung, { schleife, los, laeuft: () => laeuft, groesse });
+      } catch (f) { console.error(f); app.vr = null; (laeuft ? app.melde : ui.fehler)('Die VR-Ansicht ließ sich nicht öffnen: ' + f.message); } finally { for (const k of knoepfe) k.disabled = false; }
+    };
+    for (const k of knoepfe) k.onclick = hinein;
+  }).catch(() => {});
   const fuehre = () => { los(); tour.starte(true); };
   document.querySelector('#tourstart').onclick = fuehre; if (/^#\/?tour$/i.test(location.hash)) fuehre();
   // Direkte Vorschau des Experiments mit freier Maus für die Regler.

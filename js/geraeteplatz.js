@@ -117,6 +117,7 @@ const NAH = .06, naheGrenze = (K, n) => { if (K.near !== n && K.near < .9) { K.n
 const { min } = Math, STRAHL3 = new THREE.Ray(), STELLE = new THREE.Vector3(), verdeckt = new Set(), RAUM3 = new THREE.Box3(), zuletzt = new THREE.Vector3(1e9, 0, 0);
 let geprueft = 0;
 function raeumeSicht() {
+  if (app.vr) return; // dort steht man selbst davor und kann um alles herumsehen
   if (!offen) { for (const t of verdeckt) if (t.koerper) t.koerper.visible = true; verdeckt.clear(); /* ohne Körper: inzwischen weggeräumt, etwa beim Start des Escape-Rooms */ zuletzt.x = 1e9; return; }
   for (const t of verdeckt) if (t === G.t || t.ort?.rt && t.ort.rt === G.t?.ort?.rt) { if (t.koerper) t.koerper.visible = true; verdeckt.delete(t); } // inzwischen selbst geöffnet
   const jetzt = performance.now(); if (zuletzt.distanceToSquared(letzt.p) < 1e-4 && jetzt - geprueft < 600) return; geprueft = jetzt; /* auch ohne Bewegung: im Hintergrund kann ein Versuch dazukommen */ zuletzt.copy(letzt.p); const ich = G.t; STRAHL3.origin.copy(letzt.p); STRAHL3.direction.subVectors(Z, letzt.p).normalize();

@@ -11,8 +11,8 @@ const {parse}=createRequire(import.meta.url)('internal/deps/acorn/acorn/dist/aco
 const BEKANNT=new Set([...Object.getOwnPropertyNames(globalThis),...`window document navigator location history screen localStorage sessionStorage caches self clients registration skipWaiting
  requestAnimationFrame cancelAnimationFrame matchMedia getComputedStyle innerWidth innerHeight devicePixelRatio addEventListener removeEventListener dispatchEvent
  Image Audio AudioContext OfflineAudioContext OffscreenCanvas ImageData Path2D createImageBitmap ResizeObserver IntersectionObserver MutationObserver FileReader
- HTMLElement Element Node Option KeyboardEvent MouseEvent PointerEvent CustomEvent speechSynthesis SpeechSynthesisUtterance scrollTo alert confirm undefined NaN Infinity arguments CSS isSecureContext visualViewport FontFace`.split(/\s+/)]);
-const WURZEL=new URL('../js/',import.meta.url),dateien=fs.readdirSync(WURZEL).filter(n=>n.endsWith('.js')).sort();
+ XMLSerializer CanvasRenderingContext2D WheelEvent XRRigidTransform HTMLElement Element Node Option KeyboardEvent MouseEvent PointerEvent CustomEvent speechSynthesis SpeechSynthesisUtterance scrollTo alert confirm undefined NaN Infinity arguments CSS isSecureContext visualViewport FontFace`.split(/\s+/)]);
+const WURZEL=new URL('../js/',import.meta.url),dateien=[...fs.readdirSync(WURZEL),...fs.readdirSync(new URL('vr/',WURZEL)).map(n=>'vr/'+n)].filter(n=>n.endsWith('.js')).sort();
 const baeume=new Map(dateien.map(n=>[n,parse(fs.readFileSync(new URL(n,WURZEL),'utf8'),{ecmaVersion:'latest',sourceType:'module',locations:true})]));
 const muster=(p,aus=[])=>{ // Namen eines Musters: a, {a,b:c=1,...d}, [a,b]
   if(!p)return aus;
@@ -39,9 +39,10 @@ const namenAus=n=>{
 };
 let fehler=0;const melde=(n,k,t)=>{fehler++;console.log(`js/${n}:${k.loc.start.line}  ${t}`);};
 for(const [n,baum] of baeume){
-  for(const k of baum.body)if(/^(Import|Export(Named|All))Declaration$/.test(k.type)&&k.source?.value.startsWith('./')){
-    const ziel=k.source.value.slice(2);
-    if(ziel.includes('/'))continue;if(!baeume.has(ziel)){melde(n,k,'Modul fehlt: '+ziel);continue;}
+  for(const k of baum.body)if(/^(Import|Export(Named|All))Declaration$/.test(k.type)&&/^\.\.?\//.test(k.source?.value||'')){
+    const ziel=new URL(k.source.value,new URL(n,WURZEL)).href.slice(WURZEL.href.length); // auch aus js/vr heraus
+    if(!new URL(k.source.value,new URL(n,WURZEL)).href.startsWith(WURZEL.href))continue;
+    if(!baeume.has(ziel)){melde(n,k,'Modul fehlt: '+ziel);continue;}
     for(const s of k.specifiers||[]){const w=s.imported?.name||(k.type==='ExportNamedDeclaration'&&s.local?.name)||(s.type==='ImportDefaultSpecifier'&&'default');if(w&&!namenAus(ziel).has(w))melde(n,k,`${ziel} hat kein „${w}“`);}
   }
   const raum=(oben,namen=[])=>({oben,namen:new Set(namen)}),kennt=(r,x)=>{for(;r;r=r.oben)if(r.namen.has(x))return true;return BEKANNT.has(x);};

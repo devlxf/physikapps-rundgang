@@ -2,6 +2,7 @@
 // wird danach Stück für Stück erledigt, je Bild nur ein paar Millisekunden. So beginnt der Rundgang früher, und
 // trotzdem ist alles fertig, bis man durch die nächste Tür geht.
 import * as THREE from 'three';
+import { neuesBild, sparsam } from './sparsam.js';
 
 const liste = [];
 // vorrang: kleine Zahlen zuerst. schwer: dauert länger als ein paar Millisekunden und läuft deshalb nur, wenn das Bild ruht (sonst
@@ -32,7 +33,7 @@ export const wartet = () => liste.length;
 export function maleSpaeter(b, h, zeichne, { grund = null, vorrang = 3, wiederholen = false } = {}) {
   const c = document.createElement('canvas'); c.width = c.height = 2; if (grund) { const g = c.getContext('2d'); g.fillStyle = grund; g.fillRect(0, 0, 2, 2); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (wiederholen) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  spaeter(function* () { const c2 = document.createElement('canvas'); c2.width = b; c2.height = h; const z = zeichne(c2.getContext('2d'), b, h); if (typeof z?.next === 'function') yield* z; t.dispose(); t.image = c2; t.needsUpdate = true; }, { vorrang, schwer: true }); return t;
+  spaeter(function* () { const c2 = document.createElement('canvas'); c2.width = b; c2.height = h; const z = zeichne(c2.getContext('2d'), b, h); if (typeof z?.next === 'function') yield* z; t.dispose(); t.image = c2; neuesBild(t); t.needsUpdate = true; }, { vorrang, schwer: true }); return t;
 }
 
 // Dinge, die noch nie zu sehen waren, vorab einmal zeichnen: mit ihrem echten Material, aber nur ein Bildpunkt groß. Danach liegen Netze,
@@ -41,12 +42,12 @@ export function maleSpaeter(b, h, zeichne, { grund = null, vorrang = 3, wiederho
 let zelle = null, buehne = null, auge, gemalt = () => {}; const mass = new THREE.Vector4(), schnitt = new THREE.Vector4();
 // welt: die echte Szene, sonst sucht three.js jedes Programm nach dem Vorzeichnen noch einmal neu. f: Danach muss ein ganzes Bild folgen
 export const beiWaerme = (welt, f) => { buehne = welt; gemalt = f; };
-export function waerme(renderer, dinge) {
-  if (!renderer || !buehne || !dinge.length) return;
+export function waerme(renderer, dinge, nurBild = false) { // nurBild: ohne die Fassung für den Bodenspiegel, den es in der VR-Brille nicht gibt
+  if (!renderer || !buehne || !dinge.length || sparsam.an && !nurBild) return; // im Sparbetrieb nichts auf Vorrat
   if (!zelle) { zelle = new THREE.WebGLRenderTarget(1, 1); auge = new THREE.OrthographicCamera(-300, 300, 300, -300, -300, 300); }
   const kinder = buehne.children, selbstlage = buehne.matrixWorldAutoUpdate, alt = renderer.getRenderTarget(), selbst = renderer.info.autoReset, leeren = renderer.autoClear, sch = renderer.getScissorTest(); renderer.getViewport(mass); renderer.getScissor(schnitt);
   for (const d of dinge) d.updateWorldMatrix(true, true); buehne.children = dinge; buehne.matrixWorldAutoUpdate = false; renderer.info.autoReset = false; renderer.autoClear = false;
-  try { renderer.setRenderTarget(zelle); renderer.render(buehne, auge); renderer.setRenderTarget(null); renderer.setViewport(0, 0, 1, 1); renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); renderer.render(buehne, auge); }
+  try { if (!nurBild) { renderer.setRenderTarget(zelle); renderer.render(buehne, auge); } renderer.setRenderTarget(null); renderer.setViewport(0, 0, 1, 1); renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); renderer.render(buehne, auge); }
   finally { renderer.setViewport(mass); renderer.setScissor(schnitt); renderer.setScissorTest(sch); renderer.setRenderTarget(alt); renderer.info.autoReset = selbst; renderer.autoClear = leeren; buehne.children = kinder; buehne.matrixWorldAutoUpdate = selbstlage; gemalt(); }
 }
 // Einen ganzen Raum in Häppchen von n Netzen. Was mit Form und Material schon auf der Grafikkarte liegt, bleibt weg

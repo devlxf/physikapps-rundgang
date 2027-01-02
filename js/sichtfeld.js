@@ -33,7 +33,7 @@ function kugel(c, jetzt) { // null: immer zeichnen
   if (s) { const d = s.daten; k = { s: new THREE.Sphere(s.mitte.clone(), Math.hypot(s.plan.b, d.h + .2, .6) / 2 + s.plan.b / 2 + .4), bis: Infinity }; } // Platz für offene Türflügel
   else {
     if (zeitrest <= 0) return k ? k.s : null; const t0 = performance.now(); let frei = false; c.traverse(o => { if (o.isMesh && !o.frustumCulled || o.isLight || o.isCamera) frei = true; });
-    if (frei) k = { s: null, bis: jetzt + 5000 }; else { B.setFromObject(c); k = { s: B.isEmpty() ? null : B.getBoundingSphere(new THREE.Sphere()), bis: jetzt + 2000 + 2000 * Math.random() }; if (k.s) k.s.radius += .4; }
+    if (frei) k = { s: null, bis: jetzt + 5000 }; else { B.setFromObject(c); k = { s: B.isEmpty() ? null : B.getBoundingSphere(new THREE.Sphere()), bis: jetzt + (2000 + 2000 * Math.random()) * sichtfeld.geduld }; if (k.s) k.s.radius += .4; }
     zeitrest -= performance.now() - t0;
   }
   kugeln.set(c, k); return k.s;
@@ -42,13 +42,13 @@ const sieht = (F, s) => F.intersectsSphere(s) || (spiegelbild.copy(s), spiegelbi
 
 // Kürzt die Listen und gibt die Funktion zurück, die sie wiederherstellt
 const F = new THREE.Frustum(), normale = new THREE.Vector3(), weg = new THREE.Vector3();
-export const sichtfeld = { an: true };
+export const sichtfeld = { an: true, sicht: {}, geduld: 1, rest: 2 }; // sicht: Ausschnitt je Raum für js/vr/buendel.js, geduld und rest: wie oft und wie lange je Bild die Hüllkugeln neu gerechnet werden
 export function engeEin(welt, gruppen, feld, raum, m, ort) {
-  if (!sichtfeld.an) return () => {}; const jetzt = performance.now(), alt = [[welt, welt.children]], raumgruppen = new Set(Object.values(gruppen)); zeitrest = 2; schrankVon ||= new Map(schraenke.map(s => [s.gruppe, s]));
+  if (!sichtfeld.an) return () => {}; const jetzt = performance.now(), alt = [[welt, welt.children]], raumgruppen = new Set(Object.values(gruppen)); zeitrest = sichtfeld.rest; sichtfeld.sicht = {}; schrankVon ||= new Map(schraenke.map(s => [s.gruppe, s]));
   welt.children = welt.children.filter(c => !raumgruppen.has(c) || c.visible);
   for (const n in gruppen) {
     const G = gruppen[n], r = feld.get(n); if (!G.visible || !r) continue; const hier = n === raum;
-    C.set(2 / (r[2] - r[0]), 0, 0, -(r[2] + r[0]) / (r[2] - r[0]), 0, 2 / (r[3] - r[1]), 0, -(r[3] + r[1]) / (r[3] - r[1]), 0, 0, 1, 0, 0, 0, 0, 1); F.setFromProjectionMatrix(M.multiplyMatrices(C, m));
+    C.set(2 / (r[2] - r[0]), 0, 0, -(r[2] + r[0]) / (r[2] - r[0]), 0, 2 / (r[3] - r[1]), 0, -(r[3] + r[1]) / (r[3] - r[1]), 0, 0, 1, 0, 0, 0, 0, 1); F.setFromProjectionMatrix(M.multiplyMatrices(C, m)); if (sichtfeld.merken) sichtfeld.sicht[n] = F.clone();
     alt.push([G, G.children]); G.children = G.children.filter(c => { if (!c.visible) return false; if (hier && !schrankVon.has(c)) return true; const k = kugel(c, jetzt); return !k || sieht(F, k); }); // im eigenen Raum bewegt sich viel, dort zählen nur die Schränke
   }
   // Hinter die Front eines Schranks kann niemand schauen

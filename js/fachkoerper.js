@@ -9,6 +9,7 @@ import { MODELLE, modell } from './modelle.js';
 import * as lehr from './lehrmittel.js';
 import { schraenke } from './schrank.js';
 import { waerme } from './leerlauf.js';
+import { sparsam as sparbetrieb } from './sparsam.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
 const offen = new Set(), klappen = new Set(), PI = Math.PI;                    // offen: müssen (noch einmal) gebaut werden
@@ -54,7 +55,7 @@ function klappSchritt(dt) {
 }
 // Wie viele Körper noch zu bauen sind, die auch ohne geöffneten Schrank an die Reihe kommen
 export const rueckstand = blick => { let n = 0; for (const K of offen) if (rang(K.s, blick) < 99) n++; return n; };
-// blick: { raum, ort, frei (ms je Bild für Ungesehenes), still (nichts bewegt sich), steht (Kamera ruht), sparsam (kleine Geräte), renderer }
+// blick: { raum, ort, frei (ms je Bild für Ungesehenes), still (nichts bewegt sich), steht (Kamera ruht), sparsam (kleine Geräte), alles, renderer }
 export function fachSchritt(dt = .02, blick = {}) {
   const klappt = klappen.size > 0; if (klappt) klappSchritt(Math.min(dt, .1)); tuerteile(schraenke); if (!offen.size) return klappt; const t0 = performance.now(), da = new Set(), vorab = []; let neu = false;
   for (const K of offen) da.add(K.s);
@@ -65,10 +66,12 @@ export function fachSchritt(dt = .02, blick = {}) {
   }
   waerme(blick.renderer, vorab); return neu || klappt;
 }
-// Was zuerst gebaut wird: 0 offener Schrank, 1 bis 19 in diesem Raum hinter Glas oder direkt davor, ab 20 die übrigen Glasschränke, ab 60 geschlossene in der Nähe
-const rang = (s, { raum, ort, sparsam }) => {
+// Was zuerst gebaut wird: 0 offener Schrank, 1 bis 19 in diesem Raum hinter Glas oder direkt davor, ab 20 die übrigen Glasschränke, ab 60 geschlossene in der Nähe. alles: Auf einer VR-Brille kommt auf der Startseite
+// jeder Schrank an die Reihe, damit später nichts stockt
+const rang = (s, { raum, ort, sparsam, alles }) => {
   const w = ort ? Math.min(18, s.mitte.distanceTo(ort)) : 9; if (s.soll || s.offen > 0) return 0; if (s.braucht) return 1 + w;
-  return s.plan.glas ? 20 + w : !sparsam && raum && s.plan.raum === raum && w < 4.5 ? 60 + w : 99;
+  if (sparbetrieb.an) return 99; // andere Räume, wenn man dort ist, und geschlossene Schränke, wenn sie aufgehen
+  return s.plan.glas ? 20 + w : !sparsam && raum && s.plan.raum === raum && w < 4.5 ? 60 + w : alles ? 90 : 99;
 };
 // Worauf man zeigt, bekommt im Fach einen dünnen Rahmen, so wie auf den Fotos der Umriss leuchtet
 const rahmen = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: '#ffb847', transparent: true, opacity: .85, toneMapped: false })); rahmen.raycast = () => {}; let um = null;
