@@ -86,7 +86,7 @@ function schritt() { if (offen) for (const m of male) m(); }
 // ---------------------------------------------------------------- Öffnen, schließen, Blick
 const seitlich = () => innerWidth >= 760 || innerWidth > innerHeight * 1.2;
 function rand() { const p = $('#geraet').getBoundingClientRect(); return seitlich() ? [p.width, 0] : [0, p.height]; }
-function passe(winkel = false) { if (!offen) return; const [r, u] = rand(), B = G.blick(); if (winkel) Object.assign(sicht, { a: B.a, b: B.b }); const h = Math.tan(app.kamera.fov * Math.PI / 360), b = h * app.kamera.aspect * (innerWidth - r) / innerWidth, v = h * (innerHeight - u) / innerHeight; sicht.d = klemm(Math.max(B.breite / 2 / b, (B.hoch || B.breite * .55) / 2 / v), B.von || .6, B.bis || 2.6); }
+function passe(winkel = false) { if (!offen) return; const [r, u] = rand(), B = G.blick(); if (winkel) Object.assign(sicht, { a: B.a, b: B.b }); const h = Math.tan(app.kamera.userData.winkel * Math.PI / 360), b = h * app.kamera.aspect * (innerWidth - r) / innerWidth, v = h * (innerHeight - u) / innerHeight; sicht.d = klemm(Math.max(B.breite / 2 / b, (B.hoch || B.breite * .55) / 2 / v), B.von || .6, B.weit && !seitlich() ? 9 : B.bis || 2.6); }
 function oeffne(g) {
   if (offen || !g || app.escape?.laeuft && !g.raetsel || app.tour?.laeuft || app.steuerung.raum !== g.raum) return; if (g.stelleHin && g.da === false) g.stelleHin(true); /* kommt aus dem Schrank (wegstellen.js) */ for (const p of ['messplatz', 'wellenplatz', 'drehplatz']) app[p]?.offen && app[p].schliesse(); G = g; offen = true; const s = app.steuerung, B = G.blick(); Object.assign(sicht, { a: B.a, b: B.b }); s.last?.lass(); s.aktiv = false; s.taste = {}; s.knueppel = null; document.exitPointerLock?.();
   $('#geraet').hidden = false; baue(); $('#geraet').scrollTop = 0; document.body.classList.add('platz'); G.geoeffnet?.(); passe(); zeiger = null; schritt(); app.unruhe(1200);
@@ -112,7 +112,7 @@ function zeigeOkular(bild) {
   }
 }
 // Mit dem Auge dicht am Gerät (nahgrenze im Blick) zeigt die Kamera auch, was nur wenige Zentimeter entfernt ist
-const NAH = .06, naheGrenze = (K, n) => { if (K.near !== n && K.near < .5) { K.near = n; K.updateProjectionMatrix(); } };
+const NAH = .06, naheGrenze = (K, n) => { if (K.near !== n && K.near < .9) { K.near = n; K.updateProjectionMatrix(); } };
 // Steht auf dem Nachbartisch etwas unmittelbar vor der Kamera oder zwischen ihr und dem Versuch, verschwindet es, solange der Versuchsplatz offen ist
 const { min } = Math, STRAHL3 = new THREE.Ray(), STELLE = new THREE.Vector3(), verdeckt = new Set(), RAUM3 = new THREE.Box3(), zuletzt = new THREE.Vector3(1e9, 0, 0);
 let geprueft = 0;
@@ -129,12 +129,16 @@ function kamera(dt) { // überblendet zwischen Rundgang und Versuchsplatz
     naheGrenze(K, B.nahgrenze || NAH);
     zeigeOkular(B.okular);
     if (B.okular) { sicht.a = B.a; sicht.b = B.b; }
-    const c = Math.cos(sicht.b); Z.copy(B.mitte); let d = sicht.d; const s = B.rand || .1; // rand: Abstand zur Wand, im leeren Saal bleibt die Kamera vor den Rollos
-    for (let i = 0; i < 14; i++, d *= .92) { letzt.p.set(Math.sin(sicht.a) * c, Math.sin(sicht.b), Math.cos(sicht.a) * c).applyAxisAngle(HOCH, B.w).multiplyScalar(d).add(Z); if (letzt.p.x > R.x0 + s && letzt.p.x < R.x1 - s && letzt.p.z > R.z0 + s && letzt.p.z < R.z1 - s && letzt.p.y < R.h - .15) break; }
+    const c = Math.cos(sicht.b); Z.copy(B.mitte); let d = sicht.d; const s = B.rand || .1, hoch = !seitlich(); // rand: Abstand zur Wand, im leeren Saal bleibt die Kamera vor den Rollos
+    const weit = B.weit && hoch, dach = R.h - .15; // Hochformat: Zu sehen ist nur die Mitte des Blickfelds, ein größerer Bildwinkel verzerrt deshalb nicht
+    for (let i = 0; i < 14; i++, d *= .92) { letzt.p.set(Math.sin(sicht.a) * c, Math.sin(sicht.b), Math.cos(sicht.a) * c).applyAxisAngle(HOCH, B.w).multiplyScalar(d).add(Z); if (letzt.p.x > R.x0 + s && letzt.p.x < R.x1 - s && letzt.p.z > R.z0 + s && letzt.p.z < R.z1 - s && d <= (B.bis || 9) && (weit || letzt.p.y < dach)) break; }
+    if (weit) letzt.p.y = Math.min(letzt.p.y, B.weit + (dach - B.weit) * klemm((sicht.b - .85) / .3, 0, 1)); // unter Lampen und Ampeln hindurch
+    letzt.f = weit ? klemm(sicht.d / letzt.p.distanceTo(Z), 1, 1.5) : 1;
     if (B.deckel) letzt.p.y = min(letzt.p.y, B.deckel(letzt.p)); // zum Beispiel unter einer Tischplatte
     if (B.auge) { const d = letzt.p.set(Math.sin(sicht.a) * c, Math.sin(sicht.b), Math.cos(sicht.a) * c).applyAxisAngle(HOCH, B.w); Z.copy(B.auge).sub(d); d.copy(B.auge); } // Blick aus den Augen der Figur
     letzt.q.setFromRotationMatrix(M.lookAt(letzt.p, Z, HOCH)); letzt.r = rand(); raeumeSicht();
   }
+  const weite = Math.atan(Math.tan(K.userData.winkel * Math.PI / 360) * (1 + ((letzt.f || 1) - 1) * e)) * 360 / Math.PI; if (Math.abs(K.fov - weite) > .02) { K.fov = weite; K.updateProjectionMatrix(); }
   K.position.lerp(letzt.p, e); Q.copy(K.quaternion).slerp(letzt.q, e); K.quaternion.copy(Q); const [r, u] = letzt.r; if (k > 0) K.setViewOffset(innerWidth, innerHeight, r / 2 * e, u / 2 * e, innerWidth, innerHeight); else K.clearViewOffset(); if (k < 1) app.unruhe(200);
 }
 const treffer = (x, y, finger) => { const gut = z => z?.geraet === G, z = finger ? app.zielUm(x, y, gut) : app.zielAt(x, y); return gut(z) ? z : null; }, strahl = new THREE.Raycaster(), P2 = new THREE.Vector2();

@@ -241,7 +241,7 @@ function groesse() {
   if(!renderer)return;
   groesseOffen=true;
   kamera.aspect = innerWidth / Math.max(1,innerHeight);
-  kamera.fov = kamera.aspect >= 1 ? 66 : Math.min(84, 2 * Math.atan(Math.tan(33 * Math.PI / 180) / Math.sqrt(kamera.aspect)) * 180 / Math.PI); kamera.updateProjectionMatrix();
+  kamera.fov = kamera.aspect >= 1 ? 66 : Math.min(84, 2 * Math.atan(Math.tan(33 * Math.PI / 180) / Math.sqrt(kamera.aspect)) * 180 / Math.PI); kamera.userData.winkel = kamera.fov; kamera.updateProjectionMatrix(); // am Versuchsplatz darf er größer werden (geraeteplatz.js)
   app.unruhe();
 }
 function passePufferAn(){
