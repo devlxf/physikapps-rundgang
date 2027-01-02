@@ -7,7 +7,7 @@ import { knopf, tasten } from './messgeraete.js';
 import { werkbank, klemm, zahl, holeFigur } from './versuchsaufbau.js';
 import { Virtuell, FARBEN, PLATTE, platte, tafelbild, pfeilbau, armbau, steil } from './virtuell.js';
 import { riemenweg } from './getriebe.js';
-import { person, becken, oberschenkel, unterschenkel, einSchuh, fotosBereit } from './prandtlperson.js';
+import { person, becken, oberschenkel, unterschenkel, einSchuh, knoechel, WADE, fotosBereit } from './prandtlperson.js';
 import { arm } from './winkelschleifer.js';
 import { schulter } from './drehimpuls.js';
 import { RADIUS, KURBEL, TEIL, UMFANG, BLAETTER, RITZEL, WEGE, REIB, ritzelradius, hebelarm, kettenkraft, reifenkraft, uebersetzung, beschleunigung, endtempo, verzoegerung, anhalten, frequenz, dynamo as strom, lichtanlage, tretkraft } from './fahrradphysik.js';
@@ -18,7 +18,7 @@ import { GERAEUSCH as Ton, summen } from './ton.js';
 
 const { PI, abs, max, min, sin, cos, atan2, hypot, round, sign, sqrt, floor, ceil, random } = Math, TAU = 2 * PI, GRAD = PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const B0 = PLATTE + .36, ID = ['kurbelhebel', 'radmoment', 'radgang', 'radanfahren', 'radbremsen', 'radlicht', 'raddynamo'], NAMEN = ['Hebelgesetz an der Kurbel', 'Drehmoment vom Pedal bis zum Reifen', 'Übersetzung der Kettenschaltung', 'Anfahren und beschleunigen', 'Reibung und Bremsweg', 'Stromkreise der Lichtanlage', 'Dynamo: Generator am Rad'];
-const HUEFT = V(0, .752, -.22), SITZ = V(0, .734, .006), NACKEN = V(0, 1.33, -.01), NEIGE = .4, OB = .43, UN = .47, FEHLER = ['Kabel zum Scheinwerfer unterbrochen', 'Lampe im Rücklicht durchgebrannt', 'Kontakt zum Rahmen am Rücklicht verrostet', 'blankes Kabel berührt den Rahmen'], DAUER = 12, SCHIRM = [.5, .36], FARBE = ['gelb', 'blau', 'gruen', 'rot'];
+const HUEFT = V(0, .752, -.22), SITZ = V(0, .734, .006), NACKEN = V(0, 1.33, -.01), NEIGE = .4, OB = .43, UN = WADE, FEHLER = ['Kabel zum Scheinwerfer unterbrochen', 'Lampe im Rücklicht durchgebrannt', 'Kontakt zum Rahmen am Rücklicht verrostet', 'blankes Kabel berührt den Rahmen'], DAUER = 12, SCHIRM = [.5, .36], FARBE = ['gelb', 'blau', 'gruen', 'rot'];
 const sockel = s => { platte(s, 2.3, .84); s.kasten('vwand', 2.24, 1.5, .02, 0, PLATTE + .75, -.38).kasten('vrand', 2.256, 1.516, .008, 0, PLATTE + .758, -.386); s.kasten('vgrau', .03, 1.02, .03, .87, PLATTE + .51, -.12).kasten('vgrund', SCHIRM[0] + .03, SCHIRM[1] + .03, .025, .87, 1.2, -.094).kasten('vrand', SCHIRM[0] + .042, SCHIRM[1] + .042, .012, .87, 1.2, -.1); };
 
 export class Fahrrad extends Virtuell {
@@ -107,7 +107,7 @@ export class Fahrrad extends Virtuell {
   baueFigur(W, R, leer) {
     const T = this.T, M = T.mensch = leer(0, 0, 0, R); M.rotation.y = PI / 2; const H = leer(HUEFT.x, HUEFT.y, HUEFT.z, M); H.rotation.x = NEIGE; W.gruppe(s => person(s, 'brust'), ...SITZ.clone().negate().toArray(), H); const N = leer(...NACKEN.clone().sub(SITZ).toArray(), H); N.rotation.x = -.3; W.gruppe(s => person(s, 'kopf'), ...NACKEN.clone().negate().toArray(), N); W.gruppe(s => becken(s, 0, .9), HUEFT.x, HUEFT.y, HUEFT.z, M);
     const S = v => V(v * schulter[0], schulter[1], schulter[2]).sub(SITZ).applyEuler(H.rotation).add(H.position); for (const v of seiten) arm(W, M, v, S(v), V(v * .7, -.8, -.2))(V(v * .25, .778, .38), V(-v, 0, .06));
-    T.beine = seiten.map(v => ({ v, o: W.gruppe(s => oberschenkel(s, OB / .391), 0, 0, 0, M), u: W.gruppe(s => unterschenkel(s, UN / .488), 0, 0, 0, M), f: W.gruppe(einSchuh, 0, 0, 0, M) })); T.bereit = false; M.visible = false; fotosBereit().then(() => { T.bereit = true; this.zeige(); this.app.unruhe(800); });
+    T.beine = seiten.map(v => ({ v, o: W.gruppe(s => oberschenkel(s, OB / .391), 0, 0, 0, M), u: W.gruppe(s => unterschenkel(s), 0, 0, 0, M), f: W.gruppe(einSchuh, 0, 0, 0, M) })); T.bereit = false; M.visible = false; fotosBereit().then(() => { T.bereit = true; this.zeige(); this.app.unruhe(800); });
   }
   baueGang() {
     const W = this.W, T = this.T; if (!W || !this.innen) return; for (const h of this.gang) W.entferne(h); const r1 = ritzelradius(this.Z1), r2 = ritzelradius(this.Z2), a = hypot(...HINTEN); this.gang = [T.blatt = W.gruppe(s => kettenrad(s, this.Z1, 'radalu', LAUFKETTE, true), 0, 0, 0, T.rad), T.ritzel = W.gruppe(s => kettenrad(s, this.Z2, 'radstahl', LAUFKETTE, false), ...HINTEN, 0, T.rad)];
@@ -115,8 +115,8 @@ export class Fahrrad extends Virtuell {
   }
   bein({ v, o, u, f }) {
     const w = this.kurbelwinkel + (v > 0 ? PI : 0), px = KURBEL * sin(w), py = KURBEL * cos(w), ph = .27 - .2 * sin(w), c = cos(ph), q = sin(ph), F = V(v * .128, py + .047 * c + .075 * q, px + .047 * q - .075 * c), H = V(v * .1, HUEFT.y, HUEFT.z); f.position.copy(F); f.rotation.set(ph, 0, 0);
-    const d = F.clone().sub(H), l = min(d.length(), OB + UN - .002), m = (l * l + OB * OB - UN * UN) / (2 * l); d.normalize(); const aus = V(0, 0, 1).addScaledVector(V(0, 1, 0), .6); aus.addScaledVector(d, -aus.dot(d)).normalize(); const K = H.clone().addScaledVector(d, m).addScaledVector(aus, sqrt(max(0, OB * OB - m * m))), M = new THREE.Matrix4(), richte = (n, y, z) => { const Z = z.clone().addScaledVector(y, -z.dot(y)).normalize(); n.quaternion.setFromRotationMatrix(M.makeBasis(y.clone().cross(Z), y, Z)); };
-    const e = K.clone().sub(H).normalize(), i = F.clone().sub(K).normalize(); o.position.copy(H); richte(o, e, V(0, -e.z, e.y)); u.position.copy(K); richte(u, i.clone().negate(), V(0, i.z, -i.y)); this.T.pedale[v > 0 ? 0 : 1].rotation.z = -ph;
+    const E = knoechel(f), d = E.clone().sub(H), l = min(d.length(), OB + UN - .002), m = (l * l + OB * OB - UN * UN) / (2 * l); d.normalize(); const aus = V(0, 0, 1).addScaledVector(V(0, 1, 0), .6); aus.addScaledVector(d, -aus.dot(d)).normalize(); const K = H.clone().addScaledVector(d, m).addScaledVector(aus, sqrt(max(0, OB * OB - m * m))), M = new THREE.Matrix4(), richte = (n, y, z) => { const Z = z.clone().addScaledVector(y, -z.dot(y)).normalize(); n.quaternion.setFromRotationMatrix(M.makeBasis(y.clone().cross(Z), y, Z)); };
+    const e = K.clone().sub(H).normalize(), i = E.clone().sub(K).normalize(); o.position.copy(H); richte(o, e, V(0, -e.z, e.y)); u.position.copy(K); richte(u, i.clone().negate(), V(0, i.z, -i.y)); this.T.pedale[v > 0 ? 0 : 1].rotation.z = -ph;
   }
   get kurbelwinkel() { return this.art === 0 ? this.al * GRAD : this.art === 1 ? PI / 2 : this.th; }
   zeige() {

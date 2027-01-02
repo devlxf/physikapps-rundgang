@@ -59,7 +59,7 @@ const ARMLANG = .6, LX = -.155;
 function schuetze(M, a, s, los) {
   const w = a * GRAD, q = w * .45, c = cos(w), n = sin(w), sl = [SCHULTER[0] * cos(q) - SCHULTER[1] * sin(q), HUEFT + SCHULTER[0] * sin(q) + SCHULTER[1] * cos(q)], gr = [sl[0] + .5 * c - .065 * n, sl[1] + .5 * n + .065 * c];
   const L = [gr[0] - .02 * c + .05 * n, gr[1] - .02 * n - .05 * c], [u, v] = [schulter[0], schulter[1] - .734], hx = L[0] - ARMLANG * c - u * cos(q) + v * sin(q), hy = min(.915, L[1] - ARMLANG * n - u * sin(q) - v * cos(q)), k = STAND + s + los * .12, R = [gr[0] - k * c - .02 * c, gr[1] - k * n - .02 * n];
-  M.g.position.set(hx, 0, 0); M.setze({ hueft: [0, hy, 0], seitlich: q, haende: [[L[0] - hx, L[1], 0], [R[0] - hx, R[1], .035]], fuesse: [[LX + .2 - hx, .037, .02, 0], [LX - .2 - hx, .037, -.02, 0]], knie: [0, 0, 1], ellbogen: [.1, .35, .8], daumen: [-n, c, 0] }); M.teile.N.rotation.set(0, PI / 2 * .86, 0); return gr;
+  M.g.position.set(hx, 0, 0); M.setze({ hueft: [0, hy, 0], seitlich: q, haende: [[L[0] - hx, L[1], 0], [R[0] - hx, R[1], .035]], fuesse: [[LX + .2 - hx, .037, .02, 0, .35], [LX - .2 - hx, .037, -.02, 0, -.12]], knie: [0, 0, 1], ellbogen: [.1, .35, .8], daumen: [-n, c, 0] }); M.teile.N.rotation.set(0, PI / 2 * .86, 0); return gr;
 }
 
 const VORN = { x: -2.25, z: .75 }, ZX = 2.05, WZ = -1.05, WY = -.6, WX = -2.35, MASS = [[1 / 15.5, 75, 10], [1 / 52, 250, 50]], farben = ['#56B7E0', '#48AE83', '#FDC300', '#c9a0ff', '#ff9d5c'];

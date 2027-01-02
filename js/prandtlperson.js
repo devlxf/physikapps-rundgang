@@ -127,9 +127,21 @@ export function becken(s,hoch=0,b=1){
   s.dazu('alexKopf',g,0,hoch,0);
 }
 const OBERSCHENKEL=[[0,.087,.089,0,0],[.091,.097,.097,0,.08],[.14,.093,.092,0,.12],[.18,.092,.09,0,.17],[.26,.084,.085,0,.25],[.33,.078,.079,0,.33],[.39,.077,.074,0,.417],[.424,.069,.061,0,.45],[.451,.049,.043,0,.475],[.464,.001,.001,0,.5]],
-  UNTERSCHENKEL=[[.039,.061,.052,0,.43],[0,.073,.073,0,.46],[-.056,.075,.078,0,.509],[-.076,.071,.069,0,.53],[-.091,.073,.075,0,.55],[-.14,.072,.077,0,.61],[-.25,.057,.065,0,.73],[-.331,.052,.06,0,.837],[-.368,.055,.06,0,.9],[-.38,.05,.054,0,.93],[-.396,.055,.059,0,.973],[-.412,.053,.056,0,1]];
+  // Die Hose liegt vorn am Schienbein an, hinten über der Wade. Unten staucht sie sich auf dem Schuh und deckt den Schaft
+  UNTERSCHENKEL=[[.039,.061,.052,0,.43],[0,.071,.071,.002,.46],[-.05,.069,.072,-.002,.5],[-.1,.067,.073,-.007,.55],[-.15,.064,.072,-.009,.61],[-.21,.06,.067,-.007,.68],[-.26,.056,.062,-.004,.74],[-.305,.0535,.059,-.001,.8],[-.335,.0535,.0595,.001,.84],[-.351,.0575,.0645,.002,.87],[-.363,.0545,.061,.001,.9],[-.378,.059,.0665,.001,.93],[-.39,.056,.063,0,.95],[-.404,.0585,.067,0,.98],[-.418,.0565,.066,0,1]];
+// Knöchelgelenk im Schaft, vom Ursprung des Schuhs aus. Von dort bis zum Knie sind es WADE Meter
+export const WADE=.412;
+export const knoechel=f=>new THREE.Vector3(0,.058,-.034).applyEuler(f.rotation).add(f.position);
+// Abrollen beim Gehen: w läuft je Doppelschritt um 2π, bei 0 setzt die Ferse vorn auf. Gibt [Höhe, Ort, Neigung] des Schuhs zurück.
+// Er dreht sich um den Ballen oder um die Ferse, so rutscht und schwebt nichts
+export function rolle(w,weite,an=1){
+  w=((w%tau)+tau)%tau;
+  const s=(a,b)=>{const t=Math.max(0,Math.min(1,(w-a)/(b-a)));return t*t*(3-2*t);}, d=an*(-.3*(1-s(0,.5))+.72*s(1.9,3.35)*(1-s(3.5,4.7))-.3*s(4.9,6.1)), vorn=d>0?.09:-.09,
+    frei=w>PI?sin(w-PI)**2:0, u=(w-PI)/PI, lauf=w<PI?1-2*w/PI:u*u*(3-2*u)*2-1-2*(u*(1-u)**2-u*u*(1-u));
+  return [.002+.035*cos(d)+vorn*sin(d)+.045*an*frei, an*weite*lauf+vorn-vorn*cos(d)+.035*sin(d), d];
+}
 export const oberschenkel=(s,l=1)=>form(s,jeans,OBERSCHENKEL.map(([y,...r])=>[y*l,...r]),true);
-export const unterschenkel=(s,l=1)=>form(s,jeans,UNTERSCHENKEL.map(([y,...r])=>[y*l,...r]));
+export const unterschenkel=(s,l=1)=>{form(s,jeans,UNTERSCHENKEL.map(([y,...r])=>[y*l,...r]));s.zyl('lsSocke',.05,.004,0,-.392*l,0,{n:28}).zyl('lsSocke',.031,.05,0,-.405*l,0,{n:20});};
 
 export function person(s,teil=''){
   if(teil!=='beine')oberkoerper(s,teil==='brust'?'rumpf':teil);

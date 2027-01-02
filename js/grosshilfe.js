@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { knopf, tasten } from './messgeraete.js';
 import { stoff, F, bogen } from './buehne.js';
 import { zahl, klemm } from './versuchsaufbau.js';
-import { person, becken, oberschenkel, unterschenkel, einSchuh, aermel, hand, fotosBereit } from './prandtlperson.js';
+import { person, becken, oberschenkel, unterschenkel, einSchuh, knoechel, WADE, aermel, hand, fotosBereit } from './prandtlperson.js';
 import { schulter, oberarm, unterarm, handlaenge } from './drehimpuls.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
@@ -25,11 +25,11 @@ export function bildflaeche(A, b, t, px, male, x, y, z, ziel, { deckt = 1, selbs
 }
 // ---------------------------------------------------------------- Versuchsperson
 // Gelenkige Figur, vorn ist +z. setze({ hueft, neige, kopf, haende: [[x, y, z], …], fuesse: [[x, y, z, Neigung], …] }); Seite 0 ist ihre linke (+x)
-const SITZ = V(0, .734, .006), NACKEN = V(0, 1.33, -.01), OB = .43, UN = .47;
+const SITZ = V(0, .734, .006), NACKEN = V(0, 1.33, -.01), OB = .43, UN = WADE;
 export function mensch(p, ziel, fertig) {
   const W = p.werk(), leer = (x, y, z, wo) => { const n = new THREE.Group(); n.position.set(x, y, z); wo.add(n); return n; }, M = leer(0, 0, 0, ziel), H = leer(0, 0, 0, M), N = leer(...NACKEN.clone().sub(SITZ).toArray(), H), O = (f, wo) => W.gruppe(f, 0, 0, 0, wo), B = O(s => becken(s, 0, .9), M);
   W.gruppe(s => person(s, 'brust'), ...SITZ.clone().negate().toArray(), H); W.gruppe(s => person(s, 'kopf'), ...NACKEN.clone().negate().toArray(), N);
-  const T = [1, -1].map(v => ({ v, o: O(s => aermel(s, oberarm, true), M), u: O(s => aermel(s, unterarm, false), M), h: O(s => hand(s, v, 0), M), a: O(s => oberschenkel(s, OB / .391), M), b: O(s => unterschenkel(s, UN / .488), M), f: O(einSchuh, M) }));
+  const T = [1, -1].map(v => ({ v, o: O(s => aermel(s, oberarm, true), M), u: O(s => aermel(s, unterarm, false), M), h: O(s => hand(s, v, 0), M), a: O(s => oberschenkel(s, OB / .391), M), b: O(s => unterschenkel(s), M), f: O(einSchuh, M) }));
   M.visible = false; fotosBereit().then(() => { M.visible = true; fertig?.(); p.app.unruhe(800); });
   const Mx = new THREE.Matrix4(), richte = (n, y, z) => { const Z = z.clone().addScaledVector(y, -z.dot(y)).normalize(); n.quaternion.setFromRotationMatrix(Mx.makeBasis(y.clone().cross(Z), y, Z)); };
   const knick = (A, E, a, b, aus) => { const d = E.clone().sub(A), l = min(d.length(), a + b - .002), m = (l * l + a * a - b * b) / (2 * l); d.normalize(); const q = aus.clone(); q.addScaledVector(d, -q.dot(d)).normalize(); return A.clone().addScaledVector(d, m).addScaledVector(q, sqrt(max(0, a * a - m * m))); };
@@ -38,8 +38,7 @@ export function mensch(p, ziel, fertig) {
     T.forEach((t, i) => {
       const S = V(t.v * schulter[0], schulter[1], schulter[2]).sub(SITZ).applyEuler(H.rotation).add(H.position), P = V(...haende[i]), q = V(...daumen).normalize().multiplyScalar(-t.v), r = P.clone().sub(S).normalize(); r.addScaledVector(q, -r.dot(q)).normalize(); t.h.position.copy(P); t.h.quaternion.setFromRotationMatrix(Mx.makeBasis(q, V(0, 0, 0).crossVectors(r, q), r));
       const w = P.clone().addScaledVector(r, -handlaenge), e = knick(S, w, oberarm, unterarm, V(ellbogen[0] * t.v, ellbogen[1], ellbogen[2])); t.o.position.copy(S); t.o.quaternion.setFromUnitVectors(OBEN, e.clone().sub(S).normalize()); t.u.position.copy(e); t.u.quaternion.setFromUnitVectors(OBEN, w.clone().sub(e).normalize());
-      const E = V(...fuesse[i].slice(0, 3)), A = V(t.v * .1, hueft[1], hueft[2]), K = knick(A, E, OB, UN, V(...knie)), d = K.clone().sub(A).normalize(), c = E.clone().sub(K).normalize(); t.a.position.copy(A); richte(t.a, d, V(0, -d.z, d.y)); t.b.position.copy(K); richte(t.b, c.clone().negate(), V(0, c.z, -c.y)); t.f.position.copy(E); t.f.rotation.set(fuesse[i][3] || 0, 0, 0);
-    });
+      t.f.position.set(...fuesse[i].slice(0, 3)); t.f.rotation.set(fuesse[i][3] || 0, fuesse[i][4] || 0, 0, 'YXZ'); const E = knoechel(t.f), A = V(t.v * .1, hueft[1], hueft[2]), K = knick(A, E, OB, UN, V(...knie)), d = K.clone().sub(A).normalize(), c = E.clone().sub(K).normalize(); t.a.position.copy(A); richte(t.a, d, V(0, -d.z, d.y)); t.b.position.copy(K); richte(t.b, c.clone().negate(), V(0, c.z, -c.y)); });
   } };
 }
 // Gliederpuppe in einer Farbe, damit keine echten Kinder gezeigt werden. Maße wie bei einem Jugendlichen von 1,65 m. setze wie bei mensch
