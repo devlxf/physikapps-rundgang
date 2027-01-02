@@ -7,6 +7,7 @@
 //   raum              Name des Raums, in dem es gerade steht
 //   blick(abstand)    { mitte: Vector3, w: Drehung, a, b: Blickwinkel, breite: Meter im Bild, von, bis: Abstand };
 //                     mit auge: Vector3 steht die Kamera dort und schaut sich nur um
+//                     raum: Die Kamera ist in diesem Raum statt in G.raum; deckel(Ort): höher darf sie dort nicht stehen
 //   felder            Liste aus regler, knoepfe, wahl, liste, werte, bild (siehe baue)
 //   tipp()            ein Satz, was als Nächstes dran ist
 //   wissen            HTML-Listenpunkte „Was sich untersuchen lässt“
@@ -119,17 +120,18 @@ function raeumeSicht() {
   if (!offen) { for (const t of verdeckt) if (t.koerper) t.koerper.visible = true; verdeckt.clear(); /* ohne Körper: inzwischen weggeräumt, etwa beim Start des Escape-Rooms */ zuletzt.x = 1e9; return; }
   for (const t of verdeckt) if (t === G.t || t.ort?.rt && t.ort.rt === G.t?.ort?.rt) { if (t.koerper) t.koerper.visible = true; verdeckt.delete(t); } // inzwischen selbst geöffnet
   const jetzt = performance.now(); if (zuletzt.distanceToSquared(letzt.p) < 1e-4 && jetzt - geprueft < 600) return; geprueft = jetzt; /* auch ohne Bewegung: im Hintergrund kann ein Versuch dazukommen */ zuletzt.copy(letzt.p); const ich = G.t; STRAHL3.origin.copy(letzt.p); STRAHL3.direction.subVectors(Z, letzt.p).normalize();
-  for (const t of lehr.draussen()) { if (!t.koerper || !t.griff || t === ich || t.ort?.rt && t.ort.rt === ich?.ort?.rt || t.raum !== G.raum || !t.koerper.visible && !verdeckt.has(t)) continue; RAUM3.setFromObject(t.griff); const davor = STRAHL3.intersectBox(RAUM3, STELLE), nah = RAUM3.distanceToPoint(letzt.p) < .14 || !!davor && davor.distanceTo(letzt.p) < min(1.3, letzt.p.distanceTo(Z) - .2); if (nah) verdeckt.add(t); else verdeckt.delete(t); t.koerper.visible = !nah; }
+  for (const t of lehr.draussen()) { if (!t.koerper || !t.griff || t === ich || t.ort?.rt && t.ort.rt === ich?.ort?.rt || t.raum !== (G.kameraraum || G.raum) || !t.koerper.visible && !verdeckt.has(t)) continue; RAUM3.setFromObject(t.griff); const davor = STRAHL3.intersectBox(RAUM3, STELLE), nah = RAUM3.distanceToPoint(letzt.p) < .14 || !!davor && davor.distanceTo(letzt.p) < min(1.3, letzt.p.distanceTo(Z) - .2); if (nah) verdeckt.add(t); else verdeckt.delete(t); t.koerper.visible = !nah; }
 }
 function kamera(dt) { // überblendet zwischen Rundgang und Versuchsplatz
   const K = app.kamera; if (verdeckt.size && !offen) raeumeSicht(); if (!offen && k <= 0) return; k = klemm(k + (offen ? dt : -dt) / .6, 0, 1); const e = k * k * (3 - 2 * k);
   if (offen) {
-    const B = G.blick(sicht.d), R = RAEUME[G.raum];
+    const B = G.blick(sicht.d), R = RAEUME[B.raum || G.raum];
     naheGrenze(K, B.nahgrenze || NAH);
     zeigeOkular(B.okular);
     if (B.okular) { sicht.a = B.a; sicht.b = B.b; }
     const c = Math.cos(sicht.b); Z.copy(B.mitte); let d = sicht.d; const s = B.rand || .1; // rand: Abstand zur Wand, im leeren Saal bleibt die Kamera vor den Rollos
     for (let i = 0; i < 14; i++, d *= .92) { letzt.p.set(Math.sin(sicht.a) * c, Math.sin(sicht.b), Math.cos(sicht.a) * c).applyAxisAngle(HOCH, B.w).multiplyScalar(d).add(Z); if (letzt.p.x > R.x0 + s && letzt.p.x < R.x1 - s && letzt.p.z > R.z0 + s && letzt.p.z < R.z1 - s && letzt.p.y < R.h - .15) break; }
+    if (B.deckel) letzt.p.y = min(letzt.p.y, B.deckel(letzt.p)); // zum Beispiel unter einer Tischplatte
     if (B.auge) { const d = letzt.p.set(Math.sin(sicht.a) * c, Math.sin(sicht.b), Math.cos(sicht.a) * c).applyAxisAngle(HOCH, B.w); Z.copy(B.auge).sub(d); d.copy(B.auge); } // Blick aus den Augen der Figur
     letzt.q.setFromRotationMatrix(M.lookAt(letzt.p, Z, HOCH)); letzt.r = rand(); raeumeSicht();
   }

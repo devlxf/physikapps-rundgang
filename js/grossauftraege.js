@@ -7,10 +7,11 @@ export const ORTE = {
   nordsaal: { raum: 'A316', x: 4.25, z: 20.2, g: 0, leer: true, hin: [4.25, 23.5, 0] },
   flur: { raum: 'FLUR', x: 12.2, z: 11.9, g: 0, leer: false, hin: [12.2, 14.9, 0] },
   gang: { raum: 'A314', x: 4.055, z: 4.5, g: Math.PI, leer: false, hin: [4.055, 1.2, Math.PI], stellen: [2.2, 3.1, 4, 4.9, 5.8, 6.6].map(z => [4.055, z]) },
+  bahn: { raum: 'A314', x: 7.72, z: 7, g: 0, leer: false, hin: [6.9, 8.3, -.45, -.35], stellen: [[7.72, 7.45], [7.72, 7], [7.72, 6.55]], nachbarn: ['gartenbahn', 'kugelwagen', 'induktion', 'wurf', 'wasserwurf', 'wasserrakete', 'raketepult'] },
   riff: { raum: 'A314', x: 4.25, z: 4.85, g: Math.PI, leer: false, hin: [4.055, 1.35, Math.PI] },
 };
 // Kennung → Platz; wer hier fehlt, schwebt in der Mitte von A314 zwischen den Tischen
-export const ORT = { tauchen: 'riff', foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kraefteaddition: 'flur', rollstuhlstoss: 'flur', seilkraft: 'flur', querwagen: 'gang', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
+export const ORT = { tauchen: 'riff', foucault: 'saal', sandkasten: 'saal', shufflepuck: 'saal', billard: 'saal', flussfahrt: 'saal', uboot: 'saal', fledermaus: 'saal', relativitaet: 'saal', linac: 'saal', newtonriesig: 'saal', strand: 'nordsaal', kraefteaddition: 'flur', rollstuhlstoss: 'flur', seilkraft: 'flur', querwagen: 'gang', bahnfrei: 'bahn', kinderschaukel: 'nordsaal', hemmungspendel: 'nordsaal', magnetron: 'nordsaal', katze: 'nordsaal' };
 export const KAPITEL = {
   gweltraum: ['3D-Projektion · Weltraum und Gravitation', 'weltraum', ['erdumfang', 'kepler', 'sonnensystem', 'newtonkanone', 'erdfeld', 'saalfeld']],
   goptik: ['3D-Projektion · Licht', 'optik', ['michelsonmorley', 'holographie', 'augegross', 'teleskopgross']],
@@ -33,6 +34,7 @@ export const KAPITEL = {
   gmodern: ['3D-Projektion · Relativität und Quanten', 'modern', ['relativitaet', 'katze']],
   gstuhl: ['Große Versuche mit Rollstühlen im Flur', 'stuhl', ['kraefteaddition', 'rollstuhlstoss']],
   gzug: ['Große Versuche mit Rollwagen und Rollen', 'zug', ['querwagen', 'seilkraft']],
+  gbahn: ['Gartenbahn zum freien Aufbauen', 'bahn', ['bahnfrei']],
   gstoss: ['3D-Projektion · Impuls und Stoß', 'stoss', ['shufflepuck', 'billard']],
 };
 const a = (id, titel, frage, ...schritte) => ({ id, gruppe: Object.keys(KAPITEL).find(k => KAPITEL[k][2].includes(id)), titel, frage, schritte });
@@ -92,4 +94,5 @@ export const GROSS = [
   a('rollstuhlstoss', 'Abstoßen auf zwei Stühlen', 'Wer wird schneller, wenn sich zwei voneinander abstoßen?', 'Beide sind gleich schwer. Lass sie sich abstoßen und vergleiche die Abstände der Punkte.', 'Ändere eine Masse und notiere beide Geschwindigkeiten.', 'Lass nur eine Person drücken. Was ändert sich?', 'Berechne für alle Versuche m · v auf beiden Seiten und formuliere eine Regel.'),
   a('querwagen', 'Quer über den fahrenden Tisch', 'Kommt der Messwagen später an, wenn der Tisch unter ihm wegfährt?', 'Lass den Messwagen über den ruhenden Tisch fahren und notiere die Zeit.', 'Schiebe nun den Tisch durch den Gang. Sage voraus, was die Uhr anzeigt.', 'Miss für drei Tempi des Tischs, wie weit der Messwagen im Saal seitlich versetzt ankommt.', 'Betrachte die Bahn vom Saal aus und vom Tisch aus. Zeichne beide.'),
   a('seilkraft', 'Welche Kraft wirkt im Seil?', 'Was zeigt der Kraftmesser, wenn an beiden Enden des Seils 1 kg hängt?', 'Hänge an beide Seiten 1 kg. Sage voraus, was der Kraftmesser anzeigt, und sieh dann nach.', 'Ersetze eine Seite durch einen festen Haken. Was ändert sich?', 'Hänge ungleiche Massen an und lass los. Vergleiche die Kraft im Seil vorher und nachher.', 'Lege einen Klotz auf den Tisch und vergleiche die Kräfte links und rechts von ihm.'),
+  a('bahnfrei', 'Mit der Gartenbahn durch die ganze Physik', 'Wie lange braucht der Zug für deine Strecke?', 'Lege Geraden und Kurven aneinander und führe das Gleis durch eine Tür in den nächsten Raum.', 'Berechne aus den gezählten Stücken, wie lang deine Strecke ist. Prüfe es mit dem Wegzähler der Lok.', 'Miss das Tempo auf einem kurzen Stück und sage voraus, wie lange der Zug für die ganze Strecke braucht. Fahre und vergleiche.', 'Schließe die Strecke zu einer Runde. Vergleiche nach einer ganzen Runde den gefahrenen Weg mit der Luftlinie zum Startpunkt.'),
 ];

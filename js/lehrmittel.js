@@ -261,10 +261,12 @@ export function drehe(w = Math.PI / 4) { if (hand) { dreh += w; if (sicht) sicht
 
 // ---------------------------------------------------------------- Wohin damit? Freie Stelle unter dem Fadenkreuz
 const dinge = koerper().map(k => ({ ...k, flaeche: !k.frei && !k.schrank && !k.hohl && k.y1 < 1.1 && k.y1 > .25 })), klein = feinteile(), umrissVon = k => k.rt ? umriss(k) : rechteck((k.x0 + k.x1) / 2, (k.z0 + k.z1) / 2, k.x1 - k.x0, k.z1 - k.z0), ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { ton: { value: new THREE.Color() }, mass: { value: new THREE.Vector2(1, 1) } }, vertexShader: 'varying vec2 q; uniform vec2 mass; void main() { q = (uv - .5) * mass; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 q; uniform vec2 mass; uniform vec3 ton; void main() { vec2 d = abs(q) - mass * .5 + .03; float e = length(max(d, 0.)) + min(max(d.x, d.y), 0.) - .02; float a = 1. - smoothstep(.004, .008, abs(e + .002)); a = max(a, step(e, 0.) * .22); if (a < .01) discard; gl_FragColor = vec4(ton, a); }' })); ring.rotation.order = 'YXZ'; ring.visible = false;
+// Was sonst noch Boden belegt, je Raum: [{ rt: { x, z, w }, u: 0, v: 0, b, t, y0, y1, m }], zum Beispiel die Gleise der Gartenbahn (grossbahn.js)
+export const gaeste = {};
 // Alles, was in einem Raum steht: Festes und Bewegliches. m = Mitte und Drehung des Quaders, b × t seine Größe
 function koerperIn(raum) {
   const l = dinge.filter(k => k.raum === raum); for (const k of l) k.m ||= { x: (k.x0 + k.x1) / 2, z: (k.z0 + k.z1) / 2, w: 0, b: k.b = k.x1 - k.x0, t: k.t = k.z1 - k.z0 };
-  for (const T of moebel) if (T.aktion.raeume.includes(raum)) for (const k of T.flaechen) { const [a, c] = drehePunkt(k.u, k.v, T.w); k.m = { x: T.x + a, z: T.z + c, w: T.w }; l.push(k); } return l;
+  for (const T of moebel) if (T.aktion.raeume.includes(raum)) for (const k of T.flaechen) { const [a, c] = drehePunkt(k.u, k.v, T.w); k.m = { x: T.x + a, z: T.z + c, w: T.w }; l.push(k); } if (gaeste[raum]) l.push(...gaeste[raum]); return l;
 }
 const S = new THREE.Vector3(), E = new THREE.Vector3();
 function stelle(strahl) {
@@ -289,7 +291,7 @@ function stelle(strahl) {
 }
 // Freier Tisch in der Nähe, auf den das Gerät längs passt, Vorderseite zu einer Stelle, an der man stehen kann.
 // Alles, woran man in einem Raum anstoßen kann, als gedrehte Quader { x, z, w, b, t, y0, y1 }
-export const hindernisse = (raum, ohne = []) => [...koerperIn(raum).map(k => ({ x: k.m.x, z: k.m.z, w: k.m.w, b: k.b, t: k.t, y0: k.y0, y1: k.y1 })), ...klein.filter(k => k.raum === raum).map(k => ({ x: (k.x0 + k.x1) / 2, z: (k.z0 + k.z1) / 2, w: 0, b: k.x1 - k.x0, t: k.z1 - k.z0, y0: k.y0, y1: k.y1 })), ...teile.filter(t => t.raum === raum && t.ort?.x !== undefined && !ohne.includes(t)).map(t => ({ x: t.ort.x, z: t.ort.z, w: t.ort.g, b: t.mass.x, t: t.mass.z, y0: t.ort.y, y1: t.ort.y + t.mass.y }))];
+export const hindernisse = (raum, ohne = []) => [...koerperIn(raum).filter(k => !gaeste[raum]?.includes(k)).map(k => ({ x: k.m.x, z: k.m.z, w: k.m.w, b: k.b, t: k.t, y0: k.y0, y1: k.y1 })), ...klein.filter(k => k.raum === raum).map(k => ({ x: (k.x0 + k.x1) / 2, z: (k.z0 + k.z1) / 2, w: 0, b: k.x1 - k.x0, t: k.z1 - k.z0, y0: k.y0, y1: k.y1 })), ...teile.filter(t => t.raum === raum && t.ort?.x !== undefined && !ohne.includes(t)).map(t => ({ x: t.ort.x, z: t.ort.z, w: t.ort.g, b: t.mass.x, t: t.mass.z, y0: t.ort.y, y1: t.ort.y + t.mass.y }))];
 // Schwenkbereich eines Bodenversuchs. Freiräume im Grundriss können durch
 // verschobene Möbel oder abgestellte Lehrmittel belegt sein.
 export function freierBoden(raum, stellen, radius, verwendet) {

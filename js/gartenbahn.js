@@ -64,6 +64,7 @@ export class Gartenbahn extends amTerminal(Bodenplatz) {
       K(tasten(knopf(() => this.flug.art === 'daneben' ? 'Kugel wieder einlegen' : 'Kugel abschießen', () => this.schiesse(), true, () => this.flug.art === 'frei' || this.rein < 1))),
       K({ art: 'bild', name: 'Der letzte Schuss, von oben gesehen', b: 340, h: 190, zeichne: (g, b, h) => this.vonOben(g, b, h) }), K({ art: 'bild', name: 'Liste der Schüsse', b: 340, h: 196, zeichne: (g, b, h) => tabelle(g, b, h, [['Gleis', 66], ['Regler', 168], ['Kugel', 272]], this.schuesse) }),
       this.wahl('Zeit', 'lupe', ['normal', 'Zeitlupe']), this.wahl('Blick', 'sicht', ['Überblick', 'an der Strecke', 'Mitfahrt'], i => { this.sicht = i; this.app.geraeteplatz.passe(true); }),
+      tasten(knopf('Gleise frei verlegen, durch alle Räume', () => this.app.versuchsliste.starte('bahnfrei'))),
     ];
   }
   beginne() { Object.assign(this, { art: TEMPO, plan: OVAL, regler_: 0, wie: 0, d: 100, lupe: 0, sicht: 0, liste: [], schuesse: [], punkte: [] }); this.neuerPlan(); }

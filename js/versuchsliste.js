@@ -87,7 +87,7 @@ const hbahn = (i, werte = {}) => platz('handybahn', zu('A314', 5.25, 3.15), G =>
 const ebene = i => platz('schiefeebene', zu('A314', 6.56, 3.15), G => { G.wechsle(i); G.liste[i] = []; });
 const samml = () => stehe(9.86, 2.45, -PI / 2, -.5);
 const kr = n => ART.indexOf(n);
-const grossraum = id => GROSSORTE[GROSSORT[id] || 'mitte'].raum, gross = id => { const f = boden('grossprojektion', G => G.stelle(id)); return Object.assign(async () => { app.grossprojektion.ziehUm(id); return f(); }, { geraet: f.geraet, stelle: f.stelle }); };
+const grossraum = id => GROSSORTE[GROSSORT[id] || 'mitte'].raum, gross = id => { const f = boden('grossprojektion', G => G.stelle(id)); return Object.assign(async () => { await app.grossprojektion.ziehUm(id); return f(); }, { geraet: f.geraet, stelle: f.stelle }); };
 const boden = (name, stelle) => platz(name, () => app[name].geheHin(), stelle);
 const vorZwei = () => stehe(4, 4.6, 2.1, -.3);        // Mittelgang in A314, Blick nach links auf die Tischreihen
 const vorZweiSued = () => geheZu('A316', 2.86, 21.4); // Tischreihe links vom Mittelgang in A316
@@ -627,7 +627,7 @@ export async function starte(id, weg = null, wahl = null) { // weg: anderer Weg 
     const geraet=app[e.start.geraet];
     lehr.legeZurueck(lehr.hand, !!geraet && (lehr.hand.geraet?.von===geraet || geraet.einzeln?.includes(lehr.hand)));
   }
-  if (e.start.geraet !== 'grossprojektion') app.grossprojektion?.gibRaumFrei(); // Tische und Stühle zurück aus dem Boden
+  if (e.start.geraet !== 'grossprojektion') app.grossprojektion?.gibRaumFrei(app[e.start.geraet]); // Tische und Stühle zurück aus dem Boden
   jetzt = null; app.steuerung.aktiv = true; app.steuerung.setzePause(false);
   try { const da = await (weg || e.start)(); jetzt = da ? { e, da } : null; if (!da && !app.messplatz.offen && !app.geraeteplatz.offen) { app.ohneFang = false; app.weiter(); } } catch (f) { console.error(f); app.melde('Der Versuch ließ sich nicht aufbauen.'); } finally { app.ohneFang = false; }
   male(); app.unruhe(1500);

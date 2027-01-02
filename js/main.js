@@ -259,7 +259,7 @@ const strahl = new THREE.Raycaster(), punkt = new THREE.Vector2();
 // weit: auch nach Dingen außer Reichweite suchen (tippen.js). Solche Ziele tragen fern und ort, den Punkt, auf den der Strahl trifft
 function zielAt(px, py, weit = 0) {
   if (schiebt) return loslassen; if (tafelGriff()) return tafelLos; if (!platz.offen && platz.greifend()) return lasslos;
-  punkt.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2); strahl.setFromCamera(punkt, kamera); strahl.far = weit || 3.4; const raum = steuerung.raum || 'FLUR';
+  punkt.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2); strahl.setFromCamera(punkt, kamera); strahl.far = weit || (geraeteplatz.offen ? 14 : 3.4); /* die Großversuche betrachtet man aus mehreren Metern */ const raum = steuerung.raum || 'FLUR';
   const da = griffe.filter(g => g.userData.aktion.raeume.includes(raum) && griffDa(g)), t = strahl.intersectObjects(da, false)[0];
   if (!weit) return deute(strahl, t && t.distance <= t.object.userData.aktion.reichweite ? t : null); if (!t) return null;
   const z = deute(strahl, t, weit); return z && Object.assign(Object.create(z), { fern: true, ort: t.point.clone() });
@@ -295,7 +295,7 @@ function schleife(t) {
   if (saalSchritt(dt, app)) bewegt = true; for(const v of app.messplaetze) { if(v!==app.grossprojektion&&v.t?.draussen&&ruht(v.t.raum)) continue; if(v.schritt(dt)) bewegt=true; } // im Boden ruht alles
   wellenplatz.schritt(); drehplatz.schritt(dt); geraeteplatz.schritt(); versuchsliste.schritt(); anmoderationSchritt(); tafelfolgeSchritt(); if (moebelSchritt(Math.min(dt, .1))) bewegt = moebelneu = true; else if (moebelneu && !schiebt) { moebelneu = false; app.beiHand?.(); } if (schiebt) moebelneu = true; if (pultSchritt(dt)) bewegt = true;
   if (app.gebaut) { if (einrichten.schritt(dt, t, roh, { laeuft, grob })) bewegt = true; } if (laeuft) { schulgongSchritt(dt); freiaufbau.schritt(dt); } if (laeuft && app.begruessung.schritt()) bewegt = true;
-  const raum = steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
+  const raum = geraeteplatz.geraet?.kameraraum || steuerung.raum; if (schraenkeSchritt(dt, kamera.position, raum)) bewegt = true; kamera.updateMatrixWorld(); if (lehrmittelSchritt(dt)) bewegt = true;
   if(app.kehrdienst?.schritt(dt)) bewegt=true;
   const geht = !lage.equals(kamera.matrixWorld); if (bewegt || geht) { lage.copy(kamera.matrixWorld); app.unruhe(150); einrichten.bewegt(t, geht); }
   if (groesseOffen || t < unruhigBis || t - letztes > 1000) {
