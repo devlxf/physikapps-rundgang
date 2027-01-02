@@ -1430,13 +1430,20 @@ ansehen“ geladen. In der Ladeliste der index.html steht sie nicht.
   maler.js     malt die HTML-Felder auf die Tafeln
   buendel.js   fasst ruhende Dinge zu wenigen Zeichenaufträgen zusammen
   bogen.js     sammelt kleine Bilder eines Raums auf einem Bogen
-  durchsicht.js  AR-Ansicht: blasse Wände, Schieber im Menü
-AR-Ansicht: dieselbe Sitzung als immersive-ar, wenn die Brille das eigene Zimmer zeigt. Die Hülle (Wände, Decke,
-Fenster, Aussicht, alles an der Decke) bekommt renderOrder −1000 und wird zuerst gezeichnet. Ein Blatt vor beiden Augen
-(−500) schwächt dann Farbe und Deckkraft auf den eingestellten Anteil ab, danach kommen Möbel und Versuche wie immer.
-So braucht kein Material eine zweite Fassung, und die Nachbarräume scheinen nicht durch. Netze, in denen Teile an der
-Decke und am Boden zusammenstecken, zerlegt zerlege() für die Dauer der Ansicht. Die Einstellung steht im
-localStorage unter rundgang-durchsicht. Handys bekommen weder VR- noch AR-Knopf, auch wenn ihr Browser eine Brille meldet.
+  durchsicht.js  eigenes Zimmer hinter den Wänden, Schieber im Menü
+Eigenes Zimmer: Seit dem 2.1.2027 gibt es nur noch einen Knopf. Kann die Brille das eigene Zimmer zeigen, fordert main.js
+eine Sitzung immersive-ar an, sonst immersive-vr. Die Ansicht beginnt deckend (0 %), erst der Schieber im Menü blendet das
+Zimmer ein, gemerkt wird nichts. Beim ersten Wert über 0 % bereitet durchsicht.js die Hülle vor: Wände, Decke, Fenster,
+Aussicht und alles an der Decke bekommen renderOrder −1000 und werden zuerst gezeichnet. Ein Blatt vor beiden Augen (−500)
+schwächt dann Farbe und Deckkraft auf den eingestellten Anteil ab, danach kommen Möbel und Versuche wie immer. So braucht
+kein Material eine zweite Fassung, und die Nachbarräume scheinen nicht durch. Netze, in denen Teile an der Decke und am
+Boden zusammenstecken, zerlegt zerlege() für die Dauer der Ansicht. Stoffe aus buehne.js, die dicht sein sollen, schreiben
+die Deckkraft 1 (DICHT), sonst schiene das Zimmer auch bei 0 % durch. Handys bekommen den Knopf nicht, auch wenn ihr
+Browser eine Brille meldet.
+Tauchgang: Trägt eine Großprojektion das Merkmal schwimmt, steht man in der Brille nicht davor, sondern mittendrin. zeiger.js
+legt die Sticks in V.paddel ab, grosswasser.js (selbst) macht daraus die Geschwindigkeit und verschiebt mit gang.gleite den
+Bezugsraum. Wo der Kopf ist, ist der Taucher, eigene Schritte zählen also mit. gang.tauch ist die zusätzliche Höhe, beim
+Schließen fällt sie weg. Schwebende Tafeln schwimmen mit (tauche in vr.js).
 Die Versuche selbst sind dieselben wie am Bildschirm. Was die Brille braucht,
 setzt js/vr beim Start ein und nimmt es beim Ende zurück.
 Bündelung: Jedes Gerät, das sich eine Weile nicht ändert, wandert in gemeinsame
@@ -1444,6 +1451,8 @@ Netze seines Raums. Sobald es sich bewegt, wird es wieder einzeln gezeichnet.
 Zum Vergleichen: rundgang.vr.buendel.an = false in der Konsole.
 Einen Umbau erkennt das Bündel an der Zahl der Teile und am zuletzt angehängten Teil (kinder). Die Zahl allein genügt nicht: Beim Wechsel
 zwischen zwei Großversuchen geht genau ein Aufbau und ein anderer kommt, sonst bliebe der alte in der Brille stehen.
+Nach jedem Umbau wird die Liste der Teile neu aufgenommen (merke meldet ihn), auch wenn sich gleichzeitig etwas bewegt. Bis zum
+2.1.2027 fehlte das: Bei der newtonschen Wiege schwangen in der Brille nur die Fäden, 33 Großversuche waren betroffen.
 Wird die Brille zu langsam, senkt halteTakt() in vr.js stufenweise Auflösung und
 Feinheit (STUFEN) und nimmt das wieder zurück, wenn Luft ist.
 Flache Teile, deren Form im Stil aus ::before kommt, malt maler.js von Hand.
@@ -1467,7 +1476,7 @@ Veröffentlichung
 ----------------
 Repository: devlxf/physikapps-rundgang, Zweig main, GitHub Pages aus dem
 Hauptordner. Adresse: https://www.alexander-ferling.de/physikapps-rundgang/
-Die Kachel dazu steht auf /editor (Repository devlxf.github.io).
+Kacheln dazu stehen auf der Startseite www.alexander-ferling.de und auf /editor (beide Repository devlxf.github.io).
 Suchmaschinen sollen den Rundgang nicht aufnehmen (noindex in index.html).
 Nach geänderten Bildern in sw.js die Nummer hinter "rundgang-" erhöhen, sonst
 zeigen Browser die alten.

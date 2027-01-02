@@ -20,7 +20,7 @@ const SCHNITT = `
 export function stoff(farbe = F.hell, { deckt = 1, grund = .34, glanz = .22, rand = .22, glut = 0, bild = null, licht = null, beid = false, additiv = false, schnitt = null, fenster = null, scharf = false, dicht = deckt >= 1 } = {}) {
   const tex = typeof bild === 'string' ? lade(bild, { mitwarten: false }) : bild;
   const m = new THREE.ShaderMaterial({
-    transparent: !dicht, depthWrite: dicht, side: beid ? THREE.DoubleSide : THREE.FrontSide, blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending, defines: { ...(tex && { BILD: 1 }), ...(schnitt && { SCHNITT: 1 }), ...(fenster && { FENSTER: 1 }), ...(scharf && { SCHARF: 1 }) },
+    transparent: !dicht, depthWrite: dicht, side: beid ? THREE.DoubleSide : THREE.FrontSide, blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending, defines: { ...(dicht && { DICHT: 1 }), ...(tex && { BILD: 1 }), ...(schnitt && { SCHNITT: 1 }), ...(fenster && { FENSTER: 1 }), ...(scharf && { SCHARF: 1 }) },
     uniforms: { farbe: { value: new THREE.Color(farbe) }, deckt: { value: deckt }, w: { value: new THREE.Vector4(grund, glanz, rand, glut) }, licht: licht || { value: new THREE.Vector4() }, bild: { value: tex }, ebene: schnitt || { value: new THREE.Vector4() }, ...(fenster && { platte: fenster.lage, rand4: fenster.rand }) },
     vertexShader: `varying vec3 vN,vP,vC;varying vec2 vU;void main(){vec4 p=vec4(position,1.);vec3 n=normal;vC=vec3(1.);${SCHNITT}\nvN=mat3(modelMatrix)*n;vec4 o=modelMatrix*p;vP=o.xyz;vU=uv;gl_Position=projectionMatrix*viewMatrix*o;}`,
     fragmentShader: `varying vec3 vN,vP,vC;varying vec2 vU;uniform vec3 farbe;uniform float deckt;uniform vec4 w,licht,ebene;uniform sampler2D bild;
@@ -45,6 +45,9 @@ export function stoff(farbe = F.hell, { deckt = 1, grund = .34, glanz = .22, ran
       float e=dot(n,l),f=fwidth(e)+.003,t1=smoothstep(-f,f,e);q=mix(c*vec3(.13,.17,.29)+vec3(.0,.006,.02),c*(.74+.5*max(e,0.)),t1)+vec3(.34,.72,.88)*r*w.z*(.25+.75*t1);
       #endif
       gl_FragColor=vec4(q,min(1.,a+(deckt<1.?r*.35*deckt:0.)));
+      #ifdef DICHT
+      gl_FragColor.a=1.; // sonst schiene in der Brille an solchen Stellen das eigene Zimmer durch
+      #endif
       #include <colorspace_fragment>
       }`
   });

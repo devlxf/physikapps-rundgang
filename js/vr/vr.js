@@ -9,7 +9,7 @@ import { Buendel } from './buendel.js';
 import { tonraum, sprachraum } from '../ton.js';
 import * as lehr from '../lehrmittel.js';
 import { Hand, Haende } from './eingabe.js';
-import { Gang, frei, wegFrei, winkel, klemm } from './gehen.js';
+import { Gang, frei, naechsteFreie, wegFrei, winkel, klemm } from './gehen.js';
 import { Griff } from './griff.js';
 import { Zeiger, Schiebe } from './zeiger.js';
 import { Platz, verbaut } from './platz.js';
@@ -17,11 +17,11 @@ import { Tafel, maleTafeln, setzeFang, beendeBeobachtung } from './tafeln.js';
 import { vergissStile } from './maler.js';
 import { Durchsicht } from './durchsicht.js';
 
-const $ = s => document.querySelector(s), P = new THREE.Vector3(), R = new THREE.Vector3(), E = new THREE.Euler(), NACHT = new THREE.Color('#141b31'), SM = new THREE.Matrix4();
+const $ = s => document.querySelector(s), P = new THREE.Vector3(), R = new THREE.Vector3(), E = new THREE.Euler(), NACHT = new THREE.Color('#141b31'), SM = new THREE.Matrix4(), HOCH = new THREE.Vector3(0, 1, 0), DREH = new THREE.Quaternion();
 const STUFEN = [[1, 1.1, .6], [.92, 1, 1], [.82, .85, 1], [.72, .7, 1], [.62, .55, 1]]; // Auflösung, Sichtweite auf Kleines, gröberer Rand des Gesichtsfelds (0 bis 1)
 const mach = (art, o = {}, ...kinder) => { const e = Object.assign(document.createElement(art), o); e.append(...kinder); return e; };
 const REGELN = {
-  controller: [['Zeigen und Auslöser', 'benutzen, öffnen, nehmen, auf Tafeln tippen'], ['Greiftaste halten', 'Geräte greifen und tragen, Tische schieben, Tafeln verrücken. Loslassen stellt ab.'], ['Daumenstick nach vorn', 'zielen, beim Loslassen springst du dorthin'], ['Daumenstick zur Seite', 'drehen, auch das Gerät in der Hand'], ['A, B, X oder Y', 'Menü öffnen und schließen']],
+  controller: [['Zeigen und Auslöser', 'benutzen, öffnen, nehmen, auf Tafeln tippen'], ['Greiftaste halten', 'Geräte greifen und tragen, Tische schieben, Tafeln verrücken. Loslassen stellt ab.'], ['Daumenstick nach vorn', 'zielen, beim Loslassen springst du dorthin'], ['Daumenstick zur Seite', 'drehen, auch das Gerät in der Hand'], ['Beim Tauchgang', 'linker Stick: in Blickrichtung schwimmen, rechter Stick: hinauf und hinab'], ['A, B, X oder Y', 'Menü öffnen und schließen']],
   haende: [['Daumen und Zeigefinger', 'zusammenführen: benutzen, öffnen, nehmen'], ['Direkt am Gerät', 'zusammen lassen und tragen, öffnen stellt es ab'], ['Auf den Boden zeigen', 'Finger zusammen: dorthin springen'], ['Tafeln', 'mit dem Zeigefinger antippen'], ['Linke Hand heben', 'dort erscheinen Menü und Drehen']],
 };
 const regeln = bloss => mach('div', { className: 'vrregeln' }, ...REGELN[bloss ? 'haende' : 'controller'].flatMap(([a, b]) => [mach('b', { textContent: a }), mach('span', { textContent: b })]));
@@ -33,18 +33,20 @@ export async function starte(app, sitzung, haupt) {
 
 class Brille {
   constructor(app, sitzung, haupt) {
-    Object.assign(this, { app, sitzung, haupt, renderer: app.renderer, imBild: false, pannen: 0, kopf: new THREE.Vector3(0, AUGE, 0), gier: 0, neig: 0, ort: { x: 0, z: 0 }, dt: .014, alle: [], nach: new Map(), sichtbar: [], strahl: new THREE.Ray(), reihe: [], nr: 1, gemeldet: null, tourort: null, augen: { b: 1680, h: 1760 }, messung: { bild: 0, mittel: 0 } });
+    Object.assign(this, { app, sitzung, haupt, renderer: app.renderer, imBild: false, pannen: 0, kopf: new THREE.Vector3(0, AUGE, 0), gier: 0, neig: 0, ort: { x: 0, z: 0 }, dt: .014, alle: [], nach: new Map(), sichtbar: [], strahl: new THREE.Ray(), reihe: [], nr: 1, gemeldet: null, tourort: null, augen: { b: 1680, h: 1760 }, messung: { bild: 0, mittel: 0 }, paddel: { vor: 0, seit: 0, hoch: 0 } });
     this.haende = { left: new Hand('left'), right: new Hand('right') }; this.bilder = new Haende(); this.gang = new Gang(this); this.griff = new Griff(this); this.zeiger = new Zeiger(this); this.schiebe = new Schiebe(this); this.platz = new Platz(this);
     this.g = new THREE.Group(); this.g.name = 'VR'; this.g.add(this.bilder.g, this.gang.g); this.auge = new THREE.PerspectiveCamera(90, 1, .05, app.kamera.far); this.sehfeld = new THREE.Frustum(); this.buendel = new Buendel(this); this.anfang = 0;
   }
   get laeuft() { return this.haupt.laeuft(); }
-  get ar() { return !!this.haupt.ar; } // Die Brille zeigt dahinter das eigene Zimmer (durchsicht.js)
+  get zimmer() { return !!this.haupt.zimmer; } // Die Brille kann das eigene Zimmer dahinter zeigen (durchsicht.js)
+  // Ein Tauchgang ist offen: Man schwimmt selbst durch den Raum, statt davor zu stehen (schwimmt in der Simulation, takt verschiebt uns)
+  get taucht() { const G = this.app.grossprojektion; return !!(G?.offen && G.B && G.def?.schwimmt && !this.app.tour.laeuft); }
   // ================================================================ Anfang und Ende
   async beginne() {
     const { renderer, app, sitzung } = this, xr = renderer.xr; sitzung.addEventListener('end', () => this.ende(), { once: true }); this.ausgabe = { tm: renderer.toneMapping };
     xr.enabled = true; xr.cameraAutoUpdate = false; xr.setReferenceSpaceType('local-floor'); xr.setFramebufferScaleFactor(1); await xr.setSession(sitzung); if (this.vorbei) return;
     try { if (sitzung.supportedFrameRates?.length) sitzung.updateTargetFrameRate?.([...sitzung.supportedFrameRates].includes(72) ? 72 : Math.min(...sitzung.supportedFrameRates))?.catch?.(() => {}); } catch { /* dann eben der Takt der Brille */ }
-    this.gang.basis = xr.getReferenceSpace(); this.klinkeEin(); app.welt.add(this.g); if (this.ar) { this.durch = new Durchsicht(this); this.g.add(this.durch.g); } this.baueTafeln(); for (const [art, an] of [['selectstart', true], ['selectend', false]]) sitzung.addEventListener(art, e => { if (e.inputSource.hand || !e.inputSource.gamepad?.buttons?.length) this.haende[e.inputSource.handedness === 'left' ? 'left' : 'right'].zwickt = an; });
+    this.gang.basis = xr.getReferenceSpace(); this.klinkeEin(); app.welt.add(this.g); if (this.zimmer) { this.durch = new Durchsicht(this); this.g.add(this.durch.g); } this.baueTafeln(); for (const [art, an] of [['selectstart', true], ['selectend', false]]) sitzung.addEventListener(art, e => { if (e.inputSource.hand || !e.inputSource.gamepad?.buttons?.length) this.haende[e.inputSource.handedness === 'left' ? 'left' : 'right'].zwickt = an; });
     this.gang.blende = 1; app.vr = this; xr.setAnimationLoop((t, f) => this.bild(t, f)); if (this.laeuft) { this.richteEin(); this.offeneTafel = this.gruss; if (!app.tour.laeuft && !this.platz.offen) app.weiter(); } else if (app.einrichten?.fertig !== false) this.los(); else this.wartet = true;
   }
   los() { this.wartet = false; if (this.laeuft) return; const { app, gang } = this, st = app.steuerung; gang.blende = 1; this.richteEin(); this.haupt.los(false); app.begruessung.starte(); this.gruesst = true; if (gang.raum) { gang.stelle(st.x, st.z, st.gier); this.ort = { x: st.x, z: st.z }; this.gemeldet = null; gang.neu = true; } } // aus dem Warteraum in den Flur
@@ -94,10 +96,19 @@ class Brille {
   bewege(dt) {
     this.dt = dt; const { app, gang, kopf } = this, st = app.steuerung, m = this.gemeldet, tour = app.tour.laeuft; this.gesprungen = false;
     if (!tour) { this.tourort = null; if (m && (Math.abs(st.x - m.x) + Math.abs(st.z - m.z) > .003 || Math.abs(winkel(st.gier - m.g)) > .003)) { gang.springe(st.x, st.z, st.gier); this.platz.versetzt = true; } } else this.folgeTour(st); // die App hat uns irgendwo hingestellt
-    this.platz.schritt(dt); gang.schritt(dt); this.neueLage(); let wand = false;
+    this.tauche(); this.platz.schritt(dt); gang.schritt(dt); this.neueLage(); let wand = false;
     if (!gang.warte || gang.warte.x === undefined) { const da = raumBei(kopf.x, kopf.z); if (da && (tour || wegFrei(this.ort.x, this.ort.z, kopf.x, kopf.z))) this.ort = { x: kopf.x, z: kopf.z }; else wand = true; if (!tour) Object.assign(st, { x: this.ort.x, z: this.ort.z, gier: this.gier, neig: this.neig }); } else if (!tour) Object.assign(st, { x: gang.warte.x, z: gang.warte.z, gier: gang.warte.g ?? this.gier });
     this.gemeldet = { x: st.x, z: st.z, g: st.gier }; st.auge = AUGE + st.stufe; const zu = $('#schwarz').classList.contains('an') || wand || !!this.anfang; gang.dunkel = klemm(gang.dunkel + (zu ? dt : -dt) / .2, 0, 1);
     this.zeiger.schritt(dt); this.strahl.copy(this.zeiger.H.strahl); this.griff.schritt(); this.wache(dt); this.lege(dt);
+  }
+  // Augen an eine Stelle im Raum bringen, auch in der Höhe
+  stelleAuge(p, g = null) { const G = this.gang; G.tauch = p.y - G.roh.y - G.hoch - G.sitz; G.springe(p.x, p.z, g); }
+  tauche() {
+    const G = this.gang, an = this.taucht, q = this.rahmen; Object.assign(this.paddel, { vor: 0, seit: 0, hoch: 0 }); if (an !== this.tauchte) { this.tauchte = an; this.rahmen = null; if (an) this.platz.versetzt = true; }
+    if (!an) { if (G.tauch) { G.tauch = 0; if (!G.warte) { const o = naechsteFreie(this.kopf.x, this.kopf.z, 2); G.springe(...(o || [this.ort.x, this.ort.z])); } if (this.platz.offen) this.platz.versetzt = true; } return; }
+    // Was vor einem schwebt, schwimmt mit, als säße man in einer Kapsel
+    if (!q) { if (!G.warte) this.rahmen = { t: G.t.clone(), w: G.w }; return; } if (q.w === G.w && q.t.equals(G.t)) return;
+    for (const T of this.alle) if (T.da && !T.leine && T !== this.arm) { T.g.position.sub(q.t).applyAxisAngle(HOCH, G.w - q.w).add(G.t); T.g.quaternion.premultiply(DREH.setFromAxisAngle(HOCH, G.w - q.w)); T.g.updateMatrixWorld(true); } q.t.copy(G.t); q.w = G.w;
   }
   // Die Tour läuft weiter wie immer, wir rücken in Sprüngen nach. An kleinen Dingen steht man näher, statt das Bild zu vergrößern
   folgeTour(st) {
@@ -111,7 +122,7 @@ class Brille {
   inDerHand(t, p, q) { this.griff.lage(t, p, q); }
   zielAuf(strahl, weit) { const t = this.zeiger.treffer, z = this.zeiger.aufRaum(strahl, weit); this.zeiger.treffer = t; return z; }
   ton() { tonraum() || sprachraum(); }
-  augenhoehe() { return this.gang.roh.y + this.gang.hoch + this.gang.sitz; }
+  augenhoehe() { return this.gang.roh.y + this.gang.hoch + this.gang.sitz + this.gang.tauch; }
   // ---------------------------------------------------------------- Bild
   vorBild() {
     if (!this.laeuft) { this.platzlos(); } const K = this.app.kamera, n = K.near; let l = 0, r = 0, o = 0, u = 0; for (const v of this.ansichten) { const m = v.projectionMatrix; l = Math.min(l, (m[8] - 1) / m[0]); r = Math.max(r, (m[8] + 1) / m[0]); o = Math.max(o, (m[9] + 1) / m[5]); u = Math.min(u, (m[9] - 1) / m[5]); }
@@ -120,7 +131,7 @@ class Brille {
   }
   platzlos() { this.gang.schritt(.014); this.neueLage(); this.gesprungen = false; this.zeiger.schritt(.014); this.strahl.copy(this.zeiger.H.strahl); this.lege(.014); if (this.wartet) { const e = this.app.einrichten; $('#vrbalken').style.setProperty('--teil', getComputedStyle($('#richten')).getPropertyValue('--teil') || '0%'); if (e.fertig) this.los(); } } // noch im dunklen Warteraum
   zeichne() {
-    const { renderer, app } = this, xr = renderer.xr; if (!this.laeuft) app.welt.background = NACHT; this.durch?.vorBild(app.steuerung.raum); if (this.durch) this.durch.grund.visible = this.laeuft; maleTafeln(this.alle, performance.now(), 2.5); xr.updateCamera(this.auge); const k = xr.getCamera().cameras[0]?.viewport; if (k?.w) this.augen.h = k.w; this.sehfeld.setFromProjectionMatrix(SM.multiplyMatrices(app.kamera.projectionMatrix, app.kamera.matrixWorldInverse)); const B = this.buendel, raum = app.steuerung.raum; if (this.laeuft) { const seit = performance.now() - this.anfang; if (this.anfang && (seit > 3500 || seit > 600 && B.fertig)) this.anfang = 0; B.pruefe(raum); B.baue(this.anfang ? 14 : 2.5); } abGroesse(app.kamera, 1760, this.laeuft ? 2.6 / B.naehe : 0); bodenspiegel.an.value = 0; renderer.setRenderTarget(this.zielflaeche); const weg = this.laeuft ? [] : app.welt.children.filter(c => c !== this.g && c.visible && !c.isLight); for (const c of weg) c.visible = false; /* im Warteraum sieht man nur die Tafel */
+    const { renderer, app } = this, xr = renderer.xr; if (!this.laeuft) app.welt.background = NACHT; this.durch?.vorBild(app.steuerung.raum); maleTafeln(this.alle, performance.now(), 2.5); xr.updateCamera(this.auge); const k = xr.getCamera().cameras[0]?.viewport; if (k?.w) this.augen.h = k.w; this.sehfeld.setFromProjectionMatrix(SM.multiplyMatrices(app.kamera.projectionMatrix, app.kamera.matrixWorldInverse)); const B = this.buendel, raum = app.steuerung.raum; if (this.laeuft) { const seit = performance.now() - this.anfang; if (this.anfang && (seit > 3500 || seit > 600 && B.fertig)) this.anfang = 0; B.pruefe(raum); B.baue(this.anfang ? 14 : 2.5); } abGroesse(app.kamera, 1760, this.laeuft ? 2.6 / B.naehe : 0); bodenspiegel.an.value = 0; renderer.setRenderTarget(this.zielflaeche); const weg = this.laeuft ? [] : app.welt.children.filter(c => c !== this.g && c.visible && !c.isLight); for (const c of weg) c.visible = false; /* im Warteraum sieht man nur die Tafel */
     this.zeichnet = true; if (this.laeuft) B.vor(raum, this.kopf); try { renderer.render(app.welt, app.kamera); } finally { this.zeichnet = false; if (this.laeuft) B.nach(); for (const c of weg) c.visible = true; }
   }
   // ================================================================ Tafeln
@@ -132,7 +143,7 @@ class Brille {
     const { app } = this, zahl = s => document.querySelector(s), dazu = (s, o, wenn) => { const T = new Tafel(zahl(s), o); T.wenn = wenn || (() => !T.el.hidden); this.nach.set(s, T); this.alle.push(T); this.g.add(T.g); return T; }; this.umzug = []; this.eigene = []; const ziehUm = (el, ziel) => { this.umzug.push([el, el.parentNode, el.nextSibling]); ziel.append(el); };
     // eigene Tafeln: Menü, Begrüßung, Knöpfe am Arm
     const knopf = (textContent, onclick, o = {}) => mach('button', { textContent, onclick, ...o }), menue = this.menueTafel = mach('section', { id: 'vrmenue', className: 'vrfenster', hidden: true }), kopf = mach('header', {}, mach('h2', { textContent: 'Menü' })), unten = mach('div', { className: 'unten' }); ziehUm(zahl('#toene'), kopf); kopf.append(knopf('✕', () => this.menue(false), { className: 'zu' })); menue.append(kopf); ziehUm(zahl('#leiste'), menue);
-    this.sitzknopf = knopf('', () => { this.gang.sitz = this.gang.sitz ? 0 : Math.max(.15, AUGE - this.gang.roh.y); this.gang.springe(this.ort.x, this.ort.z); this.menue(false); }); unten.append(knopf('↺ Nach links drehen', () => this.gang.drehe(1)), knopf('↻ Nach rechts drehen', () => this.gang.drehe(-1)), this.sitzknopf, knopf('So geht es', () => { this.menue(false); this.offeneTafel = this.gruss; this.gruss.fest = false; this.gruss.lage = undefined; }), knopf(this.ar ? 'AR beenden' : 'VR beenden', () => this.sitzung.end(), { id: 'vrende' })); if (this.ar) menue.append(this.blick()); menue.append(unten); // auf dem Bildschirm gibt es die Knöpfe nur, wenn kein Versuch offen ist. In der Brille packt man ihn vorher weg
+    this.sitzknopf = knopf('', () => { this.gang.sitz = this.gang.sitz ? 0 : Math.max(.15, AUGE - this.gang.roh.y); this.gang.springe(this.ort.x, this.ort.z); this.menue(false); }); unten.append(knopf('↺ Nach links drehen', () => this.gang.drehe(1)), knopf('↻ Nach rechts drehen', () => this.gang.drehe(-1)), this.sitzknopf, knopf('So geht es', () => { this.menue(false); this.offeneTafel = this.gruss; this.gruss.fest = false; this.gruss.lage = undefined; }), knopf('VR beenden', () => this.sitzung.end(), { id: 'vrende' })); if (this.zimmer) menue.append(this.blick()); menue.append(unten); // auf dem Bildschirm gibt es die Knöpfe nur, wenn kein Versuch offen ist. In der Brille packt man ihn vorher weg
     const leiste = menue.querySelector('#leiste'), vorWahl = e => { const b = e.target.closest('button'); if (b && this.platz.offen && !['hilfe', 'versuche', 'aufraeumen'].includes(b.dataset.tun)) this.platz.schliesse(); }, nachWahl = e => { if (e.target.closest('button')) this.menue(false); }; leiste.addEventListener('click', vorWahl, true); leiste.addEventListener('click', nachWahl); this.zurueck.push(() => { leiste.removeEventListener('click', vorWahl, true); leiste.removeEventListener('click', nachWahl); });
     this.regeln = mach('div'); const gruss = mach('section', { id: 'vrgruss', className: 'vrfenster' }, mach('header', {}, mach('h2', { textContent: 'So geht es in der Brille' })), this.regeln, this.wartezeile = mach('p', { textContent: 'Die Versuche werden noch aufgebaut. Gleich geht es los.' }), mach('div', { id: 'vrbalken' }), mach('div', { className: 'knoepfe' }, this.weiter = knopf('Los geht es', () => { if (this.wartet) this.los(); this.offeneTafel = null; }, { className: 'haupt' }))); const arm = mach('div', { id: 'vrarm', className: 'vrfenster' }, knopf('↺', () => this.gang.drehe(1)), knopf('☰', () => this.menue()), knopf('↻', () => this.gang.drehe(-1)));
     for (const e of [menue, gruss, arm]) { document.body.append(e); this.eigene.push(e); }
@@ -143,7 +154,7 @@ class Brille {
     // Das Gesichtsfeld eines Okulars hängt sich erst beim Blick hindurch ins Dokument
     const okulare = () => { for (const T of this.alle.filter(T => T.okular && !T.el.isConnected)) this.wirfWeg(T); for (const c of document.querySelectorAll('body > canvas:not(#bild, #vorschau, #amfinger)')) if (!this.alle.some(T => T.el === c)) { c.style.setProperty('width', '680px', 'important'); c.style.setProperty('height', '680px', 'important'); const T = new Tafel(c, { art: 'feld', mass: .00085 }); T.okular = T.vorn = true; T.wenn = () => c.isConnected; this.alle.push(T); this.g.add(T.g); } }; this.waechter = new MutationObserver(okulare); this.waechter.observe(document.body, { childList: true }); okulare(); this.zeigeRegeln();
   }
-  // Im Menü der AR-Ansicht: wie viel vom eigenen Zimmer zu sehen ist
+  // Im Menü: wie viel vom eigenen Zimmer zu sehen ist. Anfangs 0 %
   blick() {
     const D = this.durch, zahl = mach('output'), schieb = mach('input', { type: 'range', id: 'arblick', min: 0, max: 100, step: 5, value: Math.round(D.wand * 100) }), boden = mach('button', { id: 'arboden', textContent: 'Boden auch' }), zeige = () => { zahl.textContent = schieb.value + ' %'; boden.setAttribute('aria-pressed', D.boden); };
     schieb.addEventListener('input', () => { D.setze({ wand: schieb.value / 100 }); zeige(); }); boden.onclick = () => { D.setze({ boden: !D.boden }); zeige(); }; zeige(); return mach('div', { id: 'ardurch' }, mach('label', { htmlFor: 'arblick', textContent: 'Wände und Decke durchsichtig' }), zahl, schieb, boden);
@@ -159,7 +170,7 @@ class Brille {
     const { kopf, zeiger } = this; this.zeigeRegeln(); if (this.gruesst && this.laeuft && !this.app.begruessung.aktiv) { this.gruesst = false; if (!this.app.tour.laeuft) this.offeneTafel = this.gruss; } this.wartezeile.hidden = !this.wartet; $('#vrbalken').hidden = !this.wartet; const w = this.wartet ? 'Jetzt schon los' : 'Los geht es'; if (this.weiter.textContent !== w) this.weiter.textContent = w;
     if (zeiger.extra.some(T => T.mutter && !T.mutter.da)) zeiger.schliesse(); this.takt = (this.takt || 0) + 1; const l = []; for (const T of this.alle) {
       const an = T.art === 'extra' || T.wenn(); if (an !== T.da || an && !T.war) { T.da = T.war = an; if (an) { T.schmutz = T.eilig = true; T.messe(); if (!T.extraFest) { T.fest = T.fest && T.art === 'feld' && !T.leine; T.lage = undefined; } } else { T.g.visible = false; if (!T.leine) T.fest = false; if (zeiger.T === T) zeiger.verlasse(); } } if (!an) continue; l.push(T); if (this.takt % 12 === 0) T.pruefeMass();
-      if (this.gesprungen && (T.leine || T.vorn)) { T.fest = false; T.lage = undefined; } if (T === this.hinweis && T.modus === 'ziel') this.legeHinweis(T); else if (T === this.arm) { const g = this.haende.left.gelenke.get('wrist').p; T.stelle(P.set(g.x, g.y + .105, g.z), kopf); } else if (!T.fest && !T.extraFest) { if (T.leine) { T.g.scale.setScalar(1); this.folge(T, T.leine, dt); } else if (T.vorn && T.lage === undefined) this.legeVor(T); } T.g.visible = T.gemalt;
+      if (this.gesprungen && (T.leine || T.vorn && !this.taucht)) { T.fest = false; T.lage = undefined; } if (T === this.hinweis && T.modus === 'ziel') this.legeHinweis(T); else if (T === this.arm) { const g = this.haende.left.gelenke.get('wrist').p; T.stelle(P.set(g.x, g.y + .105, g.z), kopf); } else if (!T.fest && !T.extraFest) { if (T.leine) { T.g.scale.setScalar(1); this.folge(T, T.leine, dt); } else if (T.vorn && T.lage === undefined) this.legeVor(T); } T.g.visible = T.gemalt;
     }
     this.sichtbar = l; for (const T of l) T.nahe = T.g.position.distanceTo(kopf) - (T.davor ? 5 : 0) - (T.art === 'extra' ? 9 : 0); [...l].sort((a, b) => b.nahe - a.nahe).forEach((T, i) => T.ordne(1000 + i * 4)); const t = this.app.tour, q = t.laeuft && !t.stand.fertig && !this.app.begruessung.aktiv ? winkel(this.app.steuerung.gier - this.gier) : 0; this.pfeil.visible = Math.abs(q) > .75 && !this.gang.warte; if (this.pfeil.visible) { const s = Math.sign(q); this.pfeil.position.set(kopf.x - Math.sin(this.gier + s * .3) * .9, kopf.y - .12, kopf.z - Math.cos(this.gier + s * .3) * .9); this.pfeil.lookAt(kopf); this.pfeil.scale.set(-s, 1, 1); }
   }

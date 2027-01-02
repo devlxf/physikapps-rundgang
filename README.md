@@ -60,14 +60,17 @@ oder sie öffnest, und Bilder sind etwas kleiner. Am Aussehen ändert das fast n
 
 Im Menü gibt es Tour, Escape-Room, Versuche, Karte, „Im Sitzen“ und „VR beenden“.
 
-### AR: das eigene Zimmer bleibt sichtbar
+Beim **Tauchgang im Physiksaal** schwimmst du selbst durch den Raum: mit dem linken Stick in Blickrichtung, mit dem
+rechten hinauf und hinab. Mit bloßen Händen geht es über die Knüppel auf der schwebenden Tafel.
 
-Zeigt die Brille auch das eigene Zimmer, steht daneben der Knopf **In AR ansehen**. Dann sind Wände, Decke, Fenster
-und die Aussicht fast durchsichtig, Möbel, Schränke und Versuche bleiben deckend. Im Menü stellt der Schieber
-**Wände und Decke durchsichtig** ein, wie viel vom Zimmer du siehst: Bei 0 % ist es wie in VR, bei 100 % sind die
-Wände weg. Mit **Boden auch** siehst du zusätzlich deinen echten Fußboden. Beides merkt sich die Brille. Beim Springen siehst du
-für einen Moment nur dein Zimmer, statt dass es dunkel wird. Ist der Physiksaal verdunkelt, wird auch dein Zimmer
-etwas gedämpft, damit man das Licht der Versuche erkennt. In der Lichtstadt wird der Himmel durchsichtig.
+### Das eigene Zimmer einblenden
+
+Zeigt die Brille auch das eigene Zimmer, steht im Menü der Schieber **Wände und Decke durchsichtig**. Am Anfang steht er
+auf 0 %, der Rundgang füllt dann alles aus. Schiebst du ihn höher, werden Wände, Decke, Fenster und die Aussicht
+durchsichtig, bei 100 % sind sie weg. Möbel, Schränke und Versuche bleiben deckend. Mit **Boden auch** siehst du zusätzlich
+deinen echten Fußboden. Beim nächsten Start beginnt der Schieber wieder bei 0 %. Beim Springen siehst du für einen Moment
+nur dein Zimmer, statt dass es dunkel wird. Ist der Physiksaal verdunkelt, wird auch dein Zimmer etwas gedämpft, damit man
+das Licht der Versuche erkennt. In der Lichtstadt wird der Himmel durchsichtig.
 
 ## Bedienung
 

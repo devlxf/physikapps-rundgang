@@ -1,4 +1,5 @@
-// AR-Ansicht: Wände, Decke, Fenster und die Aussicht werden blass, dahinter sieht man das eigene Zimmer. Möbel, Geräte und Versuche bleiben, wie sie sind.
+// Blick ins eigene Zimmer: Wände, Decke, Fenster und die Aussicht werden blass, dahinter sieht man das Zimmer. Möbel, Geräte und Versuche bleiben, wie sie sind.
+// Jede Sitzung beginnt ohne Durchsicht. Erst wenn jemand den Regler im Menü bewegt, wird die Hülle vorbereitet, bis dahin ist alles wie in reinem VR.
 // Dafür muss kein Material umgebaut werden: Zuerst wird die Hülle gezeichnet, deckend wie immer. Dann schwächt ein Blatt vor beiden Augen das Bild samt
 // Deckkraft ab, in einem Schritt. Erst danach kommt alles andere. So scheinen durch eine blasse Wand auch nicht die Nachbarräume.
 import * as THREE from 'three';
@@ -6,19 +7,19 @@ import { gruppen } from '../bau.js';
 import { RAEUME } from '../plan.js';
 import { dunkelheit } from '../licht.js';
 
-const FRUEH = -1000, MERKER = 'rundgang-durchsicht';
+const FRUEH = -1000, HELL = new THREE.Color('#ccd1d6');
 const IMMER = /^(heizung|marmor|lampe|leuchte|fensterglas|Rollo|Lamellen)/, NIE = /^(papier|karton|sat|sack|beutel|korb|bildschirm|augenschild|gelb|schwamm|Schatten|stuhl)/;
-const lies = () => { try { return JSON.parse(localStorage.getItem(MERKER)) || {}; } catch { return {}; } };
 
 export class Durchsicht {
   constructor(V) {
-    this.V = V; const g = lies(); this.wand = g.wand ?? .85; this.boden = !!g.boden; this.merk = []; this.neu = []; this.boeden = [];
+    this.V = V; this.wand = 0; this.boden = false; this.bereit = false; this.merk = []; this.neu = []; this.boeden = [];
     const blatt = (o, vs, fs, uniforms, nr) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms, vertexShader: `void main(){gl_Position=vec4(position.xy,${vs},1.);}`, fragmentShader: fs, ...o })); n.frustumCulled = false; n.renderOrder = nr; return n; };
-    // Wo gar nichts gezeichnet wurde, steht sonst das Zimmer ungedämpft: erst ein heller Grund ganz hinten, dann das Blatt, das abschwächt
-    this.grund = blatt({ depthTest: true }, '1.', 'void main(){gl_FragColor=vec4(.8,.82,.84,1.);}', {}, FRUEH / 2 - 1);
+    // Wo gar nichts gezeichnet wurde, steht sonst das Zimmer ungedämpft: erst ein Grund ganz hinten, dann das Blatt, das abschwächt. Ohne Durchsicht hat er
+    // die Farbe, die der Hintergrund auch am Bildschirm hätte
+    this.grund = blatt({ depthTest: true }, '1.', 'uniform vec3 ton;void main(){gl_FragColor=vec4(ton,1.);\n#include <colorspace_fragment>\n}', { ton: { value: new THREE.Color(0) } }, FRUEH / 2 - 1);
     this.blatt = blatt({ blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor }, '0.', 'uniform float bild,deckt;void main(){gl_FragColor=vec4(vec3(bild),deckt);}', { bild: { value: 1 }, deckt: { value: 1 } }, FRUEH / 2);
     this.fern = this.blatt.clone(); this.fern.visible = false; // dasselbe Blatt noch einmal, für den Himmel einer Landschaft (himmel in js/gross….js)
-    this.g = new THREE.Group(); this.g.add(this.grund, this.blatt, this.fern); this.teile(); this.setze();
+    this.g = new THREE.Group(); this.g.add(this.grund, this.blatt, this.fern);
   }
   // ------------------------------------------------------------ Was gehört zur Hülle?
   frueh(o) { this.merk.push([o, o.renderOrder, o.visible]); if (o.material?.transparent) o.visible = false; else o.renderOrder += FRUEH; } // Glas und Ähnliches käme erst nach dem Blatt und bliebe stehen
@@ -43,9 +44,9 @@ export class Durchsicht {
     this.merk.push([o, o.renderOrder, o.visible]); o.visible = false;
   }
   // ------------------------------------------------------------ Einstellen: wand 0 (deckend) bis 1 (weg)
-  setze(o = {}) { Object.assign(this, o); for (const b of this.boeden) b.renderOrder = this.boden ? FRUEH : 0; try { localStorage.setItem(MERKER, JSON.stringify({ wand: this.wand, boden: this.boden })); } catch { /* dann gilt es nur dieses Mal */ } }
+  setze(o = {}) { Object.assign(this, o); if (!this.bereit && this.wand > .004) { this.bereit = true; this.teile(); this.V.buendel.loeseTeile(this.merk.map(m => m[0])); } const nr = this.boden ? FRUEH : 0; for (const b of this.boeden) b.renderOrder = nr; if (this.bereit) this.V.buendel.loeseTeile(this.boeden); }
   vorBild(raum) { // Ist der Raum verdunkelt, wird auch das eigene Zimmer dunkler. Sonst sähe man das Licht der Versuche nicht
-    const k = 1 - this.wand, d = .45 * dunkelheit(raum), an = this.wand > .004, u = this.blatt.material.uniforms; this.blatt.visible = an; const G = this.V.app.grossprojektion, h = G?.offen && G.def?.himmel; this.fern.visible = an && !!h; if (h) this.fern.renderOrder = h; u.bild.value = k; u.deckt.value = k + d * (1 - k);
+    const k = 1 - this.wand, d = .45 * dunkelheit(raum), an = this.wand > .004, u = this.blatt.material.uniforms; this.blatt.visible = an; this.grund.material.uniforms.ton.value.copy(an ? HELL : this.V.app.welt.background?.isColor ? this.V.app.welt.background : HELL); const G = this.V.app.grossprojektion, h = G?.offen && G.def?.himmel; this.fern.visible = an && !!h; if (h) this.fern.renderOrder = h; u.bild.value = k; u.deckt.value = k + d * (1 - k);
     // Beim Springen blendet die Brille kurz aus: bei blassen Wänden ins eigene Zimmer, sonst wie in VR ins Dunkle
     const m = this.V.gang.vorhang.material, hell = this.wand > .3; if (m.hell !== hell) { m.hell = hell; Object.assign(m, hell ? { blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor } : { blending: THREE.NormalBlending, blendSrcAlpha: null, blendDstAlpha: null }); }
   }

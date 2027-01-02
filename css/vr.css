@@ -20,7 +20,7 @@ html.vr #hoerweg { background: #17203a; border-radius: 10px; padding: 10px 12px 
 html.vr #tafelleiste { width: 380px; max-width: none; padding: 10px; background: #17203a; border-radius: 10px; }
 html.vr dialog { position: fixed; inset: 0 auto auto 0; margin: 0; max-width: none; max-height: 800px; border-radius: 10px; scrollbar-width: none; }
 html.vr dialog::backdrop { background: none; }
-html.vr #hilfe { width: 640px; } html.vr #hilfe .tabelle, html.vr #hilfe label:has(#empf), html.vr #hilfe label:has(#guete), html.vr #wege :is(#vrstart, #arstart) { display: none; }
+html.vr #hilfe { width: 640px; } html.vr #hilfe .tabelle, html.vr #hilfe label:has(#empf), html.vr #hilfe label:has(#guete), html.vr #wege #vrstart { display: none; }
 html.vr #versuche { width: 740px; max-height: 820px; } html.vr #karte { width: 720px; } html.vr #plan { width: 560px; } html.vr #galerie { width: 960px; height: 760px; max-height: none; }
 /* Nichts kleiner, als man es in der Brille gut lesen kann */
 html.vr #versuche .versuch :is(span, small), html.vr #versuche .filter small { font-size: 1rem; color: #cdd3ce; } html.vr #versuche .thema button { font-size: 1rem; } html.vr :is(#geraet, #platz, #wellen, #scheibe) :is(p, li, small, td, th) { font-size: max(.95rem, 15px); }
@@ -33,7 +33,7 @@ html.vr .vrfenster [hidden] { display: none; }
 html.vr #vrmenue { width: 560px; } html.vr #vrmenue #toene { background: none; } html.vr #vrmenue #toene button { width: 52px; min-height: 48px; padding: 0; background: rgb(255 255 255 / .1); }
 html.vr #vrmenue #leiste { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: none; } html.vr #vrmenue #leiste button { height: 52px; justify-content: flex-start; background: rgb(255 255 255 / .1); } html.vr #vrmenue #leiste button span { display: inline !important; }
 html.vr body:is(.platz, .malt):not(.tour) #vrmenue #leiste { display: grid !important; }
-html.vr #vrmenue #leiste :is([data-tun=vollbild], [data-tun=vr], [data-tun=ar], #tonregler) { display: none !important; }
+html.vr #vrmenue #leiste :is([data-tun=vollbild], [data-tun=vr], #tonregler) { display: none !important; }
 html.vr #vrmenue .unten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .16); } html.vr #vrende { background: rgb(233 67 98 / .55) !important; }
 html.vr .vrregeln { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.1rem; margin: 0 0 1rem; line-height: 1.35; } html.vr .vrregeln b { color: #56b7e0; } html.vr .vrregeln span { color: #e3e3e3; }
 html.vr #vrgruss { width: 620px; } html.vr #vrgruss .knoepfe { margin: 0; } html.vr #vrgruss p { margin: 0 0 .8rem; color: #e3e3e3; }

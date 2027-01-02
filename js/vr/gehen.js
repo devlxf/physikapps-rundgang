@@ -19,7 +19,7 @@ function naechsteFreie(x, z, weit = .6) { if (frei(x, z)) return [x, z]; for (le
 
 export class Gang {
   constructor(V) {
-    this.V = V; this.basis = null; this.raum = null; this.w = 0; this.t = new THREE.Vector3(); this.kopf = { p: new THREE.Vector3(0, AUGE, 0), g: 0 }; this.hoch = 0; this.sitz = 0; this.blende = 0; this.warte = null; this.dunkel = 0; this.ziel = null;
+    this.V = V; this.basis = null; this.raum = null; this.w = 0; this.t = new THREE.Vector3(); this.kopf = { p: new THREE.Vector3(0, AUGE, 0), g: 0 }; this.hoch = 0; this.sitz = 0; this.tauch = 0; /* so viel höher schwebt man beim Tauchgang */ this.blende = 0; this.warte = null; this.dunkel = 0; this.ziel = null;
     this.vorhang = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { a: { value: 0 } }, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform float a; void main() { gl_FragColor = vec4(.008, .012, .025, a); }' })); this.vorhang.frustumCulled = false; this.vorhang.renderOrder = 3000; this.vorhang.visible = false;
     const blau = (o = {}) => new THREE.MeshBasicMaterial({ color: '#56b7e0', transparent: true, depthWrite: false, toneMapped: false, ...o }); this.zeichen = new THREE.Group(); this.zeichen.visible = false; const ring = new THREE.Mesh(new THREE.RingGeometry(.17, .21, 48).rotateX(-Math.PI / 2), blau()), mitte = new THREE.Mesh(new THREE.CircleGeometry(.17, 48).rotateX(-Math.PI / 2), blau({ opacity: .22 })), pfeil = new THREE.Mesh(new THREE.CircleGeometry(.055, 3).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).translate(0, 0, -.275), blau()); this.zeichen.add(ring, mitte, pfeil); this.zeichen.pfeil = pfeil; for (const n of this.zeichen.children) { n.renderOrder = 900; n.position.y = .012; } this.stoffe = [ring.material, mitte.material, pfeil.material];
     this.bogen = new THREE.InstancedMesh(new THREE.SphereGeometry(.009, 8, 6), blau({ opacity: .9 }), 40); this.bogen.frustumCulled = false; this.bogen.visible = false; this.bogen.renderOrder = 901; this.stoffe.push(this.bogen.material); this.g = new THREE.Group(); this.g.add(this.vorhang, this.zeichen, this.bogen);
@@ -30,9 +30,10 @@ export class Gang {
     const v = frame.getViewerPose(this.basis); if (!v) return false; const { position: p, orientation: q } = v.transform; this.roh = this.roh || new THREE.Vector3(); this.roh.set(p.x, p.y, p.z); E.setFromQuaternion(Q.set(q.x, q.y, q.z, q.w), 'YXZ'); this.rohG = E.y; return true;
   }
   stelle(x, z, g = null) { // sofort hinstellen: Der Kopf ist danach genau über (x, z) und schaut in Richtung g
-    if (g !== null) this.w = winkel(g - this.rohG); P.set(this.roh.x, 0, this.roh.z).applyAxisAngle(HOCH, this.w); this.t.set(x - P.x, this.hoch + this.sitz, z - P.z); this.lege(); this.neu = true;
+    if (g !== null) this.w = winkel(g - this.rohG); P.set(this.roh.x, 0, this.roh.z).applyAxisAngle(HOCH, this.w); this.t.set(x - P.x, this.hoch + this.sitz + this.tauch, z - P.z); this.lege(); this.neu = true;
   }
   springe(x, z, g = null, danach = null) { if (this.warte) { Object.assign(this.warte, { x, z, g, danach }); return; } this.warte = { x, z, g, danach }; }
+  gleite(x, y, z) { this.t.x += x; this.t.y += y; this.t.z += z; this.tauch += y; this.lege(); } // ohne Blende, gilt ab dem nächsten Bild
   drehe(s) { const k = this.V.ort; this.springe(k.x, k.z, this.V.gier + s * Math.PI / 6); }
   // ------------------------------------------------------------ Wohin? Bogen aus der Hand, oder gerade auf den Boden gezeigt
   pruefe(x, z) { const k = this.V.ort, o = naechsteFreie(x, z); if (!o) return { x, z, gut: false }; return { x: o[0], z: o[1], gut: wegFrei(k.x, k.z, o[0], o[1]) }; }
