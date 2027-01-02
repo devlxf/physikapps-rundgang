@@ -400,19 +400,20 @@ async function start() {
     app.unruhe(1000); setTimeout(() => einrichten.versuche(), 60); // falls sie nicht schon beim Startbild aufgebaut wurden; nicht bei der Führung
   };
   losKnopf().onclick = () => { los(); app.begruessung.starte(); };
-  // VR-Brille: Die Knöpfe erscheinen nur, wenn der Browser eine gefunden hat. Erst beim Drücken wird js/vr geladen
-  navigator.xr?.isSessionSupported?.('immersive-vr').then(da => {
-    if (!da) return;
-    app.brille = true; const knoepfe = [document.querySelector('#vrstart'), document.querySelector('[data-tun=vr]')]; for (const k of knoepfe) k.hidden = false;
-    const hinein = async () => {
-      if (app.vr || knoepfe[0].disabled) return; for (const k of knoepfe) k.disabled = true;
+  // VR-Brille: Die Knöpfe erscheinen nur, wenn der Browser eine gefunden hat. Erst beim Drücken wird js/vr geladen. Handys melden auch eine, gemeint ist
+  // dort eine Pappbrille ohne Hände. Kann die Brille das eigene Zimmer zeigen, gibt es die AR-Ansicht mit durchsichtigen Wänden dazu (js/vr/durchsicht.js)
+  const kann = art => navigator.xr?.isSessionSupported?.(art).catch(() => false), handy = /Android|iPhone|iPad/i.test(navigator.userAgent) && !/OculusBrowser|Quest|Pico|Wolvic/i.test(navigator.userAgent);
+  if (navigator.xr && !handy) Promise.all([kann('immersive-vr'), kann('immersive-ar')]).then(([vr, ar]) => {
+    if (!vr) return; app.brille = true; const alle = [];
+    const hinein = async art => {
+      if (app.vr || alle[0].disabled) return; for (const k of alle) k.disabled = true;
       try {
         // Die Sitzung muss sofort angefordert werden, sonst gilt der Knopfdruck für den Browser nicht mehr
-        const [sitzung, modul] = await Promise.all([navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking', 'layers'] }), import('./vr/vr.js')]);
-        await modul.starte(app, sitzung, { schleife, los, laeuft: () => laeuft, groesse });
-      } catch (f) { console.error(f); app.vr = null; (laeuft ? app.melde : ui.fehler)('Die VR-Ansicht ließ sich nicht öffnen: ' + f.message); } finally { for (const k of knoepfe) k.disabled = false; }
+        const [sitzung, modul] = await Promise.all([navigator.xr.requestSession('immersive-' + art, { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking', 'layers'] }), import('./vr/vr.js')]);
+        await modul.starte(app, sitzung, { schleife, los, laeuft: () => laeuft, groesse, ar: art === 'ar' });
+      } catch (f) { console.error(f); app.vr = null; (laeuft ? app.melde : ui.fehler)(`Die ${art.toUpperCase()}-Ansicht ließ sich nicht öffnen: ` + f.message); } finally { for (const k of alle) k.disabled = false; }
     };
-    for (const k of knoepfe) k.onclick = hinein;
+    for (const art of ar ? ['vr', 'ar'] : ['vr']) for (const s of [`#${art}start`, `[data-tun=${art}]`]) { const k = document.querySelector(s); k.hidden = false; k.onclick = () => hinein(art); alle.push(k); }
   }).catch(() => {});
   const fuehre = () => { los(); tour.starte(true); };
   document.querySelector('#tourstart').onclick = fuehre; if (/^#\/?tour$/i.test(location.hash)) fuehre();

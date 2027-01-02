@@ -86,7 +86,7 @@ if(farb>.5&&D>3.){vec3 h=vec3(waerme(620.,285.*D),waerme(540.,285.*D),waerme(460
 #include <colorspace_fragment>
 }`;
 const relativitaet = {
-  dunkel: false, frei: true, schimmer: 0, raeumtAuf: true, start: { c: 30, b: 0, s: 0, tr: 1, ab: 1, farb: 1, hel: 1, uhr: 0, eigen: 0, y: 0, blick: 0 },
+  dunkel: false, frei: true, schimmer: 0, raeumtAuf: true, himmel: 60.5, start: { c: 30, b: 0, s: 0, tr: 1, ab: 1, farb: 1, hel: 1, uhr: 0, eigen: 0, y: 0, blick: 0 },
   blick: z => ({ auge: [0, AUGE - 1.5, 3.05], mitte: [0, AUGE - 1.5, 2.05], a: -(z.blick || 0), b: .06, breite: 1, hoch: .8 }),
   felder: p => [{ art: 'regler', name: 'Lichtgeschwindigkeit hier', min: 0, max: 100, stufe: 1, lies: () => p.z.c > 1e6 ? 100 : round(99 * log10(p.z.c / 30) / log10(1000 / 30)), stelle: v => { const u = p.z.b * p.z.c; p.z.c = v > 99 ? 1079252849 : 30 * (1000 / 30) ** (v / 99); p.z.b = min(.99, u / p.z.c); }, text: v => v > 99 ? 'wie in echt' : zahl(30 * (1000 / 30) ** (v / 99), 0) + ' km/h' }, { art: 'regler', name: 'Tempo', min: 0, max: 99.9, stufe: .1, lies: () => min(99.9, round(1000 * tacho(p.z)) / 10), stelle: v => { p.z.b = p.z.c > 1e6 ? v / 100 * 30 / p.z.c : v / 100; }, text: () => stellen(tacho(p.z) * (p.z.c > 1e6 ? 30 : p.z.c), p.z) + ' km/h' }, wahl(p, 'Treten', 'tr', ['bremsen', 'rollen', 'treten']),
     wahl(p, 'Verzerrung durch die Fahrt', 'ab', ['aus', 'an']), wahl(p, 'Farbverschiebung', 'farb', ['aus', 'an']), wahl(p, 'Helligkeit', 'hel', ['gleich', 'echt']),
