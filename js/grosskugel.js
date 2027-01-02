@@ -31,7 +31,7 @@ function geschoss(A, L) { const g = A.gruppe(0, 0, 0, L); A.dreh([[0, -.016], [.
 
 const papierscheiben = {
   dunkel: false, frei: true, schimmer: 0, start: { n: 30, s: 1, art: 0, lage: 'ruht', w: 0, om: 0, t: 0, x: LAUF, l1: null, l2: null, v: 0, mess: 20, an: 0, zeit: 0, liste: [], ich: 200, rolle: 0, staub: [], stand: 0, antwort: '' },
-  blicke: [['Alles im Bild', -.1, -.42, 0, 6.5, 2.5, -.36, .14], ['Zwischen den Scheiben', z => [X1 + z.s / 2, BODEN + AY + .22, .1, max(1.5, z.s + .9), 1.2, -.3, .1]], ['Durch beide Scheiben', z => [X1 + (z.an ? .01 : 0), BODEN + AY, 0, 1.5, 1.24, -PI / 2, 0]]],
+  blicke: [['Alles im Bild', () => innerHeight > innerWidth ? [-.2, -.42, 0, 3.6, 2.2, -.95, .16] : [-.1, -.42, 0, 6.5, 2.5, -.2, .14]], ['Zwischen den Scheiben', z => [X1 + z.s / 2, BODEN + AY + .22, .1, max(1.5, z.s + .9), 1.2, -.3, .1]], ['Durch beide Scheiben', z => [X1 + (z.an ? .01 : 0), BODEN + AY, 0, 1.5, 1.24, -PI / 2, 0]]],
   felder: p => { const neu = () => frisch(p); return [
     tasten(knopf(() => ({ ruht: 'Motor starten', laeuft: 'Schießen', schuss: 'Zeitlupe läuft …', bremst: 'Die Scheiben bremsen …', fertig: 'Neue Papierscheiben' })[p.z.lage], () => weiter(p), true), { ...knopf(() => p.z.an ? 'Scheiben auseinander' : 'Scheiben aufeinanderlegen', () => { if (p.z.lage === 'fertig') p.z.an = p.z.an ? 0 : 1; p.app.unruhe(2500); }) }),
     wahl(p, 'Geschoss', 'art', KUGELN.map(k => k[0]), neu), regler(p, 'Umdrehungen in der Sekunde', 'n', 5, 60, 5, '', 0, neu), regler(p, 'Abstand der Scheiben s', 's', .4, 2, .1, 'm', 1, neu), { ...regler(p, 'Winkelmesser', 'mess', 0, 360, .5, '°', 1), wenn: () => p.z.lage === 'fertig' },

@@ -41,7 +41,7 @@ export function werkbank(g, k, raum) {
     entferne(h) {
       h.removeFromParent();
       k.userData.netze=k.userData.netze.filter(n=>n.parent!==h);
-      for(const n of h.children)n.geometry.dispose();
+      for(const n of h.children)n.geometry?.dispose(); // daran kann eine weitere Gruppe hängen, etwa der Ärmel am Arm: Die räumt sich selbst weg
     },
     gruppe(fn, x = 0, y = 0, z = 0, ziel = g) { const s = new Sammler(raum), h = new THREE.Group(); fn(s); s.fertig(h, n => mat(n + '~', raum)); h.position.set(x, y, z); ziel.add(h); k.userData.netze.push(...h.children); for (const n of h.children) { n.raycast = () => {}; n.userData.klar = n.material.opacity < 1; n.renderOrder = n.userData.klar ? 2 : 0; } return h; },
     punkt(r, farbe, x, y, z, ziel = g) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: lichtfleck(), color: farbe, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); m.scale.set(r, r, 1); m.position.set(x, y, z); m.raycast = () => {}; ziel.add(m); return m; } };

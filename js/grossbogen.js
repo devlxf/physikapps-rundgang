@@ -57,7 +57,7 @@ function haltung(P, a, s, los = 0) { const w = a * GRAD, q = w * .45, sl = [SCHU
 const VORN = { x: -2.25, z: .75 }, ZX = 2.05, WZ = -1.05, WY = -.6, WX = -2.35, MASS = [[1 / 15.5, 75, 10], [1 / 52, 250, 50]], farben = ['#56B7E0', '#48AE83', '#FDC300', '#c9a0ff', '#ff9d5c'];
 const bogenschiessen = {
   dunkel: false, frei: true, schimmer: 0, start: { art: 0, s: .4, a: 3, d: 30, m: 25, arme: 1, luft: 0, gross: 0, lage: 'bereit', zug: 0, x: 0, v: 0, t: 0, lupe: 1, pfeile: 0, linie: 1, liste: [], bahnen: [], B: null, zeit: 0, wackel: 0 },
-  blicke: [['Alles im Bild', -.12, -.45, 0, 7.1, 2.9, -.1, .17], ['Am Bogen', VORN.x + .35, -.2, VORN.z, 2.0, 1.9, -.12, .06], ['Die Zielscheibe', ZX, BODEN + MITTE + .03, VORN.z, 1.9, 1.5, -1.12, .06], ['Die Wiese', .1, WY + .45, WZ, 5.1, 1.7, 0, .14]],
+  blicke: [['Alles im Bild', () => innerHeight > innerWidth ? [-.85, -.45, .85, 2.6, 2.2, -1.37, .18] : [-.12, -.45, 0, 7.1, 2.9, -.1, .17]], ['Am Bogen', VORN.x + .35, -.2, VORN.z, 2.0, 1.9, -.12, .06], ['Die Zielscheibe', ZX, BODEN + MITTE + .03, VORN.z, 1.9, 1.5, -1.12, .06], ['Die Wiese', .1, WY + .45, WZ, 5.1, 1.7, 0, .14]],
   felder: p => { const neu = () => { if (p.z.lage !== 'bereit') leg(p.z); }; return [
     tasten(knopf(() => p.z.lage === 'bereit' ? 'Schießen' : 'Neuer Pfeil', () => schuss(p), true), knopf('Bahnen löschen', () => { p.z.bahnen = []; leg(p.z); p.app.unruhe(600); })), wahl(p, 'Bogen', 'art', BOGEN.map(b => b.name), neu),
     regler(p, 'Auszug der Sehne s', 's', .05, .4, .01, 'm', 2, neu), regler(p, 'Winkel zur Waagerechten', 'a', 0, 60, .25, '°', 2, neu), regler(p, 'Entfernung der Scheibe', 'd', 10, 70, 5, 'm', 0, neu), regler(p, 'Masse des Pfeils', 'm', 15, 50, 5, 'g', 0, neu),

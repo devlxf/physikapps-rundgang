@@ -571,7 +571,15 @@
   "querwagen": "Der kleine Wagen fährt quer über den Tisch, und der Tisch rollt dabei durch den Gang. Braucht der Wagen jetzt länger? Was meinst du?",
   "zugseil": "An beiden Enden des Seils hängt ein Kilogramm, in der Mitte sitzt ein Kraftmesser. Was zeigt er an? Viele liegen hier beim ersten Mal daneben.",
   "bahnfrei": "Jetzt baust du selbst. Lege Gerade an Kurve, durch die Tür und weiter in den nächsten Raum. Und dann sag voraus, wie lange der Zug braucht.",
-  "boyle": "Im Zylinder ist Luft eingesperrt, und oben drückst du darauf. Wie viel Platz bleibt ihr bei doppeltem Druck? Lies jedes Mal beide Werte ab."
+  "boyle": "Im Zylinder ist Luft eingesperrt, und oben drückst du darauf. Wie viel Platz bleibt ihr bei doppeltem Druck? Lies jedes Mal beide Werte ab.",
+  "sommerwinter": "Im Januar ist die Erde der Sonne am nächsten, und trotzdem frieren wir. Wie passt das zusammen? Schieb die Erde um die Sonne und sieh genau hin.",
+  "ohrgross": "Hier steht ein Ohr, so groß, dass man hineinschauen kann. Verfolge einen Ton vom Trommelfell bis zum Nerv. Wer bewegt dabei eigentlich wen?",
+  "hafenschlepper": "Willkommen im Hamburger Hafen! Zwei kleine Schlepper, ein riesiges Schiff. Wohin fährt es, wenn beide verschieden ziehen? Bring es an den Liegeplatz.",
+  "eisstoss": "Gleicher Versuch wie mit den Drehstühlen, aber diesmal auf dem Eis. Zwei stoßen sich ab. Was ist anders, und was bleibt gleich?",
+  "schlitten": "Mantel an, Mütze auf, ich ziehe den Schlitten. Wann brauche ich die meiste Kraft: beim Losziehen oder beim Gleiten? Und was macht der Untergrund aus?",
+  "leiterstrom": "Eine Lampe mit kaputter Fassung, und ich steige auf die Leiter. Bitte niemals nachmachen! Finde hier heraus, wann so etwas lebensgefährlich wird.",
+  "bogenschiessen": "Spanne den Bogen, ziele und lass los. Woher nimmt der Pfeil sein Tempo? Und warum musst du immer etwas höher zielen, als du treffen willst?",
+  "papierscheiben": "Eine Gewehrkugel ist zu schnell für jede Stoppuhr. Aber zwei Scheiben aus Papier verraten ihr Tempo. Hast du eine Idee, wie das gehen könnte?"
  },
  "sprich": {
   "handyebene": "Im Händi steckt ein Sensor für Beschleunigung. Lass es auf dem Wagen die Rampe hinunterfahren und sieh dir an, was er aufzeichnet.",
@@ -1168,6 +1176,14 @@
   "querwagen": "querwagen.mp3",
   "zugseil": "zugseil.mp3",
   "bahnfrei": "bahnfrei.mp3",
-  "boyle": "boyle.mp3"
+  "boyle": "boyle.mp3",
+  "sommerwinter": "sommerwinter.mp3",
+  "ohrgross": "ohrgross.mp3",
+  "hafenschlepper": "hafenschlepper.mp3",
+  "eisstoss": "eisstoss.mp3",
+  "schlitten": "schlitten.mp3",
+  "leiterstrom": "leiterstrom.mp3",
+  "bogenschiessen": "bogenschiessen.mp3",
+  "papierscheiben": "papierscheiben.mp3"
  }
 }
