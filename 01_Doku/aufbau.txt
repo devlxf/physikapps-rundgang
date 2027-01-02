@@ -172,12 +172,21 @@ Ordner
   js/tafelwagen.js, tafelvirtuell.js   Tafelbilder dazu
   js/grossprojektion.js   3D-Projektion in der Saalmitte von A314: lädt die Simulation, verdunkelt den Raum, wechselt die Blicke
   js/buehne.js            Bühne dazu: Körper, Linien, Teilchen, Beschriftungen und Bildtafeln für alle Simulationen
-  js/grossauftraege.js    Aufgaben und Kapitel der 29 Simulationen (ohne three.js)
+  js/grossauftraege.js    Aufgaben, Kapitel und Orte der 56 Simulationen (ohne three.js)
   js/grossweltraum.js, grossoptik.js, grossmotoren.js, grosskraftwerke.js, grosselektrik.js, grossenergie.js,
   js/grossresonanz.js, grossraketen.js   die Simulationen selbst, mit ihren Rechnungen am Anfang der Datei
+  js/grosspendel.js, grossstoss.js, grossdampf.js, grosswasser.js (mit meerestiere.js), grossmeer.js, grossfluss.js,
+  js/grosserde.js, grosssand.js, grossstrom.js, grossschall.js, grossteilchen.js, grossmodern.js   ebenso, füllen den ganzen Saal
+  js/grossstuhl.js, grosszug.js   vier Realversuche im Flur und im Mittelgang, laufen im selben Gerüst
+  js/grossbahn.js, gleisplan.js   Gartenbahn zum freien Verlegen durch alle Räume, Rechnung und fertige Strecken in gleisplan.js
+  js/grosshilfe.js        Gemeinsames dieser Großversuche: Boden, Gestelle, Stoppuhr, Gliederpuppe, sitzende Lehrkraft
+  js/saalleer.js          lässt Möbel und Aufbauten im Boden versinken und bringt sie wieder herauf
+  js/boyle.js             Boyle-Mariotte: Kolbenprober im Wasserbecken (A313)
+  js/fahrradschau.js      großer Dynamo im Schnitt neben dem Fahrrad
+  js/tippen.js            Handy: antippen, was man sieht, und von selbst hingehen
   js/mhdboot.js, elektrolyse.js   Boot ohne Schraube (A314) und Elektrolyse (A313), Aufgaben und Rechnungen in wasserauftraege.js
   js/sehtest.js, korbwurf.js, streichholzrakete.js   drei Versuche im Saal, Rechnungen in saalphysik.js
-  js/tafelgross.js, tafelgross2.js   Tafelbilder zu allen diesen Versuchen
+  js/tafelgross.js, tafelgross2.js, tafelgross3.js   Tafelbilder zu allen diesen Versuchen
   js/fallroehren.js       Zwei Fallröhren an der Vakuumpumpe (Ablauf in vakuum.js)
   js/messbruecke.js       Schleifdraht-Messbrücke auf den Schränken in A313
   js/atwood.js            Atwoodsche Fallmaschine: Meterstab und Handstoppuhr, Kraft an der Rolle
@@ -928,7 +937,8 @@ js/cavendish.js    Vorlage: Foto 121730. Die Waage bleibt an der Schrankwand. Ku
 js/kugelwagen.js   Feder, Fahrzeit und Trichterweite sind angenommen. Die Kugel fliegt frei ohne Luftwiderstand;
     ob sie trifft, folgt aus der Rechnung. Test: pruefe_kugelwagen.mjs
 js/gartenbahn.js   Kreis oder Oval mit gut zwei Metern Gerade, Radius und Tempo des Zuges sind angenommen. In der Kurve
-    fliegt die Kugel tangential weiter. Bei kleinem Tempo reicht die Weite des Trichters noch aus.
+    fliegt die Kugel tangential weiter. Bei kleinem Tempo reicht die Weite des Trichters noch aus. Der Fahrregler steht
+    außerhalb der Gleise, damit kein Kabel über die Schienen führt.
     Test: pruefe_gartenbahn.mjs
 js/radmotor.js, js/riesenrad.js   Motor und Handyhalterung sind frei nachgebaut. Beim Riesenrad fällt
     das Licht genau von der Seite ein, der Schatten zeigt nur die Höhe. Test: pruefe_kreisbewegung.mjs
@@ -973,6 +983,28 @@ js/grossprojektion.js  Simulationen werden erst geladen, wenn jemand sie wählt.
     43, 60 und 36 Prozent, Schubkurven der Raketenmotoren nach den Impulsklassen A bis D, Turmmasse 200 000 t und Dämpfung
     beim Taipei 101, Flattergrenze der Tacoma-Brücke bei 60 km/h, Spannungen und Größen in der Gewitterwolke.
     Test: pruefe_gross.mjs (auch ob es zu jeder Aufgabe eine Simulation gibt)
+    Orte stehen in ORTE. Mit leer: true versinken Möbel und Aufbauten (saalleer.js), es wird nichts abgebaut. Am Handy im Hochformat
+    weitet geraeteplatz.js den Bildwinkel, höchstens 1,5-fach, und begrenzt die Kamerahöhe, damit keine Leuchte im Bild hängt.
+Die 27 Simulationen der Liste vom 1.1.2027, Test der Rechnungen: pruefe_gross2.mjs (87 Vergleiche mit Lehrbuchwerten)
+    grosspendel: Foucault mit sichtbar gerafftem Lauf, Schaukel und Hemmungspendel ohne Näherung für kleine Winkel. Auf der Schaukel
+        sitzt die Lehrkraft, so gewünscht. Überall sonst stehen neutrale Gliederpuppen.
+    grossstoss: Shufflepuck und Billard rechnen Gleiten, Rollen und Bande. Stoßzahlen und Reibung angenommen.
+    grosswasser, grossmeer: Maßstab beim U-Boot 1 : 100, der Ping läuft stark verlangsamt. Die Form der brechenden Welle ist
+        nachgebildet, Tempo, Wellenlänge, Höhe und Brechpunkt sind gerechnet.
+    grossfluss: 1 m im Saal sind 5 m am Fluss.
+    grosserde: Gezeiten als Gleichgewichtsflut, also ohne Küsten. Der Geoid ist aus elf Glocken genähert (Buckel und Dellen an der
+        richtigen Stelle, Werte nur ungefähr). Fall durch den Planeten mit überall gleicher Dichte.
+    grosssand: 1 cm Sand steht für 1 V, Ladungen gleiten mit Reibung am Hang.
+    grossschall: Fledermaus in Zeitlupe, Ruf bei 40 kHz, 10 bis 160 Rufe je Sekunde.
+    grossteilchen: Teilchenbahnen mit echten Massen und Feldern. Im Magnetron ist die Wirkung der Elektronen aufeinander grob genähert.
+    grossmodern: Lichttempo 30 km/h. Farben außerhalb des Sichtbaren (Infrarot, UV) sind gedacht. Die Katze bekommt Schlafgas, kein Gift.
+    grossstuhl: Stuhl 9 kg, Rollreibungszahl 0,025 angenommen. Der Flur hat keine Tafel, dort gibt es das Tafelbild als Folie.
+    grosszug: Messwagen, Rolltisch, Rollen und Gewichte aus der Sammlung.
+js/grossbahn.js, js/gleisplan.js   Mehr Gleise, als in der Sammlung liegen, so gewünscht. Radius 60 cm, zwölf Kurven je Kreis. Passt der Schluss nicht
+    genau, kommen kurze Passgleise dazu. Anfahren, Bremsen und Tempo sind angenommen. Gleise und Zug hängen an dem Raum, in dem sie liegen,
+    und bekommen dessen Licht. Test: pruefe_bahnfrei.mjs (fährt auch die fertigen Strecken ab)
+js/boyle.js        Zeit für den Wärmeausgleich angenommen: 1,1 s im Wasser, 9 s in der Luft. Deshalb lohnt sich das Wasserbecken.
+js/tippen.js       Ein Tipp benutzt das Berührte mit etwas Spielraum für den Finger. Zu weit weg: Der Weg wird gesucht, dann benutzt.
 js/mhdboot.js      Angenommen sind 0,2 T im Kanal, Bootsmasse 260 g und der Wasserwiderstand. Leitwerte von Salzwasser nach Tabelle.
 js/elektrolyse.js  Zellenkonstante und Zersetzungsspannung angenommen, die Gasmengen folgen aus dem Faradayschen Gesetz.
     Becherglas mit Elektroden statt der flachen Zelle aus der Sammlung, weil dort keine Reagenzgläser hineinpassen.

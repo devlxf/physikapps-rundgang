@@ -1,4 +1,4 @@
-// Große Projektionen mit Wasser: Tauchgang im gefluteten Physiksaal, U-Boot mit Echolot und brechende Wellen am Strand.
+// Große Projektion: Tauchgang im gefluteten Physiksaal mit Riff, Meerestieren, Kolbenprober und Luftballon.
 import * as THREE from 'three';
 import { knopf, tasten } from './messgeraete.js';
 import { werte } from './laborplatz.js';

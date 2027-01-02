@@ -85,7 +85,7 @@ export class Gartenbahn extends amTerminal(Bodenplatz) {
   }
   geheHin() { this.app.steuerung.setze(6.4, 6.05, PI, -.3); this.app.unruhe(1500); }
   blick() {
-    const w = this.ort.g; if (this.sicht === 2) { const [x, z, r] = this.wagenort; return { mitte: this.welt(x, .27, z), w: w + r, a: -PI / 2 + .35, b: .3, breite: .8, hoch: .75, von: .8, bis: 1.4 }; } if (this.sicht === 1) return { mitte: this.welt(0, .12, GB.R), w, a: 0, b: 1.36, breite: 2, hoch: .7, von: 1.1, bis: 2.4 }; return { mitte: this.welt(0, .06, 0), w, a: 0, b: 1.08, breite: this.plan ? 3.6 : 1.9, hoch: 1.5, von: 1.7, bis: 3.9 };
+    const w = this.ort.g; if (this.sicht === 2) { const [x, z, r] = this.wagenort; return { mitte: this.welt(x, .27, z), w: w + r, a: -PI / 2 + .35, b: .3, breite: .8, hoch: .75, von: .8, bis: 1.4 }; } if (this.sicht === 1) return { mitte: this.welt(0, .12, GB.R), w, a: 0, b: 1.36, breite: 2, hoch: .7, von: 1.1, bis: 2.4 }; return { mitte: this.welt(this.plan ? -.16 : 0, .06, 0), w, a: 0, b: 1.08, breite: this.plan ? 3.6 : 1.9, hoch: 1.5, von: 1.7, bis: 3.9 };
   }
   vonOben(g, b, h) {
     g.fillStyle = '#10171d'; g.fillRect(0, 0, b, h); const B = this.bilder; if (!B.length) { schrift(g, 'Noch kein Schuss', b / 2, h / 2, 15, '#8fa3b1', 500); return; } const p = [...B.map(q => [q.x, q.z]), ...B.map(q => [q.wx, q.wz])], x0 = min(...p.map(q => q[0])), x1 = max(...p.map(q => q[0])), z0 = min(...p.map(q => q[1])), z1 = max(...p.map(q => q[1])), f = min((b - 60) / max(.12, x1 - x0), (h - 60) / max(.12, z1 - z0)), X = x => b / 2 + (x - (x0 + x1) / 2) * f, Z = z => h / 2 + (z - (z0 + z1) / 2) * f;

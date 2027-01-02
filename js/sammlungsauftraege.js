@@ -28,7 +28,7 @@ export const DRUCK=[
     ['m = ρ V','ρ_{Hg} = 13,5 g/cm^3'],'Quecksilber verdunstet schon bei Zimmertemperatur. Sein Dampf ist giftig, deshalb sammelt man jedes Tröpfchen ein.',['Stelle','Rest','Schaumstoff','Behälter / g'],['drHgsammler'],N2),
   auf('boyle','Boyle-Mariotte im Wasserbecken','Wie hängen Druck und Volumen einer eingeschlossenen Luftmenge zusammen?',
     ['Öffne den Hahn, stelle den Kolben auf 100 ml und schließe den Hahn wieder. Jetzt ist die Luft eingeschlossen.','Schiebe den Kolben langsam hinein. Lies bei mindestens sechs Stellungen das Volumen am Glas und den Druck am Manometer ab.','Trage den Druck über dem Volumen auf, danach über 1/V. Welche Auftragung ergibt eine Gerade?','Lass das Wasser ab und drücke schnell. Beobachte den Zeiger nach dem Loslassen. Wozu steht der Kolbenprober im Wasser?'],
-    ['p \\cdot V = konst.','p_{1} V_{1} = p_{2} V_{2}','p = p_{0} + m g / A'],'Bei gleicher Temperatur sind Druck und Volumen antiproportional: halbes Volumen, doppelter Druck.',['V / ml','p / hPa','m / kg'],['drSpritzenkasten'],['A313-O2'])
+    ['p · V = konst.','p_{1} · V_{1} = p_{2} · V_{2}','p = p_{0} + \\frac{m · g}{A}'],'Bei gleicher Temperatur sind Druck und Volumen antiproportional: halbes Volumen, doppelter Druck.',['V / ml','p / hPa','m / kg'],['drSpritzenkasten'],['A313-O2'])
 ];
 // Kolbenprober im Wasserbecken: Querschnitt in m², Skalenlänge für 100 ml in m, größter Druck am Manometer, Zeitkonstanten des Temperaturausgleichs in s (Wasser, Luft, angenommen)
 export const BOYLE={A:6.67e-4,hub:.15,voll:100,leer:30,pmax:2500,tau:[1.1,9],kappa:1.4,bad:[20,20,50]};

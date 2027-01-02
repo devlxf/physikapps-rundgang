@@ -46,6 +46,7 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | gehen | W A S D, mit Umschalt schneller | links auf dem Steuerkreuz eine Richtung halten |
 | umsehen | Maus oder Pfeiltasten | gleichzeitig im Bild wischen |
 | öffnen, schließen | E oder Klick | antippen |
+| etwas weiter weg benutzen | hingehen | antippen: Du gehst von selbst hin und benutzt es. Gedrückt halten wählt nur aus |
 | Lehrmittel nehmen, abstellen | E oder Klick | antippen, dann Tisch oder Boden antippen |
 | Lehrmittel ansehen | F, dann Maus und Mausrad | Knopf „Ansehen“, dann wischen |
 | Lehrmittel drehen, zurücklegen | R oder Mausrad, Q | Knöpfe „Drehen“, „Zurücklegen“ |
@@ -78,6 +79,8 @@ Browser die Begrüßung nur mit Untertiteln abspielen, falls er den Ton blockier
 | Laborwagen im Mittelgang von A314: fahren, Messwert nehmen | V am Wagen aus Schrank 4, M für einen Messwert | Knopf „Versuche“ |
 | Virtuelle Experimente: Getriebe, Standsicherheit, Fahrrad | L, „Virtuelle Experimente“ | Knopf „Versuche“ |
 | Große 3D-Projektionen in A314: Weltraum, Motoren, Kraftwerke, Gewitter, Raketen | L, „3D-Projektion“ | Knopf „Versuche“ |
+| Gleise der Gartenbahn frei verlegen, auch durch die Türen in andere Räume | L, „Gartenbahn zum freien Aufbauen“, oder bei der Gartenbahn „Gleise frei verlegen“ | Knopf „Versuche“ |
+| Vier große Versuche mit Stühlen, Seilen und Messwagen im Flur und in A314 | L | Knopf „Versuche“ |
 | Korbwurf und Streichholzrakete in A314, Sehtest mit Strichtafel in A316 | L | Knopf „Versuche“ |
 | Feldspulen und Spulen mit Schlitz (Schrank 4 in A313) | V, auch mit dem Teil in der Hand | Knopf „Versuch aufbauen“ |
 | Taschenrechner TI-30X Plus (Hängeschrank 2 in A315, einzeln im Stapel und in zwei Kartons) | V, auch mit dem Rechner in der Hand; danach Tastatur oder Maus | Knopf „Rechnen“ |
@@ -463,6 +466,8 @@ Messpunkte. **Messwert eintragen** hält die letzten acht Messungen fest.
 - Wähle für die [Verdampfungswärme von Stickstoff](./#/versuch/stickstoffwaerme)
   einen der beiden Behälter aus Schrank 7 in A314. Vergleiche bei verschiedenen
   Wärmeströmen die aufgenommene Energie pro Gramm verdampftem Stickstoff.
+- [Boyle-Mariotte im Wasserbecken](./#/versuch/boyle): Ein Kolbenprober steht im Glasbecken. Schiebe den Kolben von Hand
+  hinein oder lege Gewichtsstücke auf und lies Volumen und Druck ab. Lass das Wasser ab und vergleiche.
 - Oben rechts in Schrank 4 steht das [Pyknometer](./#/versuch/pyknometer).
   Betätige **Wägen** für die leere Flasche, die Wasserfüllung und die Probe.
   Das [Dilatometer](./#/versuch/dilatometer) daneben zeigt den Pegel in der
@@ -495,14 +500,19 @@ Experimente** und erscheinen vorn in A314 auf einer dunklen Platte mit leuchtend
 - **Fahrrad auf der Rolle**: [Hebelgesetz an der Kurbel](./#/versuch/kurbelhebel), [Drehmoment bis zum
   Reifen](./#/versuch/radmoment), [Übersetzung](./#/versuch/radgang), [Anfahren](./#/versuch/radanfahren) mit v-t-Diagramm an
   der Tafel, [Reibung und Bremsweg](./#/versuch/radbremsen), [Lichtanlage](./#/versuch/radlicht) mit Fehlersuche,
-  [Dynamo](./#/versuch/raddynamo) mit Oszilloskop. Die Lehrkraft sitzt auf dem Rad und tritt. Mit **Auf dem Rad: ohne**
+  [Dynamo als Generator](./#/versuch/raddynamo), dazu schwebt er groß und aufgeschnitten neben dem Rad: Magnet, Spule,
+  Elektronen und Oszilloskop bewegen sich im selben Takt. Die Lehrkraft sitzt auf dem Rad und tritt. Mit **Auf dem Rad: ohne**
   siehst du Kurbel und Kette frei.
 
-## Große 3D-Projektionen in A314
+## Große 3D-Projektionen
 
-Ein Projektor am Boden des Mittelgangs wirft ein Bild mitten in den Saal, um das du herumgehen kannst. Meistens wird
+Ein Projektor am Boden des Mittelgangs von A314 wirft ein Bild mitten in den Saal, um das du herumgehen kannst. Meistens wird
 der Raum dafür dunkel, mit **Raum erhellen** machst du Licht. Schaust du zur Tafel, geht es von allein an. Die Projektionen stehen
 in der Versuchsliste (**L**) unter **3D-Projektion**, nach Themen geordnet. Was du sehen willst, wählst du bei **Blick**.
+
+Einige Projektionen füllen den ganzen Saal. Dann sinken Tische, Stühle und alles Aufgebaute in den Boden, und der Raum
+schimmert geheimnisvoll. Nach dem Versuch kommt alles genau so wieder herauf. Kinderschaukel, Hemmungspendel,
+Strand, Magnetron und die Katze findest du in A316.
 
 - **Weltraum und Gravitation**: [Wie groß ist die Erde?](./#/versuch/erdumfang), [Die
   Kepler-Gesetze](./#/versuch/kepler), [Unser Sonnensystem](./#/versuch/sonnensystem), [Newtons
@@ -525,8 +535,46 @@ in der Versuchsliste (**L**) unter **3D-Projektion**, nach Themen geordnet. Was 
   Tacoma-Brücke](./#/versuch/tacomabruecke)
 - **Raketen**: [Ein Raketenmotor am Fahrradrad](./#/versuch/raketenrad), [Die Wasserrakete im
   Park](./#/versuch/wasserraketepark), [Die Silvesterrakete](./#/versuch/silvesterrakete)
+- **Riesige Pendel**: [Das Foucaultsche Pendel](./#/versuch/foucault), [Auf der
+  Kinderschaukel](./#/versuch/kinderschaukel), [Hemmungspendel](./#/versuch/hemmungspendel), [Newtonsche
+  Wiege](./#/versuch/newtonriesig)
+- **Impuls und Stoß**: [Shufflepuck](./#/versuch/shufflepuck) auf dem Luftkissentisch, zum Spielen und zum Messen, und
+  [Billard](./#/versuch/billard)
+- **Dampfmaschine**: [aufgeschnitten mit Kessel, Schieber und Fliehkraftregler](./#/versuch/dampfmaschinegross)
+- **Wasser**: [Tauchgang im gefluteten Saal](./#/versuch/tauchen) mit Kolbenprober in der Hand, [U-Boot mit
+  Echolot](./#/versuch/uboot), [Wellen brechen am Strand](./#/versuch/strand), [Fluss mit Ruderer, Angler und
+  Schiff](./#/versuch/flussfahrt)
+- **Erde**: [Gezeiten](./#/versuch/gezeiten), [Der Geoid](./#/versuch/geoid), [Fall durch den
+  Planeten](./#/versuch/planetenfall)
+- **Elektrizität**: [Potenzialsandkasten](./#/versuch/sandkasten) zum Häufen und Graben,
+  [Generator](./#/versuch/generatorgross) und [Amperemeter](./#/versuch/amperemetergross) zum Hineinsehen
+- **Schall und Teilchen**: [Die Fledermaus hört ihre Beute](./#/versuch/fledermaus),
+  [Linearbeschleuniger](./#/versuch/linac) quer durch den Saal, [Magnetron](./#/versuch/magnetron) im Mikrowellenherd
+- **Moderne Physik**: [Mit dem Rad fast so schnell wie das Licht](./#/versuch/relativitaet), [Schrödingers
+  Katze](./#/versuch/katze)
+
+In den Großversuchen greifst du vieles direkt mit Maus oder Finger: Kugeln, Schaukel, Schläger, Sand, Kurbel. U-Boot,
+Fledermaus, Taucher und Fahrrad lenkst du mit W A S D oder mit den Knöpfen im Bedienfeld.
 
 Vieles ist gerafft, vergrößert oder verkleinert. Der Maßstab steht jeweils dabei. Die Zahlen sind typische Richtwerte.
+
+## Gartenbahn zum freien Aufbauen
+
+[Mit der Gartenbahn durch die ganze Physik](./#/versuch/bahnfrei): Am Ende des Gleises schweben drei Pfeile und ein Kreuz. Sie
+legen eine Kurve nach links, eine Gerade oder eine Kurve nach rechts an oder nehmen das letzte Stück weg. Mit Türen, Möbeln und
+Wänden prüft der Rundgang selbst, ob der Zug vorbeikommt. Türen, durch die Gleise führen, bleiben offen. Passt das Ende
+ungefähr an den Anfang, schließt ein Passgleis die Runde. Es gibt drei fertige Strecken, und **Letzte Strecke** holt
+deine letzte eigene zurück, solange die Seite offen ist. Du kannst von oben zusehen, neben der Lok herlaufen oder mitfahren.
+
+## Große Versuche mit Stühlen, Seilen und Messwagen
+
+- [Zwei Seile, eine Richtung](./#/versuch/kraefteaddition) (Flur vor A314): Du sitzt auf einem rollenden Stuhl, zwei Helfer
+  ziehen. Füße hoch, und der Stuhl rollt.
+- [Abstoßen auf zwei Stühlen](./#/versuch/rollstuhlstoss) (Flur vor A314): zwei Massen, zwei Geschwindigkeiten
+- [Quer über den fahrenden Tisch](./#/versuch/querwagen) (Mittelgang von A314): Der Messwagen fährt quer, der Tisch längs.
+- [Welche Kraft wirkt im Seil?](./#/versuch/zugseil) (Flur vor A314): 1 kg an jedem Ende, der Kraftmesser in der Mitte
+
+Im Flur hängt keine Tafel. Das Tafelbild zu diesen Versuchen gibt es dort als Folie für den Overheadprojektor.
 
 ## Sehtest, Korbwurf, Streichholzrakete und Strom im Wasser
 
