@@ -2,7 +2,7 @@
 // man herumgehen kann. Jede Simulation ist ein Eintrag { dunkel, sterne, start, felder(p, z), bau(A, p), takt(z, dt, p), blicke, tipp(z, p), wissen }
 // in einem der Module gross….js. Sie werden erst geladen, wenn jemand sie auswählt. z ist der Zustand, A die Bühne (buehne.js),
 // A.zeige(z, dt) stellt ihn dar. takt gibt false zurück, wenn sich gerade nichts bewegt.
-// Weitere Einträge: blick(z, p) statt blicke · frei: ohne Projektor und Lichtkegel · taste(code, an, z, p) · ton: Farbe des Schimmers · still(p): beim Verlassen
+// Weitere Einträge: raeumtAuf: beim Schließen abbauen · blick(z, p) statt blicke · frei: ohne Projektor und Lichtkegel · taste(code, an, z, p) · ton: Farbe des Schimmers · still(p): beim Verlassen
 // Wo eine Simulation steht, sagt ORTE in grossauftraege.js. Mit leer: true sinken Tische, Stühle und Versuche so lange in den Boden (saalleer.js).
 // Anfassen: p.fass(Gruppe, [b, h, t], [x, y, z], Text, { ebene, beginn, zieh, lass, wenn }, tun) legt einen Griff an (siehe unten).
 import * as THREE from 'three';
@@ -75,7 +75,7 @@ export class Grossprojektion extends Bodenplatz {
   tipp() { return this.def?.tipp ? typeof this.def.tipp === 'function' ? this.def.tipp(this.z, this) : this.def.tipp : ''; }
   verdunkle() { if (this.hell) return; this.hell = verdunkle(this.ort.raum, 0, this.def?.schimmer ?? SCHIMMER, this.def?.ton); Ton.lampe(); Ton.rollo(2); this.app.unruhe(3000); }
   erhelle() { if (!this.hell || this.bleibt) return; this.hell(0); this.hell = null; Ton.lampe(); Ton.rollo(2); this.app.unruhe(3000); }
-  geschlossen() { this.bleibt = true; super.geschlossen(); this.bleibt = false; this.def?.still?.(this); } // Man darf im Dunkeln um die Projektion herumgehen
+  geschlossen() { this.bleibt = true; super.geschlossen(); this.bleibt = false; this.def?.still?.(this); if (this.def?.raeumtAuf && !this.app.tafelplatz?.offen) { if (this.S) this.S.visible = false; setTimeout(() => { if (!this.offen && this.def?.raeumtAuf && this.t.draussen) this.abbauen(); }); } } // raeumtAuf: Nach dem Schließen steht wieder der gewohnte Saal da. Sonst darf man im Dunkeln um die Projektion herumgehen
   raeumeEin() { this.def?.still?.(this); if (this.def?.ueberall) this.def.weg(this); /* was in anderen Räumen liegt, hängt nicht an diesem Gerät */ this.tafel = false; this.erhelle(); this.zurueckImSaal?.(); this.zurueckImSaal = null; super.raeumeEin(); }
   stelleAuf(...w) { if (this.ort.leer) { this.app.messplatz?.offen && this.app.messplatz.schliesse(); this.zurueckImSaal = leere(this.app, this.ort.raum, [this.t]); } return super.stelleAuf(...w); }
   blick() {

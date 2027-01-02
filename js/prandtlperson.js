@@ -1,14 +1,15 @@
 // Sitzende Figur. Kopf, Ohren, Haar und Oberkörper sind fertige Netze aus
 // prandtlnetze.js: vermessen und texturiert aus eigenen Fotos mit den
-// Programmen in werkzeuge/figur. Beine, Ärmel und Schuhe entstehen hier aus
-// Querschnitten. Vorne ist +z, Längen im Rundgang in Metern.
+// Programmen in werkzeuge/figur. Beine und Ärmel entstehen hier aus
+// Querschnitten, die Schuhe in laufschuh.js. Vorne ist +z, Längen im Rundgang in Metern.
 import * as THREE from 'three';
 import { bild, neueMaterialien } from './material.js';
 import { kugel, seiten, tief } from './nachbau.js';
 import { netze } from './prandtlnetze.js';
+import { laufschuh } from './laufschuh.js';
 
 const {sin,cos,PI}=Math, tau=2*PI, ATLAS=2048;
-const jeans=[1792,0,256,896], schuh=[1536,1412,512,256], stoff=[1152,900,384,1100];
+const jeans=[1792,0,256,896], stoff=[1152,900,384,1100];
 let atlas,flusen;
 const foto=()=>atlas??=bild('assets/bilder/prandtl-figur.webp',{mitwarten:false});
 const haar=()=>flusen??=bild('assets/bilder/prandtl-flusen.webp',{mitwarten:false});
@@ -20,11 +21,7 @@ neueMaterialien({
   alexFlusen:{map:haar,roughness:.9,transparent:true,depthWrite:false,alphaTest:.03,side:THREE.DoubleSide},
   alexGummi:{color:'#4b3d4c',roughness:.9},
   alexHaut:{color:'#c08a73',roughness:.74},
-  alexNaht:{color:'#2b3446',roughness:.94},
-  
-  alexSohle:{color:'#ddd9c9',roughness:.88},
-  alexLeder:{color:'#9b998e',roughness:.78},
-  alexSenkel:{color:'#525664',roughness:.95}
+  alexNaht:{color:'#2b3446',roughness:.94}
 });
 
 // Erfüllt, sobald beide Fotos da sind. Vorher bliebe die Figur ohne Kopf und Kleidung.
@@ -116,23 +113,7 @@ function oberkoerper(s,teil){
 const amStuhl=v=>new THREE.Matrix4().makeRotationY(.09*v).setPosition(.112*v,.202,.234)
   .multiply(new THREE.Matrix4().makeRotationX(.17));
 // Ein Schuh, Ursprung unter dem Knöchel, die Sohle liegt .035 darunter
-export function einSchuh(s) {
-  const schale=(m,x,y,z,b,h,t)=>s.dazu(m,new THREE.SphereGeometry(1,24,16).scale(b,h,t),x,y,z);
-  schale('alexSohle',0,-.013,.018,.058,.022,.136);
-  schale('alexSenkel',0,-.024,.018,.057,.013,.132);
-  form(s,schuh,[[.089,.042,.053,-.037],[.061,.05,.077,-.022],[.044,.053,.101,-.004],
-    [.035,.054,.121,.011],[.021,.057,.134,.017],[0,.057,.135,.017],[-.011,.052,.13,.017]]);
-  schale('alexLeder',0,.043,-.055,.052,.052,.056);
-  schale('alexSenkel',0,.061,.008,.032,.027,.066);
-  for(let i=0;i<5;i++){
-    const z=-.011+i*.016,y=.09-.002*i-.0012*i*i;
-    for(const w of seiten){
-      s.rohr('alexSohle',[[w*.051,.023,z],[w*.025,y-.007,z]],.004,6,false);
-      s.rohr('alexSohle',[[w*.026,y-.007,z],[0,y+.001,z+.008],[-w*.025,y-.014,z+.016]],.0022,6);
-    }
-  }
-  for(let i=0;i<5;i++)s.rohr('alexLeder',[[-.053,-.023,i*.022],[.053,-.023,i*.022]],.003,5,false);
-}
+export const einSchuh=s=>laufschuh(s);
 function schuhe(s,lage=amStuhl) {
   const alt=s.basis.clone();
   for(const v of seiten){s.basis.copy(alt).multiply(lage(v));einSchuh(s);}

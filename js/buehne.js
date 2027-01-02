@@ -8,6 +8,7 @@ const { PI, hypot, max, min, sqrt, sin, cos, random } = Math, V3 = THREE.Vector3
 export const F = { gelb: '#FDC300', cyan: '#56B7E0', gruen: '#48AE83', blau: '#3E57A3', rot: '#E94362', grau: '#AEB5AF', hell: '#E3E3E3', weiss: '#ffffff', dunkel: '#24345c', orange: '#f08a24', violett: '#9a7be0', kupfer: '#c9753a', wasser: '#4aa3d8' };
 export const SKIZZE = 'Arial, Helvetica, sans-serif';
 // ---------------------------------------------------------------- Oberflächen
+// scharf: harte Grenze zwischen Licht und Schatten statt des weichen Übergangs, etwa für Tag und Nacht
 // licht: { value: Vector4 }, w = 1: Lichtquelle an diesem Ort der Welt (Sonne), sonst kommt es schräg von vorn
 const SCHNITT = `
 #ifdef USE_INSTANCING
@@ -16,10 +17,10 @@ const SCHNITT = `
 #ifdef USE_INSTANCING_COLOR
   vC = instanceColor;
 #endif`;
-export function stoff(farbe = F.hell, { deckt = 1, grund = .34, glanz = .22, rand = .22, glut = 0, bild = null, licht = null, beid = false, additiv = false, schnitt = null, fenster = null, dicht = deckt >= 1 } = {}) {
+export function stoff(farbe = F.hell, { deckt = 1, grund = .34, glanz = .22, rand = .22, glut = 0, bild = null, licht = null, beid = false, additiv = false, schnitt = null, fenster = null, scharf = false, dicht = deckt >= 1 } = {}) {
   const tex = typeof bild === 'string' ? lade(bild, { mitwarten: false }) : bild;
   const m = new THREE.ShaderMaterial({
-    transparent: !dicht, depthWrite: dicht, side: beid ? THREE.DoubleSide : THREE.FrontSide, blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending, defines: { ...(tex && { BILD: 1 }), ...(schnitt && { SCHNITT: 1 }), ...(fenster && { FENSTER: 1 }) },
+    transparent: !dicht, depthWrite: dicht, side: beid ? THREE.DoubleSide : THREE.FrontSide, blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending, defines: { ...(tex && { BILD: 1 }), ...(schnitt && { SCHNITT: 1 }), ...(fenster && { FENSTER: 1 }), ...(scharf && { SCHARF: 1 }) },
     uniforms: { farbe: { value: new THREE.Color(farbe) }, deckt: { value: deckt }, w: { value: new THREE.Vector4(grund, glanz, rand, glut) }, licht: licht || { value: new THREE.Vector4() }, bild: { value: tex }, ebene: schnitt || { value: new THREE.Vector4() }, ...(fenster && { platte: fenster.lage, rand4: fenster.rand }) },
     vertexShader: `varying vec3 vN,vP,vC;varying vec2 vU;void main(){vec4 p=vec4(position,1.);vec3 n=normal;vC=vec3(1.);${SCHNITT}\nvN=mat3(modelMatrix)*n;vec4 o=modelMatrix*p;vP=o.xyz;vU=uv;gl_Position=projectionMatrix*viewMatrix*o;}`,
     fragmentShader: `varying vec3 vN,vP,vC;varying vec2 vU;uniform vec3 farbe;uniform float deckt;uniform vec4 w,licht,ebene;uniform sampler2D bild;
@@ -39,7 +40,11 @@ export function stoff(farbe = F.hell, { deckt = 1, grund = .34, glanz = .22, ran
       vec4 t=texture2D(bild,vU);c*=t.rgb;a*=t.a;
       #endif
       float d=max(dot(n,l),0.),h=pow(max(dot(n,normalize(l+s)),0.),42.),r=pow(1.-max(dot(n,s),0.),3.);
-      vec3 q=c*(w.x+(1.-w.x)*d)*(1.-w.w)+c*w.w+vec3(h*w.y)*step(.001,d)+vec3(.34,.72,.88)*r*w.z;gl_FragColor=vec4(q,min(1.,a+(deckt<1.?r*.35*deckt:0.)));
+      vec3 q=c*(w.x+(1.-w.x)*d)*(1.-w.w)+c*w.w+vec3(h*w.y)*step(.001,d)+vec3(.34,.72,.88)*r*w.z;
+      #ifdef SCHARF
+      float e=dot(n,l),f=fwidth(e)+.003,t1=smoothstep(-f,f,e);q=mix(c*vec3(.13,.17,.29)+vec3(.0,.006,.02),c*(.74+.5*max(e,0.)),t1)+vec3(.34,.72,.88)*r*w.z*(.25+.75*t1);
+      #endif
+      gl_FragColor=vec4(q,min(1.,a+(deckt<1.?r*.35*deckt:0.)));
       #include <colorspace_fragment>
       }`
   });
