@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { RAEUME, KANAELE, KANALZAHL, NOTLICHT } from './plan.js';
 import { bodenspiegel } from './spiegel.js';
 import { strahler, STRAHLER } from './strahler.js';
+import { sparsam, knapp, entlasse, faktor } from './sparsam.js';
 
 const lader = new THREE.ImageLoader();
 export const warten = [];                 // Versprechen, auf die der Start wartet
@@ -37,7 +38,8 @@ async function hole(t, pfad, eilig, zeichnen) {
   if (zeichnen || !await nebenher()) t.image = await lader.loadAsync(pfad);
   else {
     const a = await fetch(pfad, { priority: eilig ? 'high' : 'low' }); if (!a.ok) throw Error(a.status);
-    t.image = await createImageBitmap(await a.blob(), { imageOrientation: t.flipY ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); t.flipY = false;
+    const art = { imageOrientation: t.flipY ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, roh = await a.blob(); let b = await createImageBitmap(roh, art); const k = t.colorSpace ? faktor(b.width, b.height) : 1;
+    if (k < .97) { const [w, h] = [b.width, b.height]; b.close(); b = await createImageBitmap(roh, { ...art, resizeWidth: Math.round(w * k), resizeHeight: Math.round(h * k), resizeQuality: 'high' }); } t.image = b; t.flipY = false; entlasse(t);
   }
   t.needsUpdate = true;
 }
@@ -284,13 +286,15 @@ function haarig(s) {
     transformed += frisch * ( objectNormal * vHaar * vHaar * fellStraeub * .009 + vec3( fellSchub, 0., 0. ) ); }`);
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHaar;').replace('#include <alphamap_fragment>', 'if ( vHaar > .01 && texture2D( alphaMap, vAlphaMapUv ).g < vHaar ) discard;\ndiffuseColor.rgb *= mix( .5, 1.12, vHaar );');
 }
-const cache = {};
+const cache = {}, gemalt = new Map();
+// Dieselbe gemalte Oberfläche in mehreren Räumen ist ein einziges Bild
+const einmal = f => { let t = gemalt.get(f); if (!t) gemalt.set(f, t = f()); return t; };
 export const neueMaterialien = m => Object.assign(MATERIAL, m);
 export function mat(name, raum) {
   return cache[name + '|' + raum] ||= (() => {
     // Name mit :Nummer: eigenes Exemplar, z. B. je Lampengruppe. Name mit ~: für Dinge in der Hand. Sie werden nach allem anderen gezeichnet, also bei den durchsichtigen
     const { spiegelstaerke, glasrand, glanz, map, haar, ...p } = MATERIAL[name.replace(/[~:].*$/, '')] || (console.warn('Material?', name), {}); if (name.endsWith('~')) p.transparent = true;
-    if (map) p.map = map === 'holz' ? holzT() : map(); if (haar) p.alphaMap = haar();
+    if (map) p.map = knapp(map === 'holz' ? holzT() : einmal(map)); if (haar) p.alphaMap = haar();
     const m = new THREE.MeshStandardMaterial(p); if (name.endsWith('~')) m.userData.hand = true; if (spiegelstaerke) m.envMapIntensity = spiegelstaerke; if (glasrand) Object.assign(m.userData, { glasrand, glanz }); if (haar) m.userData.haar = true;
     return raumspiegel(merke(raum, m), raum, false);
   })();

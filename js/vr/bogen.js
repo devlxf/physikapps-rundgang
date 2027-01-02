@@ -2,11 +2,11 @@
 // zeichnen. Wer nah herangeht, sieht wieder das scharfe Original (js/vr/buendel.js). Gemalt wird der Bogen von der Grafikkarte selbst.
 // Die Ecke oben links bleibt weiß: Dorthin zeigen alle Teile ohne Bild.
 import * as THREE from 'three';
+import { bildmasse as masse } from '../sparsam.js';
 
 const BREIT = 2048, RAND = 3, WEISS = 8, szene = new THREE.Scene(), kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), farbe = new THREE.Color();
 const blatt = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false, uniforms: { bild: { value: null }, rand: { value: new THREE.Vector2() }, stufe: { value: 0 } },
   vertexShader: 'varying vec2 q; uniform vec2 rand; void main() { q = uv * ( 1. + 2. * rand ) - rand; gl_Position = vec4( position.xy, 0., 1. ); }', fragmentShader: 'varying vec2 q; uniform sampler2D bild; uniform float stufe; void main() { gl_FragColor = vec4( textureLod( bild, clamp( q, .002, .998 ), stufe ).rgb, 1. ); }' })); blatt.frustumCulled = false; szene.add(blatt);
-const masse = t => { const b = t.image; return b && (b.videoWidth || b.width) ? [b.videoWidth || b.width, b.videoHeight || b.height] : null; };
 export const geladen = t => !!masse(t) && t.version > 0 && t.image.complete !== false;
 const taugt = t => geladen(t) && !t.image.videoWidth && !t.isRenderTargetTexture && !t.isCompressedTexture && !t.isDataTexture;
 const STUFIG = [THREE.NearestMipmapNearestFilter, THREE.LinearMipmapNearestFilter, THREE.NearestMipmapLinearFilter, THREE.LinearMipmapLinearFilter];

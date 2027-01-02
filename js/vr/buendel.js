@@ -9,6 +9,7 @@ import { schraenke } from '../schrank.js';
 import { sichtfeld } from '../sichtfeld.js';
 import { waerme } from '../leerlauf.js';
 import { Bogen, geladen } from './bogen.js';
+import { sparsam, nurGrafik } from '../sparsam.js';
 
 const RASTER = 3.6, GROESSEN = [.008, .02, .055, 1e9], WEITE = [1.9, 4, 9, 1e9]; // Hüllradius der Teile, und wie nah man sein muss, um sie zu sehen
 const GROB = [[3.4, .010], [8.5, .026]]; // ab dieser Entfernung genügt eine Form, deren Ecken auf so viele Meter zusammengefasst sind
@@ -70,7 +71,7 @@ class Zelle { // teile und formen: was gerade gezeichnet wird. fertig: die neue 
       }
       Q.v1 = v; Q.zahl = i - Q.ab;
     }
-    yield; const att = {}, setz = (name, a, k, norm) => { att[name] = new THREE.BufferAttribute(v * k < a.length ? a.slice(0, v * k) : a, k, norm); }; setz('position', pos, 3); setz('normal', nor, 4, true); if (far) setz('farbe', far, 4, true); if (uv) setz('uv', uv, 2, A); if (uv1) setz('uv1', uv1, 2); if (vf) setz('color', vf, 4);
+    yield; const att = {}, setz = (name, a, k, norm) => { att[name] = new THREE.BufferAttribute(v * k < a.length ? a.slice(0, v * k) : a, k, norm); if (sparsam.an) nurGrafik(att[name]); }; setz('position', pos, 3); setz('normal', nor, 4, true); if (far) setz('farbe', far, 4, true); if (uv) setz('uv', uv, 2, A); if (uv1) setz('uv1', uv1, 2); if (vf) setz('color', vf, 4);
     const kugel = box.isEmpty() ? new THREE.Sphere() : box.getBoundingSphere(new THREE.Sphere()), form = (x, n) => { const g = new THREE.BufferGeometry(); for (const k in att) g.setAttribute(k, att[k]); g.setIndex(new THREE.BufferAttribute(n < x.length ? x.slice(0, n) : x, 1)); g.boundingBox = box; g.boundingSphere = kugel; return g; }, formen = [form(ix, i)], grenzen = [0];
     if (this.art === 'farbe' && this.stufe > 1 && i > 3000) { // gröbere Fassungen: Ecken, die im selben Würfelchen liegen und gleich ausgerichtet sind, fallen zusammen
       let gr = 1; while (gr < v * 1.6) gr *= 2; const tab = new Int32Array(gr), ab = new Int32Array(v); let quelle = ix, letzte = i;
@@ -169,7 +170,7 @@ export class Buendel {
       for (const z of zellen) { const m = z.material; if (m.bereit === undefined) { m.bereit = false; const N = new THREE.Mesh(z.fertig.formen[0], m); this.V.renderer.compileAsync(N, this.V.app.kamera, this.welt).catch(() => {}).then(() => { m.bereit = true; }); yield; } }
       for (const z of zellen) { const t0 = performance.now(); while (!z.material.bereit && performance.now() - t0 < 4000) yield 'warte'; yield* z.waerme(this.V.renderer); }
       for (const B of this.boegen.values()) while (!B.fertig) yield 'warte';
-      for (const z of zellen) z.tausche(); for (const u of da) if (u.stand === 'wartet' && u.verteilt) { if (u.stuecke.every(q => q.fertig)) u.stand = 'drin'; else { this.loese(u); u.seit = performance.now(); } } zellen.clear(); yield;
+      for (const z of zellen) z.tausche(); for (const u of da) if (u.stand === 'wartet' && u.verteilt) { if (u.stuecke.every(q => q.fertig)) { u.stand = 'drin'; if (sparsam.an) for (const s of u.stuecke) s.netz.geometry.dispose(); /* die Originale braucht die Grafikkarte nicht mehr */ } else { this.loese(u); u.seit = performance.now(); } } zellen.clear(); yield;
     }
   }
   get fertig() { return !this.reihe.length && !this.warten.size; }

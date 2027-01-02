@@ -9,6 +9,7 @@ import { MODELLE, modell } from './modelle.js';
 import * as lehr from './lehrmittel.js';
 import { schraenke } from './schrank.js';
 import { waerme } from './leerlauf.js';
+import { sparsam as sparbetrieb } from './sparsam.js';
 import { GERAEUSCH as Ton } from './ton.js';
 
 const offen = new Set(), klappen = new Set(), PI = Math.PI;                    // offen: müssen (noch einmal) gebaut werden
@@ -69,6 +70,7 @@ export function fachSchritt(dt = .02, blick = {}) {
 // jeder Schrank an die Reihe, damit später nichts stockt
 const rang = (s, { raum, ort, sparsam, alles }) => {
   const w = ort ? Math.min(18, s.mitte.distanceTo(ort)) : 9; if (s.soll || s.offen > 0) return 0; if (s.braucht) return 1 + w;
+  if (sparbetrieb.an) return 99; // andere Räume, wenn man dort ist, und geschlossene Schränke, wenn sie aufgehen
   return s.plan.glas ? 20 + w : !sparsam && raum && s.plan.raum === raum && w < 4.5 ? 60 + w : alles ? 90 : 99;
 };
 // Worauf man zeigt, bekommt im Fach einen dünnen Rahmen, so wie auf den Fotos der Umriss leuchtet

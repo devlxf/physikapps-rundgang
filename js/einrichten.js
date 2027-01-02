@@ -6,6 +6,7 @@ import { fachSchritt, rueckstand } from './fachkoerper.js';
 import { stelleFreiBereit } from './grundzustand.js';
 import { gleite } from './schulansicht.js';
 import { vorab } from './lehrmittel.js';
+import { geschafft } from './sparsam.js';
 
 const VERSUCHE = 26; // so viele stehen nach dem Einrichten da (freiaufbau.js, grundzustand.js), nur für den Balken
 let app, ui, renderer, kosten = 0, versuche = 'offen', fertig = false, ungesehen = 0, bewegtBis = 0, gehtBis = 0, letzte = 0, aufgebaut = 0, gemeldet = 0;
@@ -26,7 +27,7 @@ export const einrichten = {
     const neu = fachSchritt(dt, blick); if (blick.steht) ungesehen = t; if (frei) { letzte = t; leerlaufSchritt(Math.max(1, frei - (performance.now() - t0)), still, t > gehtBis); }
     if (!fertig && t - gemeldet > 120) {
       gemeldet = t; const rest = rueckstand(blick) / 4; if (!laeuft && !rest && !wartet()) einrichten.versuche();
-      const e = eingerichtet(rest + (versuche === 'fertig' ? 0 : Math.max(0, VERSUCHE - aufgebaut) * 3)); fertig = !rest && !wartet() && versuche !== 'laeuft' && (versuche === 'fertig' || laeuft); if (fertig) gleite(); ui.einrichten(fertig ? 1 : e);
+      const e = eingerichtet(rest + (versuche === 'fertig' ? 0 : Math.max(0, VERSUCHE - aufgebaut) * 3)); fertig = !rest && !wartet() && versuche !== 'laeuft' && (versuche === 'fertig' || laeuft); if (fertig) { gleite(); geschafft(); } ui.einrichten(fertig ? 1 : e);
     }
     kosten = performance.now() - t0; return neu;
   },

@@ -44,6 +44,8 @@ Erprobt wird die VR-Ansicht für die Meta Quest 3S, im eingebauten Browser der B
 Store ist nicht nötig. Hat der Browser eine Brille gefunden, steht auf der Startseite der gelbe Knopf
 **In VR ansehen**. Ohne Brille bleibt er unsichtbar, und die VR-Dateien werden gar nicht geladen.
 WebXR verlangt https, über die Adresse im Hausnetz ohne Zertifikat geht es also nicht.
+Auf einer Brille ohne PC läuft der Rundgang sparsam: Schränke füllen sich erst, wenn du den Raum betrittst
+oder sie öffnest, und Bilder sind etwas kleiner. Am Aussehen ändert das fast nichts.
 
 | | Controller | Bloße Hände |
 |---|---|---|

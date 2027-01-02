@@ -1297,6 +1297,15 @@ Flache Teile, deren Form im Stil aus ::before kommt, malt maler.js von Hand.
 Prüfen ohne Brille: werkzeuge/pruefe_vr_browser.mjs, die Brille spielt dabei
 werkzeuge/vr_nachbildung.js. Wie flüssig es läuft und wie es sich anfühlt, zeigt
 nur die echte Brille.
+Sparbetrieb (js/sparsam.js): Eine Brille ohne PC hat wenig Speicher. Bis Januar 2027
+belegte schon die Startseite rund 4,4 GB, die Quest 3S fror ein und startete neu.
+Mit der Kennung einer solchen Brille (oder mit ?sparsam in der Adresse) werden Bilder
+verkleinert und nach dem Hochladen freigegeben, Schränke erst beim Betreten des Raums
+oder beim Öffnen gefüllt und nichts auf Vorrat auf die Grafikkarte gebracht. Gemessen
+am Rechner: Startseite rund 1 GB, nach einem Gang durch alle Räume 1,5 GB, Laden
+mit gebremstem Prozessor 11 statt 26 s. Brach das letzte Laden ab, beginnt das
+nächste mit noch kleineren Bildern. Fällt die Grafik aus, lädt die Seite höchstens
+zweimal neu und meldet sich dann. Brillen am PC behalten die volle Fassung.
 Entwickelt wird im Zweig vr. Die Probeseite liegt im Repository
 devlxf/physikapps-rundgang-vr (Zweig testseite hier = main dort), Adresse
 https://www.alexander-ferling.de/physikapps-rundgang-vr/. Sie hat in sw.js einen

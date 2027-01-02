@@ -189,6 +189,7 @@ import { blattErgaenzen } from './zuordnung.js';
 import { ladeSprecher } from './sprecher.js';
 import { ladeAnmoderation, richteAnmoderationEin, schritt as anmoderationSchritt } from './anmoderation.js';
 import { schulgongSchritt } from './schulgong.js';
+import { sparsam, neuLaden } from './sparsam.js';
 
 const flaeche = document.getElementById('bild'), grob = matchMedia('(pointer: coarse)').matches;
 const welt = new THREE.Scene(); welt.userData.welt = true; const TAG = new THREE.Color('#e4eaee'), NACHT = new THREE.Color(0), NACHTHIMMEL = new THREE.Color('#14233e'); const HIMMEL=TAG.clone(); welt.background = TAG;
@@ -312,10 +313,10 @@ function direktziel(){
   return ['wimshurst','ladung','bandgenerator','led','franckhertz','tesla','schwingkreis','prandtl','vakuum','brachistochrone','kraefte','impuls'].includes(name)?name:null;
 }
 async function start() {
-  try { renderer = new THREE.WebGLRenderer({ canvas: flaeche, antialias: true, powerPreference: 'high-performance' }); } catch { ui.fehler('Dieser Browser kann leider keine 3D-Grafik (WebGL) anzeigen.'); return; }
+  try { renderer = new THREE.WebGLRenderer({ canvas: flaeche, antialias: !sparsam.leicht, powerPreference: 'high-performance' }); } catch { ui.fehler('Dieser Browser kann leider keine 3D-Grafik (WebGL) anzeigen.'); return; }
   renderer.debug.checkShaderErrors = /[?&]pruefe/.test(location.search); // die Fehlersuche hält den Start auf, sie läuft nur mit …/?pruefe
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .86; setzeAnisotropie(Math.min(8, renderer.capabilities.getMaxAnisotropy())); groesse(); app.renderer = renderer;
-  flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+  flaeche.addEventListener('webglcontextlost', e => { e.preventDefault(); neuLaden(t => ui.fehler(t)); });
   // Zuerst nur, was man gleich sieht: der Flur mit seinen Nebenräumen und, bei einer Adresse wie …/#/a314, dieser Raum
   const ziel = location.hash.match(/A31[3-6]/i)?.[0].toUpperCase(), nahe = ['FLUR', 'GANGS', 'GANGO', 'TREPPE', ...(ziel ? [ziel] : [])]; zuerstLaden(nahe);
   nachzuegler.neu = t => { if (app.gebaut) spaeter(() => { renderer.initTexture(t); app.unruhe(200); }, { vorrang: 1 }); };
