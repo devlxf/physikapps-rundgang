@@ -496,7 +496,8 @@ Experimente** und erscheinen vorn in A314 auf einer dunklen Platte mit leuchtend
 - **Getriebe**: [Umdrehungen zählen](./#/versuch/zahnraddreh), [Drehmomente vergleichen](./#/versuch/zahnradmoment),
   [Riementrieb](./#/versuch/riementrieb), [zwei Stufen](./#/versuch/getriebestufen), [Getriebearten](./#/versuch/getriebearten)
   mit Kegelrädern, Schnecke, Zahnstange, Innenverzahnung und Planetengetriebe
-- **Standsicherheit**: [Klotz](./#/versuch/kippklotz), [Lkw am Hang](./#/versuch/lkwhang), [Baukran](./#/versuch/baukran)
+- **Standsicherheit**: [Klotz](./#/versuch/kippklotz), [Lkw am Hang](./#/versuch/lkwhang), [Baukran](./#/versuch/baukran). Fass alles
+  selbst an: Zieh die Bühne am gelben Bügel schräg, den Klotz am Kraftmesser, beim Kran die Last und den Ballast.
 - **Fahrrad auf der Rolle**: [Hebelgesetz an der Kurbel](./#/versuch/kurbelhebel), [Drehmoment bis zum
   Reifen](./#/versuch/radmoment), [Übersetzung](./#/versuch/radgang), [Anfahren](./#/versuch/radanfahren) mit v-t-Diagramm an
   der Tafel, [Reibung und Bremsweg](./#/versuch/radbremsen), [Lichtanlage](./#/versuch/radlicht) mit Fehlersuche,
@@ -515,7 +516,8 @@ schimmert geheimnisvoll. Nach dem Versuch kommt alles genau so wieder herauf. Ki
 Strand, Magnetron und die Katze findest du in A316.
 
 - **Weltraum und Gravitation**: [Wie groß ist die Erde?](./#/versuch/erdumfang), [Die
-  Kepler-Gesetze](./#/versuch/kepler), [Unser Sonnensystem](./#/versuch/sonnensystem), [Newtons
+  Kepler-Gesetze](./#/versuch/kepler), [Unser Sonnensystem](./#/versuch/sonnensystem), [Warum gibt es Sommer und
+  Winter?](./#/versuch/sommerwinter) mit Einstrahlwinkel, Tageslänge und Abstand zur Sonne, [Newtons
   Kanone](./#/versuch/newtonkanone), [Kraftfeld und Potenzial der Erde](./#/versuch/erdfeld), [Feldlinien im
   Physiksaal](./#/versuch/saalfeld)
 - **Licht**: [Michelson und Morley suchen den Äther](./#/versuch/michelsonmorley),
@@ -550,6 +552,15 @@ Strand, Magnetron und die Katze findest du in A316.
   [Generator](./#/versuch/generatorgross) und [Amperemeter](./#/versuch/amperemetergross) zum Hineinsehen
 - **Schall und Teilchen**: [Die Fledermaus hört ihre Beute](./#/versuch/fledermaus),
   [Linearbeschleuniger](./#/versuch/linac) quer durch den Saal, [Magnetron](./#/versuch/magnetron) im Mikrowellenherd
+- **Das Ohr von innen**: [Vom Trommelfell bis zum Nerv](./#/versuch/ohrgross). Bewege den Hammer, suche den Ort eines Tons in
+  der Schnecke und biege die Härchen einer Haarzelle.
+- **Kräfte und Reibung**: [Zwei Schlepper im Hamburger Hafen](./#/versuch/hafenschlepper) bringen ein Containerschiff an den
+  Liegeplatz, [Schlitten ziehen](./#/versuch/schlitten) auf Eis, Schnee, Gras und Asphalt, [Abstoßen auf
+  Schlittschuhen](./#/versuch/eisstoss)
+- **Energie und Bewegung**: [Bogenschießen](./#/versuch/bogenschiessen) mit zwei Bögen, Kraft-Weg-Diagramm und schiefem Wurf,
+  [Wie schnell ist eine Gewehrkugel?](./#/versuch/papierscheiben) mit zwei drehenden Papierscheiben
+- **Elektrische Sicherheit**: [Auf der Leiter an der kaputten Lampe](./#/versuch/leiterstrom) zeigt Stromwege, Nässe und den
+  FI-Schutzschalter. Nur als Simulation, niemals nachmachen!
 - **Moderne Physik**: [Mit dem Rad fast so schnell wie das Licht](./#/versuch/relativitaet), [Schrödingers
   Katze](./#/versuch/katze)
 
@@ -570,8 +581,10 @@ deine letzte eigene zurück, solange die Seite offen ist. Du kannst von oben zus
 
 - [Zwei Seile, eine Richtung](./#/versuch/kraefteaddition) (Flur vor A314): Du sitzt auf einem rollenden Stuhl, zwei Helfer
   ziehen. Füße hoch, und der Stuhl rollt.
-- [Abstoßen auf zwei Stühlen](./#/versuch/rollstuhlstoss) (Flur vor A314): zwei Massen, zwei Geschwindigkeiten
-- [Quer über den fahrenden Tisch](./#/versuch/querwagen) (Mittelgang von A314): Der Messwagen fährt quer, der Tisch längs.
+- [Abstoßen auf zwei Stühlen](./#/versuch/rollstuhlstoss) (Flur vor A314): zwei Massen, zwei Geschwindigkeiten. Ein
+  Knopf führt zur Variante auf der [Eisfläche mit Schlittschuhen](./#/versuch/eisstoss).
+- [Quer über den fahrenden Tisch](./#/versuch/querwagen) (Mittelgang von A314): Der Messwagen fährt quer, der Tisch längs. Die
+  Lehrkraft schiebt den Tisch.
 - [Welche Kraft wirkt im Seil?](./#/versuch/zugseil) (Flur vor A314): 1 kg an jedem Ende, der Kraftmesser in der Mitte
 
 Im Flur hängt keine Tafel. Das Tafelbild zu diesen Versuchen gibt es dort als Folie für den Overheadprojektor.

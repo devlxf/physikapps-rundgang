@@ -172,12 +172,15 @@ Ordner
   js/tafelwagen.js, tafelvirtuell.js   Tafelbilder dazu
   js/grossprojektion.js   3D-Projektion in der Saalmitte von A314: lädt die Simulation, verdunkelt den Raum, wechselt die Blicke
   js/buehne.js            Bühne dazu: Körper, Linien, Teilchen, Beschriftungen und Bildtafeln für alle Simulationen
-  js/grossauftraege.js    Aufgaben, Kapitel und Orte der 56 Simulationen (ohne three.js)
+  js/grossauftraege.js    Aufgaben, Kapitel und Orte der 64 Simulationen (ohne three.js)
   js/grossweltraum.js, grossoptik.js, grossmotoren.js, grosskraftwerke.js, grosselektrik.js, grossenergie.js,
   js/grossresonanz.js, grossraketen.js   die Simulationen selbst, mit ihren Rechnungen am Anfang der Datei
   js/grosspendel.js, grossstoss.js, grossdampf.js, grosswasser.js (mit meerestiere.js), grossmeer.js, grossfluss.js,
   js/grosserde.js, grosssand.js, grossstrom.js, grossschall.js, grossteilchen.js, grossmodern.js   ebenso, füllen den ganzen Saal
-  js/grossstuhl.js, grosszug.js   vier Realversuche im Flur und im Mittelgang, laufen im selben Gerüst
+  js/grossstuhl.js, grosszug.js   vier Realversuche im Flur und im Mittelgang, laufen im selben Gerüst (dazu die Variante auf dem Eis)
+  js/grossjahr.js, grossohr.js, grosshafen.js, grosswinter.js, grossleiter.js, grossbogen.js, grosskugel.js   Jahreszeiten, Ohr,
+                          Schlepper, Schlitten und Eis, Stromunfall auf der Leiter, Bogenschießen, Papierscheiben
+  js/standteile.js        Lkw, Kippbühne, Turmkran und Baustelle für die Standsicherheit, lädt erst mit dem Versuch
   js/grossbahn.js, gleisplan.js   Gartenbahn zum freien Verlegen durch alle Räume, Rechnung und fertige Strecken in gleisplan.js
   js/grosshilfe.js        Gemeinsames dieser Großversuche: Boden, Gestelle, Stoppuhr, Gliederpuppe, sitzende Lehrkraft
   js/saalleer.js          lässt Möbel und Aufbauten im Boden versinken und bringt sie wieder herauf
@@ -186,7 +189,7 @@ Ordner
   js/tippen.js            Handy: antippen, was man sieht, und von selbst hingehen
   js/mhdboot.js, elektrolyse.js   Boot ohne Schraube (A314) und Elektrolyse (A313), Aufgaben und Rechnungen in wasserauftraege.js
   js/sehtest.js, korbwurf.js, streichholzrakete.js   drei Versuche im Saal, Rechnungen in saalphysik.js
-  js/tafelgross.js, tafelgross2.js, tafelgross3.js   Tafelbilder zu allen diesen Versuchen
+  js/tafelgross.js, tafelgross2.js, tafelgross3.js, tafelgross4.js   Tafelbilder zu allen diesen Versuchen
   js/fallroehren.js       Zwei Fallröhren an der Vakuumpumpe (Ablauf in vakuum.js)
   js/messbruecke.js       Schleifdraht-Messbrücke auf den Schränken in A313
   js/atwood.js            Atwoodsche Fallmaschine: Meterstab und Handstoppuhr, Kraft an der Rolle
@@ -999,7 +1002,24 @@ Die 27 Simulationen der Liste vom 1.1.2027, Test der Rechnungen: pruefe_gross2.m
     grossteilchen: Teilchenbahnen mit echten Massen und Feldern. Im Magnetron ist die Wirkung der Elektronen aufeinander grob genähert.
     grossmodern: Lichttempo 30 km/h. Farben außerhalb des Sichtbaren (Infrarot, UV) sind gedacht. Die Katze bekommt Schlafgas, kein Gift.
     grossstuhl: Stuhl 9 kg, Rollreibungszahl 0,025 angenommen. Der Flur hat keine Tafel, dort gibt es das Tafelbild als Folie.
-    grosszug: Messwagen, Rolltisch, Rollen und Gewichte aus der Sammlung.
+    grosszug: Messwagen, Rolltisch, Rollen und Gewichte aus der Sammlung. Den Rolltisch schiebt die Lehrkraft, so gewünscht.
+Die acht Simulationen vom 2.1.2027, Test der Rechnungen: pruefe_gross3.mjs. Alle Zahlen hier sind angenommen, wenn nichts anderes steht.
+    Kennungen gelten für alle Versuche zusammen: „jahreszeiten“ ist der Globus aus A316, die Simulation heißt „sommerwinter“.
+    grossjahr: Neigung 23,44°, Exzentrizität 0,0167, Himmelsmechanik gerechnet. Größen und Abstände nicht im gleichen Maßstab.
+    grossohr: Ort des Tons nach Greenwood, Verstärkung im Mittelohr 22-fach aus Flächen und Hebel. Die Schnecke ist zum Teil gestreckt gezeigt.
+    grosshafen: 1 : 200, Schlepper doppelt so groß gezeichnet. Masse 60 000 und 120 000 t, Widerstände des Wassers angenommen. Ohne Wind,
+        Strömung und Tide. Ufer und Gebäude sind frei nachempfunden. Der Test fährt das Schiff mit einem Steuermann an den Liegeplatz.
+    grosswinter: Reibungszahlen für Stahlkufen (Haften, Gleiten): Eis 0,03/0,015, fester Schnee 0,1/0,05, nasser Schnee 0,2/0,12,
+        Gras 0,45/0,35, Asphalt 0,6/0,5. Schlitten 6 kg. Am Seil zieht die Lehrkraft in Mantel und Mütze (winterkleidung), auf dem
+        Schlitten sitzt eine Gliederpuppe. Schlittschuhe: Reibungszahl 0,004 (eisstoss in grossstuhl.js).
+    grossleiter: Widerstände für trocken und nass stehen in WID, dazwischen logarithmisch. Gefahrenbereiche vereinfacht nach
+        IEC 60479-1, Abschaltzeiten des FI nach den Höchstwerten der Norm. Gezeigt werden nur Stromwege, keine Verletzung.
+    grossbogen: Kraft-Weg-Kurven nach dem Arbeitsblatt der Lehrkraft (180 N bei 40 cm, Verbundbogen mit nachlassender Kraft). Mitbewegte
+        Masse 10 g und 7 g. Vorn ist die Entfernung verkürzt, auf der Wiese stimmt der Maßstab.
+    grosskugel: Tempo der drei Geschosse 240, 155 und 395 m/s. Das erste entspricht der Aufgabe der Lehrkraft (1,00 m, 30 je Sekunde, 45°).
+js/kapazitaetsversuche.js   Schnellentladung: Das Netzgerät begrenzt den Ladestrom auf 2 mA und hat 300 kΩ in Reihe, beides angenommen. Darum steigt die Spannung
+    erst gleichmäßig und dann immer langsamer.
+js/standsicherheit.js   Neigung, Kraft, Last und Ballast lassen sich greifen. Test: pruefe_standsicherheit.mjs
 js/grossbahn.js, js/gleisplan.js   Mehr Gleise, als in der Sammlung liegen, so gewünscht. Radius 60 cm, zwölf Kurven je Kreis. Passt der Schluss nicht
     genau, kommen kurze Passgleise dazu. Anfahren, Bremsen und Tempo sind angenommen. Gleise und Zug hängen an dem Raum, in dem sie liegen,
     und bekommen dessen Licht. Test: pruefe_bahnfrei.mjs (fährt auch die fertigen Strecken ab)

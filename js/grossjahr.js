@@ -45,7 +45,7 @@ function buendel(A, n, ziel, deckt = .2) {
 }
 const rahmen = (n, a) => bogen(4 * n - 1, u => { const k = u * 4 * (4 * n - 1) / (4 * n), i = floor(k + 1e-9), f = 2 * (k - i) - 1; return [[f, -1], [1, f], [-f, 1], [-1, -f]][i % 4].map(v => v * a / 2); });
 
-const jahreszeiten = {
+const sommerwinter = {
   dunkel: true, sterne: [700, 1.95], schimmer: .05, start: { d: 172, h: 12, lauf: 1, dreh: 1, ort: 1, neigung: NEIGUNG, kreis: 0, dia: 0, hist: {} },
   blicke: [['Erde auf ihrer Bahn', 0, -.12, .1, 4.5, 1.95, 0, .42], ['Licht auf der Erdkugel', .12, .02, 0, 2.5, 1.95, 0, .06], ['Am Boden', .1, -.14, 0, 3.1, 2, .2, .2]],
   felder: p => [tasten(knopf(() => p.z.lauf ? 'Jahr anhalten' : 'Jahr laufen lassen', () => { p.z.lauf = p.z.lauf ? 0 : 1; }, true), knopf(() => p.z.dreh ? 'Erddrehung anhalten' : 'Erde drehen', () => { p.z.dreh = p.z.dreh ? 0 : 1; })),
@@ -94,4 +94,4 @@ const jahreszeiten = {
   },
   takt(z, dt) { z.t = (z.t || 0) + dt * .25; if (z.dreh) z.h = (z.h + dt * 2.4) % 24; if (z.lauf) { const a = floor(z.d); z.d += dt * 11; if (z.d >= 366) z.d -= 365; for (let n = a; n <= floor(z.d); n++) { const d = z.d; z.d = max(1, n); merke(z); z.d = d; } } return true; },
 };
-export const SIM = { jahreszeiten };
+export const SIM = { sommerwinter };
